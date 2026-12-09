@@ -18,6 +18,11 @@
 --               functions (WH-08 withholding_backfill_users; M9 due_reminder_users), which
 --               cc_worker may EXECUTE: the worker itself never sees a row outside a user's
 --               context. Same membership posture as cc_auth_definer.
+--   cc_reseal_definer
+--               NOLOGIN, NOBYPASSRLS. Owns only the key re-seal SECURITY DEFINER functions
+--               (ADR-0012: reseal_pending_*, key_usage), which cc_worker may EXECUTE. Its
+--               read-only policies are gated on the role itself, so no session setting can
+--               lend them to another function. Same membership posture as cc_auth_definer.
 -- Table, sequence and function grants are NOT given here: they belong to the versioned
 -- baseline migration (P0-10), which cc_owner runs, so every environment gets the same grants.
 -- None of the roles is SUPERUSER, CREATEDB, CREATEROLE, REPLICATION or BYPASSRLS.
@@ -36,6 +41,8 @@ CREATE ROLE cc_auth_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLIC
 GRANT cc_auth_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 CREATE ROLE cc_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
 GRANT cc_worker_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Runtime roles fail fast instead of piling up on locks or idle transactions.
 ALTER ROLE cc_app     SET statement_timeout = '15s';

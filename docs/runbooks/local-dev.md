@@ -18,7 +18,7 @@ The ports come from the project registry: 5432 and 5433 belong to other local st
 Check the toolchain against the [README](../../README.md#prerequisites):
 
 ```sh
-go version          # go1.27.x (backend/go.mod pins toolchain go1.27.2)
+go version          # go1.27.x (backend/go.mod pins toolchain go1.27.4)
 docker compose version
 node --version      # the version in .nvmrc (24.18.0 at least)
 flutter --version   # 3.47.7

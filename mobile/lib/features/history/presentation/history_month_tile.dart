@@ -19,7 +19,10 @@ const double _markerIconSize = 20;
 /// was seen. One target, read as one sentence ([HistoryMonthLabels.spoken]),
 /// followed by "Ver ingresos" / "Ver gastos" as separate targets, each
 /// shown only while its module is on (US-H6).
-class HistoryMonthTile extends StatelessWidget {
+///
+/// Opening the month focuses the row first, so popping back restores focus
+/// (and TalkBack's cursor) to it instead of the top of the list.
+class HistoryMonthTile extends StatefulWidget {
   /// The row of [month], opened by [onOpen]; [onOpenRecords] opens a
   /// record list location.
   const new({
@@ -39,6 +42,28 @@ class HistoryMonthTile extends StatelessWidget {
   final ValueChanged<String> onOpenRecords;
 
   @override
+  State<HistoryMonthTile> createState() => _HistoryMonthTileState();
+}
+
+class _HistoryMonthTileState extends State<HistoryMonthTile> {
+  final FocusNode _focus = FocusNode(debugLabel: 'history-month');
+
+  HistoryMonth get month => widget.month;
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Focuses the row, then opens it: the route below remembers its focused
+  /// child and gives focus back to it on pop.
+  void _open() {
+    _focus.requestFocus();
+    widget.onOpen();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final labels = HistoryMonthLabels(context, month);
     final colors = context.tokens.colors;
@@ -56,13 +81,21 @@ class HistoryMonthTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Semantics(
-            button: true,
-            label: labels.spoken,
-            onTap: onOpen,
-            excludeSemantics: true,
+          // The row's own node carries the focus the excluded InkWell holds.
+          ListenableBuilder(
+            listenable: _focus,
+            builder: (context, child) => Semantics(
+              button: true,
+              label: labels.spoken,
+              onTap: _open,
+              focusable: true,
+              focused: _focus.hasFocus,
+              excludeSemantics: true,
+              child: child,
+            ),
             child: InkWell(
-              onTap: onOpen,
+              onTap: _open,
+              focusNode: _focus,
               child: Padding(
                 padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
                 child: Column(
@@ -89,7 +122,7 @@ class HistoryMonthTile extends StatelessWidget {
               ),
             ),
           ),
-          _RecordLinks(labels: labels, onOpen: onOpenRecords),
+          _RecordLinks(labels: labels, onOpen: widget.onOpenRecords),
         ],
       ),
     );

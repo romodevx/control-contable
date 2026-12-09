@@ -84,9 +84,37 @@ type fakeStore struct {
 	lockedAs     []string // the user of the unit of work each Lock ran in
 
 	pendingErr error
+	cursor     string
+	cursorErr  error // Cursor fails with it
+	saveErr    error // SaveCursor fails with it
 	replaceErr error
 	// onLock runs before Lock reads the row (a concurrent writer, a deletion).
 	onLock func(id string)
+}
+
+func (s *fakeStore) Cursor(ctx context.Context) (string, error) {
+	if unitOf(ctx) != systemUnit {
+		return "", errors.New("fake store: Cursor outside a System unit of work")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.cursorErr != nil {
+		return "", s.cursorErr
+	}
+	return s.cursor, nil
+}
+
+func (s *fakeStore) SaveCursor(ctx context.Context, after string) error {
+	if unitOf(ctx) != systemUnit {
+		return errors.New("fake store: SaveCursor outside a System unit of work")
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.saveErr != nil {
+		return s.saveErr
+	}
+	s.cursor = after
+	return nil
 }
 
 func newFakeStore() *fakeStore {

@@ -1,9 +1,9 @@
 // Package infra is the PostgreSQL adapter of the key re-seal job (ADR-0012,
-// migration 20261024100000): one Store per sealed column and the key_usage
+// migrations 20261024100000 and 20261209100000): one Store per sealed column and the key_usage
 // reader, all on the unit of work in ctx.
 //
 // Pending calls the column's reseal_pending_* SECURITY DEFINER function
-// (owner cc_worker_definer, EXECUTE cc_worker) in a System unit of work: ids
+// (owner cc_reseal_definer, EXECUTE cc_worker) in a System unit of work: ids
 // only. Lock and Replace run in the row owner's unit of work, so RLS (the
 // cc_worker per-user policies) scopes them: a ref naming another user's row
 // finds nothing and updates nothing.
@@ -112,6 +112,31 @@ func (s *Store) Pending(ctx context.Context, active crypto.KeyID, after string, 
 		refs[i] = usecase.Ref{ID: r.ID, UserID: r.UserID}
 	}
 	return refs, nil
+}
+
+// Cursor reads the persisted progress hint for this target.
+func (s *Store) Cursor(ctx context.Context) (string, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", err
+	}
+	var after string
+	if err := db.Raw("SELECT key_reseal_cursor(?)", s.sql.target).Scan(&after).Error; err != nil {
+		return "", fmt.Errorf("keyrotation infra: load cursor %s: %w", s.sql.target, err)
+	}
+	return after, nil
+}
+
+// SaveCursor updates the persisted progress hint for this target.
+func (s *Store) SaveCursor(ctx context.Context, after string) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Exec("SELECT key_reseal_save_cursor(?, ?)", s.sql.target, after).Error; err != nil {
+		return fmt.Errorf("keyrotation infra: save cursor %s: %w", s.sql.target, err)
+	}
+	return nil
 }
 
 // valueRow is the locked sealed value.

@@ -29,6 +29,7 @@ type taxpayersWiring struct {
 	keys   config.Taxpayers
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	limits *ratelimitpg.Store
+	clock  clock.Clock // nil is the system clock
 	logger *slog.Logger
 }
 
@@ -75,11 +76,13 @@ func newTaxpayersDeps(w taxpayersWiring) (usecase.Deps, error) {
 	}
 	store, catalog := infra.NewStore(), infra.NewCatalog()
 	return usecase.Deps{
-		Tx:        txm,
+		Tx: txm,
+		// Access stays on the system clock: trial windows are measured against the
+		// database's created_at, so a pinned test day would end every trial.
 		Access:    access.NewPolicy(txm, accessgorm.NewStore(), accessgorm.NewStore(), clock.NewSystem()),
 		Taxpayers: store, Regimes: store, Catalog: catalog, Directory: catalog,
 		Records: regimeRecords{expenses: expinfra.NewStore(), incomes: incomesinfra.NewStore()},
-		RFC:     vault, Clock: clock.NewSystem(), Logger: w.logger,
+		RFC:     vault, Clock: orSystem(w.clock), Logger: w.logger,
 	}, nil
 }
 

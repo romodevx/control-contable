@@ -2,9 +2,9 @@
 
 Cross-module follow-ups that outlive the PR that raised them. The per-module tables in
 [PLAN-control-contable.md](PLAN-control-contable.md) stay the source of record for module tasks.
-This file collects what is still open across modules, what blocks it and who picks it up.
+This file collects open cross-module work, its blockers and its owner; closed rows are removed.
 
-Verified against `origin/dev` at `c3baf21` (2026-10-15).
+Verified against `story/FU2-keyrotation-hardening` at `b229f7a` (2026-12-09).
 
 **Status values**
 
@@ -38,6 +38,7 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
+| `devices_claim_*` policies (`backend/migrations/20261021101000_reminders.sql`) are `TO cc_auth_definer` and widen on `app.device_claim_id` / `app.device_claim_hmac`, which any caller can set for its session before calling another `cc_auth_definer` function. Same pattern FU2-2 removed from the re-seal: give `claim_push_token` its own definer role (or prove every other `cc_auth_definer` function filters `devices` explicitly) and add a cross-user test with the settings pre-set. Not exploitable today: `claim_push_token` is the only `cc_auth_definer` function that touches `devices` and it overwrites both settings first (FU2 security gate, LOW latent); at minimum add a catalog test that fails if another `cc_auth_definer` function references `devices` | FU2-2 db-sr note ([#204](https://github.com/romodevx/control-contable/pull/204)) | open-unblocked | security + db-sr |
 | Firebase project with the APNs key (OB9): live push walk on Android and iOS ([runbook §8](../runbooks/reminders.md#8-first-live-push-check)) before `module_reminders` is ON in a shared environment | PLAN M9 (OB9 live) | blocked-on-owner | qa-sr + owner |
 
 ## Tax engine, withholdings and annual (CPA)
@@ -57,29 +58,24 @@ All items below are in [CPA-REVIEW.md](../reviews/CPA-REVIEW.md) and wait on the
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Drop legacy `incomes.counterparty_type` in its own migration. Ledger reads already moved to `counterparty_kind` ([#178](https://github.com/romodevx/control-contable/pull/178)); writes still mirror the column (`20261018100000_withholdings_backfill_worker.sql` grants it). Needs the WH-08 backfill applied in every environment first ([runbook](../runbooks/withholdings-backfill.md)) | PLAN WH-08 contract step | blocked-on-env | db-sr + backend-sr |
-| Create the NOLOGIN `cc_worker_definer` role once per environment before the backfill and key re-seal migrations ([runbook §0](../runbooks/withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role)) | WH-08, [#180](https://github.com/romodevx/control-contable/pull/180) | blocked-on-env | devops-sr + db-sr |
+| Create the NOLOGIN `cc_worker_definer` role once per environment before the backfill and key re-seal migrations ([runbook §0](../runbooks/withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role)), and `cc_reseal_definer` before `20261209100000_key_reseal_definer_role.sql` ([key-rotation runbook §0](../runbooks/key-rotation.md#0-prerequisites)) | WH-08, [#180](https://github.com/romodevx/control-contable/pull/180), FU2-2 | blocked-on-env | devops-sr + db-sr |
 
 ## Key rotation (WP3, ADR-0012)
 
 From the [#180](https://github.com/romodevx/control-contable/pull/180) security and tech-lead review
-(non-blocking). All are still open on `dev`.
+(non-blocking). ADR-0012 was accepted with amendments in FU2 (FU2-1); notes 1 and 4
+(re-seal definer role, `updated_at`) are done in FU2-2, and notes 2 and 3 (cursor and key
+distinctness) are done in FU2-3.
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| ADR-0012 is still **Proposed**. The architect accepts or amends it before any shared-environment rotation | #180 note 6 | open-unblocked | architect |
-| Dedicated definer role for `taxpayers_key_reseal`. The policy is gated on `app.key_reseal_scan`, which any caller can set for the session (`backend/migrations/20261024100000_key_reseal.sql`); today safe only because every other `cc_worker_definer` function on taxpayers filters explicitly | #180 note 1 | open-unblocked | db-sr |
-| Carry the re-seal cursor across runs. Each run restarts from `""`, so more than 10,000 unreadable rows at the front (50 pages × 200) stop it from reaching later rows. Or document the limit in the runbook | #180 note 2 | open-unblocked | backend-sr |
-| `LoadResealKeys` checks RFC and email keys differ from each other, not from the push and outbox keys or the peppers on the worker | #180 note 3 | open-unblocked | backend-sr |
-| A re-seal bumps `users.updated_at` and `taxpayers.updated_at` through their triggers (cosmetic today, no ETags) | #180 note 4 | open-unblocked | db-sr |
-| Pepper-rotation ADR: lookups try both versions; `email_hash` and `rfc_hash` stay unique across versions | #180 note 5 | open-unblocked | architect |
+| Implement [ADR-0013](../adr/0013-pepper-rotation.md) pepper rotation once Accepted: phase 0 enablement (write-version table, dual-version lookups, array-bound auth scope, re-hash targets in the `keyrotation` job, separate rate-limit secret) and a pepper section in the key rotation runbook | [#205](https://github.com/romodevx/control-contable/pull/205) (ADR-0013) | open-unblocked | backend-sr + db-sr |
 
 ## Mobile and accessibility
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
-| M8 TalkBack focus return: widget test that focus returns to the history row after pop (no such test under `mobile/test/features/history/` yet) | PLAN M8 TL obs. 3, [#149](https://github.com/romodevx/control-contable/pull/149) | open-unblocked | frontend-sr |
-| Android local toolchain on the dev machine: `cmdline-tools` and SDK licenses missing (CI is fine) | Coordinator note, M8/M9 QA | open-unblocked | devops-sr |
 
 ## Repository hygiene
 

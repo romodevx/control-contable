@@ -8,15 +8,36 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
 |---|---|
 | Owner | backend-sr (run), owner (approves the window and readiness) |
 | Role | `cc_worker` for `key_reseal`; API and worker runtime roles for application traffic. Never `cc_owner`, a superuser, or a `BYPASSRLS` login for the job |
-| Grants | Migration `20261024100000_key_reseal.sql`: `cc_worker` executes `reseal_pending_users(smallint, uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`, `reseal_pending_devices(smallint, uuid, integer)`, and `key_usage()`. The pending functions return ids only and are owned by `cc_worker_definer`; row rewrites use per-user RLS and column grants |
+| Grants | Migrations `20261024100000_key_reseal.sql`, `20261209100000_key_reseal_definer_role.sql` and
+  `20261209110000_key_reseal_progress.sql`: `cc_worker` executes `reseal_pending_users(smallint,
+  uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`,
+  `reseal_pending_devices(smallint, uuid, integer)`, `key_usage()`, and the cursor functions
+  `key_reseal_cursor(text)` / `key_reseal_save_cursor(text, text)` (allowlisted targets,
+  UUID-or-empty cursor). They return ids or counts only and are owned by the NOLOGIN
+  `cc_reseal_definer`, whose policies are gated on the role itself (no session setting): read-only
+  on users, taxpayers and devices, read-write only on its own `key_reseal_progress` table (RLS
+  enabled and forced); row rewrites use per-user RLS and column grants. A re-seal leaves
+  `updated_at` unchanged |
 | Gate | WP3 security and tech-lead gates for this version of the worker and migration must pass before a shared-environment rotation |
 | Deploy order | Two phases: (A) every API and worker instance learns the new key as *previous* while the old key stays active; (B) only then swap them. `key_reseal` starts on its own once a worker runs phase B. Remove the old key only after readiness is zero and the rollback retention period has passed |
 
 ## 0. Prerequisites
 
-1. Confirm the migration `20261024100000_key_reseal.sql` is applied and the `cc_worker_definer`
-   bootstrap role exists. The worker connects as `cc_worker`; do not run the readiness query as
-   an owner or superuser.
+1. Confirm the migrations `20261024100000_key_reseal.sql` and
+   `20261209100000_key_reseal_definer_role.sql` are applied. Both refuse to run, with a hint,
+   until their bootstrap role exists (`cc_owner` has NOCREATEROLE): `cc_worker_definer`
+   ([withholdings-backfill runbook §0](withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role))
+   and `cc_reseal_definer`. Locally `make -C backend db-reset` recreates both from
+   `infra/local/postgres/bootstrap/roles.sql`. Elsewhere, once, as the bootstrap superuser:
+
+   ```sql
+   CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+   GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+   ```
+
+   `20261209100000` re-creates the functions in one transaction, so a `key_reseal` call sees the
+   old or the new ones; applying it between two runs avoids even a lock wait. The worker connects as `cc_worker`; do not run
+   the readiness query as an owner or superuser.
 2. Confirm the key rotation and the maintenance window with the owner. Identify the exact
    ciphertext target or targets to rotate and record the currently deployed key ids. Decide the
    retention period for the old key before starting.
@@ -77,9 +98,30 @@ The `key_reseal` job does not rewrite outbox rows.
 ## 3. Run or wait for `key_reseal`
 
 The worker schedules `key_reseal` every 15 minutes. A run has a 10-minute timeout, processes
-pages of 200 rows, and handles at most 50 pages per column per run. It resumes automatically on
-the next run; no checkpoint or manual cursor is required. A controlled restart or interrupted
-run is safe. Do not start a separate ad hoc query that reads ciphertext.
+pages of 200 rows, and handles at most 50 pages per column per run. Each target's last scanned
+id is persisted in `key_reseal_progress` and used as the next run's starting hint. When a scan
+reaches the end, the cursor resets to the beginning so unreadable rows are retried on a later
+pass. If the cursor cannot be read or saved (for example a worker deployed before its migration),
+the run logs `re-seal cursor unavailable` with the target and step, scans that column from the
+start and goes on. The row's key id remains the correctness checkpoint; losing/resetting the cursor costs
+time only. Concurrent workers may overwrite the progress hint (last writer wins), which can
+repeat work or delay a pass but cannot skip rows permanently. Each run remains bounded to
+50 × 200 = 10,000 ids per column. Re-sealed rows drop out of the pending set; unreadable rows
+stay pending, but no longer starve later rows across repeated runs. On any non-zero `unreadable`,
+the operator:
+
+1. Watches `unreadable` in every `key reseal column` log line, not only `rows_on_old_keys`.
+2. On any non-zero `unreadable`, stops and finds the cause before the next rotation step:
+   usually a missing or wrong `X_PREVIOUS_KEY` / `X_PREVIOUS_KEY_ID` on the worker. Fix the
+   configuration and redeploy the worker.
+3. If rows stay unreadable with every key that was ever active, they are corrupt. Bring the
+   count (never ids or values in a ticket or chat) to the owner; repairing or removing those rows
+   (for example re-capturing the value from the user, or deleting a device row so the app
+   registers again) is a data change that needs owner approval.
+4. Waits for the next run (or restarts the worker) and confirms `unreadable` is zero and
+   `rows_on_old_keys` keeps falling.
+
+Do not start a separate ad hoc query that reads ciphertext.
 
 For each column, the worker scans pending row ids using keyset pagination, then locks and
 re-checks each row in the owner's unit of work before re-sealing it. It can process these

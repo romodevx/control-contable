@@ -76,7 +76,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	resealKeys, err := config.LoadResealKeys(ctx, lookup, config.NewEnvSecrets(lookup))
+	resealKeys, err := config.LoadResealKeys(ctx, lookup, config.NewEnvSecrets(lookup), keys, outbox)
 	if err != nil {
 		return err
 	}
