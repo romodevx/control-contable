@@ -62,11 +62,11 @@ All items below are in [CPA-REVIEW.md](../reviews/CPA-REVIEW.md) and wait on the
 ## Key rotation (WP3, ADR-0012)
 
 From the [#180](https://github.com/romodevx/control-contable/pull/180) security and tech-lead review
-(non-blocking). All are still open on `dev`.
+(non-blocking). ADR-0012 was accepted with amendments in story FU2 (FU2-1); the rest are still
+open on `dev`.
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| ADR-0012 is still **Proposed**. The architect accepts or amends it before any shared-environment rotation | #180 note 6 | open-unblocked | architect |
 | Dedicated definer role for `taxpayers_key_reseal`. The policy is gated on `app.key_reseal_scan`, which any caller can set for the session (`backend/migrations/20261024100000_key_reseal.sql`); today safe only because every other `cc_worker_definer` function on taxpayers filters explicitly | #180 note 1 | open-unblocked | db-sr |
 | Carry the re-seal cursor across runs. Each run restarts from `""`, so more than 10,000 unreadable rows at the front (50 pages × 200) stop it from reaching later rows. Or document the limit in the runbook | #180 note 2 | open-unblocked | backend-sr |
 | `LoadResealKeys` checks RFC and email keys differ from each other, not from the push and outbox keys or the peppers on the worker | #180 note 3 | open-unblocked | backend-sr |
