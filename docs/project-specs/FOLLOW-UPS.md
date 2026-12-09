@@ -4,7 +4,7 @@ Cross-module follow-ups that outlive the PR that raised them. The per-module tab
 [PLAN-control-contable.md](PLAN-control-contable.md) stay the source of record for module tasks.
 This file collects open cross-module work, its blockers and its owner; closed rows are removed.
 
-Verified against `origin/dev` at `c3baf21` (2026-10-15).
+Verified against `story/FU2-keyrotation-hardening` at `b229f7a` (2026-12-09).
 
 **Status values**
 
@@ -38,7 +38,7 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| `devices_claim_*` policies (`backend/migrations/20261021101000_reminders.sql`) are `TO cc_auth_definer` and widen on `app.device_claim_id` / `app.device_claim_hmac`, which any caller can set for its session before calling another `cc_auth_definer` function. Same pattern FU2-2 removed from the re-seal: give `claim_push_token` its own definer role (or prove every other `cc_auth_definer` function filters `devices` explicitly) and add a cross-user test with the settings pre-set | FU2-2 db-sr note ([#204](https://github.com/romodevx/control-contable/pull/204)) | open-unblocked | security + db-sr |
+| `devices_claim_*` policies (`backend/migrations/20261021101000_reminders.sql`) are `TO cc_auth_definer` and widen on `app.device_claim_id` / `app.device_claim_hmac`, which any caller can set for its session before calling another `cc_auth_definer` function. Same pattern FU2-2 removed from the re-seal: give `claim_push_token` its own definer role (or prove every other `cc_auth_definer` function filters `devices` explicitly) and add a cross-user test with the settings pre-set. Not exploitable today: `claim_push_token` is the only `cc_auth_definer` function that touches `devices` and it overwrites both settings first (FU2 security gate, LOW latent); at minimum add a catalog test that fails if another `cc_auth_definer` function references `devices` | FU2-2 db-sr note ([#204](https://github.com/romodevx/control-contable/pull/204)) | open-unblocked | security + db-sr |
 | Firebase project with the APNs key (OB9): live push walk on Android and iOS ([runbook §8](../runbooks/reminders.md#8-first-live-push-check)) before `module_reminders` is ON in a shared environment | PLAN M9 (OB9 live) | blocked-on-owner | qa-sr + owner |
 
 ## Tax engine, withholdings and annual (CPA)
