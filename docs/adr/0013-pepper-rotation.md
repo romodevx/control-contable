@@ -56,8 +56,10 @@ the rollout of the new one.
   `X_PEPPER` + `X_PEPPER_VERSION`, and optionally `X_PREVIOUS_PEPPER` +
   `X_PREVIOUS_PEPPER_VERSION` (for `X` in `AUTH_EMAIL`, `RFC_INDEX`, `PUSH_TOKEN_INDEX`; the
   version settings default to `1`). Versions in one ring must differ; pepper material must be
-  pairwise distinct across all rings and keyrings (the FU2 distinctness check covers peppers of
-  both versions). `Format`/`LogValue` stay redacted.
+  pairwise distinct across all rings and keyrings. That check is an **implementation
+  requirement** of this ADR: today `LoadResealKeys` compares only the RFC and email sealing keys,
+  and configuration does not load previous peppers at all, so the FU2 distinctness work must be
+  extended to every active and previous pepper. `Format`/`LogValue` stay redacted.
 - **The write version lives in the database, not in configuration.** A new table
   `blind_index_versions (index_name text PRIMARY KEY, write_version smallint NOT NULL CHECK
   (write_version >= 1))` holds one row per index (`users.email_hash`, `taxpayers.rfc_hash`,
@@ -148,8 +150,9 @@ concurrent first trials as today).
   compute the hash under the write-version pepper, update hash and version together, zero the
   plaintext. Outcomes: `rehashed`, `unreadable` (ciphertext cannot be opened or frame unreadable;
   left untouched), `conflict` (unique violation; left untouched).
-- Users only, same transaction: if `trial_registry` holds the user's email under an older
-  version, insert the write-version hash (`ON CONFLICT DO NOTHING`). The old trial row stays until
+- Users only, same transaction: if `trial_registry` holds the user's email under any configured
+  version other than the write version, insert the write-version hash (`ON CONFLICT DO
+  NOTHING`). This also runs after a flip back (§6), so live accounts are re-keyed either way. The old trial row stays until
   the old pepper is retired (§5).
 - `cc_worker` gets `UPDATE (email_hash, email_hash_version)`, `UPDATE (rfc_hash,
   rfc_hash_version)`, `UPDATE (token_hmac, token_hmac_version)` and `INSERT` on `trial_registry`
@@ -177,14 +180,22 @@ concurrent first trials as today).
    configuration slots at leisure (active `n+1`, previous `n`); slot order does not affect writes.
 3. **Re-hash:** the worker runs until `rows_on_old_pepper = 0`, `unreadable = 0`, `conflict = 0`
    for the index, and at least 24 hours have passed since the flip (short-lived tables drained).
-4. **Phase C, retire:** remove the old pepper from every instance. `trial_registry` rows still on
-   the old version are now unmatchable (orphans of deleted accounts): their deletion is a data
-   deletion and needs owner approval; until then they are inert.
+4. **Phase C, retire:** before removing a pepper, count `trial_registry` rows on that version
+   that have no write-version twin (orphans of accounts deleted since they were written; the job
+   cannot re-hash them without plaintext). Zero, or the owner **explicitly accepts** that those
+   emails can obtain a second trial, is a gate recorded in the rotation log. Then remove the
+   pepper from every instance. The orphans are now unmatchable; their deletion is a data deletion
+   and needs owner approval; until then they are inert.
 
 ### 6. Rollback
 
 - Before phase C: `blind_index_activate(index, n)` flips back; the job re-hashes rows back to
-  `n` (symmetric, both peppers still configured). Configuration can then drop pepper `n+1`.
+  `n` (symmetric, both peppers still configured). Trials started while `n+1` was the write
+  version were recorded in `trial_registry` under `n+1`: the users job re-keys those of live
+  accounts to `n` (§4), but accounts deleted in that window leave `n+1` orphans that cannot be
+  re-hashed. Dropping pepper `n+1` is therefore subject to the same gate as phase C: zero `n+1`
+  orphans, or explicit owner acceptance of the second-trial risk for them. Only then can
+  configuration drop pepper `n+1`.
 - After phase C: rows can only move back if pepper `n` is reintroduced. Operators keep the old
   pepper in the vault for the same rollback window as ADR-0012 keys.
 - Code: once any row is at version 2, a binary from before phase 0 must not be redeployed (it
@@ -219,8 +230,9 @@ concurrent first trials as today).
   edits); revisit with measurements if write volume grows by orders of magnitude.
 - **Disclosure:** logs carry counts only; definer functions never return hashes; both peppers are
   in memory during a rotation and redacted by `Format`/`LogValue`.
-- **Trial farming:** an account deleted before a rotation, whose old trial row is retired in
-  phase C, can obtain a second trial. Accepted (narrow, one rotation); the alternative of keeping
+- **Trial farming:** an account deleted before a rotation (or during a rotation that is rolled
+  back), whose trial row is on a retired pepper, can obtain a second trial. Retiring a pepper
+  with such orphans requires the owner's explicit acceptance (§5 phase C, §6). Accepted (narrow, one rotation); the alternative of keeping
   old peppers forever contradicts the leak response.
 
 ## Consequences
