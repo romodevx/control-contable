@@ -46,7 +46,7 @@ tools/     pinned contract tooling (Redocly CLI, Prism), mobile release-artifact
 
 | Tool | Version | Used for |
 |---|---|---|
-| Go | 1.27 (`toolchain go1.27.2`, pinned in `backend/go.mod`) | API, worker, migrations, tests |
+| Go | 1.27 (`toolchain go1.27.4`, pinned in `backend/go.mod`) | API, worker, migrations, tests |
 | golangci-lint | v2.14+ | `make -C backend lint` |
 | Docker | with Compose v2 | local PostgreSQL (`127.0.0.1:5434`), integration tests (testcontainers) |
 | Node.js | the version in [`.nvmrc`](.nvmrc) (24.21.0; at least 24.18.0) | contract lint, mock server, API reference |

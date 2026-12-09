@@ -126,8 +126,8 @@ The sealing keys and exact settings are:
   deployment operation and require plaintext handling in migration code.
 - **Store a separate database checkpoint:** rejected *as the correctness checkpoint*, because
   the ciphertext key id already identifies pending rows and a completed rewrite naturally removes
-  a row from the pending query. A persisted scan cursor is still added in story FU2 as a progress
-  hint only (see [Known limits](#known-limits)); losing it must never skip a row.
+  a row from the pending query. Story FU2-3 added a persisted scan cursor as a progress hint only
+  (see [Known limits](#known-limits)); losing it must never skip a row.
 - **Grant `cc_worker` cross-user table access:** rejected because it would expose unrelated user
   data. Definer functions return identifiers only, and rewrites run under per-user RLS.
 - **Re-seal peppered lookup hashes:** not possible; an HMAC is one-way. Hash versions prepare
@@ -143,14 +143,14 @@ items 3 and 4 were completed in FU2-3. See the current operator procedure in
 
 1. **Scan flag is a session GUC.** The `taxpayers_key_reseal` policy (`TO cc_worker_definer`) is
    gated on `app.key_reseal_scan`, which any session can set. It is safe today only because every
-   other `cc_worker_definer` function on `taxpayers` filters explicitly. Addressed in story FU2:
+   other `cc_worker_definer` function on `taxpayers` filters explicitly. FU2-2 addressed this:
    a dedicated definer role owns the re-seal scan functions and the policy, replacing the GUC.
    Done in FU2-2 ([#204](https://github.com/romodevx/control-contable/pull/204), migration
    `20261209100000`): `cc_reseal_definer`, policies gated on the role alone.
 2. **Re-seal bumps `updated_at`.** The `users`, `taxpayers` and `devices` `*_set_updated_at`
    triggers stamp `updated_at` on every rewrite, although the user-visible value did not change
-   (cosmetic today: no ETags or sync cursors read it). Addressed in story FU2: a re-seal must not
-   bump `updated_at`. Done in FU2-2 (#204): `set_updated_at_unless_only` keeps
+   (cosmetic today: no ETags or sync cursors read it). FU2-2 addressed this: a re-seal does not
+   bump `updated_at`. `set_updated_at_unless_only` keeps
    `OLD.updated_at` when only the sealed column and its key id changed.
 3. **No cursor across runs.** Each run restarts from the lowest pending id and walks at most
    `DefaultMaxBatches` x `DefaultBatchSize` = 10,000 ids per column. More unreadable rows than that

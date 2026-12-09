@@ -21,10 +21,10 @@ each library's API must be checked in Context7 before its first use, as the glob
 require. Library versions are pinned in `go.mod` and `pubspec.lock`. Renovate or Dependabot
 proposes upgrades.
 
-> **Correction to the brief.** The installed Go is **go1.27.2**, not 1.25.6, and
+> **Correction to the brief.** The installed Go is **go1.27.4**, not 1.25.6, and
 > golangci-lint 2.14.0 is built with go1.27.1. Go supports only the two latest major
 > releases (1.27 and 1.26 today), so Go 1.25 is out of security support. Decision:
-> `go 1.27` + `toolchain go1.27.2`.
+> `go 1.27` + `toolchain go1.27.4`.
 
 ## Decision: backend (Go)
 

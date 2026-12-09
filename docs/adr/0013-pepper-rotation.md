@@ -173,6 +173,10 @@ concurrent first trials as today).
    version, does dual-version lookups, and ships the re-hash targets. The rate-limit store gets
    its own secret (`AUTH_RATE_LIMIT_KEY`) instead of deriving from `AUTH_EMAIL_PEPPER`, so a
    pepper flip does not reset rate-limit buckets; the one-time reset at this change is accepted.
+   The array-bound auth scope must not reuse settable session values to widen policies (the
+   pattern removed from the re-seal in FU2-2 and still present in `devices_claim_*`): phase 0
+   gives the functions that bind hash sets a dedicated definer role whose policies are gated on
+   the role itself.
 1. **Phase A, distribute:** every API and worker instance gets the new pepper in the
    `X_PREVIOUS_PEPPER` slot ("also looks up"), version `n+1`. Writes stay on `n` (database).
 2. **Phase B, flip:** after every instance reports both versions loaded (startup log, count
@@ -222,6 +226,13 @@ concurrent first trials as today).
   `unreadable` lose email login until support re-links them; that is the price of retiring a
   leaked pepper early. If key material may also have leaked, rotate the ADR-0012 keys in the
   same window.
+- **Copies that already exist:** rotation protects the live database only. Backups, PITR
+  archives, replicas and exports taken before the rotation keep the old hashes and stay
+  dictionary targets under the leaked pepper until they age out. The leak response includes
+  reviewing their retention and access, and shortening it when the owner approves.
+- **RFC dictionary size:** RFCs are structured (name initials, birth date, homoclave), so with a
+  leaked pepper and a database copy a per-user RFC dictionary is close to exhaustive. Treat an
+  `rfc_hash` leak as an RFC disclosure, not as a hardening loss.
 - **Tampering with the write version:** only the operator role may execute
   `blind_index_activate`; `cc_app` and `cc_worker` can only read it through the definer. A forced
   flip to a version no instance has makes writes fail closed, not corrupt data.

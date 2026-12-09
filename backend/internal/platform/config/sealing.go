@@ -108,14 +108,13 @@ func LoadResealKeys(ctx context.Context, lookup Lookup, secrets SecretSource, re
 	emailPrevious, _ := previousKeyNames(secretEmailKey)
 	pushPrevious, _ := previousKeyNames(secretPushTokenKey)
 	outboxPrevious, _ := previousKeyNames(secretOutboxKey)
-	errS := distinctSecrets([]namedSecret{
+	errs = append(errs, distinctSecrets([]namedSecret{
 		{secretRFCKey, cfg.RFC.Key}, {rfcPrevious, cfg.RFC.Previous.Key},
 		{secretEmailKey, cfg.Email.Key}, {emailPrevious, cfg.Email.Previous.Key},
 		{secretPushTokenKey, reminders.PushTokenKey}, {pushPrevious, reminders.PushTokenPrevious.Key},
 		{secretPushTokenIndexPepper, reminders.PushTokenIndexPepper},
 		{secretOutboxKey, outbox.Key}, {outboxPrevious, outbox.Previous.Key},
-	}, nil)
-	errs = append(errs, errS...)
+	}, nil)...)
 	if len(errs) > 0 {
 		return ResealKeys{}, fmt.Errorf("config: %w", errors.Join(errs...))
 	}

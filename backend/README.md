@@ -5,7 +5,7 @@ components: [C4](../docs/architecture/c4.md).
 
 ## Prerequisites
 
-- Go 1.27 (`toolchain go1.27.2` is pinned in `go.mod`)
+- Go 1.27 (`toolchain go1.27.4` is pinned in `go.mod`)
 - golangci-lint v2.14+
 - Docker, for `make test-integration` (testcontainers-go, `postgres:18`)
 

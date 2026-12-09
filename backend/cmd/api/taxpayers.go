@@ -76,7 +76,9 @@ func newTaxpayersDeps(w taxpayersWiring) (usecase.Deps, error) {
 	}
 	store, catalog := infra.NewStore(), infra.NewCatalog()
 	return usecase.Deps{
-		Tx:        txm,
+		Tx: txm,
+		// Access stays on the system clock: trial windows are measured against the
+		// database's created_at, so a pinned test day would end every trial.
 		Access:    access.NewPolicy(txm, accessgorm.NewStore(), accessgorm.NewStore(), clock.NewSystem()),
 		Taxpayers: store, Regimes: store, Catalog: catalog, Directory: catalog,
 		Records: regimeRecords{expenses: expinfra.NewStore(), incomes: incomesinfra.NewStore()},
