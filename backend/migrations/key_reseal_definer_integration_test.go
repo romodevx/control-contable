@@ -80,7 +80,7 @@ func TestResealDefiner_OwnsOnlyTheResealFunctions(t *testing.T) {
 		definer, fnOwner, config := definerFunction(t, owner, fn)
 		assert.True(t, definer, fn)
 		assert.Equal(t, resealDefinerRole, fnOwner, fn)
-		assert.Equal(t, "search_path=pg_catalog, public, pg_temp", config, fn)
+		assert.Equal(t, "search_path=pg_catalog, pg_temp", config, fn, "every reference is schema-qualified")
 		assert.Equal(t, []string{"cc_worker"}, executors(t, owner, fn, fnOwner), fn)
 	}
 	assert.Len(t, queryStrings(t, owner,
@@ -108,6 +108,40 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 			return tx.QueryRowContext(t.Context(), "SELECT count(*) FROM taxpayers").Scan(&n)
 		}))
 		assert.Equal(t, 3, n, "the archived taxpayer stays hidden with the GUC on")
+	})
+
+	t.Run("users and devices", func(t *testing.T) {
+		for _, c := range []struct{ table, update, otherID string }{
+			{"users", "UPDATE users SET email_encrypted = " + reframeSQL + ", email_key_id = $2 WHERE id = $3", userB},
+			{"devices", "UPDATE devices SET token_ciphertext = " + reframeSQL + ", token_key_id = $2 WHERE id = $3", installationOf[userB]},
+		} {
+			for _, conn := range []struct {
+				name string
+				db   *sql.DB
+			}{{"cc_app", f.app}, {"cc_worker", f.worker}} {
+				var visible int
+				var affected int64
+				require.NoError(t, pgtest.AsUser(t.Context(), conn.db, userA, func(tx *sql.Tx) error {
+					if _, err := tx.ExecContext(t.Context(), resealScanOn); err != nil {
+						return err
+					}
+					if err := tx.QueryRowContext(t.Context(), "SELECT count(*) FROM "+c.table+" WHERE id = $1", c.otherID).Scan(&visible); err != nil {
+						return err
+					}
+					if conn.name != "cc_worker" {
+						return nil // cc_app has no UPDATE grant on these sealed columns
+					}
+					res, err := tx.ExecContext(t.Context(), c.update, "new-b", resealActiveKey, c.otherID)
+					if err != nil {
+						return err
+					}
+					affected, err = res.RowsAffected()
+					return err
+				}))
+				assert.Zero(t, visible, "%s %s: another user's row is invisible", conn.name, c.table)
+				assert.Zero(t, affected, "%s %s: another user's row is not updated", conn.name, c.table)
+			}
+		}
 	})
 
 	for _, c := range []struct {
@@ -215,6 +249,37 @@ func TestResealDefiner_ResealKeepsUpdatedAt(t *testing.T) {
 				require.False(t, claim(t, f.app, userA, installationOf[userA], "new-token-of-"+userA))
 			}
 			assert.NotEqual(t, before, updatedAt(t, f.app, c.table, c.id), "a normal update still stamps updated_at")
+		})
+	}
+}
+
+// updated_at stays trigger-owned: a hand-set value never survives. No runtime role may write
+// the column today, so this test lends the grant on its own private database.
+func TestResealDefiner_HandSetUpdatedAtNeverSurvives(t *testing.T) {
+	f := seedResealFixture(t)
+	handSet := time.Date(2000, time.January, 1, 0, 0, 0, 0, time.UTC)
+	for _, c := range []struct{ table, id, reseal string }{
+		{"taxpayers", resealTaxpayerA2, "UPDATE taxpayers SET rfc_encrypted = " + reframeSQL + ", rfc_key_id = $2, updated_at = $4 WHERE id = $3"},
+		{"users", userA, "UPDATE users SET email_encrypted = " + reframeSQL + ", email_key_id = $2, updated_at = $4 WHERE id = $3"},
+		{"devices", installationOf[userA], "UPDATE devices SET token_ciphertext = " + reframeSQL + ", token_key_id = $2, updated_at = $4 WHERE id = $3"},
+	} {
+		t.Run(c.table, func(t *testing.T) {
+			//nolint:gosec // G202: the table name is quoted by QuoteIdent
+			_, err := f.owner.ExecContext(t.Context(), "GRANT UPDATE (updated_at) ON "+pgtest.QuoteIdent(c.table)+" TO cc_worker")
+			require.NoError(t, err)
+
+			before := updatedAt(t, f.app, c.table, c.id)
+			n, err := execAsUser(t, f.worker, userA, "UPDATE "+pgtest.QuoteIdent(c.table)+" SET updated_at = $1 WHERE id = $2", handSet, c.id)
+			require.NoError(t, err)
+			require.EqualValues(t, 1, n)
+			stamped := updatedAt(t, f.app, c.table, c.id)
+			assert.False(t, stamped.Equal(handSet), "an updated_at-only UPDATE is restamped")
+			assert.True(t, stamped.After(before), "restamped with the transaction time")
+
+			n, err = execAsUser(t, f.worker, userA, c.reseal, "resealed-"+c.id, resealActiveKey+1, c.id, handSet)
+			require.NoError(t, err)
+			require.EqualValues(t, 1, n)
+			assert.True(t, stamped.Equal(updatedAt(t, f.app, c.table, c.id)), "a re-seal keeps OLD.updated_at, not the caller's value")
 		})
 	}
 }

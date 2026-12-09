@@ -14,14 +14,15 @@
 --
 -- 2. updated_at. A re-seal rewrites a sealed column and its key id: the same plaintext,
 --    another key. set_updated_at_unless_only(cols...) leaves updated_at alone when the
---    named columns are the only ones that changed, and stamps it otherwise (a real edit,
---    an email or RFC change with its hash, a no-op UPDATE as before). The comparison is
---    on the row as jsonb minus the named columns and updated_at: O(row width) per UPDATE.
+--    named columns changed and nothing else did (updated_at aside), and then keeps
+--    OLD.updated_at even if the statement set it; otherwise it stamps now() (a real edit, an
+--    email or RFC change with its hash, a no-op or updated_at-only UPDATE, as before). The
+--    comparison is on the row as jsonb minus those columns: O(row width) per UPDATE.
 --
 -- Prerequisite (once per environment, as the bootstrap superuser): the role, as in
 -- infra/local/postgres/bootstrap/roles.sql and docs/runbooks/key-rotation.md §0.
--- Run it between two key_reseal runs: a run in flight may fail once on the dropped
--- function and is retried by the next tick (the job is resumable).
+-- The drop and re-create commit atomically: a key_reseal call sees the old functions or the
+-- new ones. Applying it between two runs avoids even a lock wait.
 
 -- +goose Up
 
@@ -33,10 +34,18 @@ BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_roles
     WHERE rolname = 'cc_reseal_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
-      AND NOT rolinherit
+      AND NOT rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication
   ) THEN
     RAISE EXCEPTION 'role cc_reseal_definer is missing or privileged'
       USING HINT = 'Create it as in infra/local/postgres/bootstrap/roles.sql (docs/runbooks/key-rotation.md §0).';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_auth_members
+    WHERE roleid = 'cc_reseal_definer'::regrole AND member = 'cc_owner'::regrole
+      AND set_option AND NOT inherit_option
+  ) THEN
+    RAISE EXCEPTION 'cc_owner must be a member of cc_reseal_definer WITH INHERIT FALSE, SET TRUE'
+      USING HINT = 'See docs/runbooks/key-rotation.md §0.';
   END IF;
 END
 $$;
@@ -73,7 +82,7 @@ CREATE FUNCTION reseal_pending_users(p_active_key_id smallint, p_after uuid, p_l
   RETURNS TABLE (id uuid, user_id uuid)
   LANGUAGE plpgsql STABLE
   SECURITY DEFINER
-  SET search_path = pg_catalog, public, pg_temp
+  SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
   IF p_active_key_id IS NULL OR p_active_key_id < 1 OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1000 THEN
@@ -92,7 +101,7 @@ CREATE FUNCTION reseal_pending_taxpayers(p_active_key_id smallint, p_after uuid,
   RETURNS TABLE (id uuid, user_id uuid)
   LANGUAGE plpgsql STABLE
   SECURITY DEFINER
-  SET search_path = pg_catalog, public, pg_temp
+  SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
   IF p_active_key_id IS NULL OR p_active_key_id < 1 OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1000 THEN
@@ -111,7 +120,7 @@ CREATE FUNCTION reseal_pending_devices(p_active_key_id smallint, p_after uuid, p
   RETURNS TABLE (id uuid, user_id uuid)
   LANGUAGE plpgsql STABLE
   SECURITY DEFINER
-  SET search_path = pg_catalog, public, pg_temp
+  SET search_path = pg_catalog, pg_temp
 AS $$
 BEGIN
   IF p_active_key_id IS NULL OR p_active_key_id < 1 OR p_limit IS NULL OR p_limit NOT BETWEEN 1 AND 1000 THEN
@@ -130,7 +139,7 @@ CREATE FUNCTION key_usage()
   RETURNS TABLE (target text, version smallint, row_count bigint)
   LANGUAGE sql STABLE
   SECURITY DEFINER
-  SET search_path = pg_catalog, public, pg_temp
+  SET search_path = pg_catalog, pg_temp
 AS $$
   SELECT x.target, x.version, x.row_count FROM (
     SELECT 'users.email_encrypted'::text AS target, u.email_key_id AS version, count(*) AS row_count
@@ -180,9 +189,13 @@ CREATE FUNCTION set_updated_at_unless_only() RETURNS trigger
   SET search_path = pg_catalog
 AS $$
 DECLARE
-  untracked text[] := TG_ARGV || ARRAY['updated_at'];
+  rest_new jsonb := to_jsonb(NEW) - TG_ARGV - 'updated_at';
+  rest_old jsonb := to_jsonb(OLD) - TG_ARGV - 'updated_at';
 BEGIN
-  IF NEW IS DISTINCT FROM OLD AND (to_jsonb(NEW) - untracked) = (to_jsonb(OLD) - untracked) THEN
+  -- Representation-only change: the named columns differ, nothing else does. The caller's
+  -- updated_at never survives: OLD's is kept here, now() is stamped below.
+  IF rest_new = rest_old AND (to_jsonb(NEW) - 'updated_at') <> (to_jsonb(OLD) - 'updated_at') THEN
+    NEW.updated_at := OLD.updated_at;
     RETURN NEW;
   END IF;
   NEW.updated_at := now();

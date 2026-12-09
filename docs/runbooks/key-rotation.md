@@ -26,8 +26,8 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
    GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
    ```
 
-   Apply `20261209100000` between two `key_reseal` runs: it re-creates the functions, so a run in
-   flight may fail once and the next tick resumes. The worker connects as `cc_worker`; do not run
+   `20261209100000` re-creates the functions in one transaction, so a `key_reseal` call sees the
+   old or the new ones; applying it between two runs avoids even a lock wait. The worker connects as `cc_worker`; do not run
    the readiness query as an owner or superuser.
 2. Confirm the key rotation and the maintenance window with the owner. Identify the exact
    ciphertext target or targets to rotate and record the currently deployed key ids. Decide the
