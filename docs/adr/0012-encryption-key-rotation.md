@@ -35,8 +35,8 @@ need a data migration to add an id.
   new active id.
 - Active key settings use `X_KEY` and `X_KEY_ID`; optional retired settings are derived as
   `X_PREVIOUS_KEY` and `X_PREVIOUS_KEY_ID`. The active and previous key ids of one keyring must be distinct (the
-  keyring rejects an id given twice). Distinct key *material* across keyrings and peppers is
-  only partly checked today; see [Known limits](#known-limits).
+  keyring rejects an id given twice). Worker startup checks pairwise distinct key *material*
+  across all keyrings and loaded peppers (see [Known limits](#known-limits)).
 
 The sealing keys and exact settings are:
 
@@ -57,10 +57,14 @@ The sealing keys and exact settings are:
   keys for its reminders job; it loads `RFC_ENC_KEY` and `AUTH_EMAIL_KEY` (and their ids and
   previous-key settings) for re-sealing only when supplied. It still reports `key_usage()` for
   every target when those optional keys are absent.
-- Pending rows are found with keyset pagination over row ids. Re-sealing is resumable and
-  idempotent: a row's key id is its checkpoint, so completed rows leave the pending set and a
-  later run picks up the rest. Within one run the keyset cursor advances past rows it could not
-  re-seal; each run starts again from the lowest pending id (see [Known limits](#known-limits)). Each row is processed in its owner's unit of work under RLS;
+- Pending rows are found with keyset pagination over row ids. `key_reseal_progress` stores the
+  last scanned id for each target through SECURITY DEFINER cursor functions owned by
+  `cc_reseal_definer`; only `cc_worker` can execute them and targets are allowlisted. This
+  cursor is a progress hint only: each row's key id remains the correctness checkpoint. A full
+  pass resets the cursor to the beginning so unreadable rows are retried. Concurrent workers
+  use last-writer-wins cursor updates; a lost or overwritten hint can repeat work or delay a
+  pass, but cannot skip rows permanently. Re-sealing is resumable and idempotent: completed
+  rows leave the pending set. Each row is processed in its owner's unit of work under RLS;
   the worker locks the row, re-checks its key id, opens it, seals with the active key, and updates
   the ciphertext and key id together (the framing `CHECK` keeps the two in step). A row it cannot
   open, or whose frame has no readable key id, is counted as `unreadable` and left untouched.
@@ -133,12 +137,9 @@ The sealing keys and exact settings are:
 
 ## Known limits
 
-Found in the #180 security and tech-lead review. None blocks a rotation in a shared environment
-once the FU2 fixes below merge; until then the operator follows
-[runbook §3](../runbooks/key-rotation.md#3-run-or-wait-for-key_reseal), which states the
-per-run restart and its 10,000-id bound and what to do about `unreadable` rows (watch the count,
-fix the key configuration, bring corrupt rows to the owner, rerun). Each is addressed in story FU2 (key rotation hardening); this ADR does not redesign
-them.
+Found in the #180 security and tech-lead review. Items 1 and 2 were completed in FU2-2;
+items 3 and 4 were completed in FU2-3. See the current operator procedure in
+[runbook §3](../runbooks/key-rotation.md#3-run-or-wait-for-key_reseal).
 
 1. **Scan flag is a session GUC.** The `taxpayers_key_reseal` policy (`TO cc_worker_definer`) is
    gated on `app.key_reseal_scan`, which any session can set. It is safe today only because every
@@ -153,12 +154,13 @@ them.
    `OLD.updated_at` when only the sealed column and its key id changed.
 3. **No cursor across runs.** Each run restarts from the lowest pending id and walks at most
    `DefaultMaxBatches` x `DefaultBatchSize` = 10,000 ids per column. More unreadable rows than that
-   at the front of a column starve every later row. Addressed in story FU2: the cursor is persisted
+   at the front of a column starve every later row. Done in FU2-3: the cursor is persisted
    across runs (a progress hint, not the checkpoint; the key id stays authoritative and a full
-   pass wraps around).
+   pass wraps around). Concurrent updates are last-writer-wins; this affects progress only.
 4. **Key material distinctness.** `LoadResealKeys` checks that the RFC and email keys differ from
    each other, not from the push and outbox keys or from the peppers loaded by the worker.
-   Addressed in story FU2: the worker checks that all keys and peppers are pairwise distinct.
+   Done in FU2-3: startup checks all worker-loaded sealing keys and peppers pairwise, including
+   previous keys, and names colliding configuration variables without exposing values.
 
 ## Review amendments (2026-12-09)
 

@@ -10,13 +10,12 @@
 // scopes the rewrite like the API's): lock the row, check it still needs it,
 // open with whichever key sealed it, seal with the active key, write.
 //
-// There is no checkpoint table: the row's key id is the checkpoint. A
-// re-sealed row leaves the list, so a run cut short anywhere (timeout,
-// shutdown, lost leadership, crash) resumes at the next run, and two runs at
-// once (a worker split brain) serialize on the row lock and the second finds
-// the row already on the active key. A row the keyring cannot open (a key it
-// lacks, a ciphertext that fails authentication) is counted, left as it is
-// and passed over; the readiness count keeps showing it. Only counts are
+// The row's key id is the correctness checkpoint; a per-target scan cursor is
+// only a progress hint. A re-sealed row leaves the list, so a run cut short
+// anywhere (timeout, shutdown, lost leadership, crash) resumes on a later run,
+// and two runs at once serialize on each row lock. A row the keyring cannot
+// open is counted, left as it is and passed over; the cursor lets later rows
+// be reached, then wraps so unreadable rows are retried. Only counts are
 // logged: never an id, a ciphertext or a plaintext.
 package usecase
 
@@ -64,6 +63,8 @@ type Ref struct {
 
 // Store is one sealed column's persistence.
 type Store interface {
+	Cursor(ctx context.Context) (string, error)
+	SaveCursor(ctx context.Context, after string) error
 	// Pending lists, in a System unit of work, at most limit rows with an id
 	// above after ("" = from the start), ordered by id, whose value is
 	// sealed with another key than active.
@@ -185,7 +186,10 @@ func (j *ResealJob) Run(ctx context.Context) error {
 // resealColumn walks c's pending rows page by page, at most MaxBatches pages.
 func (j *ResealJob) resealColumn(ctx context.Context, c Column) (columnResult, error) {
 	res := columnResult{target: c.Target, active: c.Sealer.ActiveKeyID()}
-	after := ""
+	after, err := j.cursor(ctx, c)
+	if err != nil {
+		return res, err
+	}
 	for range j.deps.MaxBatches {
 		page, err := j.pending(ctx, c, res.active, after)
 		if err != nil {
@@ -201,11 +205,31 @@ func (j *ResealJob) resealColumn(ctx context.Context, c Column) (columnResult, e
 		}
 		res.more = len(page) == j.deps.BatchSize
 		if !res.more {
+			if err := j.saveCursor(ctx, c, ""); err != nil {
+				return res, err
+			}
 			return res, nil
 		}
 		after = page[len(page)-1].ID
+		if err := j.saveCursor(ctx, c, after); err != nil {
+			return res, err
+		}
 	}
 	return res, nil
+}
+
+func (j *ResealJob) cursor(ctx context.Context, c Column) (string, error) {
+	var after string
+	err := j.deps.System.System(ctx, func(ctx context.Context) error {
+		var err error
+		after, err = c.Store.Cursor(ctx)
+		return err
+	})
+	return after, err
+}
+
+func (j *ResealJob) saveCursor(ctx context.Context, c Column, after string) error {
+	return j.deps.System.System(ctx, func(ctx context.Context) error { return c.Store.SaveCursor(ctx, after) })
 }
 
 func (j *ResealJob) pending(ctx context.Context, c Column, active crypto.KeyID, after string) ([]Ref, error) {

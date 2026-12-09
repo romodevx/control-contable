@@ -8,7 +8,7 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
 |---|---|
 | Owner | backend-sr (run), owner (approves the window and readiness) |
 | Role | `cc_worker` for `key_reseal`; API and worker runtime roles for application traffic. Never `cc_owner`, a superuser, or a `BYPASSRLS` login for the job |
-| Grants | Migrations `20261024100000_key_reseal.sql` and `20261209100000_key_reseal_definer_role.sql`: `cc_worker` executes `reseal_pending_users(smallint, uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`, `reseal_pending_devices(smallint, uuid, integer)`, and `key_usage()`. They return ids or counts only and are owned by the NOLOGIN `cc_reseal_definer`, whose read-only policies are gated on the role itself (no session setting); row rewrites use per-user RLS and column grants. A re-seal leaves `updated_at` unchanged |
+| Grants | Migrations `20261024100000_key_reseal.sql`, `20261209100000_key_reseal_definer_role.sql` and `20261209110000_key_reseal_progress.sql`: `cc_worker` executes `reseal_pending_users(smallint, uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`, `reseal_pending_devices(smallint, uuid, integer)`, `key_usage()`, and the cursor functions `key_reseal_cursor(text)` / `key_reseal_save_cursor(text, text)` (allowlisted targets, UUID-or-empty cursor). They return ids or counts only and are owned by the NOLOGIN `cc_reseal_definer`, whose policies are gated on the role itself (no session setting): read-only on users, taxpayers and devices, read-write only on its own `key_reseal_progress` table (RLS enabled and forced); row rewrites use per-user RLS and column grants. A re-seal leaves `updated_at` unchanged |
 | Gate | WP3 security and tech-lead gates for this version of the worker and migration must pass before a shared-environment rotation |
 | Deploy order | Two phases: (A) every API and worker instance learns the new key as *previous* while the old key stays active; (B) only then swap them. `key_reseal` starts on its own once a worker runs phase B. Remove the old key only after readiness is zero and the rollback retention period has passed |
 
@@ -89,14 +89,14 @@ The `key_reseal` job does not rewrite outbox rows.
 ## 3. Run or wait for `key_reseal`
 
 The worker schedules `key_reseal` every 15 minutes. A run has a 10-minute timeout, processes
-pages of 200 rows, and handles at most 50 pages per column per run. A controlled restart or
-interrupted run is safe: re-sealed rows drop out of the pending set, so no row is re-sealed
-twice and none is lost. A run does **not** continue where the previous one stopped, though:
-each run restarts from the lowest pending row id and scans at most 50 × 200 = 10,000 pending ids
-per column. Rows it cannot open (`unreadable`) stay pending, so if more than 10,000 of them sit
-at the front of a column (lowest ids), every run spends its budget on them and later rows are
-never reached. `rows_on_old_keys` then stops falling while `unreadable` stays high. Until story
-FU2 persists the cursor across runs ([ADR-0012 Known limits](../adr/0012-encryption-key-rotation.md#known-limits)),
+pages of 200 rows, and handles at most 50 pages per column per run. Each target's last scanned
+id is persisted in `key_reseal_progress` and used as the next run's starting hint. When a scan
+reaches the end, the cursor resets to the beginning so unreadable rows are retried on a later
+pass. The row's key id remains the correctness checkpoint; losing/resetting the cursor costs
+time only. Concurrent workers may overwrite the progress hint (last writer wins), which can
+repeat work or delay a pass but cannot skip rows permanently. Each run remains bounded to
+50 × 200 = 10,000 ids per column. Re-sealed rows drop out of the pending set; unreadable rows
+stay pending, but no longer starve later rows across repeated runs. On any non-zero `unreadable`,
 the operator:
 
 1. Watches `unreadable` in every `key reseal column` log line, not only `rows_on_old_keys`.
