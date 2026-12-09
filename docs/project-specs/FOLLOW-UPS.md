@@ -78,7 +78,6 @@ From the [#180](https://github.com/romodevx/control-contable/pull/180) security 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
-| M8 TalkBack focus return: widget test that focus returns to the history row after pop (no such test under `mobile/test/features/history/` yet) | PLAN M8 TL obs. 3, [#149](https://github.com/romodevx/control-contable/pull/149) | open-unblocked | frontend-sr |
 | Android local toolchain on the dev machine: `cmdline-tools` and SDK licenses missing (CI is fine) | Coordinator note, M8/M9 QA | open-unblocked | devops-sr |
 
 ## Repository hygiene
