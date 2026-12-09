@@ -71,7 +71,7 @@ open on `dev`.
 | Carry the re-seal cursor across runs. Each run restarts from `""`, so more than 10,000 unreadable rows at the front (50 pages × 200) stop it from reaching later rows. Or document the limit in the runbook | #180 note 2 | open-unblocked | backend-sr |
 | `LoadResealKeys` checks RFC and email keys differ from each other, not from the push and outbox keys or the peppers on the worker | #180 note 3 | open-unblocked | backend-sr |
 | A re-seal bumps `users.updated_at` and `taxpayers.updated_at` through their triggers (cosmetic today, no ETags) | #180 note 4 | open-unblocked | db-sr |
-| Pepper-rotation ADR: lookups try both versions; `email_hash` and `rfc_hash` stay unique across versions | #180 note 5 | open-unblocked | architect |
+| Implement [ADR-0013](../adr/0013-pepper-rotation.md) pepper rotation once Accepted: phase 0 enablement (write-version table, dual-version lookups, array-bound auth scope, re-hash targets in the `keyrotation` job, separate rate-limit secret) and a pepper section in the key rotation runbook | [#205](https://github.com/romodevx/control-contable/pull/205) (ADR-0013) | open-unblocked | backend-sr + db-sr |
 
 ## Mobile and accessibility
 
