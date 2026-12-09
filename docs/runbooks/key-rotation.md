@@ -92,7 +92,7 @@ The worker schedules `key_reseal` every 15 minutes. A run has a 10-minute timeou
 pages of 200 rows, and handles at most 50 pages per column per run. Each target's last scanned
 id is persisted in `key_reseal_progress` and used as the next run's starting hint. When a scan
 reaches the end, the cursor resets to the beginning so unreadable rows are retried on a later
-pass. The row's key id remains the correctness checkpoint; losing/resetting the cursor costs
+pass. If the cursor cannot be read or saved (for example a worker deployed before its migration), the run logs `re-seal cursor unavailable` with the target and step, scans that column from the start and goes on. The row's key id remains the correctness checkpoint; losing/resetting the cursor costs
 time only. Concurrent workers may overwrite the progress hint (last writer wins), which can
 repeat work or delay a pass but cannot skip rows permanently. Each run remains bounded to
 50 × 200 = 10,000 ids per column. Re-sealed rows drop out of the pending set; unreadable rows

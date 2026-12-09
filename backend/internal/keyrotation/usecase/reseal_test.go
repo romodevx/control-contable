@@ -367,6 +367,37 @@ func TestResealJob_storeErrorsStopTheRun(t *testing.T) {
 	})
 }
 
+// The cursor is only a progress hint: when it cannot be read or saved (a
+// worker deployed before its migration, a transient error) the run goes on
+// from the start of the column, re-seals every row, still reports readiness
+// and warns without naming a row.
+func TestResealJob_cursorErrorsDegradeToAFullScan(t *testing.T) {
+	boom := errors.New("function key_reseal_cursor(text) does not exist")
+	for name, breakIt := range map[string]func(*fakeStore){
+		"read": func(s *fakeStore) { s.cursorErr = boom },
+		"save": func(s *fakeStore) { s.saveErr = boom },
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, 3)
+			breakIt(h.store)
+
+			require.NoError(t, h.job(t, 2, usecase.DefaultMaxBatches).Run(t.Context()))
+
+			for id, keyID := range h.store.keyIDs(t) {
+				assert.Equal(t, activeKeyID, keyID, id)
+			}
+			assert.Equal(t, "", h.store.pendingCalls[0], "starts from the beginning")
+			assert.NotEmpty(t, h.lines(t, "key usage"), "readiness is still reported")
+			warnings := h.lines(t, "re-seal cursor unavailable")
+			require.NotEmpty(t, warnings)
+			for _, w := range warnings {
+				assert.Equal(t, target, w["target"])
+				assert.NotContains(t, fmt.Sprint(w), rowID(0))
+			}
+		})
+	}
+}
+
 // The readiness lines report every target key_usage returns, columns the
 // job does not hold included (a worker without the RFC key still reports
 // how many RFCs are on each key), and nothing but counts. They go through

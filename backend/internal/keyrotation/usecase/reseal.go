@@ -63,7 +63,10 @@ type Ref struct {
 
 // Store is one sealed column's persistence.
 type Store interface {
+	// Cursor reads, in a System unit of work, the id after which the next
+	// scan of this column resumes ("" = from the start). A progress hint only.
 	Cursor(ctx context.Context) (string, error)
+	// SaveCursor records, in a System unit of work, where the next scan resumes.
 	SaveCursor(ctx context.Context, after string) error
 	// Pending lists, in a System unit of work, at most limit rows with an id
 	// above after ("" = from the start), ordered by id, whose value is
@@ -186,10 +189,7 @@ func (j *ResealJob) Run(ctx context.Context) error {
 // resealColumn walks c's pending rows page by page, at most MaxBatches pages.
 func (j *ResealJob) resealColumn(ctx context.Context, c Column) (columnResult, error) {
 	res := columnResult{target: c.Target, active: c.Sealer.ActiveKeyID()}
-	after, err := j.cursor(ctx, c)
-	if err != nil {
-		return res, err
-	}
+	after := j.cursor(ctx, c)
 	for range j.deps.MaxBatches {
 		page, err := j.pending(ctx, c, res.active, after)
 		if err != nil {
@@ -205,31 +205,45 @@ func (j *ResealJob) resealColumn(ctx context.Context, c Column) (columnResult, e
 		}
 		res.more = len(page) == j.deps.BatchSize
 		if !res.more {
-			if err := j.saveCursor(ctx, c, ""); err != nil {
-				return res, err
-			}
+			j.saveCursor(ctx, c, "")
 			return res, nil
 		}
 		after = page[len(page)-1].ID
-		if err := j.saveCursor(ctx, c, after); err != nil {
-			return res, err
-		}
+		j.saveCursor(ctx, c, after)
 	}
 	return res, nil
 }
 
-func (j *ResealJob) cursor(ctx context.Context, c Column) (string, error) {
+// cursor is where c's scan resumes. The cursor is only a progress hint (the
+// row's key id is the checkpoint), so when it cannot be read the scan starts
+// from the beginning of the column instead of failing the run.
+func (j *ResealJob) cursor(ctx context.Context, c Column) string {
 	var after string
 	err := j.deps.System.System(ctx, func(ctx context.Context) error {
 		var err error
 		after, err = c.Store.Cursor(ctx)
 		return err
 	})
-	return after, err
+	if err != nil {
+		j.warnCursor(ctx, c, "read")
+		return ""
+	}
+	return after
 }
 
-func (j *ResealJob) saveCursor(ctx context.Context, c Column, after string) error {
-	return j.deps.System.System(ctx, func(ctx context.Context) error { return c.Store.SaveCursor(ctx, after) })
+// saveCursor records where c's next run resumes; a failure only costs time,
+// so it is reported and the run goes on.
+func (j *ResealJob) saveCursor(ctx context.Context, c Column, after string) {
+	err := j.deps.System.System(ctx, func(ctx context.Context) error { return c.Store.SaveCursor(ctx, after) })
+	if err != nil {
+		j.warnCursor(ctx, c, "save")
+	}
+}
+
+// warnCursor names the column and the step only: the error could carry a row id.
+func (j *ResealJob) warnCursor(ctx context.Context, c Column, step string) {
+	j.deps.Logger.LogAttrs(ctx, slog.LevelWarn, msgCursorUnavailable,
+		slog.String("target", c.Target), slog.String("step", step))
 }
 
 func (j *ResealJob) pending(ctx context.Context, c Column, active crypto.KeyID, after string) ([]Ref, error) {
@@ -289,6 +303,8 @@ const (
 	msgColumn   = "key reseal column"
 	msgUsage    = "key usage"
 	msgFinished = "key reseal finished"
+	// msgCursorUnavailable: the progress hint could not be read or saved.
+	msgCursorUnavailable = "re-seal cursor unavailable"
 )
 
 // report logs counts only: one line per column this job holds (what this run

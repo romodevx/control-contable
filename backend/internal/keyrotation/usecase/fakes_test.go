@@ -85,6 +85,8 @@ type fakeStore struct {
 
 	pendingErr error
 	cursor     string
+	cursorErr  error // Cursor fails with it
+	saveErr    error // SaveCursor fails with it
 	replaceErr error
 	// onLock runs before Lock reads the row (a concurrent writer, a deletion).
 	onLock func(id string)
@@ -96,6 +98,9 @@ func (s *fakeStore) Cursor(ctx context.Context) (string, error) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.cursorErr != nil {
+		return "", s.cursorErr
+	}
 	return s.cursor, nil
 }
 
@@ -105,6 +110,9 @@ func (s *fakeStore) SaveCursor(ctx context.Context, after string) error {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	if s.saveErr != nil {
+		return s.saveErr
+	}
 	s.cursor = after
 	return nil
 }
