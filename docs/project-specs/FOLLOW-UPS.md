@@ -38,6 +38,7 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
+| `devices_claim_*` policies (`backend/migrations/20261021101000_reminders.sql`) are `TO cc_auth_definer` and widen on `app.device_claim_id` / `app.device_claim_hmac`, which any caller can set for its session before calling another `cc_auth_definer` function. Same pattern FU2-2 removed from the re-seal: give `claim_push_token` its own definer role (or prove every other `cc_auth_definer` function filters `devices` explicitly) and add a cross-user test with the settings pre-set | FU2-2 db-sr note ([#204](https://github.com/romodevx/control-contable/pull/204)) | open-unblocked | security + db-sr |
 | Firebase project with the APNs key (OB9): live push walk on Android and iOS ([runbook §8](../runbooks/reminders.md#8-first-live-push-check)) before `module_reminders` is ON in a shared environment | PLAN M9 (OB9 live) | blocked-on-owner | qa-sr + owner |
 
 ## Tax engine, withholdings and annual (CPA)
@@ -76,7 +77,6 @@ From the [#180](https://github.com/romodevx/control-contable/pull/180) security 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
-| Android local toolchain on the dev machine: `cmdline-tools` and SDK licenses missing (CI is fine) | Coordinator note, M8/M9 QA | open-unblocked | devops-sr |
 
 ## Repository hygiene
 
