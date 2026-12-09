@@ -129,8 +129,10 @@ The sealing keys and exact settings are:
 ## Known limits
 
 Found in the #180 security and tech-lead review. None blocks a rotation in a shared environment
-once the FU2 fixes below merge; until then the operator follows the runbook and watches
-`unreadable`. Each is addressed in story FU2 (key rotation hardening); this ADR does not redesign
+once the FU2 fixes below merge; until then the operator follows
+[runbook §3](../runbooks/key-rotation.md#3-run-or-wait-for-key_reseal), which states the
+per-run restart and its 10,000-id bound and what to do about `unreadable` rows (watch the count,
+fix the key configuration, bring corrupt rows to the owner, rerun). Each is addressed in story FU2 (key rotation hardening); this ADR does not redesign
 them.
 
 1. **Scan flag is a session GUC.** The `taxpayers_key_reseal` policy (`TO cc_worker_definer`) is

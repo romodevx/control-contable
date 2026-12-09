@@ -77,9 +77,28 @@ The `key_reseal` job does not rewrite outbox rows.
 ## 3. Run or wait for `key_reseal`
 
 The worker schedules `key_reseal` every 15 minutes. A run has a 10-minute timeout, processes
-pages of 200 rows, and handles at most 50 pages per column per run. It resumes automatically on
-the next run; no checkpoint or manual cursor is required. A controlled restart or interrupted
-run is safe. Do not start a separate ad hoc query that reads ciphertext.
+pages of 200 rows, and handles at most 50 pages per column per run. A controlled restart or
+interrupted run is safe: re-sealed rows drop out of the pending set, so no row is re-sealed
+twice and none is lost. A run does **not** continue where the previous one stopped, though:
+each run restarts from the lowest pending row id and scans at most 50 × 200 = 10,000 pending ids
+per column. Rows it cannot open (`unreadable`) stay pending, so if more than 10,000 of them sit
+at the front of a column (lowest ids), every run spends its budget on them and later rows are
+never reached. `rows_on_old_keys` then stops falling while `unreadable` stays high. Until story
+FU2 persists the cursor across runs ([ADR-0012 Known limits](../adr/0012-encryption-key-rotation.md#known-limits)),
+the operator:
+
+1. Watches `unreadable` in every `key reseal column` log line, not only `rows_on_old_keys`.
+2. On any non-zero `unreadable`, stops and finds the cause before the next rotation step:
+   usually a missing or wrong `X_PREVIOUS_KEY` / `X_PREVIOUS_KEY_ID` on the worker. Fix the
+   configuration and redeploy the worker.
+3. If rows stay unreadable with every key that was ever active, they are corrupt. Bring the
+   count (never ids or values in a ticket or chat) to the owner; repairing or removing those rows
+   (for example re-capturing the value from the user, or deleting a device row so the app
+   registers again) is a data change that needs owner approval.
+4. Waits for the next run (or restarts the worker) and confirms `unreadable` is zero and
+   `rows_on_old_keys` keeps falling.
+
+Do not start a separate ad hoc query that reads ciphertext.
 
 For each column, the worker scans pending row ids using keyset pagination, then locks and
 re-checks each row in the owner's unit of work before re-sealing it. It can process these
