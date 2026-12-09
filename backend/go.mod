@@ -2,7 +2,7 @@ module github.com/romodevx/control-contable/backend
 
 go 1.27
 
-toolchain go1.27.2
+toolchain go1.27.4
 
 require (
 	firebase.google.com/go/v4 v4.22.0
@@ -82,7 +82,7 @@ require (
 	github.com/jackc/puddle/v2 v2.2.3 // indirect
 	github.com/jinzhu/inflection v1.0.0 // indirect
 	github.com/jinzhu/now v1.1.5 // indirect
-	github.com/klauspost/compress v1.20.1 // indirect
+	github.com/klauspost/compress v1.20.2 // indirect
 	github.com/lufia/plan9stats v0.0.0-20260330125221-c963978e514e // indirect
 	github.com/magiconair/properties v1.8.10 // indirect
 	github.com/mfridman/interpolate v0.0.2 // indirect
