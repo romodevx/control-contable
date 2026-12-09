@@ -80,10 +80,15 @@ The sealing keys and exact settings are:
 - `cc_worker` gets only the column grants and per-user RLS policies needed to lock and update
   each sealed value and its key id. Cross-user enumeration is done by SECURITY DEFINER
   `reseal_pending_users`, `reseal_pending_taxpayers`, and `reseal_pending_devices`, owned by
-  `cc_worker_definer`; they return ids and owner ids only. SECURITY DEFINER `key_usage()` returns
+  the dedicated NOLOGIN `cc_reseal_definer` (migration `20261209100000`; first
+  `cc_worker_definer`); they return ids and owner ids only. SECURITY DEFINER `key_usage()` returns
   target, version, and counts only. `cc_worker` alone may execute these functions.
-- The pending functions and `key_usage()` use the migration's narrowly scoped
-  `taxpayers_key_reseal` policy to include archived taxpayers. RLS still scopes each actual
+- The pending functions and `key_usage()` read every row (archived taxpayers included) through
+  SELECT-only `*_key_reseal` policies `TO cc_reseal_definer`, gated on the role alone: no
+  runtime role is a member, so only these functions run as it. (The first version gated
+  `taxpayers_key_reseal` on the session-settable GUC `app.key_reseal_scan`; removed.) A re-seal
+  leaves `updated_at` unchanged: `set_updated_at_unless_only` skips a change of only the
+  sealed column and its key id. RLS still scopes each actual
   rewrite to the owning user's context. The definer functions never return ciphertext or hashes.
 - `email_hash`, `rfc_hash`, and `token_hmac` are peppered lookup hashes, not ciphertext, so they
   cannot be re-sealed. Migration `20261024100000_key_reseal.sql` adds `email_hash_version`,

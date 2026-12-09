@@ -57,20 +57,18 @@ All items below are in [CPA-REVIEW.md](../reviews/CPA-REVIEW.md) and wait on the
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Drop legacy `incomes.counterparty_type` in its own migration. Ledger reads already moved to `counterparty_kind` ([#178](https://github.com/romodevx/control-contable/pull/178)); writes still mirror the column (`20261018100000_withholdings_backfill_worker.sql` grants it). Needs the WH-08 backfill applied in every environment first ([runbook](../runbooks/withholdings-backfill.md)) | PLAN WH-08 contract step | blocked-on-env | db-sr + backend-sr |
-| Create the NOLOGIN `cc_worker_definer` role once per environment before the backfill and key re-seal migrations ([runbook §0](../runbooks/withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role)) | WH-08, [#180](https://github.com/romodevx/control-contable/pull/180) | blocked-on-env | devops-sr + db-sr |
+| Create the NOLOGIN `cc_worker_definer` role once per environment before the backfill and key re-seal migrations ([runbook §0](../runbooks/withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role)), and `cc_reseal_definer` before `20261209100000_key_reseal_definer_role.sql` ([key-rotation runbook §0](../runbooks/key-rotation.md#0-prerequisites)) | WH-08, [#180](https://github.com/romodevx/control-contable/pull/180), FU2-2 | blocked-on-env | devops-sr + db-sr |
 
 ## Key rotation (WP3, ADR-0012)
 
 From the [#180](https://github.com/romodevx/control-contable/pull/180) security and tech-lead review
-(non-blocking). ADR-0012 was accepted with amendments in story FU2 (FU2-1); the rest are still
-open on `dev`.
+(non-blocking). ADR-0012 was accepted with amendments in story FU2 (FU2-1); notes 1 and 4
+(re-seal definer role, `updated_at`) are done in FU2-2; the rest are still open on `dev`.
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| Dedicated definer role for `taxpayers_key_reseal`. The policy is gated on `app.key_reseal_scan`, which any caller can set for the session (`backend/migrations/20261024100000_key_reseal.sql`); today safe only because every other `cc_worker_definer` function on taxpayers filters explicitly | #180 note 1 | open-unblocked | db-sr |
 | Carry the re-seal cursor across runs. Each run restarts from `""`, so more than 10,000 unreadable rows at the front (50 pages × 200) stop it from reaching later rows. Or document the limit in the runbook | #180 note 2 | open-unblocked | backend-sr |
 | `LoadResealKeys` checks RFC and email keys differ from each other, not from the push and outbox keys or the peppers on the worker | #180 note 3 | open-unblocked | backend-sr |
-| A re-seal bumps `users.updated_at` and `taxpayers.updated_at` through their triggers (cosmetic today, no ETags) | #180 note 4 | open-unblocked | db-sr |
 | Implement [ADR-0013](../adr/0013-pepper-rotation.md) pepper rotation once Accepted: phase 0 enablement (write-version table, dual-version lookups, array-bound auth scope, re-hash targets in the `keyrotation` job, separate rate-limit secret) and a pepper section in the key rotation runbook | [#205](https://github.com/romodevx/control-contable/pull/205) (ADR-0013) | open-unblocked | backend-sr + db-sr |
 
 ## Mobile and accessibility

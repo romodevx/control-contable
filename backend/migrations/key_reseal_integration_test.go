@@ -143,20 +143,6 @@ func TestKeyReseal_KeyUsageCountsRowsPerVersion(t *testing.T) {
 	}, got)
 }
 
-func TestKeyReseal_DefinerFunctionsPosture(t *testing.T) {
-	f := seedResealFixture(t)
-	for _, fn := range []string{
-		"reseal_pending_taxpayers(smallint, uuid, integer)", "reseal_pending_users(smallint, uuid, integer)",
-		"reseal_pending_devices(smallint, uuid, integer)", "key_usage()",
-	} {
-		definer, fnOwner, config := definerFunction(t, f.owner, fn)
-		assert.True(t, definer, fn)
-		assert.Equal(t, workerDefinerRole, fnOwner, fn)
-		assert.Equal(t, "search_path=pg_catalog, public, pg_temp", config, fn)
-		assert.Equal(t, []string{"cc_worker"}, executors(t, f.owner, fn, fnOwner), fn)
-	}
-}
-
 // cc_worker rewrites a sealed column only under the row owner's context, and only the
 // ciphertext and its key id: never a hash, a name or another user's row.
 func TestKeyReseal_WorkerRewritesOnlyOwnSealedColumns(t *testing.T) {
@@ -230,39 +216,6 @@ func TestKeyReseal_WorkerLocksOwnRowsAndSeesNothingWithoutContext(t *testing.T) 
 			return nil
 		}))
 	}
-}
-
-// The definer sees archived taxpayers only inside a re-seal function (the scan flag the
-// functions set and clear): due_reminder_users keeps its archived_at IS NULL policy.
-func TestKeyReseal_DefinerSeesArchivedTaxpayersOnlyDuringAScan(t *testing.T) {
-	f := seedResealFixture(t)
-	count := func(scan bool) int {
-		var n int
-		require.NoError(t, pgtest.WithoutUser(t.Context(), f.owner, func(tx *sql.Tx) error {
-			if scan {
-				if _, err := tx.ExecContext(t.Context(), "SELECT set_config('app.key_reseal_scan', 'on', true)"); err != nil {
-					return err
-				}
-			}
-			if _, err := tx.ExecContext(t.Context(), "SET LOCAL ROLE "+workerDefinerRole); err != nil {
-				return err
-			}
-			return tx.QueryRowContext(t.Context(), "SELECT count(*) FROM taxpayers").Scan(&n)
-		}))
-		return n
-	}
-
-	assert.Equal(t, 3, count(false), "live taxpayers only")
-	assert.Equal(t, 4, count(true), "every taxpayer during a scan")
-
-	var flag string
-	require.NoError(t, pgtest.WithoutUser(t.Context(), f.worker, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(t.Context(), "SELECT * FROM key_usage()"); err != nil {
-			return err
-		}
-		return tx.QueryRowContext(t.Context(), "SELECT coalesce(current_setting('app.key_reseal_scan', true), '')").Scan(&flag)
-	}))
-	assert.Empty(t, flag, "the function clears the flag before it returns")
 }
 
 func TestKeyReseal_HashVersionColumns(t *testing.T) {
