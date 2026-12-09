@@ -8,15 +8,15 @@ part of 'annual_estimate.dart';
 
 _AnnualEstimate _$AnnualEstimateFromJson(Map<String, dynamic> json) =>
     _AnnualEstimate(
-      taxpayerId: json['taxpayer_id'] as String,
+      taxpayerId: json['taxpayer_id'] as Uuid,
       fiscalYear: (json['fiscal_year'] as num).toInt(),
       personType: PersonType.fromJson(json['person_type'] as String),
-      legend: json['legend'] as String,
+      legend: json['legend'] as AnnualLegend,
       disclaimers: (json['disclaimers'] as List<dynamic>)
           .map((e) => Disclaimer.fromJson(e as Map<String, dynamic>))
           .toList(),
       yearStatus: AnnualYearStatus.fromJson(json['year_status'] as String),
-      dataThrough: json['data_through'] as String?,
+      dataThrough: json['data_through'] as Period?,
       deadline: json['deadline'] as String?,
       headlineSections: (json['headline_sections'] as List<dynamic>)
           .map((e) => AnnualComputedSectionKind.fromJson(e as String))
@@ -28,7 +28,7 @@ _AnnualEstimate _$AnnualEstimateFromJson(Map<String, dynamic> json) =>
       parameterSet: ParameterSetRef.fromJson(
         json['parameter_set'] as Map<String, dynamic>,
       ),
-      engineVersion: json['engine_version'] as String,
+      engineVersion: json['engine_version'] as EngineVersion,
     );
 
 Map<String, dynamic> _$AnnualEstimateToJson(_AnnualEstimate instance) =>

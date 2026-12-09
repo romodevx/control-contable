@@ -7,7 +7,7 @@ part of 'me.dart';
 // **************************************************************************
 
 _Me _$MeFromJson(Map<String, dynamic> json) => _Me(
-  id: json['id'] as String,
+  id: json['id'] as Uuid,
   email: json['email'] as String,
   createdAt: DateTime.parse(json['created_at'] as String),
   access: AccessSummary.fromJson(json['access'] as Map<String, dynamic>),

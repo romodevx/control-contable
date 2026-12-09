@@ -8,7 +8,7 @@ part of 'device_create.dart';
 
 _DeviceCreate _$DeviceCreateFromJson(Map<String, dynamic> json) =>
     _DeviceCreate(
-      id: json['id'] as String,
+      id: json['id'] as InstallationId,
       platform: DevicePlatform.fromJson(json['platform'] as String),
       pushToken: json['push_token'] as String,
       appVersion: json['app_version'] as String?,

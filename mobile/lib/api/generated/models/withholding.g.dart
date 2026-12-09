@@ -9,12 +9,14 @@ part of 'withholding.dart';
 _Withholding _$WithholdingFromJson(Map<String, dynamic> json) => _Withholding(
   isrCents: (json['isr_cents'] as num).toInt(),
   ivaCents: (json['iva_cents'] as num).toInt(),
-  isrRate: json['isr_rate'] as String,
+  isrRate: json['isr_rate'] as DecimalRate,
   ivaBasis: WithholdingBasis.fromJson(json['iva_basis'] as String),
   withholder: Withholder.fromJson(json['withholder'] as String),
   netCents: (json['net_cents'] as num).toInt(),
   remitDueOn: json['remit_due_on'] as String?,
-  ruleIds: (json['rule_ids'] as List<dynamic>).map((e) => e as String).toList(),
+  ruleIds: (json['rule_ids'] as List<dynamic>)
+      .map((e) => e as WithholdingRuleId)
+      .toList(),
   explanations: (json['explanations'] as List<dynamic>)
       .map((e) => WithholdingExplanation.fromJson(e as Map<String, dynamic>))
       .toList(),

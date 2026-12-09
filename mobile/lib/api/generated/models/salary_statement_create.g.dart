@@ -16,8 +16,8 @@ _SalaryStatementCreate _$SalaryStatementCreateFromJson(
   simultaneous: json['simultaneous'] as bool? ?? false,
   leftBeforeYearEnd: json['left_before_year_end'] as bool? ?? false,
   payerNotWithholding: json['payer_not_withholding'] as bool? ?? false,
-  id: json['id'] as String?,
-  employerLabel: json['employer_label'] as String?,
+  id: json['id'] as Uuid?,
+  employerLabel: json['employer_label'] as EmployerLabel?,
 );
 
 Map<String, dynamic> _$SalaryStatementCreateToJson(

@@ -10,7 +10,7 @@ _PmAnnualExtras _$PmAnnualExtrasFromJson(Map<String, dynamic> json) =>
     _PmAnnualExtras(
       ptuBaseCents: (json['ptu_base_cents'] as num).toInt(),
       ptuToDistributeCents: (json['ptu_to_distribute_cents'] as num?)?.toInt(),
-      suggestedCuNextYear: json['suggested_cu_next_year'] as String?,
+      suggestedCuNextYear: json['suggested_cu_next_year'] as DecimalRate?,
     );
 
 Map<String, dynamic> _$PmAnnualExtrasToJson(_PmAnnualExtras instance) =>

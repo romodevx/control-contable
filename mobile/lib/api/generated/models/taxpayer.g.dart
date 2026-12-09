@@ -7,7 +7,7 @@ part of 'taxpayer.dart';
 // **************************************************************************
 
 _Taxpayer _$TaxpayerFromJson(Map<String, dynamic> json) => _Taxpayer(
-  id: json['id'] as String,
+  id: json['id'] as Uuid,
   personType: PersonType.fromJson(json['person_type'] as String),
   displayName: json['display_name'] as String,
   rfcMasked: json['rfc_masked'] as String,

@@ -11,7 +11,7 @@ _TaxInputValue _$TaxInputValueFromJson(Map<String, dynamic> json) =>
       key: json['key'] as String,
       month: (json['month'] as num?)?.toInt(),
       valueCents: (json['value_cents'] as num?)?.toInt(),
-      valueRate: json['value_rate'] as String?,
+      valueRate: json['value_rate'] as DecimalRate?,
       valueBool: json['value_bool'] as bool?,
     );
 

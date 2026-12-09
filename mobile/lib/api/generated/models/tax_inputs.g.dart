@@ -7,7 +7,7 @@ part of 'tax_inputs.dart';
 // **************************************************************************
 
 _TaxInputs _$TaxInputsFromJson(Map<String, dynamic> json) => _TaxInputs(
-  regimeCode: json['regime_code'] as String,
+  regimeCode: json['regime_code'] as RegimeCode,
   fiscalYear: (json['fiscal_year'] as num).toInt(),
   definitions: (json['definitions'] as List<dynamic>)
       .map((e) => TaxInputDef.fromJson(e as Map<String, dynamic>))

@@ -8,7 +8,7 @@ part of 'tax_calendar_entry.dart';
 
 _TaxCalendarEntry _$TaxCalendarEntryFromJson(Map<String, dynamic> json) =>
     _TaxCalendarEntry(
-      period: json['period'] as String,
+      period: json['period'] as Period,
       obligation: TaxObligation.fromJson(json['obligation'] as String),
       nominalDueDate: json['nominal_due_date'] as String,
       dueDate: json['due_date'] as String,

@@ -11,7 +11,7 @@ _MissingInput _$MissingInputFromJson(Map<String, dynamic> json) =>
       key: json['key'] as String,
       label: json['label'] as String,
       months: (json['months'] as List<dynamic>?)
-          ?.map((e) => e as String)
+          ?.map((e) => e as Period)
           .toList(),
     );
 

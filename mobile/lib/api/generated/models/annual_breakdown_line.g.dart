@@ -9,17 +9,17 @@ part of 'annual_breakdown_line.dart';
 _AnnualBreakdownLine _$AnnualBreakdownLineFromJson(Map<String, dynamic> json) =>
     _AnnualBreakdownLine(
       seq: (json['seq'] as num).toInt(),
-      regimeCode: json['regime_code'] as String?,
+      regimeCode: json['regime_code'] as RegimeCode?,
       concept: json['concept'] as String,
       operation: AnnualBreakdownLineOperation.fromJson(
         json['operation'] as String,
       ),
       amountCents: (json['amount_cents'] as num).toInt(),
-      rate: json['rate'] as String?,
+      rate: json['rate'] as DecimalRate?,
       legalBasis: (json['legal_basis'] as List<dynamic>)
           .map((e) => Citation.fromJson(e as Map<String, dynamic>))
           .toList(),
-      source: json['source'] as String,
+      source: json['source'] as AnnualLineSource,
       needsCpaReview: json['needs_cpa_review'] as bool,
     );
 

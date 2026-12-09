@@ -9,7 +9,7 @@ part of 'enabled_flags.dart';
 _EnabledFlags _$EnabledFlagsFromJson(Map<String, dynamic> json) =>
     _EnabledFlags(
       enabled: (json['enabled'] as List<dynamic>)
-          .map((e) => e as String)
+          .map((e) => e as ModuleKey)
           .toList(),
     );
 

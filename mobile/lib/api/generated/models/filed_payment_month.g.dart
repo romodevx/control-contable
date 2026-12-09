@@ -9,7 +9,7 @@ part of 'filed_payment_month.dart';
 _FiledPaymentMonth _$FiledPaymentMonthFromJson(Map<String, dynamic> json) =>
     _FiledPaymentMonth(
       month: (json['month'] as num).toInt(),
-      period: json['period'] as String,
+      period: json['period'] as Period,
       inWindow: json['in_window'] as bool,
       filedCents: (json['filed_cents'] as num?)?.toInt(),
       taxInputCents: (json['tax_input_cents'] as num?)?.toInt(),

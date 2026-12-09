@@ -13,7 +13,7 @@ _BreakdownLine _$BreakdownLineFromJson(Map<String, dynamic> json) =>
       concept: json['concept'] as String,
       operation: BreakdownLineOperation.fromJson(json['operation'] as String),
       amountCents: (json['amount_cents'] as num).toInt(),
-      rate: json['rate'] as String?,
+      rate: json['rate'] as DecimalRate?,
       legalBasis: (json['legal_basis'] as List<dynamic>)
           .map((e) => Citation.fromJson(e as Map<String, dynamic>))
           .toList(),

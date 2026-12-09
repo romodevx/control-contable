@@ -8,7 +8,7 @@ part of 'history_month.dart';
 
 _HistoryMonth _$HistoryMonthFromJson(Map<String, dynamic> json) =>
     _HistoryMonth(
-      period: json['period'] as String,
+      period: json['period'] as Period,
       status: TaxpayerEstimateStatus.fromJson(json['status'] as String),
       hasRecords: json['has_records'] as bool,
       tax: json['tax'] == null
@@ -17,9 +17,9 @@ _HistoryMonth _$HistoryMonthFromJson(Map<String, dynamic> json) =>
       dueDate: json['due_date'] as String,
       cpaReviewPending: json['cpa_review_pending'] as bool,
       isCurrent: json['is_current'] as bool,
-      recordsFingerprint: json['records_fingerprint'] as String,
-      figuresFingerprint: json['figures_fingerprint'] as String,
-      engineVersion: json['engine_version'] as String,
+      recordsFingerprint: json['records_fingerprint'] as RecordsFingerprint,
+      figuresFingerprint: json['figures_fingerprint'] as FiguresFingerprint,
+      engineVersion: json['engine_version'] as EngineVersion,
       parameterSet: ParameterSetRef.fromJson(
         json['parameter_set'] as Map<String, dynamic>,
       ),

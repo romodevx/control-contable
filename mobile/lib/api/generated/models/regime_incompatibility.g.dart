@@ -9,7 +9,7 @@ part of 'regime_incompatibility.dart';
 _RegimeIncompatibility _$RegimeIncompatibilityFromJson(
   Map<String, dynamic> json,
 ) => _RegimeIncompatibility(
-  code: json['code'] as String,
+  code: json['code'] as RegimeCode,
   reason: json['reason'] as String,
 );
 

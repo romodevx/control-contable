@@ -8,8 +8,8 @@ part of 'personal_deduction.dart';
 
 _PersonalDeduction _$PersonalDeductionFromJson(Map<String, dynamic> json) =>
     _PersonalDeduction(
-      id: json['id'] as String,
-      taxpayerId: json['taxpayer_id'] as String,
+      id: json['id'] as Uuid,
+      taxpayerId: json['taxpayer_id'] as Uuid,
       fiscalYear: (json['fiscal_year'] as num).toInt(),
       category: DeductionCategory.fromJson(json['category'] as String),
       amountCents: (json['amount_cents'] as num).toInt(),
@@ -21,12 +21,12 @@ _PersonalDeduction _$PersonalDeductionFromJson(Map<String, dynamic> json) =>
       doneeType: json['donee_type'] == null
           ? null
           : DoneeType.fromJson(json['donee_type'] as String),
-      studentLabel: json['student_label'] as String?,
+      studentLabel: json['student_label'] as StudentLabel?,
       tuitionLevel: json['tuition_level'] == null
           ? null
           : TuitionLevel.fromJson(json['tuition_level'] as String),
       scholarshipCents: (json['scholarship_cents'] as num?)?.toInt(),
-      cfdiUuid: json['cfdi_uuid'] as String?,
+      cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
       excluded: json['excluded'] == null
           ? null
           : DeductionExclusion.fromJson(json['excluded'] as String),
