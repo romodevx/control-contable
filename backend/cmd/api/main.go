@@ -118,7 +118,9 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	records, err := newRecordModules(recordWiring{env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, logger: logger})
+	records, err := newRecordModules(recordWiring{
+		env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, taxpayersClock: clock.NewSystem(), logger: logger,
+	})
 	if err != nil {
 		return err
 	}
@@ -197,10 +199,10 @@ type recordWiring struct {
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	auth   authModule
 	logger *slog.Logger
-	// incomesClock and expensesClock are the record rules' clocks; nil is
-	// the system clock (tests pin a day).
-	incomesClock  clock.Clock
-	expensesClock clock.Clock
+	// Record rule clocks; nil means system time (tests can pin a day).
+	taxpayersClock clock.Clock
+	incomesClock   clock.Clock
+	expensesClock  clock.Clock
 }
 
 // recordModules are the taxpayers module and the record modules over its
@@ -216,7 +218,9 @@ type recordModules struct {
 // regime checks join it, and the taxpayers record lookup reads the
 // expenses inside the taxpayers' own.
 func newRecordModules(w recordWiring) (recordModules, error) {
-	taxpayers, err := newTaxpayersModule(taxpayersWiring{env: w.env, keys: w.keys, tx: w.tx, limits: w.auth.limits, logger: w.logger})
+	taxpayers, err := newTaxpayersModule(taxpayersWiring{
+		env: w.env, keys: w.keys, tx: w.tx, limits: w.auth.limits, clock: w.taxpayersClock, logger: w.logger,
+	})
 	if err != nil {
 		return recordModules{}, err
 	}

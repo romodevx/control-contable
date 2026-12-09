@@ -9,14 +9,18 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
 )
+
+var taxpayersContractDay = time.Date(2026, time.October, 15, 12, 0, 0, 0, clock.Location())
 
 // Contract tests of the 11 module_taxpayers operations (M2-07) through the
 // real composition root over Postgres as cc_app, with the flag ON and OFF.
@@ -159,7 +163,7 @@ func TestContract_taxpayers(t *testing.T) {
 	c := contracttest.Load(t)
 
 	flagtest.OnOff(t, "module_taxpayers", func(t *testing.T, f flagtest.Static, on bool) {
-		env := newContractEnv(t, pingOK{})
+		env := newContractEnv(t, pingOK{}, withTaxpayersDay(taxpayersContractDay))
 		env.apply(t, []string{"module_auth", "module_taxpayers"}, f)
 
 		if !on {
@@ -401,7 +405,7 @@ func codesOf(in []gen.RegimeIncompatibility) []string {
 // archive and delete.
 func TestContract_taxpayersCapAndReadOnly(t *testing.T) {
 	c := contracttest.Load(t)
-	env := newContractEnv(t, pingOK{})
+	env := newContractEnv(t, pingOK{}, withTaxpayersDay(taxpayersContractDay))
 	env.apply(t, []string{"module_auth", "module_taxpayers"}, flagtest.Static{"module_auth": true, "module_taxpayers": true})
 	session := env.signUp(t, signUpEmail, acceptableSample)
 	token := session.Tokens.AccessToken
@@ -453,7 +457,7 @@ func TestContract_taxpayersCapAndReadOnly(t *testing.T) {
 // another user keeps their own budget.
 func TestContract_taxpayersWriteBudget(t *testing.T) {
 	c := contracttest.Load(t)
-	env := newContractEnv(t, pingOK{})
+	env := newContractEnv(t, pingOK{}, withTaxpayersDay(taxpayersContractDay))
 	env.apply(t, []string{"module_auth", "module_taxpayers"}, flagtest.Static{"module_auth": true, "module_taxpayers": true})
 	ana := env.signUp(t, signUpEmail, acceptableSample).Tokens.AccessToken
 	bea := env.signUp(t, beaEmail, otherSample).Tokens.AccessToken
@@ -492,7 +496,7 @@ func TestContract_taxpayersWriteBudget(t *testing.T) {
 // The regime ops are probed with a regime the victim really holds.
 func TestContract_taxpayersForeignIsIndistinguishableFromMissing(t *testing.T) {
 	c := contracttest.Load(t)
-	env := newContractEnv(t, pingOK{})
+	env := newContractEnv(t, pingOK{}, withTaxpayersDay(taxpayersContractDay))
 	env.apply(t, []string{"module_auth", "module_taxpayers"}, flagtest.Static{"module_auth": true, "module_taxpayers": true})
 	ana := env.signUp(t, signUpEmail, acceptableSample).Tokens.AccessToken
 	bea := env.signUp(t, beaEmail, otherSample).Tokens.AccessToken
