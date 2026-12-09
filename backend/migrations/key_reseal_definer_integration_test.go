@@ -32,6 +32,7 @@ var resealFunctions = []string{
 	"reseal_pending_taxpayers(smallint, uuid, integer)", "reseal_pending_users(smallint, uuid, integer)",
 	"reseal_pending_devices(smallint, uuid, integer)", "key_usage()",
 }
+var progressFunctions = []string{"key_reseal_cursor(text)", "key_reseal_save_cursor(text, text)"}
 
 func TestResealDefiner_RolePosture(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
@@ -51,14 +52,16 @@ FROM pg_auth_members m WHERE m.roleid = $1::regrole`, resealDefinerRole),
 		"only cc_owner may SET ROLE to it (migrations), inheriting nothing; no runtime role")
 
 	assert.Equal(t, []string{
-		"devices devices_key_reseal SELECT true", "taxpayers taxpayers_key_reseal SELECT true",
-		"users users_key_reseal SELECT true",
+		"devices devices_key_reseal SELECT true", "key_reseal_progress key_reseal_progress_definer ALL true",
+		"taxpayers taxpayers_key_reseal SELECT true", "users users_key_reseal SELECT true",
 	}, queryStrings(t, owner, `
 SELECT tablename || ' ' || policyname || ' ' || cmd || ' ' || qual FROM pg_policies
-WHERE $1 = ANY (roles) ORDER BY 1`, resealDefinerRole), "read-only, and gated on the role alone")
+WHERE $1 = ANY (roles) ORDER BY 1`, resealDefinerRole),
+		"read-only on user data, writes only its own cursor table, gated on the role alone")
 
 	assert.Equal(t, []string{
 		"devices.id", "devices.token_hmac_version", "devices.token_key_id", "devices.user_id",
+		"key_reseal_progress.after_id", "key_reseal_progress.target", "key_reseal_progress.updated_at",
 		"taxpayers.id", "taxpayers.rfc_hash_version", "taxpayers.rfc_key_id", "taxpayers.user_id",
 		"users.email_hash_version", "users.email_key_id", "users.id",
 	}, queryStrings(t, owner, `
@@ -67,11 +70,11 @@ WHERE c.relnamespace = 'public'::regnamespace AND c.relkind = 'r' AND a.attnum >
   AND has_column_privilege($1, c.oid, a.attnum, 'SELECT') ORDER BY 1`, resealDefinerRole),
 		"ids and key/hash versions only: never a ciphertext, a hash or a name")
 
-	assert.Empty(t, queryStrings(t, owner, `
+	assert.Equal(t, []string{"key_reseal_progress INSERT", "key_reseal_progress UPDATE"}, queryStrings(t, owner, `
 SELECT c.relname || ' ' || a.privilege_type FROM pg_class c
 CROSS JOIN LATERAL aclexplode(c.relacl) a
-WHERE c.relnamespace = 'public'::regnamespace AND a.grantee = $1::regrole AND a.privilege_type <> 'SELECT'`,
-		resealDefinerRole), "no table-level write")
+WHERE c.relnamespace = 'public'::regnamespace AND a.grantee = $1::regrole AND a.privilege_type <> 'SELECT'
+ORDER BY 1`, resealDefinerRole), "no table-level write except its own cursor table")
 }
 
 func TestResealDefiner_OwnsOnlyTheResealFunctions(t *testing.T) {
@@ -85,7 +88,7 @@ func TestResealDefiner_OwnsOnlyTheResealFunctions(t *testing.T) {
 	}
 	assert.Len(t, queryStrings(t, owner,
 		"SELECT p.oid::regprocedure::text FROM pg_proc p WHERE p.proowner = $1::regrole", resealDefinerRole),
-		len(resealFunctions), "it owns nothing else")
+		len(resealFunctions)+len(progressFunctions), "it owns only re-seal functions")
 }
 
 // The old gate is gone: no policy reads app.key_reseal_scan, and setting it widens no role.
@@ -290,7 +293,9 @@ func TestResealDefiner_DownAndUpAgain(t *testing.T) {
 	provider, err := migrations.NewProvider(f.owner)
 	require.NoError(t, err)
 
-	_, err = provider.Down(t.Context())
+	_, err = provider.Down(t.Context()) // progress migration
+	require.NoError(t, err)
+	_, err = provider.Down(t.Context()) // definer-role migration
 	require.NoError(t, err)
 	for _, fn := range resealFunctions {
 		_, fnOwner, _ := definerFunction(t, f.owner, fn)
@@ -299,7 +304,9 @@ func TestResealDefiner_DownAndUpAgain(t *testing.T) {
 	assert.Equal(t, []pendingRow{{taxpayerA, userA}, {taxpayerB, userB}},
 		pendingRows(t, f.worker, "reseal_pending_taxpayers", resealActiveKey, nil, resealMaxLimit), "old functions work")
 
-	_, err = provider.Up(t.Context())
+	_, err = provider.Up(t.Context()) // restore definer-role migration
+	require.NoError(t, err)
+	_, err = provider.Up(t.Context()) // restore progress migration
 	require.NoError(t, err)
 	for _, fn := range resealFunctions {
 		_, fnOwner, _ := definerFunction(t, f.owner, fn)
@@ -307,6 +314,49 @@ func TestResealDefiner_DownAndUpAgain(t *testing.T) {
 	}
 	assert.Equal(t, []pendingRow{{taxpayerA, userA}, {taxpayerB, userB}},
 		pendingRows(t, f.worker, "reseal_pending_taxpayers", resealActiveKey, nil, resealMaxLimit))
+}
+
+func TestResealProgress_LeastPrivilegeAndRollback(t *testing.T) {
+	f := seedResealFixture(t)
+	owner, worker := f.owner, f.worker
+	provider, err := migrations.NewProvider(owner)
+	require.NoError(t, err)
+	for _, fn := range progressFunctions {
+		definer, fnOwner, config := definerFunction(t, owner, fn)
+		assert.True(t, definer)
+		assert.Equal(t, resealDefinerRole, fnOwner)
+		assert.Equal(t, "search_path=pg_catalog, pg_temp", config)
+		assert.Equal(t, []string{"cc_worker"}, executors(t, owner, fn, fnOwner))
+	}
+	assert.Equal(t, []string{"cc_owner"}, queryStrings(t, owner, "SELECT tableowner FROM pg_tables WHERE tablename='key_reseal_progress'"))
+	assert.Equal(t, []string{"true true"}, queryStrings(t, owner,
+		"SELECT relrowsecurity::text || ' ' || relforcerowsecurity::text FROM pg_class WHERE relname='key_reseal_progress'"),
+		"RLS is enabled and forced on the progress table")
+	assert.Equal(t, []string{"key_reseal_progress_definer " + resealDefinerRole}, queryStrings(t, owner,
+		"SELECT policyname || ' ' || array_to_string(roles, ',') FROM pg_policies WHERE tablename='key_reseal_progress'"),
+		"only the re-seal definer has a policy")
+	assert.Equal(t, []string{"false", "false"}, queryStrings(t, owner, `
+SELECT has_table_privilege(role_name, 'key_reseal_progress', 'SELECT')::text
+FROM unnest(ARRAY['cc_app', 'cc_worker']) AS role_name`))
+	assert.Empty(t, queryStrings(t, owner, `SELECT privilege_type FROM aclexplode((SELECT relacl FROM pg_class WHERE relname='key_reseal_progress')) WHERE grantee=0`))
+	assert.Error(t, worker.QueryRowContext(t.Context(), "SELECT key_reseal_cursor('bad.target')").Scan(new(string)))
+	_, err = worker.ExecContext(t.Context(), "SELECT key_reseal_save_cursor('bad.target', 'x')")
+	assert.Error(t, err)
+	_, err = worker.ExecContext(t.Context(), "SELECT key_reseal_save_cursor('users.email_encrypted', 'not-a-uuid')")
+	assert.Error(t, err)
+	_, err = worker.ExecContext(t.Context(), "SELECT key_reseal_save_cursor('users.email_encrypted', '00000000-0000-4000-8000-000000000001')")
+	require.NoError(t, err)
+	assert.Equal(t, []string{"00000000-0000-4000-8000-000000000001"}, queryStrings(t, worker, "SELECT key_reseal_cursor('users.email_encrypted')"))
+	app := f.app
+	_, err = app.ExecContext(t.Context(), "SELECT key_reseal_cursor('users.email_encrypted')")
+	assert.Error(t, err, "cc_app cannot execute progress functions")
+
+	_, err = provider.Down(t.Context())
+	require.NoError(t, err)
+	assert.Empty(t, queryStrings(t, owner, "SELECT tablename FROM pg_tables WHERE tablename='key_reseal_progress'"))
+	_, err = provider.Up(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{""}, queryStrings(t, worker, "SELECT key_reseal_cursor('users.email_encrypted')"))
 }
 
 func updatedAt(t *testing.T, app *sql.DB, table, id string) time.Time {

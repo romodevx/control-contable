@@ -217,6 +217,30 @@ func TestResealJob_resumesAcrossRuns(t *testing.T) {
 	assert.Len(t, h.store.replaced, 5, "every row re-sealed exactly once")
 }
 
+func TestResealJob_persistsCursorAndRetriesFrontAfterWrap(t *testing.T) {
+	h := newHarness(t, 0)
+	store := h.store
+	// More unreadable rows than one run can scan, followed by one valid old-key row.
+	for i := range 10001 {
+		store.rows[fmt.Sprintf("%05d", i)] = fakeRow{userID: userOne, ciphertext: []byte("unreadable")}
+	}
+	store.seal(t, h.keys.keyring(t, h.keys.old), "99999", userOne)
+	job := h.job(t, 200, 50)
+	require.NoError(t, job.Run(t.Context()))
+	assert.Equal(t, "09999", store.cursor)
+	assert.Equal(t, oldKeyID, store.keyIDs(t)["99999"])
+	require.NoError(t, job.Run(t.Context()))
+	assert.Equal(t, activeKeyID, store.keyIDs(t)["99999"])
+	assert.Empty(t, store.cursor, "reaching the end wraps the next pass to the start")
+}
+
+func TestResealJob_wrapsCursorWhenNoRowsRemainAfterIt(t *testing.T) {
+	h := newHarness(t, 1)
+	h.store.cursor = "zzzz"
+	require.NoError(t, h.job(t, 200, 50).Run(t.Context()))
+	assert.Empty(t, h.store.cursor)
+}
+
 // An interrupted run (shutdown, lost leadership) stops between rows; the
 // next run finishes the job.
 func TestResealJob_interruptionResumes(t *testing.T) {
@@ -341,6 +365,37 @@ func TestResealJob_storeErrorsStopTheRun(t *testing.T) {
 		err := h.job(t, 1, 1).Run(t.Context())
 		require.ErrorIs(t, err, boom)
 	})
+}
+
+// The cursor is only a progress hint: when it cannot be read or saved (a
+// worker deployed before its migration, a transient error) the run goes on
+// from the start of the column, re-seals every row, still reports readiness
+// and warns without naming a row.
+func TestResealJob_cursorErrorsDegradeToAFullScan(t *testing.T) {
+	boom := errors.New("function key_reseal_cursor(text) does not exist")
+	for name, breakIt := range map[string]func(*fakeStore){
+		"read": func(s *fakeStore) { s.cursorErr = boom },
+		"save": func(s *fakeStore) { s.saveErr = boom },
+	} {
+		t.Run(name, func(t *testing.T) {
+			h := newHarness(t, 3)
+			breakIt(h.store)
+
+			require.NoError(t, h.job(t, 2, usecase.DefaultMaxBatches).Run(t.Context()))
+
+			for id, keyID := range h.store.keyIDs(t) {
+				assert.Equal(t, activeKeyID, keyID, id)
+			}
+			assert.Equal(t, "", h.store.pendingCalls[0], "starts from the beginning")
+			assert.NotEmpty(t, h.lines(t, "key usage"), "readiness is still reported")
+			warnings := h.lines(t, "re-seal cursor unavailable")
+			require.NotEmpty(t, warnings)
+			for _, w := range warnings {
+				assert.Equal(t, target, w["target"])
+				assert.NotContains(t, fmt.Sprint(w), rowID(0))
+			}
+		})
+	}
 }
 
 // The readiness lines report every target key_usage returns, columns the

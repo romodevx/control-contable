@@ -2,7 +2,7 @@
 
 Cross-module follow-ups that outlive the PR that raised them. The per-module tables in
 [PLAN-control-contable.md](PLAN-control-contable.md) stay the source of record for module tasks.
-This file collects what is still open across modules, what blocks it and who picks it up.
+This file collects open cross-module work, its blockers and its owner; closed rows are removed.
 
 Verified against `origin/dev` at `c3baf21` (2026-10-15).
 
@@ -63,13 +63,12 @@ All items below are in [CPA-REVIEW.md](../reviews/CPA-REVIEW.md) and wait on the
 ## Key rotation (WP3, ADR-0012)
 
 From the [#180](https://github.com/romodevx/control-contable/pull/180) security and tech-lead review
-(non-blocking). ADR-0012 was accepted with amendments in story FU2 (FU2-1); notes 1 and 4
-(re-seal definer role, `updated_at`) are done in FU2-2; the rest are still open on `dev`.
+(non-blocking). ADR-0012 was accepted with amendments in FU2 (FU2-1); notes 1 and 4
+(re-seal definer role, `updated_at`) are done in FU2-2, and notes 2 and 3 (cursor and key
+distinctness) are done in FU2-3.
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| Carry the re-seal cursor across runs. Each run restarts from `""`, so more than 10,000 unreadable rows at the front (50 pages × 200) stop it from reaching later rows. Or document the limit in the runbook | #180 note 2 | open-unblocked | backend-sr |
-| `LoadResealKeys` checks RFC and email keys differ from each other, not from the push and outbox keys or the peppers on the worker | #180 note 3 | open-unblocked | backend-sr |
 | Implement [ADR-0013](../adr/0013-pepper-rotation.md) pepper rotation once Accepted: phase 0 enablement (write-version table, dual-version lookups, array-bound auth scope, re-hash targets in the `keyrotation` job, separate rate-limit secret) and a pepper section in the key rotation runbook | [#205](https://github.com/romodevx/control-contable/pull/205) (ADR-0013) | open-unblocked | backend-sr + db-sr |
 
 ## Mobile and accessibility

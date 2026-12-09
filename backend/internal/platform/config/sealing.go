@@ -93,10 +93,11 @@ type ResealKeys struct {
 }
 
 // LoadResealKeys reads the optional RFC_ENC_KEY and AUTH_EMAIL_KEY (exactly
-// 32 bytes, hex) with their ids and retired keys. A retired key without its
-// active key is an error, and the keys must all differ. The error joins
-// every problem and never contains key material.
-func LoadResealKeys(ctx context.Context, lookup Lookup, secrets SecretSource) (ResealKeys, error) {
+// 32 bytes, hex) with their ids and retired keys. It also checks these against
+// the worker's push/outbox keys and push pepper. A retired key without its
+// active key is an error; every loaded secret must be pairwise distinct.
+// Errors name configuration variables and never contain key material.
+func LoadResealKeys(ctx context.Context, lookup Lookup, secrets SecretSource, reminders Reminders, outbox AuthOutbox) (ResealKeys, error) {
 	var (
 		cfg  ResealKeys
 		errs []error
@@ -105,10 +106,16 @@ func LoadResealKeys(ctx context.Context, lookup Lookup, secrets SecretSource) (R
 	errs = append(errs, loadOptionalSealingKey(ctx, lookup, secrets, secretEmailKey, keyEmailKeyID, defaultEmailKeyID, &cfg.Email)...)
 	rfcPrevious, _ := previousKeyNames(secretRFCKey)
 	emailPrevious, _ := previousKeyNames(secretEmailKey)
-	errs = append(errs, distinctSecrets([]namedSecret{
+	pushPrevious, _ := previousKeyNames(secretPushTokenKey)
+	outboxPrevious, _ := previousKeyNames(secretOutboxKey)
+	errS := distinctSecrets([]namedSecret{
 		{secretRFCKey, cfg.RFC.Key}, {rfcPrevious, cfg.RFC.Previous.Key},
 		{secretEmailKey, cfg.Email.Key}, {emailPrevious, cfg.Email.Previous.Key},
-	}, nil)...)
+		{secretPushTokenKey, reminders.PushTokenKey}, {pushPrevious, reminders.PushTokenPrevious.Key},
+		{secretPushTokenIndexPepper, reminders.PushTokenIndexPepper},
+		{secretOutboxKey, outbox.Key}, {outboxPrevious, outbox.Previous.Key},
+	}, nil)
+	errs = append(errs, errS...)
 	if len(errs) > 0 {
 		return ResealKeys{}, fmt.Errorf("config: %w", errors.Join(errs...))
 	}

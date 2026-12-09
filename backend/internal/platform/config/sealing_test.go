@@ -3,6 +3,8 @@ package config_test
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
+	"encoding/hex"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -10,6 +12,14 @@ import (
 
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 )
+
+func randomConfigKey(t *testing.T) string {
+	t.Helper()
+	b := make([]byte, 32)
+	_, err := rand.Read(b)
+	require.NoError(t, err)
+	return hex.EncodeToString(b)
+}
 
 // previousKeyByte is the retired key of every rotation case: distinct from
 // every key the base environments hold.
@@ -133,7 +143,19 @@ func TestSealingKeys_previousKeyErrors(t *testing.T) {
 
 func loadReseal(env map[string]string) (config.ResealKeys, error) {
 	lookup := lookupFrom(env)
-	return config.LoadResealKeys(context.Background(), lookup, config.NewEnvSecrets(lookup))
+	secrets := config.NewEnvSecrets(lookup)
+	reminders, err := config.LoadReminders(context.Background(), lookup, secrets, config.EnvDev, config.Auth{}, config.Taxpayers{})
+	if err != nil {
+		return config.ResealKeys{}, err
+	}
+	var outbox config.AuthOutbox
+	if _, ok := env["AUTH_OUTBOX_KEY"]; ok {
+		outbox, err = config.LoadAuthOutbox(context.Background(), lookup, secrets, config.Auth{})
+		if err != nil {
+			return config.ResealKeys{}, err
+		}
+	}
+	return config.LoadResealKeys(context.Background(), lookup, secrets, reminders, outbox)
 }
 
 // The worker re-seals the RFC and email columns only when it is given their
@@ -191,6 +213,36 @@ func TestLoadResealKeys_errors(t *testing.T) {
 					assert.NotContains(t, err.Error(), v, "a key never reaches the error")
 				}
 			}
+		})
+	}
+}
+
+func TestLoadResealKeys_checksWorkerKeyMaterialPairwise(t *testing.T) {
+	tests := []struct {
+		name      string
+		collision func(map[string]string, string)
+		want      string
+	}{
+		{"previous key against another ring current", func(env map[string]string, key string) {
+			env["RFC_ENC_PREVIOUS_KEY"], env["RFC_ENC_PREVIOUS_KEY_ID"], env["PUSH_TOKEN_ENC_KEY"] = key, "7", key
+		}, "PUSH_TOKEN_ENC_KEY must differ from RFC_ENC_PREVIOUS_KEY"},
+		{"push pepper against outbox key", func(env map[string]string, key string) {
+			env["PUSH_TOKEN_INDEX_PEPPER"], env["AUTH_OUTBOX_KEY"] = key, key
+		}, "AUTH_OUTBOX_KEY must differ from PUSH_TOKEN_INDEX_PEPPER"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			env := map[string]string{
+				"RFC_ENC_KEY": randomConfigKey(t), "AUTH_EMAIL_KEY": randomConfigKey(t),
+				"PUSH_TOKEN_ENC_KEY": randomConfigKey(t), "PUSH_TOKEN_INDEX_PEPPER": randomConfigKey(t),
+				"AUTH_OUTBOX_KEY": randomConfigKey(t),
+			}
+			collision := randomConfigKey(t)
+			tt.collision(env, collision)
+			_, err := loadReseal(env)
+			require.Error(t, err)
+			assert.ErrorContains(t, err, tt.want)
+			assert.NotContains(t, err.Error(), collision)
 		})
 	}
 }

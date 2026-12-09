@@ -114,6 +114,31 @@ func (s *Store) Pending(ctx context.Context, active crypto.KeyID, after string, 
 	return refs, nil
 }
 
+// Cursor reads the persisted progress hint for this target.
+func (s *Store) Cursor(ctx context.Context) (string, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", err
+	}
+	var after string
+	if err := db.Raw("SELECT key_reseal_cursor(?)", s.sql.target).Scan(&after).Error; err != nil {
+		return "", fmt.Errorf("keyrotation infra: load cursor %s: %w", s.sql.target, err)
+	}
+	return after, nil
+}
+
+// SaveCursor updates the persisted progress hint for this target.
+func (s *Store) SaveCursor(ctx context.Context, after string) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Exec("SELECT key_reseal_save_cursor(?, ?)", s.sql.target, after).Error; err != nil {
+		return fmt.Errorf("keyrotation infra: save cursor %s: %w", s.sql.target, err)
+	}
+	return nil
+}
+
 // valueRow is the locked sealed value.
 type valueRow struct {
 	Value []byte `gorm:"column:value"`
