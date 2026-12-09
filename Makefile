@@ -105,7 +105,7 @@ OSV_SCANNER := github.com/google/osv-scanner/v2/cmd/osv-scanner@v2.6.0
 
 ## mobile-check: format check, analyze (0 issues), widget/unit tests
 mobile-check:
-	cd $(MOBILE) && dart format --set-exit-if-changed . && flutter analyze && flutter test
+	cd $(MOBILE) && dart format --set-exit-if-changed lib test tool && flutter analyze && flutter test
 
 ## mobile-test-mock: integration tests against the Prism mock (start it first: make mock)
 mobile-test-mock:

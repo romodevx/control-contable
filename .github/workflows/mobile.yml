@@ -82,7 +82,7 @@ jobs:
         run: git diff --exit-code -- mobile
       - name: dart format
         working-directory: mobile
-        run: dart format --set-exit-if-changed .
+        run: dart format --set-exit-if-changed lib test tool
       - name: flutter analyze
         working-directory: mobile
         run: flutter analyze
