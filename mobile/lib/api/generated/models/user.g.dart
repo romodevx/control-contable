@@ -7,7 +7,7 @@ part of 'user.dart';
 // **************************************************************************
 
 _User _$UserFromJson(Map<String, dynamic> json) => _User(
-  id: json['id'] as String,
+  id: json['id'] as Uuid,
   email: json['email'] as String,
   createdAt: DateTime.parse(json['created_at'] as String),
   name: json['name'] as String?,

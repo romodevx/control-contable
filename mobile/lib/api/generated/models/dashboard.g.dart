@@ -7,8 +7,8 @@ part of 'dashboard.dart';
 // **************************************************************************
 
 _Dashboard _$DashboardFromJson(Map<String, dynamic> json) => _Dashboard(
-  taxpayerId: json['taxpayer_id'] as String,
-  period: json['period'] as String,
+  taxpayerId: json['taxpayer_id'] as Uuid,
+  period: json['period'] as Period,
   isEmpty: json['is_empty'] as bool,
   month: DashboardMonth.fromJson(json['month'] as Map<String, dynamic>),
   estimate: json['estimate'] == null
@@ -18,7 +18,7 @@ _Dashboard _$DashboardFromJson(Map<String, dynamic> json) => _Dashboard(
       .map((e) => TrendPoint.fromJson(e as Map<String, dynamic>))
       .toList(),
   access: AccessSummary.fromJson(json['access'] as Map<String, dynamic>),
-  legend: json['legend'] as String?,
+  legend: json['legend'] as Legend?,
 );
 
 Map<String, dynamic> _$DashboardToJson(_Dashboard instance) =>

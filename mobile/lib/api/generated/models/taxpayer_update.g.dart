@@ -9,7 +9,7 @@ part of 'taxpayer_update.dart';
 _TaxpayerUpdate _$TaxpayerUpdateFromJson(Map<String, dynamic> json) =>
     _TaxpayerUpdate(
       displayName: json['display_name'] as String?,
-      rfc: json['rfc'] as String?,
+      rfc: json['rfc'] as RfcInput?,
     );
 
 Map<String, dynamic> _$TaxpayerUpdateToJson(_TaxpayerUpdate instance) =>

@@ -8,7 +8,7 @@ part of 'income_update.dart';
 
 _IncomeUpdate _$IncomeUpdateFromJson(Map<String, dynamic> json) =>
     _IncomeUpdate(
-      regimeCode: json['regime_code'] as String?,
+      regimeCode: json['regime_code'] as RegimeCode?,
       counterpartyKind: json['counterparty_kind'] == null
           ? null
           : CounterpartyKind.fromJson(json['counterparty_kind'] as String),
@@ -22,13 +22,13 @@ _IncomeUpdate _$IncomeUpdateFromJson(Map<String, dynamic> json) =>
           ? null
           : IvaRate.fromJson(json['iva_rate'] as String),
       ivaCents: (json['iva_cents'] as num?)?.toInt(),
-      invoicedOn: json['invoiced_on'] as String?,
-      collectedOn: json['collected_on'] as String?,
+      invoicedOn: json['invoiced_on'] as BusinessDate?,
+      collectedOn: json['collected_on'] as BusinessDate?,
       platformActivity: json['platform_activity'] == null
           ? null
           : PlatformActivity.fromJson(json['platform_activity'] as String),
-      cfdiUuid: json['cfdi_uuid'] as String?,
-      description: json['description'] as String?,
+      cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
+      description: json['description'] as RecordDescription,
     );
 
 Map<String, dynamic> _$IncomeUpdateToJson(

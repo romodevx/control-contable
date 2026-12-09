@@ -7,9 +7,9 @@ part of 'income.dart';
 // **************************************************************************
 
 _Income _$IncomeFromJson(Map<String, dynamic> json) => _Income(
-  id: json['id'] as String,
-  taxpayerId: json['taxpayer_id'] as String,
-  regimeCode: json['regime_code'] as String,
+  id: json['id'] as Uuid,
+  taxpayerId: json['taxpayer_id'] as Uuid,
+  regimeCode: json['regime_code'] as RegimeCode,
   counterpartyKind: CounterpartyKind.fromJson(
     json['counterparty_kind'] as String,
   ),
@@ -24,13 +24,13 @@ _Income _$IncomeFromJson(Map<String, dynamic> json) => _Income(
   withholding: json['withholding'] == null
       ? null
       : Withholding.fromJson(json['withholding'] as Map<String, dynamic>),
-  invoicedOn: json['invoiced_on'] as String?,
-  collectedOn: json['collected_on'] as String?,
+  invoicedOn: json['invoiced_on'] as BusinessDate?,
+  collectedOn: json['collected_on'] as BusinessDate?,
   platformActivity: json['platform_activity'] == null
       ? null
       : PlatformActivity.fromJson(json['platform_activity'] as String),
-  cfdiUuid: json['cfdi_uuid'] as String?,
-  description: json['description'] as String?,
+  cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
+  description: json['description'] as RecordDescription,
   pendingCollection: json['pending_collection'] as bool,
   warnings: (json['warnings'] as List<dynamic>)
       .map((e) => Warning.fromJson(e as Map<String, dynamic>))

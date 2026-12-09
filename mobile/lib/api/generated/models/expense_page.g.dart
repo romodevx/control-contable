@@ -12,7 +12,7 @@ _ExpensePage _$ExpensePageFromJson(Map<String, dynamic> json) => _ExpensePage(
       .toList(),
   nextCursor: json['next_cursor'] as String?,
   totals: PeriodTotals.fromJson(json['totals'] as Map<String, dynamic>),
-  legend: json['legend'] as String,
+  legend: json['legend'] as Legend,
 );
 
 Map<String, dynamic> _$ExpensePageToJson(_ExpensePage instance) =>

@@ -6,43 +6,46 @@ part of 'annual_section.dart';
 // JsonSerializableGenerator
 // **************************************************************************
 
-_AnnualSection _$AnnualSectionFromJson(
-  Map<String, dynamic> json,
-) => _AnnualSection(
-  kind: AnnualSectionKind.fromJson(json['kind'] as String),
-  regimes: (json['regimes'] as List<dynamic>).map((e) => e as String).toList(),
-  status: AnnualSectionStatus.fromJson(json['status'] as String),
-  missingInputs: (json['missing_inputs'] as List<dynamic>)
-      .map((e) => AnnualMissingInput.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  obligation: json['obligation'] == null
-      ? null
-      : AnnualObligation.fromJson(json['obligation'] as String),
-  obligationReasons: (json['obligation_reasons'] as List<dynamic>)
-      .map((e) => e as String)
-      .toList(),
-  deadline: json['deadline'] as String?,
-  tax: json['tax'] == null
-      ? null
-      : AnnualTax.fromJson(json['tax'] as Map<String, dynamic>),
-  pmExtras: json['pm_extras'] == null
-      ? null
-      : PmAnnualExtras.fromJson(json['pm_extras'] as Map<String, dynamic>),
-  resicoCheck: json['resico_check'] == null
-      ? null
-      : ResicoPfCheck.fromJson(json['resico_check'] as Map<String, dynamic>),
-  explanation: json['explanation'] as String?,
-  notes: (json['notes'] as List<dynamic>)
-      .map((e) => AnnualNote.fromJson(e as Map<String, dynamic>))
-      .toList(),
-  cpaReviewPending: json['cpa_review_pending'] as bool,
-  cpaTopics: (json['cpa_topics'] as List<dynamic>)
-      .map((e) => CpaTopic.fromJson(e as String))
-      .toList(),
-  parameterSet: ParameterSetRef.fromJson(
-    json['parameter_set'] as Map<String, dynamic>,
-  ),
-);
+_AnnualSection _$AnnualSectionFromJson(Map<String, dynamic> json) =>
+    _AnnualSection(
+      kind: AnnualSectionKind.fromJson(json['kind'] as String),
+      regimes: (json['regimes'] as List<dynamic>)
+          .map((e) => e as RegimeCode)
+          .toList(),
+      status: AnnualSectionStatus.fromJson(json['status'] as String),
+      missingInputs: (json['missing_inputs'] as List<dynamic>)
+          .map((e) => AnnualMissingInput.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      obligation: json['obligation'] == null
+          ? null
+          : AnnualObligation.fromJson(json['obligation'] as String),
+      obligationReasons: (json['obligation_reasons'] as List<dynamic>)
+          .map((e) => e as String)
+          .toList(),
+      deadline: json['deadline'] as String?,
+      tax: json['tax'] == null
+          ? null
+          : AnnualTax.fromJson(json['tax'] as Map<String, dynamic>),
+      pmExtras: json['pm_extras'] == null
+          ? null
+          : PmAnnualExtras.fromJson(json['pm_extras'] as Map<String, dynamic>),
+      resicoCheck: json['resico_check'] == null
+          ? null
+          : ResicoPfCheck.fromJson(
+              json['resico_check'] as Map<String, dynamic>,
+            ),
+      explanation: json['explanation'] as String?,
+      notes: (json['notes'] as List<dynamic>)
+          .map((e) => AnnualNote.fromJson(e as Map<String, dynamic>))
+          .toList(),
+      cpaReviewPending: json['cpa_review_pending'] as bool,
+      cpaTopics: (json['cpa_topics'] as List<dynamic>)
+          .map((e) => CpaTopic.fromJson(e as String))
+          .toList(),
+      parameterSet: ParameterSetRef.fromJson(
+        json['parameter_set'] as Map<String, dynamic>,
+      ),
+    );
 
 Map<String, dynamic> _$AnnualSectionToJson(
   _AnnualSection instance,

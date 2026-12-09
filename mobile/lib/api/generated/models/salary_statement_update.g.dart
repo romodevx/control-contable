@@ -10,7 +10,7 @@ _SalaryStatementUpdate _$SalaryStatementUpdateFromJson(
   Map<String, dynamic> json,
 ) => _SalaryStatementUpdate(
   fiscalYear: (json['fiscal_year'] as num?)?.toInt(),
-  employerLabel: json['employer_label'] as String?,
+  employerLabel: json['employer_label'] as EmployerLabel?,
   accumulableCents: (json['accumulable_cents'] as num?)?.toInt(),
   exemptCents: (json['exempt_cents'] as num?)?.toInt(),
   isrWithheldCents: (json['isr_withheld_cents'] as num?)?.toInt(),

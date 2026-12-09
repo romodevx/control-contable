@@ -9,7 +9,7 @@ part of 'annual_regime_tax_input.dart';
 _AnnualRegimeTaxInput _$AnnualRegimeTaxInputFromJson(
   Map<String, dynamic> json,
 ) => _AnnualRegimeTaxInput(
-  regimeCode: json['regime_code'] as String,
+  regimeCode: json['regime_code'] as RegimeCode,
   key: json['key'] as String,
   label: json['label'] as String,
   valueCents: (json['value_cents'] as num?)?.toInt(),

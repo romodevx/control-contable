@@ -9,7 +9,7 @@ part of 'withholding_explanation.dart';
 _WithholdingExplanation _$WithholdingExplanationFromJson(
   Map<String, dynamic> json,
 ) => _WithholdingExplanation(
-  ruleId: json['rule_id'] as String,
+  ruleId: json['rule_id'] as WithholdingRuleId,
   text: json['text'] as String,
 );
 

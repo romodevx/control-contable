@@ -7,7 +7,7 @@ part of 'history_year.dart';
 // **************************************************************************
 
 _HistoryYear _$HistoryYearFromJson(Map<String, dynamic> json) => _HistoryYear(
-  taxpayerId: json['taxpayer_id'] as String,
+  taxpayerId: json['taxpayer_id'] as Uuid,
   fiscalYear: (json['fiscal_year'] as num).toInt(),
   months: (json['months'] as List<dynamic>)
       .map((e) => HistoryMonth.fromJson(e as Map<String, dynamic>))
@@ -15,7 +15,7 @@ _HistoryYear _$HistoryYearFromJson(Map<String, dynamic> json) => _HistoryYear(
   yearTotals: HistoryYearTotals.fromJson(
     json['year_totals'] as Map<String, dynamic>,
   ),
-  legend: json['legend'] as String,
+  legend: json['legend'] as Legend,
   disclaimers: (json['disclaimers'] as List<dynamic>)
       .map((e) => Disclaimer.fromJson(e as Map<String, dynamic>))
       .toList(),

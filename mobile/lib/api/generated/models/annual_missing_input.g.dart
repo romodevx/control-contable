@@ -11,9 +11,9 @@ _AnnualMissingInput _$AnnualMissingInputFromJson(Map<String, dynamic> json) =>
       key: json['key'] as String,
       label: json['label'] as String,
       target: AnnualInputTarget.fromJson(json['target'] as String),
-      regimeCode: json['regime_code'] as String?,
+      regimeCode: json['regime_code'] as RegimeCode?,
       months: (json['months'] as List<dynamic>)
-          .map((e) => e as String)
+          .map((e) => e as Period)
           .toList(),
     );
 

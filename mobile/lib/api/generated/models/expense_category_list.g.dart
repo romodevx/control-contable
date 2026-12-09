@@ -15,7 +15,7 @@ _ExpenseCategoryList _$ExpenseCategoryListFromJson(Map<String, dynamic> json) =>
           .map((e) => IvaRate.fromJson(e as String))
           .toList(),
       cashPaymentLimitCents: (json['cash_payment_limit_cents'] as num).toInt(),
-      legend: json['legend'] as String,
+      legend: json['legend'] as Legend,
     );
 
 Map<String, dynamic> _$ExpenseCategoryListToJson(

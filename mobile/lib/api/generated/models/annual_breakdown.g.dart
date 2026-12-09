@@ -8,17 +8,17 @@ part of 'annual_breakdown.dart';
 
 _AnnualBreakdown _$AnnualBreakdownFromJson(Map<String, dynamic> json) =>
     _AnnualBreakdown(
-      taxpayerId: json['taxpayer_id'] as String,
+      taxpayerId: json['taxpayer_id'] as Uuid,
       fiscalYear: (json['fiscal_year'] as num).toInt(),
       section: AnnualSection.fromJson(json['section'] as Map<String, dynamic>),
       lines: (json['lines'] as List<dynamic>)
           .map((e) => AnnualBreakdownLine.fromJson(e as Map<String, dynamic>))
           .toList(),
-      legend: json['legend'] as String,
+      legend: json['legend'] as AnnualLegend,
       disclaimers: (json['disclaimers'] as List<dynamic>)
           .map((e) => Disclaimer.fromJson(e as Map<String, dynamic>))
           .toList(),
-      engineVersion: json['engine_version'] as String,
+      engineVersion: json['engine_version'] as EngineVersion,
     );
 
 Map<String, dynamic> _$AnnualBreakdownToJson(_AnnualBreakdown instance) =>

@@ -9,7 +9,7 @@ part of 'resico_pf_check.dart';
 _ResicoPfCheck _$ResicoPfCheckFromJson(Map<String, dynamic> json) =>
     _ResicoPfCheck(
       incomeCents: (json['income_cents'] as num).toInt(),
-      rate: json['rate'] as String,
+      rate: json['rate'] as DecimalRate,
       annualIsrCents: (json['annual_isr_cents'] as num).toInt(),
       monthlyPaymentsCents: (json['monthly_payments_cents'] as num).toInt(),
       withheldCents: (json['withheld_cents'] as num).toInt(),

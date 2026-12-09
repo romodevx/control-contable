@@ -8,13 +8,13 @@ part of 'taxpayer_regime.dart';
 
 _TaxpayerRegime _$TaxpayerRegimeFromJson(Map<String, dynamic> json) =>
     _TaxpayerRegime(
-      regimeCode: json['regime_code'] as String,
+      regimeCode: json['regime_code'] as RegimeCode,
       name: json['name'] as String,
       treatment: Treatment.fromJson(json['treatment'] as String),
       incomeBasis: IncomeBasis.fromJson(json['income_basis'] as String),
       options: json['options'] as Map<String, dynamic>,
-      startPeriod: json['start_period'] as String,
-      endPeriod: json['end_period'] as String?,
+      startPeriod: json['start_period'] as Period,
+      endPeriod: json['end_period'] as Period?,
       warnings: (json['warnings'] as List<dynamic>?)
           ?.map((e) => Warning.fromJson(e as Map<String, dynamic>))
           .toList(),

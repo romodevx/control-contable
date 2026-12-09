@@ -8,10 +8,10 @@ part of 'salary_statement.dart';
 
 _SalaryStatement _$SalaryStatementFromJson(Map<String, dynamic> json) =>
     _SalaryStatement(
-      id: json['id'] as String,
-      taxpayerId: json['taxpayer_id'] as String,
+      id: json['id'] as Uuid,
+      taxpayerId: json['taxpayer_id'] as Uuid,
       fiscalYear: (json['fiscal_year'] as num).toInt(),
-      employerLabel: json['employer_label'] as String?,
+      employerLabel: json['employer_label'] as EmployerLabel?,
       accumulableCents: (json['accumulable_cents'] as num).toInt(),
       exemptCents: (json['exempt_cents'] as num).toInt(),
       isrWithheldCents: (json['isr_withheld_cents'] as num).toInt(),
