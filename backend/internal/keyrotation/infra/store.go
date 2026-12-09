@@ -1,9 +1,9 @@
 // Package infra is the PostgreSQL adapter of the key re-seal job (ADR-0012,
-// migration 20261024100000): one Store per sealed column and the key_usage
+// migrations 20261024100000 and 20261209100000): one Store per sealed column and the key_usage
 // reader, all on the unit of work in ctx.
 //
 // Pending calls the column's reseal_pending_* SECURITY DEFINER function
-// (owner cc_worker_definer, EXECUTE cc_worker) in a System unit of work: ids
+// (owner cc_reseal_definer, EXECUTE cc_worker) in a System unit of work: ids
 // only. Lock and Replace run in the row owner's unit of work, so RLS (the
 // cc_worker per-user policies) scopes them: a ref naming another user's row
 // finds nothing and updates nothing.

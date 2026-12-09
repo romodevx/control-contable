@@ -8,15 +8,27 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
 |---|---|
 | Owner | backend-sr (run), owner (approves the window and readiness) |
 | Role | `cc_worker` for `key_reseal`; API and worker runtime roles for application traffic. Never `cc_owner`, a superuser, or a `BYPASSRLS` login for the job |
-| Grants | Migration `20261024100000_key_reseal.sql`: `cc_worker` executes `reseal_pending_users(smallint, uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`, `reseal_pending_devices(smallint, uuid, integer)`, and `key_usage()`. The pending functions return ids only and are owned by `cc_worker_definer`; row rewrites use per-user RLS and column grants |
+| Grants | Migrations `20261024100000_key_reseal.sql` and `20261209100000_key_reseal_definer_role.sql`: `cc_worker` executes `reseal_pending_users(smallint, uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`, `reseal_pending_devices(smallint, uuid, integer)`, and `key_usage()`. They return ids or counts only and are owned by the NOLOGIN `cc_reseal_definer`, whose read-only policies are gated on the role itself (no session setting); row rewrites use per-user RLS and column grants. A re-seal leaves `updated_at` unchanged |
 | Gate | WP3 security and tech-lead gates for this version of the worker and migration must pass before a shared-environment rotation |
 | Deploy order | Two phases: (A) every API and worker instance learns the new key as *previous* while the old key stays active; (B) only then swap them. `key_reseal` starts on its own once a worker runs phase B. Remove the old key only after readiness is zero and the rollback retention period has passed |
 
 ## 0. Prerequisites
 
-1. Confirm the migration `20261024100000_key_reseal.sql` is applied and the `cc_worker_definer`
-   bootstrap role exists. The worker connects as `cc_worker`; do not run the readiness query as
-   an owner or superuser.
+1. Confirm the migrations `20261024100000_key_reseal.sql` and
+   `20261209100000_key_reseal_definer_role.sql` are applied. Both refuse to run, with a hint,
+   until their bootstrap role exists (`cc_owner` has NOCREATEROLE): `cc_worker_definer`
+   ([withholdings-backfill runbook §0](withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role))
+   and `cc_reseal_definer`. Locally `make -C backend db-reset` recreates both from
+   `infra/local/postgres/bootstrap/roles.sql`. Elsewhere, once, as the bootstrap superuser:
+
+   ```sql
+   CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+   GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+   ```
+
+   `20261209100000` re-creates the functions in one transaction, so a `key_reseal` call sees the
+   old or the new ones; applying it between two runs avoids even a lock wait. The worker connects as `cc_worker`; do not run
+   the readiness query as an owner or superuser.
 2. Confirm the key rotation and the maintenance window with the owner. Identify the exact
    ciphertext target or targets to rotate and record the currently deployed key ids. Decide the
    retention period for the old key before starting.

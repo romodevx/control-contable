@@ -86,7 +86,7 @@ func TestBootstrap_RuntimeRolesArePlainLogins(t *testing.T) {
 // no bootstrap role may replicate or reach another role through membership
 // (SET ROLE would hand a NOINHERIT runtime role that role's privileges). The one
 // exception: cc_owner may SET ROLE to the NOLOGIN definer roles (cc_auth_definer,
-// cc_worker_definer), inheriting nothing.
+// cc_worker_definer, cc_reseal_definer), inheriting nothing.
 func TestBootstrap_RolesCannotReachMaintenanceDatabasesOrOtherRoles(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	for _, role := range []pgtest.Role{pgtest.RoleOwner, pgtest.RoleApp, pgtest.RoleWebhook, pgtest.RoleWorker} {
@@ -99,7 +99,8 @@ func TestBootstrap_RolesCannotReachMaintenanceDatabasesOrOtherRoles(t *testing.T
 				SELECT r.rolreplication,
 				       EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = r.oid
 				               AND NOT (r.rolname = 'cc_owner'
-				                        AND m.roleid IN ('cc_auth_definer'::regrole, 'cc_worker_definer'::regrole)
+				                        AND m.roleid IN ('cc_auth_definer'::regrole, 'cc_worker_definer'::regrole,
+				                                         'cc_reseal_definer'::regrole)
 				                        AND NOT m.inherit_option AND NOT m.admin_option))
 				FROM pg_roles r WHERE r.rolname = current_user`).Scan(&replication, &memberOfAny))
 			assert.False(t, replication, "REPLICATION")
