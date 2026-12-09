@@ -112,6 +112,11 @@ func withIncomesDay(day time.Time) contractOption {
 	return func(w *contractWiring) { w.incomesClock = clock.NewFixed(day) }
 }
 
+// withTaxpayersDay pins the taxpayers' current-period rules to day.
+func withTaxpayersDay(day time.Time) contractOption {
+	return func(w *contractWiring) { w.taxpayersClock = clock.NewFixed(day) }
+}
+
 // withTaxEngineDay pins the estimate's "today" (the default period, the
 // future-month refusal) to day.
 func withTaxEngineDay(day time.Time) contractOption {

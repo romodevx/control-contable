@@ -29,6 +29,7 @@ type taxpayersWiring struct {
 	keys   config.Taxpayers
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	limits *ratelimitpg.Store
+	clock  clock.Clock // nil is the system clock
 	logger *slog.Logger
 }
 
@@ -79,7 +80,7 @@ func newTaxpayersDeps(w taxpayersWiring) (usecase.Deps, error) {
 		Access:    access.NewPolicy(txm, accessgorm.NewStore(), accessgorm.NewStore(), clock.NewSystem()),
 		Taxpayers: store, Regimes: store, Catalog: catalog, Directory: catalog,
 		Records: regimeRecords{expenses: expinfra.NewStore(), incomes: incomesinfra.NewStore()},
-		RFC:     vault, Clock: clock.NewSystem(), Logger: w.logger,
+		RFC:     vault, Clock: orSystem(w.clock), Logger: w.logger,
 	}, nil
 }
 
