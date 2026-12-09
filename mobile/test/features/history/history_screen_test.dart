@@ -411,6 +411,27 @@ void main() {
       );
     });
 
+    testWidgets('returning puts focus back on the row opened (TalkBack)', (
+      tester,
+    ) async {
+      final handle = tester.ensureSemantics();
+      _tall(tester);
+      await harness.pump(tester);
+      final february = find.bySemanticsLabel(RegExp(r'^Febrero de 2026\.'));
+      final january = find.bySemanticsLabel(RegExp(r'^Enero de 2026\.'));
+      expect(tester.getSemantics(february), isNot(isFocusedRow));
+
+      await tester.tap(_row('2026-02'));
+      await tester.pumpAndSettle();
+      expect(harness.location, '/estimado?periodo=2026-02');
+      await harness.back(tester);
+
+      expect(harness.location, '/historial');
+      expect(tester.getSemantics(february), isFocusedRow);
+      expect(tester.getSemantics(january), isNot(isFocusedRow));
+      handle.dispose();
+    });
+
     testWidgets('the row is one target read in order, marker included', (
       tester,
     ) async {
@@ -797,3 +818,6 @@ void main() {
     });
   }
 }
+
+/// A row that holds input focus, the node TalkBack is moved to.
+final Matcher isFocusedRow = isSemantics(isButton: true, isFocused: true);
