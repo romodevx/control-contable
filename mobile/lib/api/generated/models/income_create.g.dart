@@ -8,26 +8,26 @@ part of 'income_create.dart';
 
 _IncomeCreate _$IncomeCreateFromJson(Map<String, dynamic> json) =>
     _IncomeCreate(
-      regimeCode: json['regime_code'] as String,
+      regimeCode: json['regime_code'] as RegimeCode,
       counterpartyKind: CounterpartyKind.fromJson(
         json['counterparty_kind'] as String,
       ),
       amountCents: (json['amount_cents'] as num).toInt(),
       ivaRate: IvaRate.fromJson(json['iva_rate'] as String),
       ivaCents: (json['iva_cents'] as num).toInt(),
-      id: json['id'] as String?,
+      id: json['id'] as Uuid?,
       operationKind: json['operation_kind'] == null
           ? null
           : OperationKind.fromJson(json['operation_kind'] as String),
       residentialRent: json['residential_rent'] as bool?,
       viaPlatform: json['via_platform'] as bool?,
-      invoicedOn: json['invoiced_on'] as String?,
-      collectedOn: json['collected_on'] as String?,
+      invoicedOn: json['invoiced_on'] as BusinessDate?,
+      collectedOn: json['collected_on'] as BusinessDate?,
       platformActivity: json['platform_activity'] == null
           ? null
           : PlatformActivity.fromJson(json['platform_activity'] as String),
-      cfdiUuid: json['cfdi_uuid'] as String?,
-      description: json['description'] as String?,
+      cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
+      description: json['description'] as RecordDescription,
     );
 
 Map<String, dynamic> _$IncomeCreateToJson(

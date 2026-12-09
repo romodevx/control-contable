@@ -8,7 +8,7 @@ part of 'expense_update.dart';
 
 _ExpenseUpdate _$ExpenseUpdateFromJson(Map<String, dynamic> json) =>
     _ExpenseUpdate(
-      regimeCode: json['regime_code'] as String?,
+      regimeCode: json['regime_code'] as RegimeCode?,
       categoryCode: json['category_code'] as String?,
       amountCents: (json['amount_cents'] as num?)?.toInt(),
       ivaRate: json['iva_rate'] == null
@@ -18,9 +18,9 @@ _ExpenseUpdate _$ExpenseUpdateFromJson(Map<String, dynamic> json) =>
       paymentMethod: json['payment_method'] == null
           ? null
           : PaymentMethod.fromJson(json['payment_method'] as String),
-      paidOn: json['paid_on'] as String?,
+      paidOn: json['paid_on'] as BusinessDate?,
       hasCfdi: json['has_cfdi'] as bool?,
-      cfdiUuid: json['cfdi_uuid'] as String?,
+      cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
       deductible: json['deductible'] as bool?,
       supplierKind: json['supplier_kind'] == null
           ? null
@@ -32,7 +32,7 @@ _ExpenseUpdate _$ExpenseUpdateFromJson(Map<String, dynamic> json) =>
           ? null
           : OperationKind.fromJson(json['operation_kind'] as String),
       residentialRent: json['residential_rent'] as bool?,
-      description: json['description'] as String?,
+      description: json['description'] as RecordDescription,
     );
 
 Map<String, dynamic> _$ExpenseUpdateToJson(_ExpenseUpdate instance) =>

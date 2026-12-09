@@ -8,7 +8,7 @@ part of 'regime_estimate.dart';
 
 _RegimeEstimate _$RegimeEstimateFromJson(Map<String, dynamic> json) =>
     _RegimeEstimate(
-      regimeCode: json['regime_code'] as String,
+      regimeCode: json['regime_code'] as RegimeCode,
       regimeName: json['regime_name'] as String,
       treatment: Treatment.fromJson(json['treatment'] as String),
       status: RegimeEstimateStatus.fromJson(json['status'] as String),

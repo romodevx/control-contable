@@ -9,9 +9,9 @@ part of 'taxpayer_regime_create.dart';
 _TaxpayerRegimeCreate _$TaxpayerRegimeCreateFromJson(
   Map<String, dynamic> json,
 ) => _TaxpayerRegimeCreate(
-  regimeCode: json['regime_code'] as String,
+  regimeCode: json['regime_code'] as RegimeCode,
   options: json['options'] as Map<String, dynamic>?,
-  startPeriod: json['start_period'] as String?,
+  startPeriod: json['start_period'] as Period?,
 );
 
 Map<String, dynamic> _$TaxpayerRegimeCreateToJson(

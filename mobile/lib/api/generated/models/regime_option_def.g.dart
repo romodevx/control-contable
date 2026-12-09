@@ -15,8 +15,8 @@ _RegimeOptionDef _$RegimeOptionDefFromJson(Map<String, dynamic> json) =>
       allowedValues: (json['allowed_values'] as List<dynamic>?)
           ?.map((e) => e as String)
           .toList(),
-      min: json['min'] as String?,
-      max: json['max'] as String?,
+      min: json['min'] as DecimalRate?,
+      max: json['max'] as DecimalRate?,
       defaultValue: json['default'],
     );
 

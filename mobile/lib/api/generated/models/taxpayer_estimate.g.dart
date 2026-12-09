@@ -8,10 +8,10 @@ part of 'taxpayer_estimate.dart';
 
 _TaxpayerEstimate _$TaxpayerEstimateFromJson(Map<String, dynamic> json) =>
     _TaxpayerEstimate(
-      taxpayerId: json['taxpayer_id'] as String,
-      period: json['period'] as String,
+      taxpayerId: json['taxpayer_id'] as Uuid,
+      period: json['period'] as Period,
       dueDate: json['due_date'] as String,
-      legend: json['legend'] as String,
+      legend: json['legend'] as Legend,
       disclaimers: (json['disclaimers'] as List<dynamic>)
           .map((e) => Disclaimer.fromJson(e as Map<String, dynamic>))
           .toList(),
@@ -22,9 +22,9 @@ _TaxpayerEstimate _$TaxpayerEstimateFromJson(Map<String, dynamic> json) =>
       parameterSet: ParameterSetRef.fromJson(
         json['parameter_set'] as Map<String, dynamic>,
       ),
-      recordsFingerprint: json['records_fingerprint'] as String,
-      figuresFingerprint: json['figures_fingerprint'] as String,
-      engineVersion: json['engine_version'] as String,
+      recordsFingerprint: json['records_fingerprint'] as RecordsFingerprint,
+      figuresFingerprint: json['figures_fingerprint'] as FiguresFingerprint,
+      engineVersion: json['engine_version'] as EngineVersion,
     );
 
 Map<String, dynamic> _$TaxpayerEstimateToJson(_TaxpayerEstimate instance) =>

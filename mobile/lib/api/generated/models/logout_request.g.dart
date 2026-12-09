@@ -9,7 +9,7 @@ part of 'logout_request.dart';
 _LogoutRequest _$LogoutRequestFromJson(Map<String, dynamic> json) =>
     _LogoutRequest(
       refreshToken: json['refresh_token'] as String,
-      deviceId: json['device_id'] as String?,
+      deviceId: json['device_id'] as InstallationId?,
     );
 
 Map<String, dynamic> _$LogoutRequestToJson(_LogoutRequest instance) =>

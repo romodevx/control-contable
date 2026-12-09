@@ -9,12 +9,12 @@ part of 'taxpayer_create.dart';
 _TaxpayerCreate _$TaxpayerCreateFromJson(Map<String, dynamic> json) =>
     _TaxpayerCreate(
       personType: PersonType.fromJson(json['person_type'] as String),
-      rfc: json['rfc'] as String,
+      rfc: json['rfc'] as RfcInput,
       displayName: json['display_name'] as String,
       regimes: (json['regimes'] as List<dynamic>)
           .map((e) => TaxpayerRegimeCreate.fromJson(e as Map<String, dynamic>))
           .toList(),
-      id: json['id'] as String?,
+      id: json['id'] as Uuid?,
     );
 
 Map<String, dynamic> _$TaxpayerCreateToJson(_TaxpayerCreate instance) =>

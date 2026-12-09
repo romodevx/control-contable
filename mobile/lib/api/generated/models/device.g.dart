@@ -7,7 +7,7 @@ part of 'device.dart';
 // **************************************************************************
 
 _Device _$DeviceFromJson(Map<String, dynamic> json) => _Device(
-  id: json['id'] as String,
+  id: json['id'] as InstallationId,
   platform: DevicePlatform.fromJson(json['platform'] as String),
   appVersion: json['app_version'] as String?,
   createdAt: DateTime.parse(json['created_at'] as String),

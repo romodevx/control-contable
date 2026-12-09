@@ -9,9 +9,9 @@ part of 'history_viewed_request.dart';
 _HistoryViewedRequest _$HistoryViewedRequestFromJson(
   Map<String, dynamic> json,
 ) => _HistoryViewedRequest(
-  recordsFingerprint: json['records_fingerprint'] as String,
-  figuresFingerprint: json['figures_fingerprint'] as String,
-  engineVersion: json['engine_version'] as String,
+  recordsFingerprint: json['records_fingerprint'] as RecordsFingerprint,
+  figuresFingerprint: json['figures_fingerprint'] as FiguresFingerprint,
+  engineVersion: json['engine_version'] as EngineVersion,
   parameterSet: HistoryViewedParameterSet.fromJson(
     json['parameter_set'] as Map<String, dynamic>,
   ),

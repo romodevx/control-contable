@@ -8,7 +8,7 @@ part of 'filed_payments.dart';
 
 _FiledPayments _$FiledPaymentsFromJson(Map<String, dynamic> json) =>
     _FiledPayments(
-      regimeCode: json['regime_code'] as String,
+      regimeCode: json['regime_code'] as RegimeCode,
       fiscalYear: (json['fiscal_year'] as num).toInt(),
       months: (json['months'] as List<dynamic>)
           .map((e) => FiledPaymentMonth.fromJson(e as Map<String, dynamic>))

@@ -7,13 +7,13 @@ part of 'breakdown.dart';
 // **************************************************************************
 
 _Breakdown _$BreakdownFromJson(Map<String, dynamic> json) => _Breakdown(
-  taxpayerId: json['taxpayer_id'] as String,
-  period: json['period'] as String,
+  taxpayerId: json['taxpayer_id'] as Uuid,
+  period: json['period'] as Period,
   regime: RegimeEstimate.fromJson(json['regime'] as Map<String, dynamic>),
   lines: (json['lines'] as List<dynamic>)
       .map((e) => BreakdownLine.fromJson(e as Map<String, dynamic>))
       .toList(),
-  legend: json['legend'] as String,
+  legend: json['legend'] as Legend,
   disclaimers: (json['disclaimers'] as List<dynamic>)
       .map((e) => Disclaimer.fromJson(e as Map<String, dynamic>))
       .toList(),

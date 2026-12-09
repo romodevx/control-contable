@@ -23,12 +23,12 @@ _PersonalDeductionUpdate _$PersonalDeductionUpdateFromJson(
   doneeType: json['donee_type'] == null
       ? null
       : DoneeType.fromJson(json['donee_type'] as String),
-  studentLabel: json['student_label'] as String?,
+  studentLabel: json['student_label'] as StudentLabel?,
   tuitionLevel: json['tuition_level'] == null
       ? null
       : TuitionLevel.fromJson(json['tuition_level'] as String),
   scholarshipCents: (json['scholarship_cents'] as num?)?.toInt(),
-  cfdiUuid: json['cfdi_uuid'] as String?,
+  cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
 );
 
 Map<String, dynamic> _$PersonalDeductionUpdateToJson(

@@ -7,7 +7,7 @@ part of 'trend_point.dart';
 // **************************************************************************
 
 _TrendPoint _$TrendPointFromJson(Map<String, dynamic> json) => _TrendPoint(
-  period: json['period'] as String,
+  period: json['period'] as Period,
   incomeCents: (json['income_cents'] as num?)?.toInt(),
   expenseCents: (json['expense_cents'] as num?)?.toInt(),
   tax: json['tax'] == null

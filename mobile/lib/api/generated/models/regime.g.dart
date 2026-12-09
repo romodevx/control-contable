@@ -7,7 +7,7 @@ part of 'regime.dart';
 // **************************************************************************
 
 _Regime _$RegimeFromJson(Map<String, dynamic> json) => _Regime(
-  code: json['code'] as String,
+  code: json['code'] as RegimeCode,
   name: json['name'] as String,
   personType: PersonType.fromJson(json['person_type'] as String),
   treatment: Treatment.fromJson(json['treatment'] as String),

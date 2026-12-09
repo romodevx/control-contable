@@ -7,17 +7,17 @@ part of 'expense.dart';
 // **************************************************************************
 
 _Expense _$ExpenseFromJson(Map<String, dynamic> json) => _Expense(
-  id: json['id'] as String,
-  taxpayerId: json['taxpayer_id'] as String,
-  regimeCode: json['regime_code'] as String,
+  id: json['id'] as Uuid,
+  taxpayerId: json['taxpayer_id'] as Uuid,
+  regimeCode: json['regime_code'] as RegimeCode,
   categoryCode: json['category_code'] as String,
   amountCents: (json['amount_cents'] as num).toInt(),
   ivaRate: IvaRate.fromJson(json['iva_rate'] as String),
   ivaCents: (json['iva_cents'] as num).toInt(),
   paymentMethod: PaymentMethod.fromJson(json['payment_method'] as String),
-  paidOn: json['paid_on'] as String,
+  paidOn: json['paid_on'] as BusinessDate,
   hasCfdi: json['has_cfdi'] as bool,
-  cfdiUuid: json['cfdi_uuid'] as String?,
+  cfdiUuid: json['cfdi_uuid'] as CfdiUuid?,
   supplierKind: json['supplier_kind'] == null
       ? null
       : SupplierKind.fromJson(json['supplier_kind'] as String),
@@ -33,7 +33,7 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => _Expense(
   withholding: json['withholding'] == null
       ? null
       : Withholding.fromJson(json['withholding'] as Map<String, dynamic>),
-  description: json['description'] as String?,
+  description: json['description'] as RecordDescription,
   deductible: json['deductible'] as bool,
   deductibleSource: DeductibleSource.fromJson(
     json['deductible_source'] as String,
@@ -41,7 +41,7 @@ _Expense _$ExpenseFromJson(Map<String, dynamic> json) => _Expense(
   warnings: (json['warnings'] as List<dynamic>)
       .map((e) => Warning.fromJson(e as Map<String, dynamic>))
       .toList(),
-  legend: json['legend'] as String,
+  legend: json['legend'] as Legend,
   createdAt: DateTime.parse(json['created_at'] as String),
   updatedAt: DateTime.parse(json['updated_at'] as String),
 );
