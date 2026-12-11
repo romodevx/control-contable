@@ -1,6 +1,6 @@
 # PLAN — Import the Constancia de Situación Fiscal (CSF)
 
-Status: **waiting for owner approval** (2026-12-11). Story `CSF`, delivered on
+Status: **approved by the owner** (2026-12-11). Story `CSF`, delivered on
 `story/CSF-csf-import` from `dev`, behind the flag `taxpayers_csf_import`.
 
 ## 1. Problem and scope (pm, product-owner)
@@ -42,8 +42,9 @@ events, with no PII.
 3. Given the SAT answers with the same data, then I see "Verificado con el SAT".
 4. Given the SAT data differs from the PDF's, then the form uses the SAT's data and tells me
    which fields changed.
-5. Given the SAT does not answer (timeout, error, changed page), then I see "No pudimos
-   verificar con el SAT" and can still save after reviewing.
+5. Given the SAT does not answer (timeout, error, changed page), then the app retries in the
+   background and, if it still fails, shows a quiet "Sin verificar con el SAT" note. It never
+   blocks saving.
 6. Given a PDF that is not a CSF, or a scanned image with no text, then I see an error and the
    manual form stays usable.
 7. Given a regime on the CSF that the app does not support, then it is listed as "no soportado
@@ -117,9 +118,17 @@ CSF-2 runs in parallel.
 - **Discussed:** using the SAT start date as `start_period`. **Decision:** no, it is shown as
   information only (§2).
 
-## 6. Decisions needed from the owner
+## 6. Owner decisions (2026-12-11)
 
-1. Approve the three new packages: `pdfrx_engine`, `file_picker` and `html`.
-2. Lend your real CSF for one local manual test (it stays on your Mac, never committed) to
-   confirm the current layout and the SAT page.
-3. When the SAT does not answer: let the user continue after reviewing (recommended) or block.
+1. The three packages are approved: `pdfrx_engine`, `file_picker` and `html`.
+2. The owner's real CSF is used for one local check only and is never committed. Checked
+   2026-12-11: the PDF has a text layer with labelled fields (`RFC:`, `Nombre (s):`,
+   `Primer Apellido:`, `Segundo Apellido:`, `idCIF:`) and a `Regímenes:` table (name, start
+   date `dd/mm/yyyy`). The SAT validation page
+   (`siat.sat.gob.mx/app/qr/faces/pages/mobile/validadorqr.jsf?D1=10&D2=1&D3=<idCIF>_<RFC>`)
+   answers HTML with `Régimen:` / `Fecha de alta:` pairs.
+3. **Filling the form from the PDF is mandatory; the SAT check never blocks.** If the SAT does
+   not answer, the app retries in the background and, if it still fails, carries on quietly.
+4. **When the CSF lists two or more regimes, the user picks one or several** to add (checkboxes,
+   all supported ones pre-checked). Incomes and expenses already ask which regime they belong
+   to when the taxpayer has more than one (`income_form_fields.dart`, `expense_form_fields.dart`).
