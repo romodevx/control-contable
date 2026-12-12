@@ -16,8 +16,11 @@ retain in usage accounting.
 
 ## Decision
 
-- Record metadata-only usage in `ai_usage`: user, taxpayer, operation kind, model, token counts,
-  cache-read tokens, cost in micro-USD, outcome and timestamp. Store no document content,
+- Record metadata-only usage in `ai_usage`: user, operation kind, model, token counts,
+  cache-read tokens, cost in micro-USD, outcome, request id and timestamp. No taxpayer link:
+  quota is per user, and a taxpayer foreign key would have to cascade (account-deletion
+  guard), so deleting a taxpayer would reset the quota.
+- Partial index `(user_id, kind, created_at) WHERE outcome = 'ok'` serves the quota count. Store no document content,
   prompts, extracted values or model response.
 - Trial quota is 10 successful scans and 10 successful advice requests in total over the
   trial. Paid quota is 300 successful scans and 300 successful advice requests per calendar
@@ -32,7 +35,7 @@ retain in usage accounting.
   A denied request returns 429 with `Retry-After` and is not an AI usage success.
 - Configure a provider monthly spend limit and alert when 80% of monthly budget is reached.
   The owner must set the Console spend limit and alert budget before production use.
-- `ai_usage` has RLS ENABLE + FORCE, user-scoped policies, and an index on `(user_id, created_at)`.
+- `ai_usage` has RLS ENABLE + FORCE, user-scoped policies, and the partial quota index `(user_id, kind, created_at) WHERE outcome = 'ok'`.
 
 ## Alternatives considered
 
