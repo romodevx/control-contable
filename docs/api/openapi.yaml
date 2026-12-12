@@ -5329,6 +5329,223 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
 
+  /v1/taxpayers/{taxpayerId}/document-extractions:
+    parameters:
+      - $ref: '#/components/parameters/TaxpayerId'
+    post:
+      tags: [AI Assist]
+      operationId: createDocumentExtraction
+      summary: Extract a draft from an invoice document
+      description: >-
+        Requires `module_aiassist`; when the flag is OFF (including when either dependency is
+        OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`:
+        JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are
+        processed in memory and are not stored. XML parsing is deterministic and consumes no
+        AI quota. AI processing requires recorded consent. Successful AI scans consume quota;
+        failures do not. Reuse an Idempotency-Key for retries.
+      x-module: module_aiassist
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Opaque client-generated key reused for a retry of this request.
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              additionalProperties: false
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: >-
+                    One image/jpeg or image/png (≤ 5 MB), application/pdf (≤ 5 MB, ≤ 3 pages),
+                    application/xml or text/xml (≤ 1 MB).
+            example:
+              file: '<synthetic CFDI XML bytes>'
+            encoding:
+              file:
+                contentType: image/jpeg, image/png, application/pdf, application/xml, text/xml
+      responses:
+        '200':
+          description: Extracted draft for user review; no income or expense is saved.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocumentDraft' }
+              example:
+                source: xml
+                direction: expense
+                fields:
+                  issued_on: { value: '2026-09-12', confidence: 1 }
+                  issuer_rfc: { value: GOMA800101AB6, confidence: 1 }
+                  issuer_name: { value: Proveedor de Ejemplo, confidence: 1 }
+                  receiver_rfc: { value: ABC010101AB1, confidence: 1 }
+                  receiver_name: { value: Empresa de Ejemplo, confidence: 1 }
+                  cfdi_uuid: { value: 00000000-0000-4000-8000-000000000000, confidence: 1 }
+                  payment_method: { value: card_credit, confidence: 1 }
+                  subtotal_cents: { value: 10000, confidence: 1 }
+                  iva_cents: { value: 1600, confidence: 1 }
+                  isr_withheld_cents: { value: 0, confidence: 1 }
+                  iva_withheld_cents: { value: 0, confidence: 1 }
+                  total_cents: { value: 11600, confidence: 1 }
+                suggested_category_code: null
+                warnings: []
+                quota: { used: 1, limit: 10, resets_at: null, upgrade_required: false }
+        '400':
+          description: Unsupported media type, malformed CFDI, or invalid request.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: unsupported_file, message: Unsupported file., request_id: req_01J9Z6Q4X8 } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '413':
+          description: File exceeds the format-specific byte limit.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: payload_too_large, message: File is too large., request_id: req_01J9Z6Q4X8 } }
+        '422':
+          description: Supported document could not be read; no quota is consumed.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: not_readable, message: Could not read the document., request_id: req_01J9Z6Q4X8 } }
+        '429':
+          description: Rate limit exceeded or AI quota exhausted.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Retry-After: { description: Whole seconds until another request can be admitted., required: true, schema: { type: integer, minimum: 1 } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                rateLimited:
+                  value: { error: { code: rate_limited, message: Too many requests., request_id: req_01J9Z6Q4X8 } }
+                quotaExhausted:
+                  value: { error: { code: quota_exhausted, message: AI quota exhausted., request_id: req_01J9Z6Q4X8 } }
+        '503':
+          description: AI provider unavailable; manual entry remains available.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: ai_unavailable, message: AI service unavailable., request_id: req_01J9Z6Q4X8 } }
+  /v1/taxpayers/{taxpayerId}/deductibility-advice:
+    parameters:
+      - $ref: '#/components/parameters/TaxpayerId'
+    post:
+      tags: [AI Assist]
+      operationId: getDeductibilityAdvice
+      summary: Get rules-first deductibility advice
+      description: >-
+        Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404.
+        Rules determine the verdict and legal basis; AI may only map description to a catalog
+        category. Advice uses the selected regime. Successful requests consume advice quota.
+        Reuse an Idempotency-Key for retries.
+      x-module: module_aiassist
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Opaque client-generated key reused for a retry of this request.
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/DeductibilityAdviceRequest' }
+            example:
+              regime_code: '612'
+              category_code: professional_services
+              description: Asesoría contable
+              amount_cents: 125000
+              payment_method: transfer
+              has_cfdi: true
+              paid_on: '2026-09-12'
+      responses:
+        '200':
+          description: Rules-first advice for user review.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DeductibilityAdvice' }
+              example:
+                verdict: deducible
+                reasons: [El gasto corresponde a una categoría deducible y cuenta con CFDI.]
+                legal_basis: LISR, artículo aplicable a la categoría del catálogo.
+                conditions: [Conserva el CFDI y el comprobante de pago.]
+                legend: Esta orientación es informativa y no sustituye asesoría profesional.
+                source: rules
+                suggested_category_code: professional_services
+                quota: { used: 1, limit: 10, resets_at: null, upgrade_required: false }
+        '400':
+          description: Request validation failed.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: validation_failed, message: One or more fields are invalid., request_id: req_01J9Z6Q4X8 } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429':
+          description: Rate limit exceeded or AI quota exhausted.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Retry-After: { description: Whole seconds until another request can be admitted., required: true, schema: { type: integer, minimum: 1 } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                rateLimited:
+                  value: { error: { code: rate_limited, message: Too many requests., request_id: req_01J9Z6Q4X8 } }
+                quotaExhausted:
+                  value: { error: { code: quota_exhausted, message: AI quota exhausted., request_id: req_01J9Z6Q4X8 } }
+        '503':
+          description: AI provider unavailable; manual entry remains available.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: ai_unavailable, message: AI service unavailable., request_id: req_01J9Z6Q4X8 } }
+  /v1/me/ai-quota:
+    get:
+      tags: [AI Assist]
+      operationId: getAiQuota
+      summary: Get the current user's AI quota
+      description: Current scan and advice usage, plan and reset information.
+      x-module: module_aiassist
+      security:
+        - bearerAuth: []
+      responses:
+        '200':
+          description: Current user's AI quota.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AiQuota' }
+              example:
+                scans: { used: 1, limit: 10 }
+                advice: { used: 0, limit: 10 }
+                access_level: trial
+                resets_at: null
+                upgrade_required: false
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -6242,6 +6459,11 @@ components:
         - upstream_unavailable
         - internal_error
         - invalid_password
+        - unsupported_file
+        - payload_too_large
+        - not_readable
+        - quota_exhausted
+        - ai_unavailable
     FieldError:
       x-frozen: sha256:8de017f335831a0658c87486c7cb050faa553f4215e6cd7df03de2b74384fc3d
       type: object
@@ -6827,6 +7049,119 @@ components:
         - deduction_requires_remittance
         - cash_not_deductible
         - salary_regime_not_held
+        - rfc_check_digit
+        - totals_mismatch
+        - not_my_rfc
+        - low_confidence
+        - date_in_future
+    DraftString:
+      type: object
+      required: [value, confidence]
+      properties:
+        value: { type: [string, 'null'] }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+    DraftCents:
+      type: object
+      required: [value, confidence]
+      properties:
+        value: { type: [integer, 'null'], format: int64, minimum: 0 }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+    DraftDate:
+      type: object
+      required: [value, confidence]
+      properties:
+        value: { type: [string, 'null'], format: date }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+    AiQuotaState:
+      type: object
+      required: [used, limit, resets_at, upgrade_required]
+      properties:
+        used: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 0 }
+        resets_at: { type: [string, 'null'], format: date-time }
+        upgrade_required: { type: boolean }
+    AiQuotaCounter:
+      type: object
+      required: [used, limit]
+      properties:
+        used: { type: integer, minimum: 0 }
+        limit: { type: integer, minimum: 0 }
+    AiQuota:
+      type: object
+      required: [scans, advice, access_level, resets_at, upgrade_required]
+      properties:
+        scans: { $ref: '#/components/schemas/AiQuotaCounter' }
+        advice: { $ref: '#/components/schemas/AiQuotaCounter' }
+        access_level:
+          $ref: '#/components/schemas/AccessLevel'
+          description: The caller's access level (P0 access policy); `trial` has lifetime limits, `pro`/`comp` monthly limits, `read_only` limit 0.
+        resets_at: { type: [string, 'null'], format: date-time }
+        upgrade_required: { type: boolean }
+    DocumentDraftFields:
+      type: object
+      properties:
+        issued_on: { $ref: '#/components/schemas/DraftDate' }
+        issuer_rfc: { $ref: '#/components/schemas/DraftString' }
+        issuer_name: { $ref: '#/components/schemas/DraftString' }
+        receiver_rfc: { $ref: '#/components/schemas/DraftString' }
+        receiver_name: { $ref: '#/components/schemas/DraftString' }
+        cfdi_uuid: { $ref: '#/components/schemas/DraftString' }
+        payment_method: { $ref: '#/components/schemas/DraftString' }
+        subtotal_cents: { $ref: '#/components/schemas/DraftCents' }
+        iva_cents: { $ref: '#/components/schemas/DraftCents' }
+        isr_withheld_cents: { $ref: '#/components/schemas/DraftCents' }
+        iva_withheld_cents: { $ref: '#/components/schemas/DraftCents' }
+        total_cents: { $ref: '#/components/schemas/DraftCents' }
+    DocumentDraftWarning:
+      type: object
+      required: [code, message]
+      properties:
+        code: { $ref: '#/components/schemas/WarningCode' }
+        field: { type: string, description: Same dotted naming as `FieldError.field`. }
+        message: { type: string, description: Safe to show; never contains an RFC. }
+    DocumentDraft:
+      type: object
+      required: [source, direction, fields, suggested_category_code, warnings, quota]
+      properties:
+        source: { type: string, enum: [xml, ai] }
+        direction: { type: string, enum: [income, expense, unknown] }
+        fields: { $ref: '#/components/schemas/DocumentDraftFields' }
+        suggested_category_code: { type: [string, 'null'] }
+        warnings:
+          type: array
+          items: { $ref: '#/components/schemas/DocumentDraftWarning' }
+        quota: { $ref: '#/components/schemas/AiQuotaState' }
+    DeductibilityAdviceRequest:
+      type: object
+      required: [regime_code, description, amount_cents, payment_method, has_cfdi, paid_on]
+      additionalProperties: false
+      properties:
+        regime_code: { $ref: '#/components/schemas/RegimeCode' }
+        category_code:
+          type: [string, 'null']
+          minLength: 1
+          maxLength: 40
+          description: A code of `listExpenseCategories` when the user already picked one (`unknown_category` otherwise); `null` lets the advisor classify `description`.
+        description:
+          type: string
+          maxLength: 200
+          description: 'What was bought, as the user typed it. Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`. Sent to the AI provider only to classify; never stored or logged.'
+        amount_cents: { type: integer, format: int64, minimum: 0 }
+        payment_method: { $ref: '#/components/schemas/PaymentMethod' }
+        has_cfdi: { type: boolean }
+        paid_on: { type: string, format: date }
+    DeductibilityAdvice:
+      type: object
+      required: [verdict, reasons, legal_basis, conditions, legend, source, suggested_category_code, quota]
+      properties:
+        verdict: { type: string, enum: [deducible, parcial, no_deducible, incierto] }
+        reasons: { type: array, items: { type: string } }
+        legal_basis: { type: string }
+        conditions: { type: array, items: { type: string } }
+        legend: { type: string }
+        source: { type: string, enum: [rules, rules_ai] }
+        suggested_category_code: { type: [string, 'null'] }
+        quota: { $ref: '#/components/schemas/AiQuotaState' }
     RfcInput:
       x-frozen: sha256:fd37fdbdaecba3f8606df31b502d5391862219c4ff10dd2a013a199cf66b6c4c
       type: string

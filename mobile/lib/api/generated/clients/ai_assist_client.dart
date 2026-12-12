@@ -1,0 +1,55 @@
+// coverage:ignore-file
+// GENERATED CODE - DO NOT MODIFY BY HAND
+// ignore_for_file: type=lint, unused_import, invalid_annotation_target, unnecessary_import
+
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:dio/dio.dart';
+import 'package:retrofit/retrofit.dart';
+
+import '../models/ai_quota.dart';
+import '../models/deductibility_advice.dart';
+import '../models/deductibility_advice_request.dart';
+import '../models/document_draft.dart';
+import '../models/uuid.dart';
+
+part 'ai_assist_client.g.dart';
+
+@RestApi()
+abstract class AiAssistClient {
+  factory AiAssistClient(Dio dio, {String? baseUrl}) = _AiAssistClient;
+
+  /// Extract a draft from an invoice document.
+  ///
+  /// Requires `module_aiassist`; when the flag is OFF (including when either dependency is OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`: JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are processed in memory and are not stored. XML parsing is deterministic and consumes no AI quota. AI processing requires recorded consent. Successful AI scans consume quota; failures do not. Reuse an Idempotency-Key for retries.
+  ///
+  /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
+  ///
+  /// [file] - One image/jpeg or image/png (≤ 5 MB), application/pdf (≤ 5 MB, ≤ 3 pages), application/xml or text/xml (≤ 1 MB).
+  @MultiPart()
+  @POST('/v1/taxpayers/{taxpayerId}/document-extractions')
+  Future<DocumentDraft> createDocumentExtraction({
+    @Path('taxpayerId') required Uuid taxpayerId,
+    @Header('Idempotency-Key') required String idempotencyKey,
+    @Part(name: 'file') required File file,
+  });
+
+  /// Get rules-first deductibility advice.
+  ///
+  /// Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404. Rules determine the verdict and legal basis; AI may only map description to a catalog category. Advice uses the selected regime. Successful requests consume advice quota. Reuse an Idempotency-Key for retries.
+  ///
+  /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
+  @POST('/v1/taxpayers/{taxpayerId}/deductibility-advice')
+  Future<DeductibilityAdvice> getDeductibilityAdvice({
+    @Path('taxpayerId') required Uuid taxpayerId,
+    @Header('Idempotency-Key') required String idempotencyKey,
+    @Body() required DeductibilityAdviceRequest body,
+  });
+
+  /// Get the current user's AI quota.
+  ///
+  /// Current scan and advice usage, plan and reset information.
+  @GET('/v1/me/ai-quota')
+  Future<AiQuota> getAiQuota();
+}

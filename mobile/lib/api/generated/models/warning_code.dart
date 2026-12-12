@@ -39,6 +39,16 @@ enum WarningCode {
   cashNotDeductible('cash_not_deductible'),
   @JsonValue('salary_regime_not_held')
   salaryRegimeNotHeld('salary_regime_not_held'),
+  @JsonValue('rfc_check_digit')
+  rfcCheckDigit('rfc_check_digit'),
+  @JsonValue('totals_mismatch')
+  totalsMismatch('totals_mismatch'),
+  @JsonValue('not_my_rfc')
+  notMyRfc('not_my_rfc'),
+  @JsonValue('low_confidence')
+  lowConfidence('low_confidence'),
+  @JsonValue('date_in_future')
+  dateInFuture('date_in_future'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

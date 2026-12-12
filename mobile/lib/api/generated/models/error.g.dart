@@ -37,5 +37,10 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.upstreamUnavailable: 'upstream_unavailable',
   ErrorCode.internalError: 'internal_error',
   ErrorCode.invalidPassword: 'invalid_password',
+  ErrorCode.unsupportedFile: 'unsupported_file',
+  ErrorCode.payloadTooLarge: 'payload_too_large',
+  ErrorCode.notReadable: 'not_readable',
+  ErrorCode.quotaExhausted: 'quota_exhausted',
+  ErrorCode.aiUnavailable: 'ai_unavailable',
   ErrorCode.$unknown: r'$unknown',
 };
