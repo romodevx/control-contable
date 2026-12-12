@@ -38,6 +38,13 @@ XML values are exact parser results; AI values remain suggestions for user revie
 - If the receiver RFC matches one of the caller's taxpayers, suggest `expense`; if the issuer
   RFC matches, suggest `income`. Otherwise use `unknown` and warn that the invoice is not for
   one of the user's RFCs. The user may continue.
+- Before any image reaches the provider, the extraction use case decodes it (bounded pixel
+  count), downscales it to a 1568 px long edge and re-encodes it as JPEG. That strips EXIF and
+  other metadata even if the client skipped its own preprocessing (defense in depth). PDFs pass
+  through unchanged after the size and page checks.
+- The provider adapter returns the raw draft; the use case validates every field (formats,
+  ranges, confidence in `[0,1]`, category membership in the catalog) before anything leaves
+  the server.
 - AI output is untrusted and undergoes the same server validation. XML is deterministic and
   does not consume AI quota.
 

@@ -179,11 +179,13 @@ func withExtra(keys []string, extra string) []string {
 	return append(slices.Clone(keys), extra)
 }
 
-// DefaultPriceTable contains estimates pending verification against Anthropic's
-// current pricing. Cache reads assume 10% of input price and cache writes 125%.
+// DefaultPriceTable holds Anthropic's list prices in micro-USD per million tokens, checked
+// against https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-11. CacheWrite is
+// the 5-minute TTL rate. Haiku's rates are the <= 100K-token prompt tier; extraction prompts
+// stay far below it. Override through configuration when prices change.
 func DefaultPriceTable() domain.PriceTable {
 	return domain.PriceTable{
 		"claude-haiku-5-5":  {Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000},
-		"claude-sonnet-5-5": {Input: 2_000_000, Output: 10_000_000, CacheRead: 200_000, CacheWrite: 2_500_000},
+		"claude-sonnet-5-5": {Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000},
 	}
 }
