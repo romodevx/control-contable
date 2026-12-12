@@ -35,7 +35,7 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 |---|---|---|---|
 | Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
 | Turn `event=ai_metering_failed` into a metric with an alert (a billed call that was not metered undercounts quota and the daily cap) | AI-2 code-review gate minor | open | devops-sr |
-| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior before AI-4 | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
+| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
 
 ## Subscriptions (M7)
 

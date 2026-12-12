@@ -8,6 +8,10 @@ the Go runtime, database/network buffers and the operating system. Keep
 and image-decoding load. Each image is rejected before full decode if the estimated pixel
 buffer exceeds 128 MiB, and the process semaphore bounds simultaneous decodes.
 
+The estimate is about half the real decode cost: the largest accepted images allocate
+250–300 MB each, so two concurrent decodes peak near 600 MB. Give the API container at least
+1 GiB of memory (with `GOMEMLIMIT` ≈ 800 MiB) before enabling `module_aiassist`.
+
 ## Metering alerts
 
 Create an alert on structured API logs where `event=ai_metering_failed` and severity is ERROR.

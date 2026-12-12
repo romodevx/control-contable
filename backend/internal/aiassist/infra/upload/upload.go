@@ -151,9 +151,6 @@ func PDFPageCountContext(ctx context.Context, data []byte) (int, int64, error) {
 		}
 		pageTreeCount = max(pageTreeCount, inflatedPageTreeCount)
 	}
-	if work > 5*int64(len(data)+inflated) {
-		return 0, work, ErrUnsupported
-	}
 	count = max(count, pageTreeCount)
 	if count == 0 {
 		return 0, work, ErrUnsupported
