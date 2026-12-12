@@ -191,8 +191,10 @@ client from the contract (ADR-0003); add contract tests for each endpoint.
 
 User-scoped table with RLS ENABLE + FORCE and per-user policies:
 
-`id, user_id, taxpayer_id, kind (extract|advise), model, input_tokens, output_tokens,`
-`cache_read_tokens, cost_micro_usd, outcome (ok|not_readable|refused|error), created_at`.
+`id, user_id, kind (extract|advise), model, input_tokens, output_tokens,`
+`cache_read_tokens, cost_micro_usd, outcome (ok|not_readable|refused|error), request_id,`
+`created_at`. No `taxpayer_id`: quota is per user, and a taxpayer foreign key would have to
+cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 
 No document content or extracted values are stored. Index `(user_id, created_at)`. Monthly
 quota count, advisory lock and insertion are defined in

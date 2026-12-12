@@ -102,6 +102,26 @@ func TestEffectiveModules_annualNeedsTheEngineAndTaxpayers(t *testing.T) {
 	}
 }
 
+// MODULE-aiassist §6: capture is available only when both record modules are ON.
+func TestEffectiveModules_aiassistNeedsIncomesAndExpenses(t *testing.T) {
+	graph := flags.Prerequisites()
+	assert.Equal(t, []string{"module_expenses", "module_incomes"}, graph["module_aiassist"])
+	for _, tc := range []struct {
+		name    string
+		enabled []string
+		want    []string
+	}{
+		{"all ON", []string{"module_aiassist", "module_expenses", "module_incomes", "module_taxpayers"}, []string{"module_aiassist", "module_expenses", "module_incomes", "module_taxpayers"}},
+		{"expenses OFF", []string{"module_aiassist", "module_incomes", "module_taxpayers"}, []string{"module_incomes", "module_taxpayers"}},
+		{"incomes OFF", []string{"module_aiassist", "module_expenses", "module_taxpayers"}, []string{"module_expenses", "module_taxpayers"}},
+		{"AI OFF", []string{"module_expenses", "module_incomes", "module_taxpayers"}, []string{"module_expenses", "module_incomes", "module_taxpayers"}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			assert.Equal(t, tc.want, flags.EffectiveModules(graph, tc.enabled))
+		})
+	}
+}
+
 func TestPrerequisites_isAWellFormedAcyclicGraph(t *testing.T) {
 	require.NoError(t, flags.CheckPrerequisites(flags.Prerequisites()))
 }
