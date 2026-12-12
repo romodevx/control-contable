@@ -20,6 +20,7 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
+	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
 	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
@@ -84,6 +85,7 @@ func newDeliveryJob(t *testing.T, pool *sql.DB, logger *slog.Logger) *authusecas
 type contractWiring struct {
 	recordWiring
 	taxEngineClock clock.Clock
+	aiReader       aiassistusecase.DocumentReader
 	// wrapApp, when set, replaces the cc_app pool every module uses (the
 	// performance test traces its statements).
 	wrapApp func(t *testing.T, app *sql.DB) *sql.DB
@@ -123,6 +125,10 @@ func withTaxEngineDay(day time.Time) contractOption {
 	return func(w *contractWiring) { w.taxEngineClock = clock.NewFixed(day) }
 }
 
+func withAIReader(reader aiassistusecase.DocumentReader) contractOption {
+	return func(w *contractWiring) { w.aiReader = reader }
+}
+
 func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) contractEnv {
 	t.Helper()
 	pg := pgtest.NewDatabase(t)
@@ -158,7 +164,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 	})
 	require.NoError(t, err)
 	return contractEnv{
-		handler: newHandlerWithAll(t, contractConfig(), db, svc, auth, records, taxEngine, logger),
+		handler: newHandlerWithAll(t, contractConfig(), db, svc, auth, records, taxEngine, logger, wiring.aiReader),
 		store:   flagsgorm.NewStore(owner),
 		flags:   svc,
 		logs:    logs,
