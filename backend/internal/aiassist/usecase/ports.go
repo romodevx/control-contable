@@ -21,6 +21,11 @@ type ConsentStore interface {
 	Accept(ctx context.Context, userID string, version domain.ConsentVersion) error
 }
 
+// ConsentReader reads the configured consent version inside the caller's transaction.
+type ConsentReader interface {
+	ConsentState(ctx context.Context, userID string) (version string, accepted bool, err error)
+}
+
 // IdempotencyStore atomically claims a hash for 24 hours without storing raw keys or payloads.
 type IdempotencyStore interface {
 	Claim(ctx context.Context, userID, kind string, keyHash [32]byte, now time.Time) (claimed bool, err error)

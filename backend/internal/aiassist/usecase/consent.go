@@ -43,14 +43,9 @@ func (s *ConsentService) Accept(ctx context.Context, userID, version string) err
 	return nil
 }
 
-// State returns the active notice version and whether this user accepted it.
-func (s *ConsentService) State(ctx context.Context, userID string) (string, bool, error) {
-	accepted := false
-	err := s.txm.ReadOnly(ctx, userID, func(ctx context.Context) error {
-		var err error
-		accepted, err = s.store.HasAccepted(ctx, userID, s.current)
-		return err
-	})
+// ConsentState reads the active notice version inside the caller's transaction.
+func (s *ConsentService) ConsentState(ctx context.Context, userID string) (string, bool, error) {
+	accepted, err := s.store.HasAccepted(ctx, userID, s.current)
 	if err != nil {
 		return "", false, fmt.Errorf("aiassist: read consent: %w", err)
 	}

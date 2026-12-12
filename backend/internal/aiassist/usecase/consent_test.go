@@ -26,7 +26,13 @@ func TestConsentServiceAcceptsCurrentVersionIdempotently(t *testing.T) {
 	require.NoError(t, service.Accept(context.Background(), userID, consentVersion))
 	require.NoError(t, service.Accept(context.Background(), userID, consentVersion))
 
-	current, accepted, err := service.State(context.Background(), userID)
+	var current string
+	var accepted bool
+	err = (&memoryTx{}).ReadOnly(context.Background(), userID, func(ctx context.Context) error {
+		var err error
+		current, accepted, err = service.ConsentState(ctx, userID)
+		return err
+	})
 	require.NoError(t, err)
 	require.Equal(t, consentVersion, current)
 	require.True(t, accepted)
@@ -104,7 +110,7 @@ func TestQuotaServiceStateIncludesConsent(t *testing.T) {
 	store := &memoryConsentStore{}
 	consent, err := usecase.NewConsentService(&memoryTx{}, store, consentVersion)
 	require.NoError(t, err)
-	service, err := usecase.NewQuotaServiceWithConsent(&memoryTx{}, &memoryLedger{}, accessStub{}, consent, domain.QuotaPolicy{
+	service, err := usecase.NewQuotaService(&memoryTx{}, &memoryLedger{}, accessStub{}, consent, domain.QuotaPolicy{
 		Location: clock.Location(), TrialScanLimit: 1, TrialAdviceLimit: 1, PaidScanLimit: 2, PaidAdviceLimit: 2,
 	}, clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)

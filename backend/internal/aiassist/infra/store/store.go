@@ -67,6 +67,9 @@ func (Store) Accept(ctx context.Context, userID string, version domain.ConsentVe
 }
 
 // Claim stores only the SHA-256 digest and permits reuse after the 24-hour window.
+// It relies on READ COMMITTED isolation, the primary key, and ON CONFLICT DO NOTHING
+// to ensure only one concurrent caller claims a key. Callers must invoke it in a
+// short transaction and must never keep that transaction open around a provider call.
 func (Store) Claim(ctx context.Context, userID, kind string, keyHash [32]byte, now time.Time) (bool, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {

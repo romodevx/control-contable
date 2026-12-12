@@ -21,7 +21,7 @@ import (
 
 func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(),
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(),
 		TrialScanLimit: 1, TrialAdviceLimit: 1, PaidScanLimit: 2, PaidAdviceLimit: 2,
 	}, clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
@@ -45,7 +45,7 @@ func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 
 func TestQuotaServiceRunRecordsFailureWithoutConsumingQuota(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	providerErr := errors.New("provider unavailable")
 	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-fail", func(context.Context) (usecase.ProviderResult, error) {
@@ -64,7 +64,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	ledger := &memoryLedger{insertErr: errors.New("ledger unavailable")}
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), logger)
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), logger)
 	require.NoError(t, err)
 	want := domain.Usage{Model: "safe-model", InputTokens: 7, OutputTokens: 3}
 	providerErr := errors.New("provider returned a recoverable failure")
@@ -81,7 +81,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 
 func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	gate := make(chan struct{})
 	passed := make(chan struct{}, 2)
@@ -186,11 +186,12 @@ func TestQuotaServiceCheckPropagatesDependencyErrors(t *testing.T) {
 }
 
 func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
-	for _, name := range []string{"tx", "ledger", "access", "clock", "location", "logger"} {
+	for _, name := range []string{"tx", "ledger", "access", "consent", "clock", "location", "logger"} {
 		t.Run(name, func(t *testing.T) {
 			var txm tx.Manager = &memoryTx{}
 			var ledger usecase.QuotaLedger = &memoryLedger{}
 			var accessView usecase.AccessView = accessStub{}
+			var consent usecase.ConsentReader = consentReaderStub{}
 			var clk clock.Clock
 			clk = testClock()
 			policy := domain.QuotaPolicy{Location: clock.Location()}
@@ -202,6 +203,8 @@ func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
 				ledger = nil
 			case "access":
 				accessView = nil
+			case "consent":
+				consent = nil
 			case "clock":
 				clk = nil
 			case "location":
@@ -209,7 +212,7 @@ func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
 			case "logger":
 				logger = nil
 			}
-			_, err := usecase.NewQuotaService(txm, ledger, accessView, policy, clk, logger)
+			_, err := usecase.NewQuotaService(txm, ledger, accessView, consent, policy, clk, logger)
 			require.ErrorIs(t, err, usecase.ErrMissingQuotaDependency)
 		})
 	}
@@ -238,7 +241,7 @@ func TestQuotaServiceRunRejectsUnknownKindAndNilCallback(t *testing.T) {
 
 func newQuotaService(t *testing.T, ledger *memoryLedger, accessView accessStub, clk clock.Clock) *usecase.QuotaService {
 	t.Helper()
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessView, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 2, TrialAdviceLimit: 2, PaidScanLimit: 5, PaidAdviceLimit: 5}, clk, slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessView, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 2, TrialAdviceLimit: 2, PaidScanLimit: 5, PaidAdviceLimit: 5}, clk, slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	return service
 }
@@ -269,6 +272,12 @@ func (m *memoryTx) ReadOnly(ctx context.Context, _ string, work tx.Work) error {
 type accessStub struct {
 	level access.Level
 	err   error
+}
+
+type consentReaderStub struct{}
+
+func (consentReaderStub) ConsentState(context.Context, string) (string, bool, error) {
+	return "2026-12-v1", false, nil
 }
 
 func (a accessStub) View(context.Context, string) (access.View, error) {

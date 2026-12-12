@@ -198,6 +198,8 @@ provider endpoint.
 - **Extraction idempotency (AI-2.2):** scope `Idempotency-Key` per user. A retry within 24
   hours returns 409/replay without another provider call or quota charge. Never cache the
   draft response server-side; persist only the key, status and ledger id.
+- **Idempotency retention (AI-2.2c):** purge `ai_idempotency_keys` older than 24 h in the
+  retention worker.
 - **Upload limits (AI-2.2):** apply a route-specific 5 MB cap before multipart parsing; accept
   one part only; verify media type from magic bytes; count PDF pages server-side; check image
   dimensions before full decode; re-encode images to strip EXIF; cap XML depth and token count

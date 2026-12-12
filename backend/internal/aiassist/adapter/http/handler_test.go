@@ -13,6 +13,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
+	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
 )
 
@@ -53,6 +54,16 @@ func TestHandlerAcceptsConsentForAuthenticatedUser(t *testing.T) {
 	require.IsType(t, gen.AcceptAiConsent204Response{}, response)
 	require.Equal(t, "user-1", consent.userID)
 	require.Equal(t, "2026-12-v1", consent.version)
+}
+
+func TestHandlerRejectsMissingConsentBody(t *testing.T) {
+	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
+	_, err := aiassisthttp.NewHandler(quotaReaderStub{}, &consentAcceptorStub{}).AcceptAiConsent(ctx,
+		gen.AcceptAiConsentRequestObject{})
+	var appError *apperr.Error
+	require.ErrorAs(t, err, &appError)
+	require.Equal(t, apperr.CodeValidationFailed, appError.Code)
+	require.Equal(t, []apperr.FieldError{{Field: "version", Code: "required", Message: "This field is required."}}, appError.Fields)
 }
 
 func TestHandlerPropagatesStateError(t *testing.T) {

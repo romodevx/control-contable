@@ -71,6 +71,11 @@ func (h *Handler) AcceptAiConsent(ctx context.Context, request gen.AcceptAiConse
 		}}, nil
 	}
 	if h.consent == nil || request.Body == nil {
+		if request.Body == nil {
+			return nil, apperr.New(apperr.CodeValidationFailed, "One or more fields are invalid.").WithFields(apperr.FieldError{
+				Field: "version", Code: "required", Message: "This field is required.",
+			})
+		}
 		return nil, apperr.New(apperr.CodeInternalError, apperr.InternalMessage)
 	}
 	if err := h.consent.Accept(ctx, userID, request.Body.Version); err != nil {

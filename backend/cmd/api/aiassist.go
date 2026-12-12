@@ -40,7 +40,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
-	quota, err := aiassistusecase.NewQuotaServiceWithConsent(w.tx, store, accessPolicy, consent, domain.QuotaPolicy{
+	quota, err := aiassistusecase.NewQuotaService(w.tx, store, accessPolicy, consent, domain.QuotaPolicy{
 		Location:       clock.Location(),
 		TrialScanLimit: w.config.TrialScanLimit, TrialAdviceLimit: w.config.TrialAdviceLimit,
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
