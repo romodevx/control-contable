@@ -44,7 +44,8 @@ XML values are exact parser results; AI values remain suggestions for user revie
 ### 2.3 Deductibility
 
 `verdict ∈ {deducible, parcial, no_deducible, incierto}`. The rules engine evaluates the
-CPA-reviewed catalog and regime options in MODULE-expenses §§2.2–2.6 first, including CFDI,
+catalog (pending CPA sign-off; CPA approval is a launch gate for the flag) and regime
+options in MODULE-expenses §§2.2–2.6 first, including CFDI,
 payment method and applicable conditions. AI never decides tax treatment or invents legal
 basis: it may map free text only to a catalog key from the enum and explain the rules result.
 Advice includes reasons, catalog legal basis, conditions and the mandatory informational
@@ -59,8 +60,10 @@ legend. With multiple regimes, use the regime selected on the form.
 - Only ledger rows with `outcome = ok` consume quota. XML imports consume no quota.
 - A per-user PostgreSQL advisory transaction lock serializes the count and successful usage
   insert, so concurrent calls cannot exceed the limit. Per-minute rate limiting also applies.
-- Failures and unreadable documents do not consume quota. Exhaustion returns the limit and
-  reset time; manual forms remain available.
+- Failures and unreadable documents do not consume quota. Manual forms remain available.
+- Exhaustion of a paid monthly quota returns the limit and `resets_at` (start of next month,
+  `America/Mexico_City`). Exhaustion of the lifetime trial quota returns the limit with
+  `resets_at: null` and `upgrade_required: true`; the UI offers the plans instead of a date.
 
 ## 3. User stories (Given / When / Then)
 
