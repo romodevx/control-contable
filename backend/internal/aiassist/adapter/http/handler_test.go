@@ -30,7 +30,7 @@ func TestHandlerMapsQuota(t *testing.T) {
 	reader := quotaReaderStub{quota: usecase.Quota{
 		Scans: usecaseState(2, 10), Advice: usecaseState(3, 10), AccessLevel: access.LevelPro,
 		ResetsAt: &reset, UpgradeRequired: false,
-		ConsentVersion: "2026-12-v1", ConsentAccepted: true,
+		ConsentVersion: "2026-12-v2", ConsentAccepted: true,
 	}}
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
 	response, err := aiassisthttp.NewHandler(reader, nil).GetAiQuota(ctx, gen.GetAiQuotaRequestObject{})
@@ -42,18 +42,18 @@ func TestHandlerMapsQuota(t *testing.T) {
 	require.Equal(t, 3, mapped.Body.Advice.Used)
 	require.Equal(t, gen.Pro, mapped.Body.AccessLevel)
 	require.Equal(t, &reset, mapped.Body.ResetsAt)
-	require.Equal(t, gen.AiConsentState{CurrentVersion: "2026-12-v1", Accepted: true}, mapped.Body.Consent)
+	require.Equal(t, gen.AiConsentState{CurrentVersion: "2026-12-v2", Accepted: true}, mapped.Body.Consent)
 }
 
 func TestHandlerAcceptsConsentForAuthenticatedUser(t *testing.T) {
 	consent := &consentAcceptorStub{}
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
 	response, err := aiassisthttp.NewHandler(quotaReaderStub{}, consent).AcceptAiConsent(ctx,
-		gen.AcceptAiConsentRequestObject{Body: &gen.AiConsentRequest{Version: "2026-12-v1"}})
+		gen.AcceptAiConsentRequestObject{Body: &gen.AiConsentRequest{Version: "2026-12-v2"}})
 	require.NoError(t, err)
 	require.IsType(t, gen.AcceptAiConsent204Response{}, response)
 	require.Equal(t, "user-1", consent.userID)
-	require.Equal(t, "2026-12-v1", consent.version)
+	require.Equal(t, "2026-12-v2", consent.version)
 }
 
 func TestHandlerRejectsMissingConsentBody(t *testing.T) {

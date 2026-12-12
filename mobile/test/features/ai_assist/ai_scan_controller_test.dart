@@ -105,6 +105,99 @@ void main() {
     },
   );
 
+  test('deletes a picked temporary file after a successful upload', () async {
+    final directory = await Directory.systemTemp.createTemp('ai-scan-success-');
+    addTearDown(() => directory.delete(recursive: true));
+    final file = File('${directory.path}/invoice.xml');
+    await file.writeAsString('<invoice/>');
+    repository.quota = AiQuota(
+      scans: repository.quota.scans,
+      advice: repository.quota.advice,
+      accessLevel: repository.quota.accessLevel,
+      resetsAt: repository.quota.resetsAt,
+      upgradeRequired: repository.quota.upgradeRequired,
+      consent: const AiConsentState(currentVersion: 'v1', accepted: true),
+    );
+    repository.results.add(_draft());
+
+    await controller.scan(file: file, extension: 'xml', taxpayerId: 'taxpayer');
+
+    expect(file.existsSync(), isFalse);
+  });
+
+  test(
+    'keeps the picked file after a retryable error so retry can resend it',
+    () async {
+      final directory = await Directory.systemTemp.createTemp('ai-scan-error-');
+      addTearDown(() => directory.delete(recursive: true));
+      final file = File('${directory.path}/invoice.xml')
+        ..writeAsStringSync('<invoice/>');
+      repository.results
+        ..add(const SocketException('offline'))
+        ..add(_draft());
+
+      await controller.scan(
+        file: file,
+        extension: 'xml',
+        taxpayerId: 'taxpayer',
+      );
+
+      expect(controller.failure, AiScanFailure.connectionFailed);
+      expect(file.existsSync(), isTrue);
+
+      await controller.retry();
+
+      expect(repository.uploads, ['key-1', 'key-1']);
+      expect(controller.result, isNotNull);
+      expect(file.existsSync(), isFalse);
+    },
+  );
+
+  test('a new scan deletes the previous failed file', () async {
+    final directory = await Directory.systemTemp.createTemp('ai-scan-next-');
+    addTearDown(() => directory.delete(recursive: true));
+    final first = File('${directory.path}/first.xml')
+      ..writeAsStringSync('<a/>');
+    final second = File('${directory.path}/second.xml')
+      ..writeAsStringSync('<b/>');
+    repository.results
+      ..add(const SocketException('offline'))
+      ..add(_draft());
+
+    await controller.scan(file: first, extension: 'xml', taxpayerId: 't');
+    await controller.scan(file: second, extension: 'xml', taxpayerId: 't');
+
+    expect(first.existsSync(), isFalse);
+    expect(second.existsSync(), isFalse);
+  });
+
+  test(
+    '409 reports an already processed document without a second upload',
+    () async {
+      repository.results.add(
+        DioException(
+          requestOptions: RequestOptions(path: '/scan'),
+          response: Response<Map<String, Object?>>(
+            requestOptions: RequestOptions(path: '/scan'),
+            statusCode: 409,
+            data: {
+              'error': {'code': 'idempotency_conflict'},
+            },
+          ),
+        ),
+      );
+
+      await controller.scan(
+        file: File('invoice.xml'),
+        extension: 'xml',
+        taxpayerId: 'taxpayer',
+      );
+
+      expect(repository.uploads, ['key-1']);
+      expect(controller.failure, AiScanFailure.alreadyProcessed);
+    },
+  );
+
   test('XML bypasses consent and network retries reuse the same key', () async {
     repository.results
       ..add(const SocketException('offline'))

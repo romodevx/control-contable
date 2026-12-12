@@ -38,7 +38,7 @@ func TestContract_getAiQuotaFlagAndSchema(t *testing.T) {
 		assert.Equal(t, gen.AiQuotaCounter{Used: 0, Limit: 10}, got.Advice)
 		assert.Nil(t, got.ResetsAt)
 		assert.False(t, got.UpgradeRequired)
-		assert.Equal(t, gen.AiConsentState{CurrentVersion: "2026-12-v1", Accepted: false}, got.Consent)
+		assert.Equal(t, gen.AiConsentState{CurrentVersion: "2026-12-v2", Accepted: false}, got.Consent)
 	})
 }
 
@@ -49,7 +49,7 @@ func TestContract_acceptAiConsentAndQuotaState(t *testing.T) {
 		flags := flagtest.Static{"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": f["module_aiassist"]}
 		env.apply(t, []string{"module_aiassist", "module_expenses", "module_incomes", "module_taxpayers", "module_auth"}, flags)
 		if !on {
-			rec := c.Serve(t, env.handler, env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v1"}`, "no-token"))
+			rec := c.Serve(t, env.handler, env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, "no-token"))
 			flagtest.AssertHidden(t, rec)
 			return
 		}
@@ -60,7 +60,7 @@ func TestContract_acceptAiConsentAndQuotaState(t *testing.T) {
 
 		for range 2 {
 			rec := c.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
-				env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v1"}`, user.Tokens.AccessToken))
+				env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
 			assert.Equal(t, http.StatusNoContent, rec.Code, rec.Body.String())
 		}
 		quota := c.ServeOp(t, contracttest.Op("getAiQuota"), env.handler,

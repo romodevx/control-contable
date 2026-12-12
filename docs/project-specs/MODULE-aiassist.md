@@ -13,7 +13,9 @@ Sources: [PLAN-ai-assisted-capture.md](PLAN-ai-assisted-capture.md) §§1–7,
 Prefill an income or expense form from an invoice photo/PDF, import a CFDI 4.0 XML
 deterministically, and show rules-first deductibility advice for an expense. The user reviews
 and confirms; this module never saves an income or expense. Documents are processed in memory
-and are not stored. See [PRD NG2](PRD.md) for the SAT boundary.
+by this service and are not stored on our servers. The provider may retain them for a limited
+period; see the first-scan notice in §8. Lawyer review of that notice is pending. See
+[PRD NG2](PRD.md) for the SAT boundary.
 
 ## 2. Domain rules
 
@@ -62,14 +64,17 @@ legend. With multiple regimes, use the regime selected on the form.
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
 `https://api.anthropic.com`; the SDK ignores `ANTHROPIC_*` process variables), `AI_EXTRACT_MODEL`,
-`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
+`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_EXTRACT_REQUEST_TIMEOUT` (default `28s`, less
+than the API server's `30s` WriteTimeout), `AI_MAX_CONCURRENT_DECODES` (default 2),
+`AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
 MTok; the API refuses to start if a configured model has no price), and the quota limits
 `AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
 the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
 (default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
-`2026-12-v1`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
-concurrent AI calls per user per process). Across N application instances, the in-process
-concurrency bound is N×this configured value.
+`2026-12-v2`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
+concurrent AI calls per user per process). `AI_MAX_CONCURRENT_DECODES` bounds full image
+decodes process-wide and waits honor request cancellation. Across N application instances,
+the in-process per-user concurrency bound is N×this configured value.
 
 ### 2.4 Quotas and concurrency
 
@@ -110,7 +115,7 @@ concurrency bound is N×this configured value.
 
 - **Given** the receiver RFC is mine, **when** a document is read, **then** it suggests an
   expense; if the issuer RFC is mine, it suggests income. If neither matches, it warns
-  “Esta factura no es de tu RFC” and I can continue.
+  “Esta factura no corresponde a uno de tus RFC” and I can continue.
 
 ### US-AI4 Deductibility advice
 
@@ -138,9 +143,9 @@ concurrency bound is N×this configured value.
 
 ### US-AI8 Privacy
 
-- **Given** I have not scanned before, **when** I start the first scan, **then** a one-time
-  notice explains that an AI provider processes the image and it is not stored. The privacy
-  notice version is bumped and my consent is recorded.
+- **Given** I have not scanned before, **when** I start the first scan, **then** a one-time notice
+  names Anthropic, the US transfer, server non-storage, and possible limited provider retention.
+  The privacy notice version is bumped and my consent is recorded.
 
 ## 4. Errors → problem+json
 
@@ -276,6 +281,12 @@ quota count, advisory lock and insertion are defined in
 [ADR-0016](../adr/0016-ai-metering-and-quotas.md).
 
 ### 8.3 Consent and idempotency records (AI-2.2a)
+
+The first-scan notice says: “Para leer tu documento lo enviamos a Anthropic, un proveedor de
+inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor
+no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.”
+It links to the privacy notice. **This text awaits lawyer review before production.** The active
+consent version is `2026-12-v2` so prior acceptance of the previous wording is requested again.
 
 `ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores only the
 SHA-256 digest of a client key for 24 hours; request content, raw keys and generated drafts are

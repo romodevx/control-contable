@@ -26,7 +26,7 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T) {
 	var logs bytes.Buffer
 	cfg := config.AI{
-		ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
+		ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
 		Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
 		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}

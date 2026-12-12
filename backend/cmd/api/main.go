@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -417,7 +418,12 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		// The client network keys the per-(email, network) login budget
 		// (ADR-0005), resolved behind the same trusted proxies.
 		middleware.WithClientNetwork(middleware.ClientNetwork(cfg.TrustedProxyHops)),
-		middleware.Deadline(cfg.RequestTimeout),
+		middleware.DeadlineFor(cfg.RequestTimeout, func(r *http.Request) time.Duration {
+			if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/document-extractions") {
+				return cfg.AI.ExtractRequestTimeout
+			}
+			return 0
+		}),
 	), nil
 }
 

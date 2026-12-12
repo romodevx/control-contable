@@ -5335,14 +5335,15 @@ paths:
     post:
       tags: [AI Assist]
       operationId: createDocumentExtraction
-      x-frozen: sha256:95bb6732ccf3beefaa9cc190d521a2891fd73225a571a1cdd814504d224e92ef
+      x-frozen: sha256:80f7d26fcbfe12f7db810220692997ec17b7f0fc638c8940ec87d7da7b71640b
       summary: Extract a draft from an invoice document
       description: >-
         Requires `module_aiassist`; when the flag is OFF (including when either dependency is
         OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`;
         the server detects its type from the content, regardless of the declared part media type:
         JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are
-        processed in memory and are not stored. XML parsing is deterministic and consumes no
+        processed in memory by this service and not stored on our servers; the provider may
+        retain inputs for a limited period. XML parsing is deterministic and consumes no
         AI quota. AI processing requires recorded consent. Successful AI scans consume quota;
         failures do not. Reuse an Idempotency-Key for retries.
       x-module: module_aiassist
@@ -5553,7 +5554,7 @@ paths:
     get:
       tags: [AI Assist]
       operationId: getAiQuota
-      x-frozen: sha256:308b082c4a84b0c4e9482133c518722c41fc9f383660ca4f1493fc9f664fc792
+      x-frozen: sha256:5a60886b10867c7a7895fe053e9244bc6a60afb3d97348616dee54e42a6729dd
       summary: Get the current user's AI quota
       description: Current scan and advice usage, plan and reset information.
       x-module: module_aiassist
@@ -5572,7 +5573,7 @@ paths:
                 access_level: trial
                 resets_at: null
                 upgrade_required: false
-                consent: { current_version: '2026-12-v1', accepted: false }
+                consent: { current_version: '2026-12-v2', accepted: false }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -5581,7 +5582,7 @@ paths:
     put:
       tags: [AI Assist]
       operationId: acceptAiConsent
-      x-frozen: sha256:0d746dae4a5560a6e8fec9aa8ba550a68babb0630ee7d9ffea0ecee2874d7d45
+      x-frozen: sha256:571024985d7c4f10cba526de4e7e45cd6094632f4235d1f1f91eea8891c4e816
       summary: Accept the current AI notice
       description: Records consent for the current notice version. Repeating the same version is safe.
       x-module: module_aiassist
@@ -5592,7 +5593,7 @@ paths:
         content:
           application/json:
             schema: { $ref: '#/components/schemas/AiConsentRequest' }
-            example: { version: '2026-12-v1' }
+            example: { version: '2026-12-v2' }
       responses:
         '204':
           description: Consent accepted or already recorded.

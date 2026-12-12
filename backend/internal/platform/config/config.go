@@ -64,6 +64,7 @@ const (
 
 	defaultProxyHops = 0
 	maxProxyHops     = 10
+	httpWriteTimeout = 30 * time.Second
 
 	// The per-request deadline (P0-29 FU1) stays below cmd/api's 30 s
 	// WriteTimeout, so the 500 it produces still reaches the client.

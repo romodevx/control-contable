@@ -27,6 +27,7 @@ var (
 )
 
 const idempotencyReleaseTimeout = 5 * time.Second
+const postCallReadTimeout = 3 * time.Second
 
 // ExtractRequest describes one in-memory document extraction.
 type ExtractRequest struct {
@@ -60,6 +61,7 @@ type ExtractorDependencies struct {
 	RFCs            RFCOwnership
 	ExtractModel    string
 	EscalationModel string
+	ProviderTimeout time.Duration
 	Prices          domain.PriceTable
 	Clock           clock.Clock
 	Logger          *slog.Logger
@@ -81,7 +83,7 @@ func NewExtractor(deps ExtractorDependencies) (*Extractor, error) {
 
 // Extract processes one document. Documents stay in memory and are never logged.
 func (e *Extractor) Extract(ctx context.Context, request ExtractRequest) (Extraction, error) {
-	kind, err := e.inspect(request.Bytes)
+	kind, err := e.inspect(ctx, request.Bytes)
 	if err != nil {
 		return Extraction{}, err
 	}
@@ -91,12 +93,12 @@ func (e *Extractor) Extract(ctx context.Context, request ExtractRequest) (Extrac
 	return e.extractAI(ctx, request, kind)
 }
 
-func (e *Extractor) inspect(data []byte) (domain.DocumentKind, error) {
-	kind, err := e.deps.Inspector.Sniff(data)
+func (e *Extractor) inspect(ctx context.Context, data []byte) (domain.DocumentKind, error) {
+	kind, err := e.deps.Inspector.Sniff(ctx, data)
 	if err != nil {
 		return "", mapDocumentError(err)
 	}
-	if err := e.deps.Inspector.Check(kind, data); err != nil {
+	if err := e.deps.Inspector.Check(ctx, kind, data); err != nil {
 		return "", mapDocumentError(err)
 	}
 	return kind, nil
@@ -132,7 +134,7 @@ func (e *Extractor) extractAI(ctx context.Context, request ExtractRequest, kind 
 	var catalog []string
 	var raw domain.RawDraft
 	_, err = e.deps.Quota.Run(ctx, request.UserID, domain.KindScan, request.RequestID, func(callCtx context.Context) (ProviderResult, error) {
-		prepared, prepareErr := e.prepare(kind, request.Bytes)
+		prepared, prepareErr := e.prepare(callCtx, kind, request.Bytes)
 		if prepareErr != nil {
 			return ProviderResult{SkipRecord: true}, prepareErr
 		}
@@ -152,7 +154,9 @@ func (e *Extractor) extractAI(ctx context.Context, request ExtractRequest, kind 
 	// The provider returned a usable draft and its billed usage has been recorded.
 	// Keep the idempotency claim if a later RFC or quota-state read fails.
 	completed = true
-	result, err := e.validatedResult(ctx, request, raw, catalog, "ai")
+	resultCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), postCallReadTimeout)
+	defer cancel()
+	result, err := e.validatedResult(resultCtx, request, raw, catalog, "ai")
 	if err != nil {
 		return Extraction{}, err
 	}
@@ -205,8 +209,8 @@ func (e *Extractor) releaseIdempotency(ctx context.Context, request ExtractReque
 
 func idempotencyHash(key string) [32]byte { return sha256.Sum256([]byte(key)) }
 
-func (e *Extractor) prepare(kind domain.DocumentKind, data []byte) (domain.Document, error) {
-	document, err := e.deps.Inspector.Prepare(kind, data)
+func (e *Extractor) prepare(ctx context.Context, kind domain.DocumentKind, data []byte) (domain.Document, error) {
+	document, err := e.deps.Inspector.Prepare(ctx, kind, data)
 	if err != nil {
 		return domain.Document{}, mapDocumentError(err)
 	}
@@ -233,6 +237,9 @@ func (e *Extractor) readAndValidate(ctx context.Context, document domain.Documen
 		return extractionCallResult{raw: first, metering: ProviderResult{Usage: usage, Calls: []CallRecord{firstCall}}}, nil
 	}
 	firstCall.Outcome = domain.OutcomeNotReadable
+	if deadline, ok := ctx.Deadline(); ok && time.Until(deadline) < e.deps.ProviderTimeout {
+		return extractionCallResult{raw: first, metering: ProviderResult{Usage: usage, Calls: []CallRecord{firstCall}}}, nil
+	}
 	second, secondUsage, secondErr := e.deps.Reader.Read(ctx, document, e.deps.EscalationModel, catalog)
 	secondCall := e.callRecord(secondUsage, domain.OutcomeOK)
 	if secondErr != nil {

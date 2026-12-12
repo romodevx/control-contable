@@ -92,6 +92,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	require.ErrorIs(t, err, providerErr)
 	require.Equal(t, want, got)
 	require.Contains(t, logs.String(), "ERROR")
+	require.Contains(t, logs.String(), `"event":"ai_metering_failed"`)
 	require.Contains(t, logs.String(), "safe-model")
 	require.NotContains(t, logs.String(), userID)
 	require.Equal(t, 1, strings.Count(logs.String(), "\n"))
@@ -399,7 +400,7 @@ type accessStub struct {
 type consentReaderStub struct{}
 
 func (consentReaderStub) ConsentState(context.Context, string) (string, bool, error) {
-	return "2026-12-v1", false, nil
+	return "2026-12-v2", false, nil
 }
 
 func (a accessStub) View(context.Context, string) (access.View, error) {

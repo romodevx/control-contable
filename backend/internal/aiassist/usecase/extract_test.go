@@ -52,6 +52,33 @@ func TestExtractDocumentRequiresConsentBeforeProvider(t *testing.T) {
 	require.Empty(t, deps.ledger.rows)
 }
 
+func TestExtractReturnsBilledPrimaryDraftAfterDeadlineAndSkipsEscalation(t *testing.T) {
+	deps := extractionDeps()
+	deps.ProviderTimeout = time.Second
+	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
+	var models []string
+	deps.Reader = readerFunc(func(ctx context.Context, _ domain.Document, model string, _ []string) (domain.RawDraft, domain.Usage, error) {
+		models = append(models, model)
+		<-ctx.Done()
+		raw := validRawDraft()
+		raw.IssuerRFC.Value = "invalid"
+		return raw, domain.Usage{Model: model, InputTokens: 10}, nil
+	})
+	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+	require.NoError(t, err)
+
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	defer cancel()
+	got, err := service.Extract(ctx, usecase.ExtractRequest{UserID: userID, TaxpayerID: "taxpayer", IdempotencyKey: "key", Bytes: []byte("image"), RequestID: "req"})
+
+	require.NoError(t, err)
+	require.Equal(t, []string{"extract"}, models)
+	require.Equal(t, "ai", got.Source)
+	require.Nil(t, got.Draft.IssuerRFC.Value)
+	require.Len(t, deps.ledger.rows, 1)
+	require.Equal(t, domain.OutcomeNotReadable, deps.ledger.rows[0].Outcome)
+}
+
 func TestExtractDocumentIdempotencyReplayStopsBeforeProvider(t *testing.T) {
 	deps := extractionDeps()
 	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
@@ -526,9 +553,11 @@ type testInspector struct {
 	prepareErr error
 }
 
-func (f testInspector) Sniff([]byte) (domain.DocumentKind, error) { return f.kind, f.sniffErr }
-func (f testInspector) Check(domain.DocumentKind, []byte) error   { return f.checkErr }
-func (f testInspector) Prepare(kind domain.DocumentKind, data []byte) (domain.Document, error) {
+func (f testInspector) Sniff(context.Context, []byte) (domain.DocumentKind, error) {
+	return f.kind, f.sniffErr
+}
+func (f testInspector) Check(context.Context, domain.DocumentKind, []byte) error { return f.checkErr }
+func (f testInspector) Prepare(_ context.Context, kind domain.DocumentKind, data []byte) (domain.Document, error) {
 	return domain.Document{Kind: kind, Bytes: data}, f.prepareErr
 }
 

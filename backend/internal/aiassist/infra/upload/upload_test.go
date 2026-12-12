@@ -3,11 +3,15 @@ package upload
 import (
 	"bytes"
 	"compress/zlib"
+	"context"
+	"encoding/binary"
+	"hash/crc32"
 	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/require"
 
@@ -41,11 +45,11 @@ func TestSniff(t *testing.T) {
 
 func TestInspectorMapsUploadSentinelsAndPreservesPDF(t *testing.T) {
 	inspector := Inspector{}
-	_, err := inspector.Sniff([]byte("unknown"))
+	_, err := inspector.Sniff(context.Background(), []byte("unknown"))
 	require.ErrorIs(t, err, domain.ErrUnsupportedFile)
-	require.ErrorIs(t, inspector.Check(domain.DocumentPDF, []byte("%PDF-1.7\n/Type /Pages\n"+repeatPage(4))), domain.ErrPayloadTooLarge)
+	require.ErrorIs(t, inspector.Check(context.Background(), domain.DocumentPDF, []byte("%PDF-1.7\n/Type /Pages\n"+repeatPage(4))), domain.ErrPayloadTooLarge)
 	pdf := []byte("%PDF-1.7\n/Type /Pages\n" + repeatPage(1))
-	document, err := inspector.Prepare(domain.DocumentPDF, pdf)
+	document, err := inspector.Prepare(context.Background(), domain.DocumentPDF, pdf)
 	require.NoError(t, err)
 	require.Equal(t, domain.DocumentPDF, document.Kind)
 	require.Equal(t, pdf, document.Bytes)
@@ -124,6 +128,41 @@ func TestPDFDictionaryScannerHandlesUnterminatedTokens(t *testing.T) {
 	require.Equal(t, len("% comment"), commentEnd([]byte("% comment"), 0))
 }
 
+func TestPDFPageCountAdversarialDictionariesStayWithinLinearWorkBudget(t *testing.T) {
+	patterns := map[string][]byte{
+		"repeated opens":       bytes.Repeat([]byte("<<"), 5<<20/2),
+		"nested opens":         bytes.Repeat([]byte("<<<<"), 5<<20/4),
+		"unterminated string":  append([]byte("<< "), bytes.Repeat([]byte("("), 5<<20-3)...),
+		"unterminated comment": append([]byte("<< %"), bytes.Repeat([]byte("x"), 5<<20-4)...),
+	}
+	for name, body := range patterns {
+		t.Run(name, func(t *testing.T) {
+			data := append([]byte("%PDF-1.7\n"), body...)
+			started := time.Now()
+			_, examined, err := PDFPageCountContext(context.Background(), data)
+			require.ErrorIs(t, err, ErrUnsupported)
+			require.LessOrEqual(t, examined, int64(4*len(data)))
+			require.Less(t, time.Since(started), time.Second)
+		})
+	}
+}
+
+func BenchmarkPDFPageCountAdversarial(b *testing.B) {
+	data := append([]byte("%PDF-1.7\n"), bytes.Repeat([]byte("<<"), 5<<20/2)...)
+	b.ReportAllocs()
+	b.SetBytes(int64(len(data)))
+	for i := 0; i < b.N; i++ {
+		_, _, _ = PDFPageCountContext(context.Background(), data)
+	}
+}
+
+func TestPDFPageCountHonorsCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, _, err := PDFPageCountContext(ctx, []byte("%PDF-1.7\n<< /Type /Pages /Count 5 >>"))
+	require.ErrorIs(t, err, context.Canceled)
+}
+
 func TestPDFPageCountIgnoresCountOutsidePagesDictionary(t *testing.T) {
 	data := []byte("%PDF-1.7\n<< /Type /Catalog /Count 99 >>\n" + repeatPage(1))
 	got, err := PDFPageCount(data)
@@ -189,6 +228,52 @@ func TestPrepareImageRejectsPixelBombFromConfig(t *testing.T) {
 	data := []byte{137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 'I', 'H', 'D', 'R', 0, 0, 78, 32, 0, 0, 78, 32, 8, 2, 0, 0, 0}
 	_, err := PrepareImage(domain.DocumentPNG, data)
 	require.ErrorIs(t, err, ErrUnsupported)
+}
+
+func TestPrepareImageRejects16BitDecodedMemoryBombFromConfig(t *testing.T) {
+	data := pngConfig(7000, 4000, 16, 6)
+	config, _, err := image.DecodeConfig(bytes.NewReader(data))
+	require.NoError(t, err)
+	require.Equal(t, int64(7000*4000*8), estimateDecodedBytes(config, is16BitPNG(data)))
+	require.Greater(t, estimateDecodedBytes(config, is16BitPNG(data)), int64(maxDecodedBytes))
+	_, err = PrepareImage(domain.DocumentPNG, data)
+	require.ErrorIs(t, err, ErrUnsupported)
+}
+
+func pngConfig(width, height uint32, bitDepth, colorType byte) []byte {
+	data := append([]byte(nil), []byte("\x89PNG\r\n\x1a\n")...)
+	chunk := make([]byte, 13)
+	binary.BigEndian.PutUint32(chunk[:4], width)
+	binary.BigEndian.PutUint32(chunk[4:8], height)
+	chunk[8], chunk[9] = bitDepth, colorType
+	data = binary.BigEndian.AppendUint32(data, 13)
+	data = append(data, []byte("IHDR")...)
+	data = append(data, chunk...)
+	return binary.BigEndian.AppendUint32(data, crc32.ChecksumIEEE(append([]byte("IHDR"), chunk...)))
+}
+
+func TestDecodeSemaphoreHonorsContextWhileWaiting(t *testing.T) {
+	limiter := NewDecodeSemaphore(2)
+	releaseFirst, err := limiter.Acquire(context.Background())
+	require.NoError(t, err)
+	defer releaseFirst()
+	releaseSecond, err := limiter.Acquire(context.Background())
+	require.NoError(t, err)
+	defer releaseSecond()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() {
+		_, acquireErr := limiter.Acquire(ctx)
+		result <- acquireErr
+	}()
+	select {
+	case err := <-result:
+		t.Fatalf("third decode acquired a slot while both were held: %v", err)
+	case <-time.After(20 * time.Millisecond):
+	}
+	cancel()
+	require.ErrorIs(t, <-result, context.Canceled)
 }
 
 func TestPrepareImageRejectsInvalidInput(t *testing.T) {

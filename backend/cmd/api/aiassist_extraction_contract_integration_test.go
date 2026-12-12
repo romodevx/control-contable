@@ -104,7 +104,7 @@ func TestContract_createDocumentExtraction(t *testing.T) {
 
 	assert.Equal(t, http.StatusForbidden, serve(png, "consent-required").Code)
 	consent := c.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
-		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v1"}`, user.Tokens.AccessToken))
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
 	require.Equal(t, http.StatusNoContent, consent.Code)
 	aiRec := serve(png, "ai-key")
 	assert.Equal(t, http.StatusOK, aiRec.Code, aiRec.Body.String())
@@ -141,7 +141,7 @@ func TestContract_createDocumentExtraction(t *testing.T) {
 
 	// An unreadable document answers 422 and consumes no success quota.
 	secondConsent := c.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
-		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v1"}`, second.Tokens.AccessToken))
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, second.Tokens.AccessToken))
 	require.Equal(t, http.StatusNoContent, secondConsent.Code)
 	reader.err = domain.ErrNotReadable
 	unreadable := serveSecond(png, "unreadable")

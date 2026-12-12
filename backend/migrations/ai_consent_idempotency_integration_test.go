@@ -24,7 +24,7 @@ func TestAIConsentAndIdempotency_RLSIsolatesUsers(t *testing.T) {
 	hash[0] = 1
 
 	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
-		if _, err := tx.ExecContext(t.Context(), `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v1')`, userA); err != nil {
+		if _, err := tx.ExecContext(t.Context(), `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`, userA); err != nil {
 			return err
 		}
 		_, err := tx.ExecContext(t.Context(), `INSERT INTO ai_idempotency_keys (user_id, kind, key_hash) VALUES ($1, 'extract', $2)`, userA, hash)
@@ -51,7 +51,7 @@ func TestAIConsentAndIdempotency_RLSIsolatesUsers(t *testing.T) {
 			}))
 		})
 	}
-	_, err := execAsUser(t, app, userB, `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v1')`, userA)
+	_, err := execAsUser(t, app, userB, `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`, userA)
 	requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	_, err = execAsUser(t, app, userB, `INSERT INTO ai_idempotency_keys (user_id, kind, key_hash) VALUES ($1, 'extract', $2)`, userA, hash)
 	requireSQLState(t, err, sqlstateInsufficientPrivilege)
@@ -71,7 +71,7 @@ func TestAIConsentAndIdempotency_ConstraintsAndCascade(t *testing.T) {
 		requireSQLState(t, err, sqlstateCheckViolation)
 	}
 	hash := make([]byte, 32)
-	_, err := execAsUser(t, app, userA, `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v1')`, userA)
+	_, err := execAsUser(t, app, userA, `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`, userA)
 	require.NoError(t, err)
 	_, err = execAsUser(t, app, userA, `INSERT INTO ai_idempotency_keys (user_id, kind, key_hash) VALUES ($1, 'advise', $2)`, userA, hash)
 	require.NoError(t, err)

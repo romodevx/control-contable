@@ -4,6 +4,7 @@ import (
 	"math"
 	"slices"
 	"strings"
+	"unicode"
 
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 )
@@ -62,6 +63,7 @@ var validPaymentMethods = []string{"cash", "transfer", "card_debit", "card_credi
 // ValidateDraft converts untrusted fields into nullable API values. failures counts
 // invalid non-empty suggestions; warnings contain only contract warning codes.
 func ValidateDraft(raw RawDraft, catalog []string, today fiscal.Date) (Draft, []Warning, int) {
+	cleanRawDraftStrings(&raw)
 	var draft Draft
 	warnings := make([]Warning, 0)
 	warningKeys := make(map[struct{ code, field string }]struct{})
@@ -126,6 +128,25 @@ func ValidateDraft(raw RawDraft, catalog []string, today fiscal.Date) (Draft, []
 	validateTotals(draft, addWarning, &failures)
 	draft.SuggestedCategoryCode = validateCategory(raw.SuggestedCategoryCode, catalog, validateConfidence)
 	return draft, warnings, failures
+}
+
+func cleanRawDraftStrings(raw *RawDraft) {
+	fields := []*StringField{
+		&raw.IssuedOn, &raw.IssuerRFC, &raw.IssuerName, &raw.ReceiverRFC,
+		&raw.ReceiverName, &raw.CFDIUUID, &raw.PaymentMethod, &raw.SuggestedCategoryCode,
+	}
+	for _, field := range fields {
+		field.Value = strings.Map(func(r rune) rune {
+			if unicode.IsControl(r) || isBidiOverride(r) {
+				return -1
+			}
+			return r
+		}, field.Value)
+	}
+}
+
+func isBidiOverride(r rune) bool {
+	return r >= '\u202a' && r <= '\u202e' || r >= '\u2066' && r <= '\u2069'
 }
 
 func safeConfidence(value float64) float64 { //nolint:forbidigo // confidence is a contract decimal in [0,1].

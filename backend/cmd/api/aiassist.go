@@ -83,11 +83,11 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		reader = unavailableDocumentReader{}
 	}
 	extractor, err := aiassistusecase.NewExtractor(aiassistusecase.ExtractorDependencies{
-		Tx: w.tx, Inspector: upload.Inspector{}, XML: cfdixml.Parser{}, Consent: consent,
+		Tx: w.tx, Inspector: upload.Inspector{Decodes: upload.NewDecodeSemaphore(w.config.MaxConcurrentDecodes)}, XML: cfdixml.Parser{}, Consent: consent,
 		Idempotency: store, Limiter: aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser),
 		Quota: quota, Reader: reader, Catalog: categoryCodeAdapter{reader: w.categories},
 		RFCs: taxpayerRFCAdapter{queries: w.taxpayers}, ExtractModel: w.config.ExtractModel,
-		EscalationModel: w.config.EscalationModel, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
+		EscalationModel: w.config.EscalationModel, ProviderTimeout: w.config.RequestTimeout, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
 	if err != nil {
 		return aiQuotaModule{}, err

@@ -64,6 +64,18 @@ func TestValidateDraftReturnsContractFieldsAndNullsInvalidSuggestions(t *testing
 	require.Empty(t, warnings)
 }
 
+func TestValidateDraftStripsControlAndBidiOverridesBeforeLengthCheck(t *testing.T) {
+	today, err := fiscal.ParseDate("2026-12-12")
+	require.NoError(t, err)
+	value := "Proveedor\u0000\u001f\u007f\u0085\u202e\u2066Seguro\u2069"
+	raw := domain.RawDraft{IssuerName: domain.StringField{Value: value, Confidence: 0.9}}
+
+	draft, _, failures := domain.ValidateDraft(raw, nil, today)
+
+	require.Zero(t, failures)
+	require.Equal(t, "ProveedorSeguro", *draft.IssuerName.Value)
+}
+
 func TestValidateDraftCountsFailuresAndWarnsOnTotalsMismatch(t *testing.T) {
 	today, err := fiscal.ParseDate("2026-12-12")
 	require.NoError(t, err)
