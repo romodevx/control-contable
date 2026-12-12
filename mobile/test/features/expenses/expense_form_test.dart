@@ -5,6 +5,7 @@ import 'package:control_contable/api/generated/models/payment_method.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/warning.dart';
 import 'package:control_contable/api/generated/models/warning_code.dart';
+import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/router/app_router.dart';
@@ -75,6 +76,19 @@ void main() {
   }
 
   group('M4-10 layout and defaults', () {
+    testWidgets('the AI scan entry appears only while module_aiassist is ON', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+      );
+
+      expect(find.text('Escanear factura'), findsOneWidget);
+    });
+
     // QA M3/M4 D1: the picker is a button for assistive technology too.
     // TalkBack and VoiceOver activate a node through its tap action; the
     // category's merged node had the button role but no action, so the
@@ -100,6 +114,7 @@ void main() {
       await pumpForm(tester);
 
       expect(find.text('Nuevo gasto'), findsOneWidget);
+      expect(find.text('Escanear factura'), findsNothing);
       expect(harness.expenses.categoryRequests.last, (
         regime: '612',
         on: '2026-10-13',

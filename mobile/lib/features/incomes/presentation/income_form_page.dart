@@ -1,15 +1,21 @@
 import 'dart:async';
 
+import 'package:control_contable/api/generated/models/document_draft.dart';
+import 'package:control_contable/api/generated/models/document_draft_direction.dart';
 import 'package:control_contable/api/generated/models/field_error.dart' as api;
 import 'package:control_contable/api/generated/models/income.dart';
 import 'package:control_contable/api/generated/models/withholding_preview.dart';
 import 'package:control_contable/core/fiscal/withholding_preview_loader.dart';
 import 'package:control_contable/core/forms/app_form.dart';
 import 'package:control_contable/core/forms/field_error.dart';
+import 'package:control_contable/core/forms/flexible_date.dart';
 import 'package:control_contable/core/forms/form_leave_guard.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
+import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/forms/server_field_errors.dart';
 import 'package:control_contable/core/records/record_save.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
 import 'package:control_contable/features/incomes/application/income_defaults_loader.dart';
 import 'package:control_contable/features/incomes/application/income_form_model.dart';
 import 'package:control_contable/features/incomes/application/income_form_request.dart';
@@ -78,6 +84,27 @@ class _IncomeFormPageState extends ConsumerState<IncomeFormPage> {
   bool _moreOpen = false;
   String? _notice;
   bool _isLeaving = false;
+  DocumentDraft? _aiDraft;
+
+  void _applyAiDraft(DocumentDraft draft) {
+    final fields = draft.fields;
+    if (fields.issuedOn?.value case final day?) {
+      _model.invoicedOn.text.text = formatDate(DateTime.parse(day));
+      if (_model.isAccrual) {
+        _model.bookingDate.text.text = formatDate(DateTime.parse(day));
+      }
+    }
+    if (fields.subtotalCents?.value case final cents?) {
+      _model.amount.text.text = formatCentavos(cents);
+    }
+    if (fields.ivaCents?.value case final cents?) {
+      _model.ivaAmount.text.text = formatCentavos(cents);
+    }
+    if (fields.cfdiUuid?.value case final uuid?) {
+      _model.cfdiUuid.text.text = uuid;
+    }
+    setState(() => _aiDraft = draft);
+  }
 
   @override
   void initState() {
@@ -214,6 +241,12 @@ class _IncomeFormPageState extends ConsumerState<IncomeFormPage> {
           allowCreateAnother: !_model.isEditing,
           onCancel: () => unawaited(_requestLeave()),
           children: [
+            AiScanAction(
+              taxpayerId: widget.taxpayerId,
+              direction: DocumentDraftDirection.income,
+              onDraft: _applyAiDraft,
+            ),
+            if (_aiDraft case final draft?) AiDraftReview(draft: draft),
             if (_notice case final notice?) FormNotice(message: notice),
             if (_defaults.failed.value)
               FormNotice(
