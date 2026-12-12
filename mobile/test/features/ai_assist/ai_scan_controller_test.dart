@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:control_contable/api/generated/models/access_level.dart';
@@ -26,6 +27,7 @@ class _Repository implements AiAssistRepository {
   final uploads = <String>[];
   final consents = <String>[];
   final results = <Object>[];
+  Completer<DocumentDraft>? uploadCompleter;
 
   @override
   Future<AiQuota> getQuota() async => quota;
@@ -38,11 +40,12 @@ class _Repository implements AiAssistRepository {
     required File file,
     required String idempotencyKey,
     required String taxpayerId,
-  }) async {
+  }) {
     uploads.add(idempotencyKey);
+    if (uploadCompleter case final completer?) return completer.future;
     final next = results.removeAt(0);
     if (next is Exception) throw next;
-    return next as DocumentDraft;
+    return Future.value(next as DocumentDraft);
   }
 }
 
@@ -64,9 +67,11 @@ void main() {
   late _Repository repository;
   late AiScanController controller;
   var id = 0;
+  var controllerDisposed = false;
 
   setUp(() {
     id = 0;
+    controllerDisposed = false;
     repository = _Repository();
     controller = AiScanController(
       repository: repository,
@@ -74,7 +79,9 @@ void main() {
     );
   });
 
-  tearDown(() => controller.dispose());
+  tearDown(() {
+    if (!controllerDisposed) controller.dispose();
+  });
 
   test(
     'asks consent before image upload and accepts the current version',
@@ -120,6 +127,52 @@ void main() {
     expect(repository.uploads, ['key-1', 'key-1', 'key-2']);
   });
 
+  test('upload completion after dispose is ignored', () async {
+    repository.quota = repository.quota.copyWith(
+      consent: repository.quota.consent.copyWith(accepted: true),
+    );
+    final upload = Completer<DocumentDraft>();
+    repository.uploadCompleter = upload;
+
+    final scan = controller.scan(
+      file: File('invoice.xml'),
+      extension: 'xml',
+      taxpayerId: 'taxpayer',
+    );
+    await Future<void>.delayed(Duration.zero);
+    controller.dispose();
+    controllerDisposed = true;
+    upload.complete(_draft());
+
+    await expectLater(scan, completes);
+    expect(controller.result, isNull);
+  });
+
+  test('non-integer Retry-After falls back to sixty seconds', () async {
+    repository.results.add(
+      DioException(
+        requestOptions: RequestOptions(path: '/scan'),
+        response: Response<dynamic>(
+          requestOptions: RequestOptions(path: '/scan'),
+          statusCode: 429,
+          headers: Headers.fromMap({
+            'retry-after': ['Wed, 21 Oct 2030 07:28:00 GMT'],
+          }),
+          data: {'code': 'rate_limited'},
+        ),
+      ),
+    );
+
+    await controller.scan(
+      file: File('invoice.xml'),
+      extension: 'xml',
+      taxpayerId: 'taxpayer',
+    );
+
+    expect(controller.failure, AiScanFailure.rateLimited);
+    expect(controller.retryAfterSeconds, 60);
+  });
+
   test('enforces format-specific limits on device', () {
     expect(AiScanController.maximumBytes('jpg'), 5 * 1024 * 1024);
     expect(AiScanController.maximumBytes('pdf'), 5 * 1024 * 1024);
@@ -143,43 +196,37 @@ void main() {
       );
 
       expect(repository.uploads, isEmpty);
-      expect(controller.message, 'El archivo XML debe pesar 1 MB o menos');
+      expect(controller.failure, AiScanFailure.xmlTooLarge);
     },
   );
 
-  test('maps API errors to the fixed Spanish copy', () async {
-    final cases = <({int status, String code, String message})>[
+  test('maps API errors to localizable failure codes', () async {
+    final cases = <({int status, String code, AiScanFailure failure})>[
       (
         status: 400,
         code: 'unsupported_file',
-        message: 'No es un CFDI válido o el archivo no es compatible',
+        failure: AiScanFailure.unsupportedDocument,
       ),
       (
         status: 413,
         code: 'payload_too_large',
-        message: 'El archivo es demasiado grande',
+        failure: AiScanFailure.uploadedDocumentTooLarge,
       ),
       (
         status: 422,
         code: 'not_readable',
-        message:
-            'No pudimos leer el documento; intenta con mejor luz o '
-            'captura manual',
+        failure: AiScanFailure.unreadableDocument,
       ),
       (
         status: 429,
         code: 'quota_exhausted',
-        message: 'Agotaste tus escaneos disponibles.',
+        failure: AiScanFailure.quotaExhausted,
       ),
-      (
-        status: 429,
-        code: 'rate_limited',
-        message: 'Demasiados intentos, espera 12 segundos',
-      ),
+      (status: 429, code: 'rate_limited', failure: AiScanFailure.rateLimited),
       (
         status: 503,
         code: 'upstream_unavailable',
-        message: 'El servicio no está disponible; puedes capturar manualmente',
+        failure: AiScanFailure.serviceUnavailable,
       ),
     ];
     for (final item in cases) {
@@ -206,10 +253,13 @@ void main() {
       );
 
       expect(
-        controller.message,
-        item.message,
+        controller.failure,
+        item.failure,
         reason: '${item.status} ${item.code}',
       );
+      if (item.failure == AiScanFailure.rateLimited) {
+        expect(controller.retryAfterSeconds, 12);
+      }
       controller.status = AiScanStatus.idle;
     }
   });

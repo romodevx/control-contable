@@ -89,9 +89,12 @@ class _IncomeFormPageState extends ConsumerState<IncomeFormPage> {
   void _applyAiDraft(DocumentDraft draft) {
     final fields = draft.fields;
     if (fields.issuedOn?.value case final day?) {
-      _model.invoicedOn.text.text = formatDate(DateTime.parse(day));
-      if (_model.isAccrual) {
-        _model.bookingDate.text.text = formatDate(DateTime.parse(day));
+      final issuedOn = DateTime.tryParse(day);
+      if (issuedOn != null) {
+        _model.invoicedOn.text.text = formatDate(issuedOn);
+        if (_model.isAccrual) {
+          _model.bookingDate.text.text = formatDate(issuedOn);
+        }
       }
     }
     if (fields.subtotalCents?.value case final cents?) {

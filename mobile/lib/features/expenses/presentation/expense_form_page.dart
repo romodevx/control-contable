@@ -92,7 +92,8 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
   void _applyAiDraft(DocumentDraft draft) {
     final fields = draft.fields;
     if (fields.issuedOn?.value case final day?) {
-      _model.paidOn.text.text = formatDate(DateTime.parse(day));
+      final issuedOn = DateTime.tryParse(day);
+      if (issuedOn != null) _model.paidOn.text.text = formatDate(issuedOn);
     }
     if (fields.subtotalCents?.value case final cents?) {
       _model.amount.text.text = formatCentavos(cents);

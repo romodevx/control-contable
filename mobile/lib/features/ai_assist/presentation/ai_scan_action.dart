@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:control_contable/api/generated/models/ai_quota.dart';
 import 'package:control_contable/api/generated/models/document_draft.dart';
 import 'package:control_contable/api/generated/models/document_draft_direction.dart';
 import 'package:control_contable/core/access/paywall_sheet.dart';
@@ -104,19 +105,21 @@ class _AiScanActionState extends ConsumerState<AiScanAction> {
 
   Future<void> _scan(File file, String extension) async {
     _sendingDraft = false;
-    await _controller.scan(
+    final scan = _controller.scan(
       file: file,
       extension: extension,
       taxpayerId: widget.taxpayerId,
     );
-    if (mounted) await _showScanState();
+    if (!mounted) return;
+    await _showScanState();
+    await scan;
   }
 
   Future<void> _showScanState() async {
     await showModalBottomSheet<void>(
       context: context,
-      isDismissible: _controller.status != AiScanStatus.uploading,
-      enableDrag: _controller.status != AiScanStatus.uploading,
+      isDismissible: false,
+      enableDrag: false,
       builder: (context) => ListenableBuilder(
         listenable: _controller,
         builder: (context, _) => _ScanStateSheet(
@@ -149,13 +152,13 @@ class _AiScanActionState extends ConsumerState<AiScanAction> {
             ? null
             : _openSources,
         icon: const Icon(Icons.document_scanner_outlined),
-        label: const Text('Escanear factura'),
+        label: Text(AppLocalizations.of(context).aiScanAction),
       ),
     );
   }
 }
 
-class _SourceSheet extends ConsumerWidget {
+class _SourceSheet extends ConsumerStatefulWidget {
   const new({
     required this.onCamera,
     required this.onGallery,
@@ -167,8 +170,21 @@ class _SourceSheet extends ConsumerWidget {
   final VoidCallback onFile;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final quota = ref.watch(aiAssistRepositoryProvider).getQuota();
+  ConsumerState<_SourceSheet> createState() => _SourceSheetState();
+}
+
+class _SourceSheetState extends ConsumerState<_SourceSheet> {
+  late final Future<AiQuota> _quota;
+
+  @override
+  void initState() {
+    super.initState();
+    _quota = ref.read(aiAssistRepositoryProvider).getQuota();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
@@ -177,31 +193,31 @@ class _SourceSheet extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              'Escanear factura',
+              l10n.aiScanAction,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             FutureBuilder(
-              future: quota,
+              future: _quota,
               builder: (context, snapshot) {
                 final scans = snapshot.data?.scans;
                 if (scans == null) return const SizedBox(height: 8);
                 return Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text('Escaneos: ${scans.used}/${scans.limit}'),
+                  child: Text(l10n.aiScanQuota(scans.used, scans.limit)),
                 );
               },
             ),
             OutlinedButton(
-              onPressed: onCamera,
-              child: const Text('Tomar foto'),
+              onPressed: widget.onCamera,
+              child: Text(l10n.aiScanTakePhoto),
             ),
             OutlinedButton(
-              onPressed: onGallery,
-              child: const Text('Elegir foto'),
+              onPressed: widget.onGallery,
+              child: Text(l10n.aiScanChoosePhoto),
             ),
             OutlinedButton(
-              onPressed: onFile,
-              child: const Text('Elegir PDF o XML'),
+              onPressed: widget.onFile,
+              child: Text(l10n.aiScanChooseFile),
             ),
           ],
         ),
@@ -230,6 +246,7 @@ class _ScanStateSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final state = controller.status;
+    final l10n = AppLocalizations.of(context);
     if (state == AiScanStatus.needsConsent) {
       return SafeArea(
         child: Padding(
@@ -239,28 +256,22 @@ class _ScanStateSheet extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                'Aviso de privacidad',
+                l10n.aiScanPrivacyTitle,
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 12),
-              const Text(
-                'Un proveedor de inteligencia artificial procesa el documento '
-                'para leerlo. El documento no se almacena.',
-              ),
+              Text(l10n.aiScanPrivacyBody),
               TextButton(
-                onPressed: () => unawaited(_openPrivacyNotice(ref)),
-                child: const Text('Leer aviso de privacidad'),
+                onPressed: () => unawaited(_openPrivacyNotice(context, ref)),
+                child: Text(l10n.aiScanReadPrivacy),
               ),
-              FilledButton(
-                onPressed: onAccept,
-                child: const Text('Aceptar y continuar'),
-              ),
+              FilledButton(onPressed: onAccept, child: Text(l10n.aiScanAccept)),
               TextButton(
                 onPressed: () {
                   onCancelConsent();
                   Navigator.of(context).pop();
                 },
-                child: const Text('Cancelar'),
+                child: Text(l10n.aiScanCancel),
               ),
             ],
           ),
@@ -268,15 +279,15 @@ class _ScanStateSheet extends ConsumerWidget {
       );
     }
     if (state == AiScanStatus.loadingQuota || state == AiScanStatus.uploading) {
-      return const SafeArea(
+      return SafeArea(
         child: Padding(
-          padding: EdgeInsets.all(32),
+          padding: const EdgeInsets.all(32),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircularProgressIndicator(),
-              SizedBox(height: 16),
-              Text('Leyendo factura…'),
+              CircularProgressIndicator(semanticsLabel: l10n.aiScanProgress),
+              const SizedBox(height: 16),
+              Text(l10n.aiScanProgress),
             ],
           ),
         ),
@@ -291,15 +302,13 @@ class _ScanStateSheet extends ConsumerWidget {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text('Factura leída. Revisa los datos antes de guardar.'),
+              Text(l10n.aiScanReviewPrompt),
               if (draft.direction != expectedDirection &&
                   draft.direction != DocumentDraftDirection.unknown)
-                const Text(
-                  'La factura parece corresponder al otro formulario.',
-                ),
+                Text(l10n.aiScanOtherForm),
               if (draft.warnings.isNotEmpty)
                 for (final warning in draft.warnings) Text(warning.message),
-              FilledButton(onPressed: onDraft, child: const Text('Usar datos')),
+              FilledButton(onPressed: onDraft, child: Text(l10n.aiScanUseData)),
             ],
           ),
         ),
@@ -312,9 +321,12 @@ class _ScanStateSheet extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (controller.message case final message?) Text(message),
+            if (controller.failure case final failure?)
+              Text(
+                _failureMessage(l10n, failure, controller.retryAfterSeconds),
+              ),
             if (controller.quota case final quota?)
-              Text('Escaneos: ${quota.scans.used}/${quota.scans.limit}'),
+              Text(l10n.aiScanQuota(quota.scans.used, quota.scans.limit)),
             if (controller.quota?.upgradeRequired == true)
               FilledButton.tonal(
                 onPressed: () async {
@@ -324,13 +336,13 @@ class _ScanStateSheet extends ConsumerWidget {
                     body: AppLocalizations.of(context).paywallWriteBody,
                   );
                 },
-                child: const Text('Mejora tu plan'),
+                child: Text(l10n.aiScanUpgrade),
               ),
             if (state == AiScanStatus.failed)
-              FilledButton(onPressed: onRetry, child: const Text('Reintentar')),
+              FilledButton(onPressed: onRetry, child: Text(l10n.aiScanRetry)),
             TextButton(
               onPressed: () => Navigator.of(context).pop(),
-              child: const Text('Capturar manualmente'),
+              child: Text(l10n.aiScanManualEntry),
             ),
           ],
         ),
@@ -338,9 +350,37 @@ class _ScanStateSheet extends ConsumerWidget {
     );
   }
 
-  Future<void> _openPrivacyNotice(WidgetRef ref) async {
-    final documents = await ref.read(legalDocumentsProvider.future);
+  String _failureMessage(
+    AppLocalizations l10n,
+    AiScanFailure failure,
+    int? retryAfterSeconds,
+  ) => switch (failure) {
+    AiScanFailure.photoOrPdfTooLarge => l10n.aiScanErrorPhotoTooLarge,
+    AiScanFailure.xmlTooLarge => l10n.aiScanErrorXmlTooLarge,
+    AiScanFailure.consentSaveFailed => l10n.aiScanErrorConsent,
+    AiScanFailure.quotaUnavailable => l10n.aiScanErrorQuota,
+    AiScanFailure.connectionFailed => l10n.aiScanErrorConnection,
+    AiScanFailure.unreadableDocument => l10n.aiScanErrorUnreadable,
+    AiScanFailure.unsupportedDocument => l10n.aiScanErrorUnsupported,
+    AiScanFailure.uploadedDocumentTooLarge => l10n.aiScanErrorUploadTooLarge,
+    AiScanFailure.quotaExhausted => l10n.aiScanErrorQuotaExhausted,
+    AiScanFailure.quotaExhaustedUpgrade => l10n.aiScanErrorQuotaUpgrade,
+    AiScanFailure.rateLimited => l10n.aiScanErrorRateLimited(
+      retryAfterSeconds ?? 60,
+    ),
+    AiScanFailure.serviceUnavailable => l10n.aiScanErrorServiceUnavailable,
+    AiScanFailure.manualCaptureSuggested => l10n.aiScanErrorManualCapture,
+  };
+
+  Future<void> _openPrivacyNotice(BuildContext context, WidgetRef ref) async {
+    final documentsFuture = ref.read(legalDocumentsProvider.future);
+    final openUrl = ref.read(urlOpenerProvider);
+    final documents = await documentsFuture;
+    if (!context.mounted) return;
     final url = Uri.tryParse(documents.privacyNotice.url);
-    if (url != null) await ref.read(urlOpenerProvider)(url);
+    if (url != null) {
+      await openUrl(url);
+      if (!context.mounted) return;
+    }
   }
 }

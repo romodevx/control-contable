@@ -28,6 +28,48 @@ enum AiScanStatus {
   failed,
 }
 
+/// A localizable failure raised while scanning a document.
+enum AiScanFailure {
+  /// The selected image or PDF exceeds the device limit.
+  photoOrPdfTooLarge,
+
+  /// The selected XML exceeds the device limit.
+  xmlTooLarge,
+
+  /// The service did not save the user's consent.
+  consentSaveFailed,
+
+  /// The quota request failed.
+  quotaUnavailable,
+
+  /// The service could not be reached.
+  connectionFailed,
+
+  /// The document could not be read, with advice to recapture it.
+  unreadableDocument,
+
+  /// The document is not a supported CFDI.
+  unsupportedDocument,
+
+  /// The uploaded document exceeds the service limit.
+  uploadedDocumentTooLarge,
+
+  /// The account has used its scan quota.
+  quotaExhausted,
+
+  /// The account has used its scan quota and may upgrade.
+  quotaExhaustedUpgrade,
+
+  /// The user is rate limited.
+  rateLimited,
+
+  /// The service is temporarily unavailable.
+  serviceUnavailable,
+
+  /// The document failed for an unexpected reason.
+  manualCaptureSuggested,
+}
+
 /// Holds the consent, upload, retry, and result state for one scan action.
 class AiScanController extends ChangeNotifier {
   /// Creates a controller with an injectable id factory for deterministic
@@ -51,13 +93,17 @@ class AiScanController extends ChangeNotifier {
   /// Extracted document draft when the attempt succeeds.
   DocumentDraft? result;
 
-  /// Spanish copy describing the latest error.
-  String? message;
+  /// Failure code for the latest error.
+  AiScanFailure? failure;
+
+  /// Seconds from a numeric Retry-After header, when rate limited.
+  int? retryAfterSeconds;
   String? _key;
   File? _file;
   String? _extension;
   String? _taxpayerId;
   int _conflictRetries = 0;
+  bool _disposed = false;
 
   /// Whether the current attempt is waiting for consent.
   bool get requiresConsent => status == AiScanStatus.needsConsent;
@@ -72,18 +118,20 @@ class AiScanController extends ChangeNotifier {
     required String extension,
     required String taxpayerId,
   }) async {
+    if (_disposed) return;
     _file = file;
     _extension = extension.toLowerCase();
     _taxpayerId = taxpayerId;
     _key = _newId();
     _conflictRetries = 0;
     result = null;
-    message = null;
+    failure = null;
+    retryAfterSeconds = null;
     if (file.existsSync() && file.lengthSync() > maximumBytes(_extension!)) {
       _fail(
         _extension == 'xml'
-            ? 'El archivo XML debe pesar 1 MB o menos'
-            : 'El archivo debe pesar 5 MB o menos',
+            ? AiScanFailure.xmlTooLarge
+            : AiScanFailure.photoOrPdfTooLarge,
       );
       return;
     }
@@ -91,7 +139,7 @@ class AiScanController extends ChangeNotifier {
     if (status == AiScanStatus.failed) return;
     if (_extension != 'xml' && quota?.consent.accepted == false) {
       status = AiScanStatus.needsConsent;
-      notifyListeners();
+      _notifyListeners();
       return;
     }
     await _upload();
@@ -99,56 +147,70 @@ class AiScanController extends ChangeNotifier {
 
   /// Records the current notice version and resumes the pending upload.
   Future<void> acceptConsentAndContinue() async {
+    if (_disposed) return;
     final current = quota;
     if (current == null || !requiresConsent) return;
     try {
       await repository.acceptConsent(current.consent.currentVersion);
+      if (_disposed) return;
       await _upload();
     } on Object {
-      _fail('No pudimos guardar tu consentimiento. Intenta de nuevo.');
+      _fail(AiScanFailure.consentSaveFailed);
     }
   }
 
   /// Cancels the notice without uploading the pending file.
   void cancelConsent() {
+    if (_disposed) return;
     if (!requiresConsent) return;
     status = AiScanStatus.idle;
-    notifyListeners();
+    _notifyListeners();
   }
 
   /// Retries the latest failed upload with the same idempotency key.
   Future<void> retry() async {
+    if (_disposed) return;
     if (status != AiScanStatus.failed || _file == null) return;
-    message = null;
+    failure = null;
+    retryAfterSeconds = null;
     await _upload();
   }
 
   Future<void> _loadQuota() async {
+    if (_disposed) return;
     status = AiScanStatus.loadingQuota;
-    notifyListeners();
+    _notifyListeners();
     try {
-      quota = await repository.getQuota();
+      final loadedQuota = await repository.getQuota();
+      if (_disposed) return;
+      quota = loadedQuota;
     } on Object {
-      _fail('No pudimos consultar tus escaneos disponibles. Intenta de nuevo.');
+      if (_disposed) return;
+      _fail(AiScanFailure.quotaUnavailable);
     }
   }
 
   Future<void> _upload() async {
+    if (_disposed) return;
     final file = _file;
     final key = _key;
     final taxpayerId = _taxpayerId;
     if (file == null || key == null || taxpayerId == null) return;
     status = AiScanStatus.uploading;
-    message = null;
-    notifyListeners();
+    failure = null;
+    retryAfterSeconds = null;
+    _notifyListeners();
     try {
-      result = await repository.upload(
+      final uploadedDraft = await repository.upload(
         file: file,
         idempotencyKey: key,
         taxpayerId: taxpayerId,
       );
+      if (_disposed) return;
+      result = uploadedDraft;
       status = AiScanStatus.complete;
     } on DioException catch (error) {
+      if (_disposed) return;
       final statusCode = error.response?.statusCode;
       final code = _errorCode(error);
       if (statusCode == 409 && _conflictRetries == 0) {
@@ -159,52 +221,80 @@ class AiScanController extends ChangeNotifier {
       }
       if (statusCode == 403 && code == 'consent_required') {
         await _loadQuota();
+        if (_disposed) return;
         if (status == AiScanStatus.failed) return;
         status = AiScanStatus.needsConsent;
-        notifyListeners();
+        _notifyListeners();
         return;
       }
-      _fail(_errorMessage(error));
+      final mapped = _failure(error);
+      _fail(mapped.failure, retryAfterSeconds: mapped.retryAfterSeconds);
     } on SocketException {
-      _fail('No pudimos conectar. Revisa tu conexión y reintenta.');
+      if (_disposed) return;
+      _fail(AiScanFailure.connectionFailed);
     } on Object {
-      _fail(
-        'No pudimos leer el documento; intenta de nuevo o captura manualmente.',
-      );
+      if (_disposed) return;
+      _fail(AiScanFailure.manualCaptureSuggested);
     }
-    notifyListeners();
+    _notifyListeners();
   }
 
-  String _errorMessage(DioException error) {
+  ({AiScanFailure failure, int? retryAfterSeconds}) _failure(
+    DioException error,
+  ) {
     final statusCode = error.response?.statusCode;
     final code = _errorCode(error);
-    if (statusCode == 413) return 'El archivo es demasiado grande';
+    if (statusCode == 413) {
+      return (
+        failure: AiScanFailure.uploadedDocumentTooLarge,
+        retryAfterSeconds: null,
+      );
+    }
     if (statusCode == 400 && code == 'unsupported_file') {
-      return 'No es un CFDI válido o el archivo no es compatible';
+      return (
+        failure: AiScanFailure.unsupportedDocument,
+        retryAfterSeconds: null,
+      );
     }
     if (statusCode == 422 && code == 'not_readable') {
-      return 'No pudimos leer el documento; intenta con mejor luz o '
-          'captura manual';
+      return (
+        failure: AiScanFailure.unreadableDocument,
+        retryAfterSeconds: null,
+      );
     }
     if (statusCode == 429 && code == 'quota_exhausted') {
-      return quota?.upgradeRequired == true
-          ? 'Agotaste tus escaneos disponibles. Mejora tu plan.'
-          : 'Agotaste tus escaneos disponibles.';
+      return (
+        failure: quota?.upgradeRequired == true
+            ? AiScanFailure.quotaExhaustedUpgrade
+            : AiScanFailure.quotaExhausted,
+        retryAfterSeconds: null,
+      );
     }
     if (statusCode == 429 && code == 'rate_limited') {
-      final retryAfter = error.response?.headers.value('Retry-After') ?? '60';
-      return 'Demasiados intentos, espera $retryAfter segundos';
+      final retryAfter = int.tryParse(
+        (error.response?.headers.value('Retry-After') ?? '').trim(),
+      );
+      return (
+        failure: AiScanFailure.rateLimited,
+        retryAfterSeconds: retryAfter ?? 60,
+      );
     }
     if (statusCode == 503) {
-      return 'El servicio no está disponible; puedes capturar manualmente';
+      return (
+        failure: AiScanFailure.serviceUnavailable,
+        retryAfterSeconds: null,
+      );
     }
     if (error.type == DioExceptionType.connectionError ||
         error.type == DioExceptionType.connectionTimeout ||
         error.type == DioExceptionType.receiveTimeout ||
         error.type == DioExceptionType.sendTimeout) {
-      return 'No pudimos conectar. Revisa tu conexión y reintenta.';
+      return (failure: AiScanFailure.connectionFailed, retryAfterSeconds: null);
     }
-    return 'No pudimos leer el documento; puedes capturarlo manualmente.';
+    return (
+      failure: AiScanFailure.manualCaptureSuggested,
+      retryAfterSeconds: null,
+    );
   }
 
   String? _errorCode(DioException error) {
@@ -215,10 +305,22 @@ class AiScanController extends ChangeNotifier {
     return data['code'] as String?;
   }
 
-  void _fail(String text) {
+  void _fail(AiScanFailure failure, {int? retryAfterSeconds}) {
+    if (_disposed) return;
     status = AiScanStatus.failed;
-    message = text;
-    notifyListeners();
+    this.failure = failure;
+    this.retryAfterSeconds = retryAfterSeconds;
+    _notifyListeners();
+  }
+
+  void _notifyListeners() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   static String _uuidV4() {
