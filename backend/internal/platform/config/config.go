@@ -91,6 +91,7 @@ type Config struct {
 	TrustedProxyHops int
 	// RequestTimeout is the deadline of every request's context.
 	RequestTimeout time.Duration
+	AI             AI
 }
 
 // Load reads and validates the configuration. The error joins every problem
@@ -124,6 +125,9 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 	}
 	if cfg.DatabaseURL, err = secrets.Secret(ctx, secretDatabase); err != nil {
 		errs = append(errs, fmt.Errorf("secret %s: %w", secretDatabase, err))
+	}
+	if cfg.AI, err = LoadAI(ctx, lookup, secrets); err != nil {
+		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
 		return Config{}, fmt.Errorf("config: %w", errors.Join(errs...))
