@@ -1,0 +1,18 @@
+{
+  "id": "invoice-27",
+  "kind": "clean",
+  "fields": {
+    "cfdi_uuid": "370dcc40-3ab3-44dc-92c8-609f99ec81a9",
+    "isr_withheld_cents": 0,
+    "issued_on": "2026-02-16",
+    "issuer_name": "COMERCIALIZADORA PRUEBA SA DE CV",
+    "issuer_rfc": "XAXX010101000",
+    "iva_cents": 37443,
+    "iva_withheld_cents": 0,
+    "payment_method": "cash",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": "XAXX010101000",
+    "subtotal_cents": 234024,
+    "total_cents": 271468
+  }
+}
