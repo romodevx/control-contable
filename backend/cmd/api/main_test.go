@@ -110,7 +110,7 @@ func newHandlerWithModules(t *testing.T, cfg config.Config, db health.Pinger, f 
 }
 
 func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flagService, auth authModule,
-	records recordModules, taxEngine taxEngineModule, logger *slog.Logger) http.Handler {
+	records recordModules, taxEngine taxEngineModule, logger *slog.Logger, readers ...aiassistusecase.DocumentReader) http.Handler {
 	t.Helper()
 	dashboard, history, annual := stubDashboardModule(), stubHistoryModule(), stubAnnualModule()
 	if taxEngine.estimator != nil { // the real modules (contract tests): the real dashboard, history and annual over them
@@ -142,8 +142,12 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}})}
 	if records.taxpayers.tx != nil {
 		var err error
+		var reader aiassistusecase.DocumentReader
+		if len(readers) > 0 {
+			reader = readers[0]
+		}
 		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger,
-			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses})
+			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader})
 		require.NoError(t, err)
 	}
 	h, err := newHandler(cfg, deps{logger: logger, db: db, flags: f, auth: auth, taxpayers: records.taxpayers,

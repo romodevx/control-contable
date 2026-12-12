@@ -34,6 +34,7 @@ type aiQuotaWiring struct {
 	limits     *ratelimitpg.Store
 	taxpayers  aiTaxpayerQueries
 	categories expensesusecase.CategoryCodeReader
+	reader     aiassistusecase.DocumentReader
 }
 
 type aiQuotaModule struct {
@@ -73,8 +74,11 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
-	var reader aiassistusecase.DocumentReader = anthropicai.New(w.config)
-	if w.config.APIKey.Reveal() == "" {
+	reader := w.reader
+	if reader == nil {
+		reader = anthropicai.New(w.config)
+	}
+	if w.reader == nil && w.config.APIKey.Reveal() == "" {
 		w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured")
 		reader = unavailableDocumentReader{}
 	}
