@@ -3,9 +3,27 @@ package usecase
 
 import (
 	"context"
+	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 )
+
+// QuotaLedger is the consumer-side port to the metadata-only usage ledger.
+type QuotaLedger interface {
+	LockUser(ctx context.Context, userID string) error
+	CountOK(ctx context.Context, userID string, kind domain.Kind, since *time.Time) (int, error)
+	Insert(ctx context.Context, row UsageRecord) error
+}
+
+// UsageRecord is the metadata persisted for one AI operation.
+type UsageRecord struct {
+	UserID       string
+	Kind         domain.Kind
+	Usage        domain.Usage
+	CostMicroUSD int64
+	Outcome      domain.Outcome
+	RequestID    string
+}
 
 // DocumentReader extracts a proposed draft from a supported document.
 type DocumentReader interface {

@@ -54,3 +54,20 @@ retain in usage accounting.
   actual usage.
 - Trial quotas are lifetime totals while paid quotas reset monthly; implementation must use
   entitlement state and Mexico City calendar boundaries consistently.
+
+## Amendment — provider call and transaction boundary (AI-1.4)
+
+The provider call must not hold a database transaction open. The quota use case therefore
+acquires the per-user advisory lock, counts successful rows, and commits a short preflight
+transaction before calling the provider. After the call it starts a second short transaction,
+acquires the same lock, recounts, and appends the outcome metadata. A successful result is
+recorded as `ok` even if another already-in-flight request used the final slot: the caller has
+received that result and metering must reflect it. Failures are recorded with their non-`ok`
+outcome and do not consume quota. This permits a bounded successful overshoot equal to the
+number of requests already in flight for that user; the per-minute rate limit bounds that
+concurrency. No transaction or advisory lock spans provider latency.
+
+The preflight count and post-call recount each take O(log n + k) index work, where n is the
+ledger size and k is the number of successful rows in the selected user/kind/window (the
+partial `(user_id, kind, created_at)` index), plus O(1) lock acquisition. The two counters are
+read independently; there is no scan over other users' rows. Repository space is O(1).
