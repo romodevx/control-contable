@@ -42,6 +42,10 @@ enum ErrorCode {
   notReadable('not_readable'),
   @JsonValue('quota_exhausted')
   quotaExhausted('quota_exhausted'),
+  @JsonValue('consent_required')
+  consentRequired('consent_required'),
+  @JsonValue('idempotency_conflict')
+  idempotencyConflict('idempotency_conflict'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

@@ -37,6 +37,8 @@ const (
 	CodePayloadTooLarge          Code = "payload_too_large"
 	CodeNotReadable              Code = "not_readable"
 	CodeQuotaExhausted           Code = "quota_exhausted"
+	CodeConsentRequired          Code = "consent_required"
+	CodeIdempotencyConflict      Code = "idempotency_conflict"
 )
 
 // InternalMessage is the only message a client sees for an unmapped error.
@@ -61,6 +63,8 @@ var allCodes = []Code{
 	CodePayloadTooLarge,
 	CodeNotReadable,
 	CodeQuotaExhausted,
+	CodeConsentRequired,
+	CodeIdempotencyConflict,
 }
 
 // Codes returns every contract error code, in declaration order.

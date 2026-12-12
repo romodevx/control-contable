@@ -15,6 +15,22 @@ type QuotaLedger interface {
 	Insert(ctx context.Context, row UsageRecord) error
 }
 
+// ConsentStore reads and records notice acceptance inside the caller's transaction.
+type ConsentStore interface {
+	HasAccepted(ctx context.Context, userID string, version domain.ConsentVersion) (bool, error)
+	Accept(ctx context.Context, userID string, version domain.ConsentVersion) error
+}
+
+// ConsentReader reads the configured consent version inside the caller's transaction.
+type ConsentReader interface {
+	ConsentState(ctx context.Context, userID string) (version string, accepted bool, err error)
+}
+
+// IdempotencyStore atomically claims a hash for 24 hours without storing raw keys or payloads.
+type IdempotencyStore interface {
+	Claim(ctx context.Context, userID, kind string, keyHash [32]byte, now time.Time) (claimed bool, err error)
+}
+
 // UsageRecord is the metadata persisted for one AI operation.
 type UsageRecord struct {
 	UserID       string

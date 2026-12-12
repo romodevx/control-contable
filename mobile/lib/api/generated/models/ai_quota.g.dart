@@ -14,6 +14,7 @@ _AiQuota _$AiQuotaFromJson(Map<String, dynamic> json) => _AiQuota(
       ? null
       : DateTime.parse(json['resets_at'] as String),
   upgradeRequired: json['upgrade_required'] as bool,
+  consent: AiConsentState.fromJson(json['consent'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$AiQuotaToJson(_AiQuota instance) => <String, dynamic>{
@@ -22,6 +23,7 @@ Map<String, dynamic> _$AiQuotaToJson(_AiQuota instance) => <String, dynamic>{
   'access_level': _$AccessLevelEnumMap[instance.accessLevel]!,
   'resets_at': instance.resetsAt?.toIso8601String(),
   'upgrade_required': instance.upgradeRequired,
+  'consent': instance.consent,
 };
 
 const _$AccessLevelEnumMap = {

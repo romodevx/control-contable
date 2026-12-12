@@ -35,24 +35,27 @@ type Quota struct {
 	AccessLevel     access.Level
 	ResetsAt        *time.Time
 	UpgradeRequired bool
+	ConsentVersion  string
+	ConsentAccepted bool
 }
 
 // QuotaService owns quota reads and metering around provider calls.
 type QuotaService struct {
-	txm    tx.Manager
-	ledger QuotaLedger
-	access AccessView
-	policy domain.QuotaPolicy
-	clock  clock.Clock
-	logger *slog.Logger
+	txm     tx.Manager
+	ledger  QuotaLedger
+	access  AccessView
+	policy  domain.QuotaPolicy
+	clock   clock.Clock
+	logger  *slog.Logger
+	consent ConsentReader
 }
 
 // NewQuotaService validates and wires quota dependencies.
-func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
-	if txm == nil || ledger == nil || accessView == nil || clk == nil || policy.Location == nil || logger == nil {
+func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, consent ConsentReader, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
+	if txm == nil || ledger == nil || accessView == nil || consent == nil || clk == nil || policy.Location == nil || logger == nil {
 		return nil, ErrMissingQuotaDependency
 	}
-	return &QuotaService{txm: txm, ledger: ledger, access: accessView, policy: policy, clock: clk, logger: logger}, nil
+	return &QuotaService{txm: txm, ledger: ledger, access: accessView, consent: consent, policy: policy, clock: clk, logger: logger}, nil
 }
 
 // State returns the user's scan and advice counters at one clock instant.
@@ -76,6 +79,10 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 		}
 		scanState, adviceState, summaryReset, upgrade := s.policy.Summary(level, scans, advice, now)
 		out = Quota{Scans: scanState, Advice: adviceState, AccessLevel: view.Level, ResetsAt: summaryReset, UpgradeRequired: upgrade}
+		out.ConsentVersion, out.ConsentAccepted, err = s.consent.ConsentState(ctx, userID)
+		if err != nil {
+			return fmt.Errorf("aiassist: read consent: %w", err)
+		}
 		return nil
 	})
 	return out, err

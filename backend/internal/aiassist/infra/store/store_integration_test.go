@@ -38,6 +38,7 @@ FROM v`
 
 type env struct {
 	app   *sql.DB
+	owner *sql.DB
 	txm   *pgdb.TxManager
 	store store.Store
 }
@@ -48,7 +49,7 @@ func newEnv(t *testing.T) *env {
 	app := db.Connect(t, pgtest.RoleApp)
 	txm, err := pgdb.NewTxManager(app)
 	require.NoError(t, err)
-	e := &env{app: app, txm: txm, store: store.New()}
+	e := &env{app: app, owner: db.Connect(t, pgtest.RoleOwner), txm: txm, store: store.New()}
 	for _, userID := range []string{userA, userB} {
 		require.NoError(t, pgtest.AsUser(t.Context(), app, userID, func(tx *sql.Tx) error {
 			_, err := tx.ExecContext(t.Context(), insertUserSQL, userID)
