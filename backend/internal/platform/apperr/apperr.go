@@ -33,6 +33,10 @@ const (
 	CodeUpstreamUnavailable      Code = "upstream_unavailable"
 	CodeInternalError            Code = "internal_error"
 	CodeInvalidPassword          Code = "invalid_password"
+	CodeUnsupportedFile          Code = "unsupported_file"
+	CodePayloadTooLarge          Code = "payload_too_large"
+	CodeNotReadable              Code = "not_readable"
+	CodeQuotaExhausted           Code = "quota_exhausted"
 )
 
 // InternalMessage is the only message a client sees for an unmapped error.
@@ -53,6 +57,10 @@ var allCodes = []Code{
 	CodeUpstreamUnavailable,
 	CodeInternalError,
 	CodeInvalidPassword,
+	CodeUnsupportedFile,
+	CodePayloadTooLarge,
+	CodeNotReadable,
+	CodeQuotaExhausted,
 }
 
 // Codes returns every contract error code, in declaration order.

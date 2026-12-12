@@ -68,9 +68,11 @@ legend. With multiple regimes, use the regime selected on the form.
 - A per-user PostgreSQL advisory transaction lock serializes the count and successful usage
   insert, so concurrent calls cannot exceed the limit. Per-minute rate limiting also applies.
 - Failures and unreadable documents do not consume quota. Manual forms remain available.
-- Exhaustion of a paid monthly quota returns the limit and `resets_at` (start of next month,
-  `America/Mexico_City`). Exhaustion of the lifetime trial quota returns the limit with
-  `resets_at: null` and `upgrade_required: true`; the UI offers the plans instead of a date.
+- Exhaustion answers `429 quota_exhausted` in the shared error envelope (no extra fields:
+  the envelope is frozen). The client then reads `GET /v1/me/ai-quota`, whose `resets_at` is
+  the start of next month (`America/Mexico_City`) for `pro`/`comp`, or `null` with
+  `upgrade_required: true` for an exhausted lifetime trial quota; the UI offers the plans
+  instead of a date. Every successful response also carries `quota` with the same fields.
 
 ## 3. User stories (Given / When / Then)
 
@@ -135,7 +137,7 @@ All errors use the shared RFC 9457 `problem+json` envelope.
 | Cannot read valid supported document | 422 | `not_readable` | Does not consume quota |
 | Monthly/trial quota exhausted | 429 | `quota_exhausted` | Includes reset and quota details |
 | Per-minute rate limited | 429 | `rate_limited` | Includes `Retry-After` |
-| AI provider unavailable | 503 | `ai_unavailable` | Manual form remains usable |
+| AI provider unavailable | 503 | `upstream_unavailable` | Manual form remains usable |
 | Flag OFF | 404 | shared not-found | Same as other disabled modules |
 
 JPEG/PNG and PDF are limited to 5 MB; PDFs to 3 pages. XML is limited to 1 MB. The XML
@@ -184,12 +186,15 @@ With the flag OFF, client scan/advice controls are hidden.
 
 1. `POST /v1/taxpayers/{taxpayer_id}/document-extractions`: one multipart file and required
    `Idempotency-Key`; JPEG/PNG ≤ 5 MB, PDF ≤ 5 MB and ≤ 3 pages, XML ≤ 1 MB. Returns
-   `200 DocumentDraft`: `{source, direction, fields, suggested_category, warnings[], quota}`.
+   `200 DocumentDraft`: `{source, direction, fields, suggested_category_code, warnings[], quota}`.
 2. `POST /v1/taxpayers/{taxpayer_id}/deductibility-advice`: JSON
-   `{regime_code, category_key?, description, amount_cents, payment_method, has_cfdi, paid_on}`.
-   Returns `{verdict, reasons[], legal_basis, conditions[], legend, source, quota}` where
-   source is `rules|rules+ai`.
-3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, resets_at}`.
+   `{regime_code, category_code?, description, amount_cents, payment_method, has_cfdi, paid_on}`.
+   Returns `{verdict, reasons[], legal_basis, conditions[], legend, source,
+   suggested_category_code, quota}` where source is `rules|rules_ai`.
+3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
+   resets_at, upgrade_required}`.
+- Extracted RFCs are returned in the draft because they pre-fill the form; the existing
+  warning `rfc_check_digit_mismatch` is reused for a check-digit mismatch.
 
 Every operation declares auth, success and problem responses in OpenAPI. Regenerate the Dart
 client from the contract (ADR-0003); add contract tests for each endpoint.
