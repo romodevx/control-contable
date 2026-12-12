@@ -57,7 +57,7 @@ type ExtractorDependencies struct {
 	Quota           *QuotaService
 	Reader          DocumentReader
 	Catalog         CategoryCatalog
-	TaxpayerRFCs    TaxpayerRFCs
+	RFCs            RFCOwnership
 	ExtractModel    string
 	EscalationModel string
 	Prices          domain.PriceTable
@@ -72,7 +72,7 @@ type Extractor struct{ deps ExtractorDependencies }
 func NewExtractor(deps ExtractorDependencies) (*Extractor, error) {
 	if deps.Tx == nil || deps.Inspector == nil || deps.XML == nil || deps.Consent == nil ||
 		deps.Idempotency == nil || deps.Limiter == nil || deps.Quota == nil || deps.Reader == nil ||
-		deps.Catalog == nil || deps.TaxpayerRFCs == nil || deps.Clock == nil || deps.Logger == nil ||
+		deps.Catalog == nil || deps.RFCs == nil || deps.Clock == nil || deps.Logger == nil ||
 		strings.TrimSpace(deps.ExtractModel) == "" || strings.TrimSpace(deps.EscalationModel) == "" {
 		return nil, ErrMissingExtractionDependency
 	}
@@ -138,7 +138,7 @@ func (e *Extractor) extractAI(ctx context.Context, request ExtractRequest, kind 
 		}
 		document = prepared
 		var catalogErr error
-		catalog, catalogErr = e.deps.Catalog.Codes(callCtx)
+		catalog, catalogErr = e.deps.Catalog.Codes(callCtx, request.UserID)
 		if catalogErr != nil {
 			return ProviderResult{SkipRecord: true}, fmt.Errorf("aiassist: read category catalog: %w", catalogErr)
 		}
@@ -270,27 +270,26 @@ func (e *Extractor) validatedResult(ctx context.Context, request ExtractRequest,
 }
 
 func (e *Extractor) direction(ctx context.Context, userID string, draft domain.Draft) (string, *domain.Warning, error) {
-	rfcs, err := e.deps.TaxpayerRFCs.RFCs(ctx, userID)
-	if err != nil {
-		return "", nil, fmt.Errorf("aiassist: read taxpayer RFCs: %w", err)
+	if draft.ReceiverRFC.Value != nil {
+		owned, err := e.deps.RFCs.Owns(ctx, userID, *draft.ReceiverRFC.Value)
+		if err != nil {
+			return "", nil, fmt.Errorf("aiassist: check receiver RFC ownership: %w", err)
+		}
+		if owned {
+			return "expense", nil, nil
+		}
 	}
-	if draft.ReceiverRFC.Value != nil && containsRFC(rfcs, *draft.ReceiverRFC.Value) {
-		return "expense", nil, nil
-	}
-	if draft.IssuerRFC.Value != nil && containsRFC(rfcs, *draft.IssuerRFC.Value) {
-		return "income", nil, nil
+	if draft.IssuerRFC.Value != nil {
+		owned, err := e.deps.RFCs.Owns(ctx, userID, *draft.IssuerRFC.Value)
+		if err != nil {
+			return "", nil, fmt.Errorf("aiassist: check issuer RFC ownership: %w", err)
+		}
+		if owned {
+			return "income", nil, nil
+		}
 	}
 	warning := domain.Warning{Code: "not_my_rfc", Message: "Esta factura no corresponde a uno de tus RFC."}
 	return "unknown", &warning, nil
-}
-
-func containsRFC(rfcs []string, rfc string) bool {
-	for _, candidate := range rfcs {
-		if strings.EqualFold(candidate, rfc) {
-			return true
-		}
-	}
-	return false
 }
 
 func today(now time.Time) fiscalDate {

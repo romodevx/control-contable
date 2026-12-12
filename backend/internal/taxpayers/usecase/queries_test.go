@@ -100,3 +100,39 @@ func TestProfile(t *testing.T) {
 	_, err = h.queries.Profile(t.Context(), userB, taxpayerA)
 	requireAppErr(t, err, apperr.CodeNotFound, usecase.ErrTaxpayerNotFound)
 }
+
+func TestOwnsRFCUsesNormalizedBlindIndexInReadOnlyTransaction(t *testing.T) {
+	h := newHarness(t)
+	protector := &fakeProtector{}
+	h.queries = usecase.NewQueries(usecase.Deps{Tx: h.tx, Taxpayers: h.store, Regimes: h.store, RFC: protector})
+	h.store.seedTaxpayer(userA, taxpayerA, domain.PersonTypeFisica, false)
+
+	// The fake store's RFC hash is the protector's index for the same user.
+	wantHash := protector.Index(userA, mustRFC(t, "PEXJ900215HK8"))
+	h.store.seedRFCHash(userA, wantHash)
+
+	got, err := h.queries.OwnsRFC(t.Context(), userA, "pexj-900215-hk8")
+	require.NoError(t, err)
+	assert.True(t, got)
+	assert.Equal(t, []string{"ro"}, h.tx.modes)
+	got, err = h.queries.OwnsRFC(t.Context(), userB, "PEXJ900215HK8")
+	require.NoError(t, err)
+	assert.False(t, got, "another user's RFC must not be visible")
+}
+
+func TestOwnsRFCInvalidIsFalseWithoutStoreRead(t *testing.T) {
+	h := newHarness(t)
+	h.queries = usecase.NewQueries(usecase.Deps{Tx: h.tx, Taxpayers: h.store, Regimes: h.store, RFC: &fakeProtector{}})
+
+	got, err := h.queries.OwnsRFC(t.Context(), userA, "XAXX010101000")
+	require.NoError(t, err)
+	assert.False(t, got)
+	assert.Empty(t, h.tx.modes)
+}
+
+func mustRFC(t *testing.T, raw string) domain.RFC {
+	t.Helper()
+	rfc, err := domain.NewRFC(raw)
+	require.NoError(t, err)
+	return rfc
+}

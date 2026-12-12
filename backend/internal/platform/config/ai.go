@@ -29,6 +29,7 @@ const (
 	keyAITrialDailyCallLimit     = "AI_TRIAL_DAILY_CALL_LIMIT"
 	keyAIPaidDailyCallLimit      = "AI_PAID_DAILY_CALL_LIMIT"
 	keyAIMaxInflightPerUser      = "AI_MAX_INFLIGHT_PER_USER"
+	keyAIPerMinuteCallLimit      = "AI_PER_MINUTE_CALL_LIMIT"
 	defaultAIExtractModel        = "claude-haiku-5-5"
 	defaultAIEscalationModel     = "claude-sonnet-5-5"
 	defaultAIRequestTimeout      = 20 * time.Second
@@ -42,6 +43,7 @@ const (
 	defaultAITrialDailyCallLimit = 30
 	defaultAIPaidDailyCallLimit  = 100
 	defaultAIMaxInflightPerUser  = 2
+	defaultAIPerMinuteCallLimit  = 6
 )
 
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
@@ -61,6 +63,7 @@ type AI struct {
 	TrialDailyCallLimit int
 	PaidDailyCallLimit  int
 	MaxInflightPerUser  int
+	PerMinuteCallLimit  int
 }
 
 // AIModelPrice contains micro-USD per million-token prices for one model.
@@ -131,6 +134,7 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		{keyAITrialDailyCallLimit, defaultAITrialDailyCallLimit, &cfg.TrialDailyCallLimit},
 		{keyAIPaidDailyCallLimit, defaultAIPaidDailyCallLimit, &cfg.PaidDailyCallLimit},
 		{keyAIMaxInflightPerUser, defaultAIMaxInflightPerUser, &cfg.MaxInflightPerUser},
+		{keyAIPerMinuteCallLimit, defaultAIPerMinuteCallLimit, &cfg.PerMinuteCallLimit},
 	}
 	for _, limit := range limits {
 		parsed, err := parseIntInRange(lookup, limit.key, limit.fallback, 1, maxAIQuotaLimit)

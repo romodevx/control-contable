@@ -109,6 +109,20 @@ func (Store) Insert(ctx context.Context, t usecase.NewTaxpayer) error {
 	return translate("insert taxpayer", db.Create(&row).Error)
 }
 
+// ExistsRFCHash implements usecase.TaxpayerStore. RLS scopes the lookup to the current user.
+func (Store) ExistsRFCHash(ctx context.Context, userID string, hash []byte) (bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return false, err
+	}
+	var count int64
+	err = db.Model(&newTaxpayerRow{}).Where("user_id = ? AND rfc_hash = ?", userID, hash).Count(&count).Error
+	if err != nil {
+		return false, translate("check RFC ownership", err)
+	}
+	return count > 0, nil
+}
+
 // Find implements usecase.TaxpayerStore.
 func (Store) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.StoredTaxpayer, error) {
 	db, err := pgdb.Conn(ctx)

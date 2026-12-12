@@ -25,6 +25,25 @@ var _ usecase.CategoryCatalog = CategoryCatalog{}
 // NewCategoryCatalog returns a CategoryCatalog. It holds no pool.
 func NewCategoryCatalog() CategoryCatalog { return CategoryCatalog{} }
 
+// Codes returns the regime-independent global category codes in catalog order.
+func (CategoryCatalog) Codes(ctx context.Context) ([]string, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var rows []struct {
+		Code string `gorm:"column:code"`
+	}
+	if err := db.Table("expense_categories").Select("code").Order("sort_order").Scan(&rows).Error; err != nil {
+		return nil, translate("read category codes", err)
+	}
+	codes := make([]string, 0, len(rows))
+	for _, row := range rows {
+		codes = append(codes, row.Code)
+	}
+	return codes, nil
+}
+
 // ruleRow is one category joined with its rule for a regime.
 type ruleRow struct {
 	Code              string  `gorm:"column:code"`

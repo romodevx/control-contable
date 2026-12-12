@@ -198,6 +198,21 @@ func (u *Expenses) Categories(ctx context.Context, in CategoriesInput) (Category
 	return out, nil
 }
 
+// CategoryCodes returns the global expense category keys, independent of taxpayer regime.
+// It runs in its own read-only unit of work as userID, like the other reads.
+func (u *Expenses) CategoryCodes(ctx context.Context, userID string) ([]string, error) {
+	var codes []string
+	err := u.deps.Tx.ReadOnly(ctx, userID, func(ctx context.Context) error {
+		var err error
+		codes, err = u.deps.Categories.Codes(ctx)
+		return err
+	})
+	if err != nil {
+		return nil, present("read expense category codes", err)
+	}
+	return codes, nil
+}
+
 // categoriesDate validates the regime and the date ("" = today), which
 // must lie in [fiscal.MinRecordDate, today].
 func (u *Expenses) categoriesDate(in CategoriesInput) (fiscal.Date, error) {

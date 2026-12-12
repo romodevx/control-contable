@@ -92,11 +92,12 @@ type harness struct {
 }
 
 type setup struct {
-	flags     flagSet
-	denyAuthn bool
-	incomeErr error
-	maxBody   int64
-	notBuilt  []string
+	flags               flagSet
+	denyAuthn           bool
+	incomeErr           error
+	maxBody             int64
+	operationBodyLimits map[string]int64
+	notBuilt            []string
 }
 
 func newHarness(t testing.TB, s setup) *harness {
@@ -106,14 +107,23 @@ func newHarness(t testing.TB, s setup) *harness {
 	h := &harness{}
 	api := fakeAPI{calls: &h.calls, loginBody: &h.loginBody, incomeErr: s.incomeErr}
 	h.handler, err = router.New(api, spec, router.Options{
-		Flags:          s.flags,
-		Authenticators: routertest.Authenticators(recordingAuthn{deny: s.denyAuthn, paths: &h.authnSeen}),
-		Logger:         logging.New(&h.logs, nil),
-		MaxBodyBytes:   s.maxBody,
-		NotBuilt:       s.notBuilt,
+		Flags:               s.flags,
+		Authenticators:      routertest.Authenticators(recordingAuthn{deny: s.denyAuthn, paths: &h.authnSeen}),
+		Logger:              logging.New(&h.logs, nil),
+		MaxBodyBytes:        s.maxBody,
+		OperationBodyLimits: s.operationBodyLimits,
+		NotBuilt:            s.notBuilt,
 	})
 	require.NoError(t, err)
 	return h
+}
+
+func TestOperationBodyLimitOverridesDefault(t *testing.T) {
+	h := newHarness(t, setup{flags: flagSet{"module_auth": true}, maxBody: 1 << 20, operationBodyLimits: map[string]int64{"login": 4}})
+	rec := h.do(http.MethodPost, "/v1/auth/login", validLogin)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
+	assert.Empty(t, h.authnSeen, "oversized request is rejected before authentication")
+	assert.Empty(t, h.calls)
 }
 
 func (h *harness) do(method, target, body string) *httptest.ResponseRecorder {
@@ -307,11 +317,10 @@ func TestValidation_rejectsOversizedBodies(t *testing.T) {
 
 	rec := h.do(http.MethodPost, "/v1/auth/login", validLogin)
 
-	assert.Equal(t, http.StatusBadRequest, rec.Code)
+	assert.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
 	body := envelope(t, rec)
-	assert.Equal(t, apperr.CodeValidationFailed, body.Code)
-	require.Len(t, body.Details, 1)
-	assert.Equal(t, "too_large", body.Details[0].Code)
+	assert.Equal(t, apperr.CodePayloadTooLarge, body.Code)
+	assert.Empty(t, body.Details)
 	assert.Empty(t, h.calls)
 }
 

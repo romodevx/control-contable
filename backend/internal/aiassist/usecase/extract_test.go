@@ -277,8 +277,8 @@ func TestExtractDocumentKeepsClaimAfterBilledProviderWhenResultValidationFails(t
 		providerCalls++
 		return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
 	})
-	deps.TaxpayerRFCs = taxpayerRFCsFunc(func(context.Context, string) ([]string, error) {
-		return nil, errors.New("taxpayer RFC lookup failed")
+	deps.RFCs = rfcOwnershipFunc(func(context.Context, string, string) (bool, error) {
+		return false, errors.New("taxpayer RFC lookup failed")
 	})
 	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
 	require.NoError(t, err)
@@ -467,13 +467,28 @@ func TestExtractDocumentWarnsWhenNoCallerRFCMatches(t *testing.T) {
 	deps := extractionDeps()
 	deps.Inspector = testInspector{kind: domain.DocumentXML}
 	deps.XML = testXMLParser{draft: validRawDraft()}
-	deps.TaxpayerRFCs = taxpayerRFCsFunc(func(context.Context, string) ([]string, error) { return []string{"XYZ"}, nil })
+	deps.RFCs = rfcOwnershipFunc(func(context.Context, string, string) (bool, error) { return false, nil })
 	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
 	require.NoError(t, err)
 	got, err := service.Extract(context.Background(), usecase.ExtractRequest{UserID: userID, Bytes: []byte("<xml/>")})
 	require.NoError(t, err)
 	require.Equal(t, "unknown", got.Direction)
 	require.Contains(t, extractionWarningCodes(got.Warnings), "not_my_rfc")
+}
+
+func TestExtractDocumentClassifiesOwnedIssuerAsIncome(t *testing.T) {
+	deps := extractionDeps()
+	deps.Inspector = testInspector{kind: domain.DocumentXML}
+	deps.XML = testXMLParser{draft: validRawDraft()}
+	deps.RFCs = rfcOwnershipFunc(func(_ context.Context, _ string, rfc string) (bool, error) {
+		return rfc == "GOMA800101AB6", nil
+	})
+	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+	require.NoError(t, err)
+	got, err := service.Extract(context.Background(), usecase.ExtractRequest{UserID: userID, Bytes: []byte("<xml/>")})
+	require.NoError(t, err)
+	require.Equal(t, "income", got.Direction)
+	require.NotContains(t, extractionWarningCodes(got.Warnings), "not_my_rfc")
 }
 
 type extractionTestDeps struct {
@@ -491,7 +506,7 @@ func extractionDeps() extractionTestDeps {
 		Reader: readerFunc(func(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
 			return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
 		}),
-		Catalog: catalogFunc(func(context.Context) ([]string, error) { return []string{"services"}, nil }), TaxpayerRFCs: taxpayerRFCsFunc(func(context.Context, string) ([]string, error) { return []string{"ABC010101AB1"}, nil }),
+		Catalog: catalogFunc(func(context.Context, string) ([]string, error) { return []string{"services"}, nil }), RFCs: rfcOwnershipFunc(func(_ context.Context, _ string, rfc string) (bool, error) { return rfc == "ABC010101AB1", nil }),
 		ExtractModel: "extract", EscalationModel: "escalate", Prices: domain.PriceTable{"extract": {Input: 1}}, Clock: clock.NewFixed(time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location())), Logger: slog.New(slog.DiscardHandler),
 	}}
 }
@@ -533,14 +548,16 @@ func (f readerFunc) Read(ctx context.Context, doc domain.Document, model string,
 	return f(ctx, doc, model, codes)
 }
 
-type catalogFunc func(context.Context) ([]string, error)
+type catalogFunc func(context.Context, string) ([]string, error)
 
-func (f catalogFunc) Codes(ctx context.Context) ([]string, error) { return f(ctx) }
+func (f catalogFunc) Codes(ctx context.Context, userID string) ([]string, error) {
+	return f(ctx, userID)
+}
 
-type taxpayerRFCsFunc func(context.Context, string) ([]string, error)
+type rfcOwnershipFunc func(context.Context, string, string) (bool, error)
 
-func (f taxpayerRFCsFunc) RFCs(ctx context.Context, user string) ([]string, error) {
-	return f(ctx, user)
+func (f rfcOwnershipFunc) Owns(ctx context.Context, user, rfc string) (bool, error) {
+	return f(ctx, user, rfc)
 }
 
 type memoryIdempotency struct {

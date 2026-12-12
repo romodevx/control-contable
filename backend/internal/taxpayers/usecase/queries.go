@@ -61,6 +61,28 @@ type Queries struct {
 	service
 }
 
+// OwnsRFC checks an RFC against the caller's per-user blind index without decrypting stored RFCs.
+func (q *Queries) OwnsRFC(ctx context.Context, userID, raw string) (bool, error) {
+	rfc, err := domain.NewRFC(rfcSeparators.Replace(raw))
+	if err != nil {
+		return false, nil
+	}
+	hash := q.deps.RFC.Index(userID, rfc)
+	if len(hash) == 0 {
+		return false, nil
+	}
+	var owned bool
+	err = q.deps.Tx.ReadOnly(ctx, userID, func(readCtx context.Context) error {
+		var readErr error
+		owned, readErr = q.deps.Taxpayers.ExistsRFCHash(readCtx, userID, hash)
+		return readErr
+	})
+	if err != nil {
+		return false, present("check RFC ownership", err)
+	}
+	return owned, nil
+}
+
 // NewQueries returns the read-side use cases over deps (Tx, Taxpayers and
 // Regimes are used).
 func NewQueries(deps Deps) *Queries { return &Queries{service: newService(deps)} }

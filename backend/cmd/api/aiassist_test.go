@@ -1,14 +1,19 @@
 package main
 
 import (
+	"bytes"
+	"context"
 	"log/slog"
 	"testing"
 	"time"
 
 	"github.com/stretchr/testify/require"
 
+	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
+	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
 
 func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
@@ -17,3 +22,38 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 	require.ErrorContains(t, err, "AI_PRICES")
 	require.ErrorContains(t, err, "unpriced")
 }
+
+func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T) {
+	var logs bytes.Buffer
+	cfg := config.AI{
+		ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
+		Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
+	}
+	module, err := newAIQuotaModule(aiQuotaWiring{
+		config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil)),
+		limits: &ratelimitpg.Store{}, taxpayers: aiTaxpayerQueriesStub{}, categories: categoryCodeReaderStub{},
+	})
+	require.NoError(t, err)
+	require.NotNil(t, module.extractionHandler)
+	require.Contains(t, module.userLimits, "createDocumentExtraction")
+	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
+}
+
+type aiTaxpayerQueriesStub struct{}
+
+func (aiTaxpayerQueriesStub) Profile(context.Context, string, string) (taxpayersusecase.TaxpayerProfile, error) {
+	return taxpayersusecase.TaxpayerProfile{}, nil
+}
+
+func (aiTaxpayerQueriesStub) OwnsRFC(context.Context, string, string) (bool, error) {
+	return false, nil
+}
+
+type categoryCodeReaderStub struct{}
+
+func (categoryCodeReaderStub) CategoryCodes(context.Context, string) ([]string, error) {
+	return []string{"software"}, nil
+}
+
+var _ expensesusecase.CategoryCodeReader = categoryCodeReaderStub{}
