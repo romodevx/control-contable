@@ -1,0 +1,40 @@
+# AI assisted capture evaluation
+
+The evaluation set contains 30 deterministic, synthetic Mexican invoice and receipt documents. It uses fictional names, fixed synthetic RFC values and UUIDs generated from a fixed seed. The generated image and truth fixtures are committed under `backend/internal/aiassist/eval/testdata/`; they contain no customer documents or credentials.
+
+From `backend/`, preview the exact case list and an upper bound on tokens and price:
+
+```sh
+go run ./cmd/aieval -dry-run
+```
+
+To run against Anthropic, obtain the owner's approval for that evaluation run, then set `ANTHROPIC_API_KEY` and run:
+
+```sh
+ANTHROPIC_API_KEY=... go run ./cmd/aieval
+```
+
+This makes real API calls and spends real money. The default set is about 30 documents at the configured Haiku price. Every live evaluation needs the owner's OK. The optional `-escalation` flag also retries documents whose first extraction has validation failures using `AI_ESCALATION_MODEL`, increasing the possible cost. `-model`, `-dir`, and `-limit` select the model, fixture directory, and maximum number of cases. The runner prints case IDs, usage, cost, latency, field accuracy and null recall; it never prints document content or the API key.
+
+Regenerate fixtures from `backend/` with:
+
+```sh
+go generate ./internal/aiassist/eval/gen
+```
+
+The fixed seed is recorded in the `go:generate` directive. Change the seed explicitly with the generator command only when intentionally replacing the evaluation set.
+
+## Acceptance targets
+
+- At least 95% exact accuracy for RFC, CFDI UUID and total on clean CFDI-like cases.
+- At least 85% exact accuracy for RFC, CFDI UUID and total on photo-like cases.
+- Names compare case-insensitively after whitespace normalization. Dates, payment method, RFC, UUID and centavo amounts compare exactly. Null recall measures expected missing values the extraction also leaves absent.
+
+The targets are evaluation goals, not a reason to modify fixture truths to match model output. Withholdings, receipts without RFC/UUID, and boundary totals are included to expose weaknesses.
+
+## Known limitations
+- The renders print the payment method as the app enum (for example `CARD_CREDIT`), not the SAT
+  form (`04 Tarjeta de crédito`), so payment-method accuracy is optimistic. Follow-up: render SAT
+  codes and descriptions.
+- Fonts are a single bitmap face; real invoices vary in layout, logos and tables. Treat results as a
+  regression baseline, not a production accuracy estimate.
