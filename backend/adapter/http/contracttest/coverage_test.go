@@ -22,7 +22,6 @@ var pendingOperations = map[string]string{
 	"syncSubscription":         "M7-06",
 	"receiveRevenueCatWebhook": "M7-05",
 	// M10 module_aiassist
-	"getAiQuota":               "AI-1.4",
 	"createDocumentExtraction": "AI-2.2",
 	"getDeductibilityAdvice":   "AI-3.2",
 }

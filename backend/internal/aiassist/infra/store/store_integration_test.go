@@ -1,0 +1,128 @@
+//go:build integration
+
+package store_test
+
+import (
+	"context"
+	"database/sql"
+	"os"
+	"sync"
+	"testing"
+	"time"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/store"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/control-contable/backend/migrations"
+)
+
+func TestMain(m *testing.M) { os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up))) }
+
+const (
+	userA = "0199d4a2-0000-7000-8000-0000000009aa"
+	userB = "0199d4a2-0000-7000-8000-0000000009bb"
+)
+
+const insertUserSQL = `
+WITH v(id, digest) AS (SELECT $1::uuid, sha256(convert_to($1::text, 'UTF8')))
+INSERT INTO users (id, email_hash, email_encrypted, email_key_id, password_hash, name)
+SELECT id, digest, '\x0001'::bytea || digest || digest, 1,
+       '$argon2id$v=19$m=8,t=1,p=1$' || rtrim(encode(digest, 'base64'), '=') || '$' || rtrim(encode(digest, 'base64'), '='),
+       'Fixture'
+FROM v`
+
+type env struct {
+	app   *sql.DB
+	txm   *pgdb.TxManager
+	store store.Store
+}
+
+func newEnv(t *testing.T) *env {
+	t.Helper()
+	db := pgtest.NewDatabase(t)
+	app := db.Connect(t, pgtest.RoleApp)
+	txm, err := pgdb.NewTxManager(app)
+	require.NoError(t, err)
+	e := &env{app: app, txm: txm, store: store.New()}
+	for _, userID := range []string{userA, userB} {
+		require.NoError(t, pgtest.AsUser(t.Context(), app, userID, func(tx *sql.Tx) error {
+			_, err := tx.ExecContext(t.Context(), insertUserSQL, userID)
+			return err
+		}))
+	}
+	return e
+}
+
+func (e *env) insert(t *testing.T, userID string, kind domain.Kind, outcome domain.Outcome) {
+	t.Helper()
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userID, func(ctx context.Context) error {
+		return e.store.Insert(ctx, usecase.UsageRecord{UserID: userID, Kind: kind, Usage: domain.Usage{Model: "fixture"}, Outcome: outcome})
+	}))
+}
+
+func TestStoreCountsOnlySuccessfulRowsForTheRLSUserAndWindow(t *testing.T) {
+	e := newEnv(t)
+	e.insert(t, userA, domain.KindScan, domain.OutcomeOK)
+	e.insert(t, userA, domain.KindScan, domain.OutcomeNotReadable)
+	e.insert(t, userB, domain.KindScan, domain.OutcomeOK)
+
+	var count int
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		count, err = e.store.CountOK(ctx, userA, domain.KindScan, nil)
+		return err
+	}))
+	assert.Equal(t, 1, count, "A cannot count B's rows and failed outcomes are excluded")
+
+	future := time.Now().Add(time.Hour)
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		count, err = e.store.CountOK(ctx, userA, domain.KindScan, &future)
+		return err
+	}))
+	assert.Zero(t, count, "the created_at window is applied")
+}
+
+func TestStoreLockedCountAndInsertSerializesConcurrentQuotaSpends(t *testing.T) {
+	e := newEnv(t)
+	const cap = 3
+	const requests = 24
+	var wg sync.WaitGroup
+	errCh := make(chan error, requests)
+	for range requests {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			err := e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+				if err := e.store.LockUser(ctx, userA); err != nil {
+					return err
+				}
+				used, err := e.store.CountOK(ctx, userA, domain.KindScan, nil)
+				if err != nil || used >= cap {
+					return err
+				}
+				return e.store.Insert(ctx, usecase.UsageRecord{UserID: userA, Kind: domain.KindScan, Usage: domain.Usage{Model: "fixture"}, Outcome: domain.OutcomeOK})
+			})
+			if err != nil {
+				errCh <- err
+			}
+		}()
+	}
+	wg.Wait()
+	close(errCh)
+	for err := range errCh {
+		require.NoError(t, err)
+	}
+	var count int
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		count, err = e.store.CountOK(ctx, userA, domain.KindScan, nil)
+		return err
+	}))
+	assert.Equal(t, cap, count)
+}

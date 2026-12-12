@@ -63,7 +63,3 @@ func (notBuilt) CreateDocumentExtraction(context.Context, gen.CreateDocumentExtr
 func (notBuilt) GetDeductibilityAdvice(context.Context, gen.GetDeductibilityAdviceRequestObject) (gen.GetDeductibilityAdviceResponseObject, error) {
 	return nil, errNotBuilt
 }
-
-func (notBuilt) GetAiQuota(context.Context, gen.GetAiQuotaRequestObject) (gen.GetAiQuotaResponseObject, error) {
-	return nil, errNotBuilt
-}
