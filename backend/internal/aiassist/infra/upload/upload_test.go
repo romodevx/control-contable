@@ -138,11 +138,11 @@ func TestPDFPageCountAdversarialDictionariesStayWithinLinearWorkBudget(t *testin
 	for name, body := range patterns {
 		t.Run(name, func(t *testing.T) {
 			data := append([]byte("%PDF-1.7\n"), body...)
-			started := time.Now()
 			_, examined, err := PDFPageCountContext(context.Background(), data)
 			require.ErrorIs(t, err, ErrUnsupported)
+			// The work counter, not wall-clock time, proves the scan is linear:
+			// timing is nondeterministic under -race and coverage on CI.
 			require.LessOrEqual(t, examined, int64(4*len(data)))
-			require.Less(t, time.Since(started), time.Second)
 		})
 	}
 }
