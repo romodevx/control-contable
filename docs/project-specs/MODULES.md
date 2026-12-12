@@ -18,7 +18,7 @@ read-only reference data with no RLS.
 | Layer | Item | Flag | Notes |
 |---|---|---|---|
 | Platform | P0 Foundation | none (always on) | Not a product module; it is what every module runs on |
-| Product | M1–M9 | `module_<name>` | Can be shipped and demoed on their own |
+| Product | M1–M10 | `module_<name>` | Can be shipped and demoed on their own |
 
 ## P0 — Foundation (platform, no flag)
 
@@ -45,6 +45,7 @@ read-only reference data with no RLS.
 | M7 | Subscriptions (RevenueCat) | `module_subscriptions` | Must | M1, P0 access policy |
 | M8 | History | `module_history` | Should | M5 |
 | M9 | Reminders (push) | `module_reminders` | Should | M2 (M5 optional for amounts) |
+| M10 | AI-assisted capture | `module_aiassist` | Must | M2, M3, M4 |
 
 M3 and M4 can run in parallel once the M2 contract is frozen. The M5 strategies are pure
 domain code and can start right after the research doc lands, in parallel with M3/M4. M7
@@ -167,6 +168,6 @@ Each preset has an E2E smoke test.
 
 | Preset | Flags ON |
 |---|---|
-| `demo_core` | auth, taxpayers, incomes, expenses, tax_engine, dashboard |
-| `demo_monetization` | `demo_core` + subscriptions |
-| `demo_full` | all M1–M9 + annual |
+| `demo_core` | auth, taxpayers, incomes, expenses, tax_engine, dashboard, aiassist |
+| `demo_monetization` | `demo_core` (including `module_aiassist` / M10) + subscriptions |
+| `demo_full` | all M1–M10 + annual |

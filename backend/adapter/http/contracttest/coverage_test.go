@@ -21,6 +21,9 @@ var pendingOperations = map[string]string{
 	"getSubscription":          "M7-06",
 	"syncSubscription":         "M7-06",
 	"receiveRevenueCatWebhook": "M7-05",
+	// M10 module_aiassist
+	"createDocumentExtraction": "AI-2.2",
+	"getDeductibilityAdvice":   "AI-3.2",
 }
 
 // backendRoot is the Go module root, three levels above this package.

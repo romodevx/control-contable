@@ -1,0 +1,42 @@
+//go:build integration
+
+package main
+
+import (
+	"encoding/json"
+	"net/http"
+	"testing"
+
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+)
+
+func TestContract_getAiQuotaFlagAndSchema(t *testing.T) {
+	c := contracttest.Load(t)
+	flagtest.OnOff(t, "module_aiassist", func(t *testing.T, f flagtest.Static, on bool) {
+		env := newContractEnv(t, pingOK{})
+		// Prerequisites stay ON so only module_aiassist decides the answer.
+		flags := flagtest.Static{"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": f["module_aiassist"]}
+		env.apply(t, []string{"module_aiassist", "module_expenses", "module_incomes", "module_taxpayers", "module_auth"}, flags)
+		if !on {
+			rec := c.Serve(t, env.handler, env.send(http.MethodGet, "/v1/me/ai-quota", "", "no-token"))
+			flagtest.AssertHidden(t, rec)
+			return
+		}
+		user := env.signUp(t, "quota.contract@example.mx", acceptableSample)
+		rec := c.ServeOp(t, contracttest.Op("getAiQuota"), env.handler,
+			env.send(http.MethodGet, "/v1/me/ai-quota", "", user.Tokens.AccessToken))
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		var got gen.AiQuota
+		require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &got))
+		assert.Equal(t, gen.Trial, got.AccessLevel)
+		assert.Equal(t, gen.AiQuotaCounter{Used: 0, Limit: 10}, got.Scans)
+		assert.Equal(t, gen.AiQuotaCounter{Used: 0, Limit: 10}, got.Advice)
+		assert.Nil(t, got.ResetsAt)
+		assert.False(t, got.UpgradeRequired)
+	})
+}

@@ -1,0 +1,141 @@
+package config
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/url"
+	"strings"
+	"time"
+)
+
+const (
+	// maxAIQuotaLimit bounds configurable quota counters to a practical range.
+	maxAIQuotaLimit           = 1_000_000
+	secretAnthropicAPIKey     = "ANTHROPIC_API_KEY" //nolint:gosec // environment variable name, not credential material.
+	keyAIExtractModel         = "AI_EXTRACT_MODEL"
+	keyAIEscalationModel      = "AI_ESCALATION_MODEL"
+	keyAIRequestTimeout       = "AI_REQUEST_TIMEOUT"
+	keyAIBaseURL              = "AI_BASE_URL"
+	keyAIPrices               = "AI_PRICES"
+	keyAIMaxRetries           = "AI_MAX_RETRIES"
+	keyAITrialScanLimit       = "AI_TRIAL_SCAN_LIMIT"
+	keyAITrialAdviceLimit     = "AI_TRIAL_ADVICE_LIMIT"
+	keyAIPaidScanLimit        = "AI_PAID_SCAN_LIMIT"
+	keyAIPaidAdviceLimit      = "AI_PAID_ADVICE_LIMIT"
+	defaultAIExtractModel     = "claude-haiku-5-5"
+	defaultAIEscalationModel  = "claude-sonnet-5-5"
+	defaultAIRequestTimeout   = 20 * time.Second
+	defaultAIBaseURL          = "https://api.anthropic.com"
+	defaultAIMaxRetries       = 1
+	defaultAITrialScanLimit   = 10
+	defaultAITrialAdviceLimit = 10
+	defaultAIPaidScanLimit    = 300
+	defaultAIPaidAdviceLimit  = 300
+)
+
+// AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
+type AI struct {
+	APIKey           Secret
+	BaseURL          string
+	Prices           map[string]AIModelPrice
+	ExtractModel     string
+	EscalationModel  string
+	RequestTimeout   time.Duration
+	MaxRetries       int
+	TrialScanLimit   int
+	TrialAdviceLimit int
+	PaidScanLimit    int
+	PaidAdviceLimit  int
+}
+
+// AIModelPrice contains micro-USD per million-token prices for one model.
+type AIModelPrice struct {
+	Input      int64 `json:"input"`
+	Output     int64 `json:"output"`
+	CacheRead  int64 `json:"cache_read"`
+	CacheWrite int64 `json:"cache_write"`
+}
+
+// DefaultAIPrices is the verified Anthropic price schedule used when AI_PRICES is omitted.
+func DefaultAIPrices() map[string]AIModelPrice {
+	return map[string]AIModelPrice{
+		"claude-haiku-5-5":  {Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000},
+		"claude-sonnet-5-5": {Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000},
+	}
+}
+
+// LoadAI reads optional Anthropic credentials and validates AI request settings.
+// A missing key is allowed so the API can run with AI unavailable.
+func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error) {
+	cfg := AI{
+		ExtractModel:    valueOr(lookup, keyAIExtractModel, defaultAIExtractModel),
+		EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel),
+		BaseURL:         valueOr(lookup, keyAIBaseURL, defaultAIBaseURL),
+		Prices:          DefaultAIPrices(),
+	}
+	if strings.TrimSpace(cfg.ExtractModel) == "" || strings.TrimSpace(cfg.EscalationModel) == "" {
+		return AI{}, errors.New("AI_EXTRACT_MODEL and AI_ESCALATION_MODEL must be non-empty")
+	}
+	baseURL, err := url.Parse(cfg.BaseURL)
+	if err != nil || baseURL.Scheme != "https" || baseURL.Host == "" || baseURL.User != nil || baseURL.RawQuery != "" || baseURL.Fragment != "" {
+		return AI{}, fmt.Errorf("%s %q must be an https URL", keyAIBaseURL, cfg.BaseURL)
+	}
+	if raw, ok := lookup(keyAIPrices); ok {
+		prices := make(map[string]AIModelPrice)
+		decoder := json.NewDecoder(strings.NewReader(raw))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&prices); err != nil {
+			return AI{}, fmt.Errorf("%s must be a JSON model price object: %w", keyAIPrices, err)
+		}
+		if err := decoder.Decode(new(any)); err != io.EOF {
+			return AI{}, fmt.Errorf("%s must contain exactly one JSON object", keyAIPrices)
+		}
+		for model, price := range prices {
+			if strings.TrimSpace(model) == "" || price.Input < 0 || price.Output < 0 || price.CacheRead < 0 || price.CacheWrite < 0 {
+				return AI{}, fmt.Errorf("%s contains invalid price entry for model %q", keyAIPrices, model)
+			}
+		}
+		cfg.Prices = prices
+	}
+	limits := []struct {
+		key      string
+		fallback int
+		target   *int
+	}{
+		{keyAITrialScanLimit, defaultAITrialScanLimit, &cfg.TrialScanLimit},
+		{keyAITrialAdviceLimit, defaultAITrialAdviceLimit, &cfg.TrialAdviceLimit},
+		{keyAIPaidScanLimit, defaultAIPaidScanLimit, &cfg.PaidScanLimit},
+		{keyAIPaidAdviceLimit, defaultAIPaidAdviceLimit, &cfg.PaidAdviceLimit},
+	}
+	for _, limit := range limits {
+		parsed, err := parseIntInRange(lookup, limit.key, limit.fallback, 1, maxAIQuotaLimit)
+		if err != nil {
+			return AI{}, err
+		}
+		*limit.target = parsed
+	}
+	rawTimeout := valueOr(lookup, keyAIRequestTimeout, defaultAIRequestTimeout.String())
+	timeout, err := time.ParseDuration(rawTimeout)
+	if err != nil || timeout <= 0 {
+		return AI{}, fmt.Errorf("%s %q is not a positive duration", keyAIRequestTimeout, rawTimeout)
+	}
+	cfg.RequestTimeout = timeout
+	retries, err := parseIntInRange(lookup, keyAIMaxRetries, defaultAIMaxRetries, 0, 5)
+	if err != nil {
+		return AI{}, err
+	}
+	cfg.MaxRetries = retries
+	if key, ok := lookup(secretAnthropicAPIKey); ok && key != "" {
+		if secrets == nil {
+			return AI{}, errors.New("ANTHROPIC_API_KEY secret source unavailable")
+		}
+		cfg.APIKey, err = secrets.Secret(ctx, secretAnthropicAPIKey)
+		if err != nil {
+			return AI{}, fmt.Errorf("secret %s: %w", secretAnthropicAPIKey, err)
+		}
+	}
+	return cfg, nil
+}

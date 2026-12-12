@@ -3,6 +3,7 @@ package main
 import (
 	"github.com/romodevx/control-contable/backend/adapter/http/flagshttp"
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
+	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
 	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
 	expenseshttp "github.com/romodevx/control-contable/backend/internal/expenses/adapter/http"
 	incomeshttp "github.com/romodevx/control-contable/backend/internal/incomes/adapter/http"
@@ -28,6 +29,7 @@ type api struct {
 	*historyHandler
 	*annualHandler
 	*remindersHandler
+	*aiQuotaHandler
 }
 
 // flagsHandler and authHandler name the embedded handlers: health.Handler,
@@ -41,6 +43,7 @@ type api struct {
 // module_annual (ANN-15, annual.go) and remindersHandler the built
 // module_reminders operations (M9-04, reminders.go).
 type (
+	aiQuotaHandler   = aiassisthttp.Handler
 	flagsHandler     = flagshttp.Handler
 	authHandler      = authhttp.Handler
 	accountHandler   = authhttp.AccountHandler

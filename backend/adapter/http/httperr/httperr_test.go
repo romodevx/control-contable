@@ -35,6 +35,10 @@ func TestStatus(t *testing.T) {
 		{apperr.CodeUpstreamUnavailable, http.StatusServiceUnavailable},
 		{apperr.CodeInternalError, http.StatusInternalServerError},
 		{apperr.CodeInvalidPassword, http.StatusForbidden},
+		{apperr.CodeUnsupportedFile, http.StatusBadRequest},
+		{apperr.CodePayloadTooLarge, http.StatusRequestEntityTooLarge},
+		{apperr.CodeNotReadable, http.StatusUnprocessableEntity},
+		{apperr.CodeQuotaExhausted, http.StatusTooManyRequests},
 		{apperr.Code("not_in_contract"), http.StatusInternalServerError},
 	}
 	for _, tt := range tests {

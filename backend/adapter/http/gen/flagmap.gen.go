@@ -13,6 +13,7 @@ var operationModules = map[string]string{
 	"addTaxpayerRegime":          "module_taxpayers",     // POST /v1/taxpayers/{taxpayerId}/regimes
 	"archiveTaxpayer":            "module_taxpayers",     // POST /v1/taxpayers/{taxpayerId}/archive
 	"archiveTaxpayerRegime":      "module_taxpayers",     // DELETE /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}
+	"createDocumentExtraction":   "module_aiassist",      // POST /v1/taxpayers/{taxpayerId}/document-extractions
 	"createExpense":              "module_expenses",      // POST /v1/taxpayers/{taxpayerId}/expenses
 	"createIncome":               "module_incomes",       // POST /v1/taxpayers/{taxpayerId}/incomes
 	"createPersonalDeduction":    "module_annual",        // POST /v1/taxpayers/{taxpayerId}/personal-deductions
@@ -24,10 +25,12 @@ var operationModules = map[string]string{
 	"deletePersonalDeduction":    "module_annual",        // DELETE /v1/taxpayers/{taxpayerId}/personal-deductions/{deductionId}
 	"deleteSalaryStatement":      "module_annual",        // DELETE /v1/taxpayers/{taxpayerId}/salary-statements/{statementId}
 	"deleteTaxpayer":             "module_taxpayers",     // DELETE /v1/taxpayers/{taxpayerId}
+	"getAiQuota":                 "module_aiassist",      // GET /v1/me/ai-quota
 	"getAnnualBreakdown":         "module_annual",        // GET /v1/taxpayers/{taxpayerId}/annual-estimates/{fiscalYear}/breakdown
 	"getAnnualEstimate":          "module_annual",        // GET /v1/taxpayers/{taxpayerId}/annual-estimates/{fiscalYear}
 	"getAnnualInputs":            "module_annual",        // GET /v1/taxpayers/{taxpayerId}/annual-inputs/{fiscalYear}
 	"getDashboard":               "module_dashboard",     // GET /v1/taxpayers/{taxpayerId}/dashboard
+	"getDeductibilityAdvice":     "module_aiassist",      // POST /v1/taxpayers/{taxpayerId}/deductibility-advice
 	"getEstimateBreakdown":       "module_tax_engine",    // GET /v1/taxpayers/{taxpayerId}/estimates/{period}/breakdown
 	"getExpense":                 "module_expenses",      // GET /v1/taxpayers/{taxpayerId}/expenses/{expenseId}
 	"getFiledPayments":           "module_annual",        // GET /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}/filed-payments/{fiscalYear}
@@ -108,6 +111,7 @@ var routeModules = map[string]string{
 	"GET /v1/flags":                  "platform",             // listEnabledFlags
 	"GET /v1/legal/documents":        "module_auth",          // listLegalDocuments
 	"GET /v1/me":                     "module_auth",          // getMe
+	"GET /v1/me/ai-quota":            "module_aiassist",      // getAiQuota
 	"GET /v1/regimes":                "module_taxpayers",     // listRegimes
 	"GET /v1/reminder-settings":      "module_reminders",     // getReminderSettings
 	"GET /v1/subscription":           "module_subscriptions", // getSubscription
@@ -150,6 +154,8 @@ var routeModules = map[string]string{
 	"POST /v1/subscription/sync":                                                      "module_subscriptions", // syncSubscription
 	"POST /v1/taxpayers":                                                              "module_taxpayers",     // createTaxpayer
 	"POST /v1/taxpayers/{taxpayerId}/archive":                                         "module_taxpayers",     // archiveTaxpayer
+	"POST /v1/taxpayers/{taxpayerId}/deductibility-advice":                            "module_aiassist",      // getDeductibilityAdvice
+	"POST /v1/taxpayers/{taxpayerId}/document-extractions":                            "module_aiassist",      // createDocumentExtraction
 	"POST /v1/taxpayers/{taxpayerId}/expenses":                                        "module_expenses",      // createExpense
 	"POST /v1/taxpayers/{taxpayerId}/expenses/{expenseId}/restore":                    "module_expenses",      // restoreExpense
 	"POST /v1/taxpayers/{taxpayerId}/history/{period}/viewed":                         "module_history",       // markHistoryViewed

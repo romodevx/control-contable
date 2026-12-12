@@ -34,6 +34,14 @@ enum ErrorCode {
   internalError('internal_error'),
   @JsonValue('invalid_password')
   invalidPassword('invalid_password'),
+  @JsonValue('unsupported_file')
+  unsupportedFile('unsupported_file'),
+  @JsonValue('payload_too_large')
+  payloadTooLarge('payload_too_large'),
+  @JsonValue('not_readable')
+  notReadable('not_readable'),
+  @JsonValue('quota_exhausted')
+  quotaExhausted('quota_exhausted'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

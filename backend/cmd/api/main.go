@@ -161,6 +161,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
+	aiQuota, err := newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger})
+	if err != nil {
+		return err
+	}
 	handler, err := newHandler(cfg, deps{
 		logger:    logger,
 		db:        pgdb.NewPinger(pool),
@@ -174,6 +178,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		history:   history,
 		annual:    annual,
 		reminders: reminders,
+		aiQuota:   aiQuota,
 		now:       time.Now,
 	})
 	if err != nil {
@@ -292,6 +297,7 @@ type deps struct {
 	history   historyModule
 	annual    annualModule
 	reminders remindersModule
+	aiQuota   aiQuotaModule
 	now       func() time.Time
 }
 
@@ -332,6 +338,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		historyHandler:   d.history.handler,
 		annualHandler:    d.annual.handler,
 		remindersHandler: d.reminders.handler,
+		aiQuotaHandler:   d.aiQuota.handler,
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -359,6 +366,9 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 	}
 	if d.reminders.handler == nil {
 		return nil, errors.New("api: no reminders handler: module_reminders operations would panic")
+	}
+	if d.aiQuota.handler == nil {
+		return nil, errors.New("api: no AI quota handler: module_aiassist operations would panic")
 	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
 		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits)

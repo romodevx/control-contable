@@ -19,6 +19,7 @@ import (
 var notUserText = map[string]string{ //nolint:gosec // G101: contract field names, not credentials
 	"createExpense:category_code":                         "catalog code, checked against the catalog",
 	"updateExpense:category_code":                         "catalog code, checked against the catalog",
+	"getDeductibilityAdvice:category_code":                "catalog code, checked against the catalog",
 	"createTaxpayer:rfc":                                  "own grammar, checked by the RFC rules",
 	"updateTaxpayer:rfc":                                  "own grammar, checked by the RFC rules",
 	"login:password":                                      "never displayed",
