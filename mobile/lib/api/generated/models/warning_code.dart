@@ -39,8 +39,6 @@ enum WarningCode {
   cashNotDeductible('cash_not_deductible'),
   @JsonValue('salary_regime_not_held')
   salaryRegimeNotHeld('salary_regime_not_held'),
-  @JsonValue('rfc_check_digit')
-  rfcCheckDigit('rfc_check_digit'),
   @JsonValue('totals_mismatch')
   totalsMismatch('totals_mismatch'),
   @JsonValue('not_my_rfc')
