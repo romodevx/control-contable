@@ -5151,6 +5151,186 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fechas sujetas a confirmación.'**
   String get remindersSubjectToConfirmation;
+
+  /// Button and title to start invoice scanning.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear factura'**
+  String get aiScanAction;
+
+  /// Current number of available invoice scans.
+  ///
+  /// In es, this message translates to:
+  /// **'Escaneos: {used}/{limit}'**
+  String aiScanQuota(int used, int limit);
+
+  /// Choose the camera as invoice source.
+  ///
+  /// In es, this message translates to:
+  /// **'Tomar foto'**
+  String get aiScanTakePhoto;
+
+  /// Choose an existing photo as invoice source.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir foto'**
+  String get aiScanChoosePhoto;
+
+  /// Choose an invoice PDF or XML file.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir PDF o XML'**
+  String get aiScanChooseFile;
+
+  /// Title of the AI processing consent sheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de privacidad'**
+  String get aiScanPrivacyTitle;
+
+  /// Explains how the document is processed.
+  ///
+  /// In es, this message translates to:
+  /// **'Un proveedor de inteligencia artificial procesa el documento para leerlo. El documento no se almacena.'**
+  String get aiScanPrivacyBody;
+
+  /// Opens the privacy notice.
+  ///
+  /// In es, this message translates to:
+  /// **'Leer aviso de privacidad'**
+  String get aiScanReadPrivacy;
+
+  /// Accept AI processing and continue scanning.
+  ///
+  /// In es, this message translates to:
+  /// **'Aceptar y continuar'**
+  String get aiScanAccept;
+
+  /// Cancel AI processing consent.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancelar'**
+  String get aiScanCancel;
+
+  /// Progress message and accessible label while reading an invoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Leyendo factura…'**
+  String get aiScanProgress;
+
+  /// Prompts the user to review the extracted draft.
+  ///
+  /// In es, this message translates to:
+  /// **'Factura leída. Revisa los datos antes de guardar.'**
+  String get aiScanReviewPrompt;
+
+  /// Warns the invoice may be for the other record type.
+  ///
+  /// In es, this message translates to:
+  /// **'La factura parece corresponder al otro formulario.'**
+  String get aiScanOtherForm;
+
+  /// Applies the extracted values to the editable form.
+  ///
+  /// In es, this message translates to:
+  /// **'Usar datos'**
+  String get aiScanUseData;
+
+  /// Opens the plan upgrade options after quota exhaustion.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejora tu plan'**
+  String get aiScanUpgrade;
+
+  /// Retries the failed invoice scan.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get aiScanRetry;
+
+  /// Closes scanning so the user can enter the form manually.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar manualmente'**
+  String get aiScanManualEntry;
+
+  /// The selected image or PDF exceeds the device limit.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo debe pesar 5 MB o menos'**
+  String get aiScanErrorPhotoTooLarge;
+
+  /// The selected XML exceeds the device limit.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo XML debe pesar 1 MB o menos'**
+  String get aiScanErrorXmlTooLarge;
+
+  /// Consent could not be recorded.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar tu consentimiento. Intenta de nuevo.'**
+  String get aiScanErrorConsent;
+
+  /// The scan quota request failed.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos consultar tus escaneos disponibles. Intenta de nuevo.'**
+  String get aiScanErrorQuota;
+
+  /// The scan service could not be reached.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos conectar. Revisa tu conexión y reintenta.'**
+  String get aiScanErrorConnection;
+
+  /// The document could not be read.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer el documento; intenta con mejor luz o captura manual'**
+  String get aiScanErrorUnreadable;
+
+  /// The selected document is not a supported CFDI.
+  ///
+  /// In es, this message translates to:
+  /// **'No es un CFDI válido o el archivo no es compatible'**
+  String get aiScanErrorUnsupported;
+
+  /// The uploaded document exceeds the service limit.
+  ///
+  /// In es, this message translates to:
+  /// **'El archivo es demasiado grande'**
+  String get aiScanErrorUploadTooLarge;
+
+  /// The scan quota is exhausted.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotaste tus escaneos disponibles.'**
+  String get aiScanErrorQuotaExhausted;
+
+  /// The scan quota is exhausted and the user can upgrade.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotaste tus escaneos disponibles. Mejora tu plan.'**
+  String get aiScanErrorQuotaUpgrade;
+
+  /// The user is rate limited.
+  ///
+  /// In es, this message translates to:
+  /// **'Demasiados intentos, espera {seconds} segundos'**
+  String aiScanErrorRateLimited(int seconds);
+
+  /// The scan service is temporarily unavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio no está disponible; puedes capturar manualmente'**
+  String get aiScanErrorServiceUnavailable;
+
+  /// Suggests manual entry after an unexpected scan error.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos leer el documento; puedes capturarlo manualmente.'**
+  String get aiScanErrorManualCapture;
 }
 
 class _AppLocalizationsDelegate

@@ -77,6 +77,8 @@ distinctness) are done in FU2-3.
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
+| AI scan sheet: Android back can close the state sheet mid-flow (upload continues without UI); add PopScope or a cancel action | AI-2.4 review (#236) | open | Claude (Flutter) |
+| AI scan prefill: forms have no RFC, counterpart name or withholding fields, so those draft values are shown for review but not persisted | AI-2.4 (#236) | open | product-owner + Claude (Flutter) |
 
 ## Repository hygiene
 

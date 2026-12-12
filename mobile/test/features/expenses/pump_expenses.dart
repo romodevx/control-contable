@@ -60,6 +60,7 @@ class ExpensesHarness {
   Future<void> pump(
     WidgetTester tester, {
     bool enabled = true,
+    Set<AppModule> extraModules = const {},
     Taxpayer? taxpayer,
     String? location = ExpensesRoutes.list,
     Brightness brightness = Brightness.light,
@@ -68,7 +69,11 @@ class ExpensesHarness {
     await pumpControlContableApp(
       tester,
       brightness: brightness,
-      enabledModules: {AppModule.taxpayers, if (enabled) AppModule.expenses},
+      enabledModules: {
+        AppModule.taxpayers,
+        if (enabled) AppModule.expenses,
+        ...extraModules,
+      },
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(taxpayers),
         expensesRepositoryProvider.overrideWithValue(expenses),
