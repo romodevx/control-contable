@@ -64,7 +64,9 @@ legend. With multiple regimes, use the regime selected on the form.
 `https://api.anthropic.com`; the SDK ignores `ANTHROPIC_*` process variables), `AI_EXTRACT_MODEL`,
 `AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
 MTok; the API refuses to start if a configured model has no price), and the quota limits
-`AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`.
+`AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
+the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
+(default 100) and `AI_PER_MINUTE_CALL_LIMIT` (default 6).
 
 ### 2.4 Quotas and concurrency
 
@@ -179,9 +181,12 @@ These are launch-gate requirements for the extraction and advice stories; AI-1 s
 provider endpoint.
 
 - **Billed-outcome budget (AI-2.2/AI-3.2):** every provider call consumes a per-user daily
-  budget regardless of outcome, plus a per-minute limit. Proposal pending owner decision:
-  3× remaining success quota or 30 attempts/day for trial users, and 100 attempts/day for
-  paid users. Keep the existing success quota as a separate user-facing counter.
+  budget regardless of outcome, plus a per-minute limit. Owner decision (2026-12-12): 30
+  billed calls/day for trial users and 100/day for paid users (pro, comp), shared across scans
+  and advice, day boundary in America/Mexico_City; read_only gets 0. Per-minute limit 6
+  (engineering default, configurable). Escalation counts as a second billed call. Exceeding
+  either answers 429 `rate_limited` with `Retry-After`. Keep the existing success quota as a
+  separate user-facing counter.
 - **Concurrency (AI-2.2):** ship a per-user concurrency limiter in the same story as extraction;
   test requests arriving near the limit.
 - **Metering resilience (AI-4.x):** alert on the metering-failure ERROR log and stop/circuit

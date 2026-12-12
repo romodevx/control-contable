@@ -31,8 +31,8 @@ retain in usage accounting.
 - AI-2.2/AI-3.2 must add a separate per-user billed-outcome budget that counts every provider
   call regardless of outcome, plus a per-minute limit. This spend-abuse cap complements the
   `ok`-only success quota; it does not charge failed attempts against the user's success
-  allowance. Candidate daily limits (trial: 3× remaining success quota or fixed 30/day; paid:
-  100/day) are proposals pending owner approval.
+  allowance. Owner decision (2026-12-12): 30 billed calls/day
+  for trial and 100/day for paid, shared across kinds, Mexico City day; per-minute default 6.
 - Acquire `pg_advisory_xact_lock` keyed by user for the pre-provider quota check. Record the
   outcome in a separate transaction after the provider call, without recounting or acquiring a
   second lock. Record uses a bounded non-cancelable context so disconnects do not lose usage;
