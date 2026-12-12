@@ -28,11 +28,13 @@ retain in usage accounting.
   is deterministic and does not consume quota.
 - Only `outcome = ok` counts. An unreadable document, refusal, provider error or failed call
   does not consume quota. Quota response includes used, limit and reset time.
-- Count and insert within one transaction. Acquire `pg_advisory_xact_lock` keyed by user before
-  reading the applicable usage count; retain the lock through the successful ledger insert.
-  This serializes concurrent calls for one user without coordinating unrelated users.
-- Apply per-minute limits by reusing the platform `ratelimit` implementation from ADR-0005.
-  A denied request returns 429 with `Retry-After` and is not an AI usage success.
+- Acquire `pg_advisory_xact_lock` keyed by user for the pre-provider quota check. Record the
+  outcome in a separate transaction after the provider call, without recounting or acquiring a
+  second lock. Record uses a bounded non-cancelable context so disconnects do not lose usage;
+  metering failures are fail-open and reported with an ERROR log.
+- AI-2.2 must apply a per-user AI rate limit of at most 2 concurrent/burst requests on
+  extraction and advice endpoints using `platform/ratelimit` from ADR-0005. This bounds
+  in-flight quota overshoot. Denied requests return 429 with `Retry-After`.
 - Configure a provider monthly spend limit and alert when 80% of monthly budget is reached.
   The owner must set the Console spend limit and alert budget before production use.
 - `ai_usage` has RLS ENABLE + FORCE, user-scoped policies, and the partial quota index `(user_id, kind, created_at) WHERE outcome = 'ok'`.
@@ -42,7 +44,7 @@ retain in usage accounting.
 | Option | Decision |
 |---|---|
 | Count every attempt, including failures | Rejected: users would spend quota on provider outages or unreadable documents. Rate limiting and provider spend controls bound abuse. |
-| Redis counter | Rejected: no Redis platform dependency; PostgreSQL transaction and advisory lock keep quota check and ledger insert atomic. |
+| Redis counter | Rejected: no Redis platform dependency; PostgreSQL transaction and advisory lock serialize the pre-provider quota check. |
 | RevenueCat-side metering | Rejected: RevenueCat owns subscription entitlements, not operation-level usage; it cannot atomically serialize per-user calls with this ledger. |
 
 ## Consequences
@@ -59,15 +61,18 @@ retain in usage accounting.
 
 The provider call must not hold a database transaction open. The quota use case therefore
 acquires the per-user advisory lock, counts successful rows, and commits a short preflight
-transaction before calling the provider. After the call it starts a second short transaction,
-acquires the same lock, recounts, and appends the outcome metadata. A successful result is
+transaction before calling the provider. After the call it starts a second short transaction
+and appends the outcome metadata without recounting or acquiring another lock. A successful result is
 recorded as `ok` even if another already-in-flight request used the final slot: the caller has
 received that result and metering must reflect it. Failures are recorded with their non-`ok`
-outcome and do not consume quota. This permits a bounded successful overshoot equal to the
-number of requests already in flight for that user; the per-minute rate limit bounds that
-concurrency. No transaction or advisory lock spans provider latency.
+outcome and do not consume quota. This permits a successful overshoot equal to the number of
+requests already in flight for that user; for trial this overshoot is permanent because the
+count is lifetime. AI-2.2's per-user AI rate limit (at most 2 concurrent/burst requests on
+extraction and advice) bounds that concurrency. If recording fails, provider usage and error
+are still returned, and the metering failure is logged at ERROR. The record transaction uses
+a bounded non-cancelable context. No transaction or advisory lock spans provider latency.
 
-The preflight count and post-call recount each take O(log n + k) index work, where n is the
+The preflight count takes O(log n + k) index work, where n is the
 ledger size and k is the number of successful rows in the selected user/kind/window (the
 partial `(user_id, kind, created_at)` index), plus O(1) lock acquisition. The two counters are
 read independently; there is no scan over other users' rows. Repository space is O(1).

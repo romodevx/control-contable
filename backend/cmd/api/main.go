@@ -22,6 +22,7 @@ import (
 	"os/signal"
 	"syscall"
 	"time"
+	_ "time/tzdata"
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
@@ -161,7 +162,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	aiQuota, err := newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: appTx, clock: clock.NewSystem()})
+	aiQuota, err := newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger})
 	if err != nil {
 		return err
 	}

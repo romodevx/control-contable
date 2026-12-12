@@ -10,8 +10,25 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 )
 
+func TestQuotaPolicySummary(t *testing.T) {
+	loc, err := time.LoadLocation("America/Mexico_City")
+	require.NoError(t, err)
+	policy := domain.QuotaPolicy{Location: loc, TrialScanLimit: 1, TrialAdviceLimit: 2, PaidScanLimit: 3, PaidAdviceLimit: 4}
+	now := time.Date(2026, 12, 11, 12, 0, 0, 0, time.UTC)
+	_, _, reset, upgrade := policy.Summary(domain.AccessPro, 3, 0, now)
+	require.False(t, upgrade)
+	require.Equal(t, time.Date(2027, 1, 1, 0, 0, 0, 0, loc), *reset)
+	_, _, reset, upgrade = policy.Summary(domain.AccessTrial, 1, 0, now)
+	require.True(t, upgrade)
+	require.Nil(t, reset)
+	_, _, _, upgrade = policy.Summary(domain.AccessTrial, 0, 2, now)
+	require.True(t, upgrade)
+	_, _, _, upgrade = policy.Summary(domain.AccessReadOnly, 0, 0, now)
+	require.True(t, upgrade)
+}
+
 func TestQuotaPolicyWindow(t *testing.T) {
-	policy := domain.QuotaPolicy{TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300}
+	policy := domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300}
 	tests := []struct {
 		name       string
 		level      domain.AccessLevel
@@ -51,7 +68,7 @@ func TestQuotaPolicyWindow(t *testing.T) {
 }
 
 func TestQuotaPolicyLimitAndState(t *testing.T) {
-	policy := domain.QuotaPolicy{TrialScanLimit: 7, TrialAdviceLimit: 8, PaidScanLimit: 270, PaidAdviceLimit: 280}
+	policy := domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 7, TrialAdviceLimit: 8, PaidScanLimit: 270, PaidAdviceLimit: 280}
 	assertions := []struct {
 		level domain.AccessLevel
 		kind  domain.Kind

@@ -65,8 +65,11 @@ legend. With multiple regimes, use the regime selected on the form.
 - Paid entitlement: 300 successful scans and 300 successful advice requests per calendar
   month in `America/Mexico_City`.
 - Only ledger rows with `outcome = ok` consume quota. XML imports consume no quota.
-- A per-user PostgreSQL advisory transaction lock serializes the count and successful usage
-  insert, so concurrent calls cannot exceed the limit. Per-minute rate limiting also applies.
+- A per-user PostgreSQL advisory transaction lock serializes the pre-provider count. Usage is
+  inserted after the provider call, so in-flight requests can overshoot by at most the number
+  of requests in flight; for trial, that overshoot is permanent because its count is lifetime.
+  AI-2.2 must add a per-user AI rate limit (at most 2 concurrent/burst requests per user) on
+  extraction and advice endpoints via `platform/ratelimit` (ADR-0005) to bound this overshoot.
 - Failures and unreadable documents do not consume quota. Manual forms remain available.
 - Exhaustion answers `429 quota_exhausted` in the shared error envelope (no extra fields:
   the envelope is frozen). The client then reads `GET /v1/me/ai-quota`, whose `resets_at` is

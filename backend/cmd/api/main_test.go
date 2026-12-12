@@ -141,7 +141,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{})}
 	if records.taxpayers.tx != nil {
 		var err error
-		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem()})
+		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger})
 		require.NoError(t, err)
 	}
 	h, err := newHandler(cfg, deps{logger: logger, db: db, flags: f, auth: auth, taxpayers: records.taxpayers,

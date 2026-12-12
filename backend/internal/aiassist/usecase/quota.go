@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
@@ -19,6 +20,8 @@ var (
 	// ErrMissingQuotaDependency identifies invalid service wiring.
 	ErrMissingQuotaDependency = errors.New("aiassist: missing quota dependency")
 )
+
+const recordTimeout = 5 * time.Second
 
 // AccessView is the existing access policy's client-safe entitlement view.
 type AccessView interface {
@@ -41,14 +44,15 @@ type QuotaService struct {
 	access AccessView
 	policy domain.QuotaPolicy
 	clock  clock.Clock
+	logger *slog.Logger
 }
 
 // NewQuotaService validates and wires quota dependencies.
-func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, policy domain.QuotaPolicy, clk clock.Clock) (*QuotaService, error) {
-	if txm == nil || ledger == nil || accessView == nil || clk == nil {
+func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
+	if txm == nil || ledger == nil || accessView == nil || clk == nil || policy.Location == nil || logger == nil {
 		return nil, ErrMissingQuotaDependency
 	}
-	return &QuotaService{txm: txm, ledger: ledger, access: accessView, policy: policy, clock: clk}, nil
+	return &QuotaService{txm: txm, ledger: ledger, access: accessView, policy: policy, clock: clk, logger: logger}, nil
 }
 
 // State returns the user's scan and advice counters at one clock instant.
@@ -61,7 +65,7 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 			return fmt.Errorf("aiassist: read access: %w", err)
 		}
 		level := domain.AccessLevel(view.Level)
-		since, resetsAt := s.policy.Window(level, now)
+		since, _ := s.policy.Window(level, now)
 		scans, err := s.ledger.CountOK(ctx, userID, domain.KindScan, since)
 		if err != nil {
 			return fmt.Errorf("aiassist: count scans: %w", err)
@@ -70,12 +74,8 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 		if err != nil {
 			return fmt.Errorf("aiassist: count advice: %w", err)
 		}
-		out = Quota{
-			Scans:       s.policy.QuotaState(level, domain.KindScan, scans, now),
-			Advice:      s.policy.QuotaState(level, domain.KindAdvice, advice, now),
-			AccessLevel: view.Level, ResetsAt: resetsAt,
-			UpgradeRequired: view.Level == access.LevelReadOnly || (view.Level == access.LevelTrial && (scans >= s.policy.Limit(level, domain.KindScan) || advice >= s.policy.Limit(level, domain.KindAdvice))),
-		}
+		scanState, adviceState, summaryReset, upgrade := s.policy.Summary(level, scans, advice, now)
+		out = Quota{Scans: scanState, Advice: adviceState, AccessLevel: view.Level, ResetsAt: summaryReset, UpgradeRequired: upgrade}
 		return nil
 	})
 	return out, err
@@ -83,10 +83,10 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 
 // Run checks quota in a short locked transaction, runs the provider callback
 // outside all database transactions, then stores metadata in a second short
-// locked transaction. The second lock serializes ledger writes. Calls already
+// transaction. Calls already
 // in flight may finish after another call consumes the last slot; those
 // successful results are still recorded because the user received the value.
-// The resulting overshoot is bounded by the per-minute in-flight request cap.
+// The resulting overshoot is bounded by the per-user AI rate limit.
 func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind, requestID string, run func(context.Context) (domain.Usage, domain.Outcome, int64, error)) (domain.Usage, error) {
 	if kind != domain.KindScan && kind != domain.KindAdvice {
 		return domain.Usage{}, fmt.Errorf("aiassist: unknown quota kind %q", kind)
@@ -105,7 +105,7 @@ func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind,
 		outcome = domain.OutcomeError
 	}
 	if err := s.record(ctx, userID, kind, requestID, usage, outcome, cost); err != nil {
-		return domain.Usage{}, errors.Join(callErr, fmt.Errorf("aiassist: record quota usage: %w", err))
+		s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(outcome)), slog.String("model", usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
 	}
 	return usage, callErr
 }
@@ -133,12 +133,9 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 }
 
 func (s *QuotaService) record(ctx context.Context, userID string, kind domain.Kind, requestID string, usage domain.Usage, outcome domain.Outcome, cost int64) error {
-	// The same per-user lock as check: a concurrent check sees this row only after commit,
-	// so check and record never interleave inside one count.
-	return s.txm.ReadWrite(ctx, userID, func(ctx context.Context) error {
-		if err := s.ledger.LockUser(ctx, userID); err != nil {
-			return fmt.Errorf("aiassist: lock quota: %w", err)
-		}
+	recordCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
+	defer cancel()
+	return s.txm.ReadWrite(recordCtx, userID, func(ctx context.Context) error {
 		return s.ledger.Insert(ctx, UsageRecord{UserID: userID, Kind: kind, Usage: usage, CostMicroUSD: cost, Outcome: outcome, RequestID: requestID})
 	})
 }

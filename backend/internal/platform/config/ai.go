@@ -8,6 +8,8 @@ import (
 )
 
 const (
+	// maxAIQuotaLimit bounds configurable quota counters to a practical range.
+	maxAIQuotaLimit           = 1_000_000
 	secretAnthropicAPIKey     = "ANTHROPIC_API_KEY" //nolint:gosec // environment variable name, not credential material.
 	keyAIExtractModel         = "AI_EXTRACT_MODEL"
 	keyAIEscalationModel      = "AI_ESCALATION_MODEL"
@@ -55,7 +57,7 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		{keyAIPaidAdviceLimit, defaultAIPaidAdviceLimit, &cfg.PaidAdviceLimit},
 	}
 	for _, limit := range limits {
-		parsed, err := parseIntInRange(lookup, limit.key, limit.fallback, 1, 1_000_000)
+		parsed, err := parseIntInRange(lookup, limit.key, limit.fallback, 1, maxAIQuotaLimit)
 		if err != nil {
 			return AI{}, err
 		}
