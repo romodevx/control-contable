@@ -21,23 +21,22 @@ import (
 
 func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 	ledger := &memoryLedger{}
-	loc, _ := time.LoadLocation("America/Mexico_City")
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: loc,
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(),
 		TrialScanLimit: 1, TrialAdviceLimit: 1, PaidScanLimit: 2, PaidAdviceLimit: 2,
 	}, clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 
 	usage := domain.Usage{Model: "test-model", InputTokens: 4, OutputTokens: 2}
-	got, err := service.Run(context.Background(), userID, domain.KindScan, "req-ok", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
-		return usage, domain.OutcomeOK, 5, nil
+	got, err := service.Run(context.Background(), userID, domain.KindScan, "req-ok", func(context.Context) (usecase.ProviderResult, error) {
+		return usecase.ProviderResult{Usage: usage, Outcome: domain.OutcomeOK, CostMicroUSD: 5}, nil
 	})
 	require.NoError(t, err)
 	require.Equal(t, usage, got)
 
 	called := false
-	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-denied", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-denied", func(context.Context) (usecase.ProviderResult, error) {
 		called = true
-		return usage, domain.OutcomeOK, 5, nil
+		return usecase.ProviderResult{Usage: usage, Outcome: domain.OutcomeOK, CostMicroUSD: 5}, nil
 	})
 	require.ErrorIs(t, err, usecase.ErrQuotaExhausted)
 	require.False(t, called, "quota refusal must happen before provider access")
@@ -46,12 +45,11 @@ func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 
 func TestQuotaServiceRunRecordsFailureWithoutConsumingQuota(t *testing.T) {
 	ledger := &memoryLedger{}
-	loc, _ := time.LoadLocation("America/Mexico_City")
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: loc, TrialScanLimit: 1}, clock.NewSystem(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	providerErr := errors.New("provider unavailable")
-	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-fail", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
-		return domain.Usage{Model: "model"}, domain.OutcomeError, 0, providerErr
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-fail", func(context.Context) (usecase.ProviderResult, error) {
+		return usecase.ProviderResult{Usage: domain.Usage{Model: "model"}, Outcome: domain.OutcomeError}, providerErr
 	})
 	require.ErrorIs(t, err, providerErr)
 	require.Len(t, ledger.rows, 1)
@@ -66,12 +64,12 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	ledger := &memoryLedger{insertErr: errors.New("ledger unavailable")}
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, clock.NewSystem(), logger)
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), logger)
 	require.NoError(t, err)
 	want := domain.Usage{Model: "safe-model", InputTokens: 7, OutputTokens: 3}
 	providerErr := errors.New("provider returned a recoverable failure")
-	got, err := service.Run(context.Background(), userID, domain.KindScan, "req-safe", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
-		return want, domain.OutcomeError, 5, providerErr
+	got, err := service.Run(context.Background(), userID, domain.KindScan, "req-safe", func(context.Context) (usecase.ProviderResult, error) {
+		return usecase.ProviderResult{Usage: want, Outcome: domain.OutcomeError, CostMicroUSD: 5}, providerErr
 	})
 	require.ErrorIs(t, err, providerErr)
 	require.Equal(t, want, got)
@@ -83,7 +81,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 
 func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, clock.NewSystem(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	gate := make(chan struct{})
 	passed := make(chan struct{}, 2)
@@ -92,10 +90,10 @@ func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
-			_, runErr := service.Run(context.Background(), userID, domain.KindScan, "req-concurrent", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
+			_, runErr := service.Run(context.Background(), userID, domain.KindScan, "req-concurrent", func(context.Context) (usecase.ProviderResult, error) {
 				passed <- struct{}{}
 				<-gate
-				return domain.Usage{Model: "model"}, domain.OutcomeOK, 0, nil
+				return usecase.ProviderResult{Usage: domain.Usage{Model: "model"}, Outcome: domain.OutcomeOK}, nil
 			})
 			require.NoError(t, runErr)
 		}(i)
@@ -106,12 +104,155 @@ func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 	wg.Wait()
 	require.Len(t, ledger.rows, 2)
 	called := false
-	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-third", func(context.Context) (domain.Usage, domain.Outcome, int64, error) {
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-third", func(context.Context) (usecase.ProviderResult, error) {
 		called = true
-		return domain.Usage{}, domain.OutcomeOK, 0, nil
+		return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
 	})
 	require.ErrorIs(t, err, usecase.ErrQuotaExhausted)
 	require.False(t, called)
+}
+
+func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		level access.Level
+		used  int
+		want  error
+	}{
+		{name: "read only", level: access.LevelReadOnly, want: usecase.ErrQuotaExhausted},
+		{name: "pro paid limit remains available", level: access.LevelPro, used: 3},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ledger := &memoryLedger{rows: makeUsageRows(tt.used, domain.KindScan, domain.OutcomeOK)}
+			service := newQuotaService(t, ledger, accessStub{level: tt.level}, clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())))
+			called := false
+			_, err := service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+				called = true
+				return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+			})
+			if tt.want != nil {
+				require.ErrorIs(t, err, tt.want)
+				require.False(t, called)
+				return
+			}
+			require.NoError(t, err)
+			require.True(t, called)
+		})
+	}
+}
+
+func TestQuotaServicePassesLevelWindowToLedger(t *testing.T) {
+	now := time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())
+	lastMonth := now.AddDate(0, -1, 0)
+	for _, tt := range []struct {
+		level access.Level
+		want  int
+	}{
+		{level: access.LevelPro, want: 0},
+		{level: access.LevelTrial, want: 1},
+	} {
+		t.Run(string(tt.level), func(t *testing.T) {
+			ledger := &memoryLedger{rows: []usecase.UsageRecord{{Kind: domain.KindScan, Outcome: domain.OutcomeOK}}, times: []time.Time{lastMonth}}
+			service := newQuotaService(t, ledger, accessStub{level: tt.level}, clock.NewFixed(now))
+			quota, err := service.State(context.Background(), userID)
+			require.NoError(t, err)
+			require.Equal(t, tt.want, quota.Scans.Used)
+		})
+	}
+}
+
+func TestQuotaServiceCheckPropagatesDependencyErrors(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		accessErr  error
+		countErr   error
+		lockErr    error
+		wantReason string
+	}{
+		{name: "access", accessErr: errors.New("access unavailable"), wantReason: "read access"},
+		{name: "count", countErr: errors.New("ledger unavailable"), wantReason: "count quota"},
+		{name: "lock", lockErr: errors.New("lock unavailable"), wantReason: "lock quota"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ledger := &memoryLedger{countErr: tt.countErr, lockErr: tt.lockErr}
+			service := newQuotaService(t, ledger, accessStub{level: access.LevelTrial, err: tt.accessErr}, testClock())
+			_, err := service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+				t.Fatal("provider callback must not run")
+				return usecase.ProviderResult{Outcome: domain.OutcomeError}, nil
+			})
+			require.ErrorContains(t, err, tt.wantReason)
+		})
+	}
+}
+
+func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
+	for _, name := range []string{"tx", "ledger", "access", "clock", "location", "logger"} {
+		t.Run(name, func(t *testing.T) {
+			var txm tx.Manager = &memoryTx{}
+			var ledger usecase.QuotaLedger = &memoryLedger{}
+			var accessView usecase.AccessView = accessStub{}
+			var clk clock.Clock
+			clk = testClock()
+			policy := domain.QuotaPolicy{Location: clock.Location()}
+			logger := slog.New(slog.DiscardHandler)
+			switch name {
+			case "tx":
+				txm = nil
+			case "ledger":
+				ledger = nil
+			case "access":
+				accessView = nil
+			case "clock":
+				clk = nil
+			case "location":
+				policy.Location = nil
+			case "logger":
+				logger = nil
+			}
+			_, err := usecase.NewQuotaService(txm, ledger, accessView, policy, clk, logger)
+			require.ErrorIs(t, err, usecase.ErrMissingQuotaDependency)
+		})
+	}
+}
+
+func TestQuotaServiceRunCoercesInvalidOutcomeToError(t *testing.T) {
+	ledger := &memoryLedger{}
+	service := newQuotaService(t, ledger, accessStub{level: access.LevelTrial}, testClock())
+	_, err := service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		return usecase.ProviderResult{Outcome: domain.Outcome("bogus")}, nil
+	})
+	require.NoError(t, err)
+	require.Equal(t, domain.OutcomeError, ledger.rows[0].Outcome)
+}
+
+func TestQuotaServiceRunRejectsUnknownKindAndNilCallback(t *testing.T) {
+	service := newQuotaService(t, &memoryLedger{}, accessStub{}, testClock())
+	_, err := service.Run(context.Background(), userID, domain.Kind("unknown"), "req", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("unknown kind must not call provider")
+		return usecase.ProviderResult{Outcome: domain.OutcomeError}, nil
+	})
+	require.ErrorContains(t, err, "unknown quota kind")
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", nil)
+	require.ErrorContains(t, err, "nil quota operation")
+}
+
+func newQuotaService(t *testing.T, ledger *memoryLedger, accessView accessStub, clk clock.Clock) *usecase.QuotaService {
+	t.Helper()
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessView, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 2, TrialAdviceLimit: 2, PaidScanLimit: 5, PaidAdviceLimit: 5}, clk, slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	return service
+}
+
+func testClock() clock.Clock {
+	return clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location()))
+}
+
+func makeUsageRows(count int, kind domain.Kind, outcome domain.Outcome) []usecase.UsageRecord {
+	rows := make([]usecase.UsageRecord, count)
+	for i := range rows {
+		rows[i] = usecase.UsageRecord{Kind: kind, Outcome: outcome}
+	}
+	return rows
 }
 
 const userID = "0199d4a2-0000-7000-8000-0000000009aa"
@@ -125,16 +266,26 @@ func (m *memoryTx) ReadWrite(ctx context.Context, _ string, work tx.Work) error 
 }
 func (m *memoryTx) ReadOnly(ctx context.Context, _ string, work tx.Work) error { return work(ctx) }
 
-type accessStub struct{}
+type accessStub struct {
+	level access.Level
+	err   error
+}
 
-func (accessStub) View(context.Context, string) (access.View, error) {
-	return access.View{Level: access.LevelTrial}, nil
+func (a accessStub) View(context.Context, string) (access.View, error) {
+	level := a.level
+	if level == "" {
+		level = access.LevelTrial
+	}
+	return access.View{Level: level}, a.err
 }
 
 type memoryLedger struct {
 	mu        sync.Mutex
 	rows      []usecase.UsageRecord
+	times     []time.Time
 	insertErr error
+	countErr  error
+	lockErr   error
 	locksMu   sync.Mutex
 	locks     map[string]*sync.Mutex
 	lockCalls map[string]int
@@ -142,6 +293,9 @@ type memoryLedger struct {
 }
 
 func (l *memoryLedger) LockUser(_ context.Context, user string) error {
+	if l.lockErr != nil {
+		return l.lockErr
+	}
 	l.locksMu.Lock()
 	if l.locks == nil {
 		l.locks = make(map[string]*sync.Mutex)
@@ -167,11 +321,18 @@ func (l *memoryLedger) LockUser(_ context.Context, user string) error {
 	l.mu.Unlock()
 	return nil
 }
-func (l *memoryLedger) CountOK(_ context.Context, user string, kind domain.Kind, _ *time.Time) (int, error) {
+func (l *memoryLedger) CountOK(_ context.Context, user string, kind domain.Kind, since *time.Time) (int, error) {
+	if l.countErr != nil {
+		return 0, l.countErr
+	}
 	l.mu.Lock()
 	count := 0
-	for _, row := range l.rows {
-		if row.Kind == kind && row.Outcome == domain.OutcomeOK {
+	for i, row := range l.rows {
+		at := time.Time{}
+		if i < len(l.times) {
+			at = l.times[i]
+		}
+		if row.Kind == kind && row.Outcome == domain.OutcomeOK && (since == nil || !at.Before(*since)) {
 			count++
 		}
 	}
@@ -179,7 +340,9 @@ func (l *memoryLedger) CountOK(_ context.Context, user string, kind domain.Kind,
 	l.locksMu.Lock()
 	lock := l.locks[user]
 	wasLocked := l.locked[user]
-	l.locked[user] = false
+	if l.locked != nil {
+		l.locked[user] = false
+	}
 	l.locksMu.Unlock()
 	if wasLocked {
 		lock.Unlock()
@@ -193,5 +356,6 @@ func (l *memoryLedger) Insert(_ context.Context, row usecase.UsageRecord) error 
 		return l.insertErr
 	}
 	l.rows = append(l.rows, row)
+	l.times = append(l.times, testClock().Now())
 	return nil
 }

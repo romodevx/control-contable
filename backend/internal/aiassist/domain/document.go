@@ -92,4 +92,6 @@ var (
 	ErrRefused = errors.New("aiassist: provider refused request")
 	// ErrUnavailable means the provider cannot currently serve requests.
 	ErrUnavailable = errors.New("aiassist: provider unavailable")
+	// ErrProviderMisconfigured means provider credentials or permissions need operator action.
+	ErrProviderMisconfigured = errors.New("aiassist: provider misconfigured")
 )

@@ -2,8 +2,12 @@ package config
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
+	"net/url"
+	"strings"
 	"time"
 )
 
@@ -14,6 +18,8 @@ const (
 	keyAIExtractModel         = "AI_EXTRACT_MODEL"
 	keyAIEscalationModel      = "AI_ESCALATION_MODEL"
 	keyAIRequestTimeout       = "AI_REQUEST_TIMEOUT"
+	keyAIBaseURL              = "AI_BASE_URL"
+	keyAIPrices               = "AI_PRICES"
 	keyAIMaxRetries           = "AI_MAX_RETRIES"
 	keyAITrialScanLimit       = "AI_TRIAL_SCAN_LIMIT"
 	keyAITrialAdviceLimit     = "AI_TRIAL_ADVICE_LIMIT"
@@ -22,6 +28,7 @@ const (
 	defaultAIExtractModel     = "claude-haiku-5-5"
 	defaultAIEscalationModel  = "claude-sonnet-5-5"
 	defaultAIRequestTimeout   = 20 * time.Second
+	defaultAIBaseURL          = "https://api.anthropic.com"
 	defaultAIMaxRetries       = 1
 	defaultAITrialScanLimit   = 10
 	defaultAITrialAdviceLimit = 10
@@ -29,9 +36,11 @@ const (
 	defaultAIPaidAdviceLimit  = 300
 )
 
-// AI contains provider configuration. APIKey is redacted by Secret formatting.
+// AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
 	APIKey           Secret
+	BaseURL          string
+	Prices           map[string]AIModelPrice
 	ExtractModel     string
 	EscalationModel  string
 	RequestTimeout   time.Duration
@@ -42,10 +51,55 @@ type AI struct {
 	PaidAdviceLimit  int
 }
 
+// AIModelPrice contains micro-USD per million-token prices for one model.
+type AIModelPrice struct {
+	Input      int64 `json:"input"`
+	Output     int64 `json:"output"`
+	CacheRead  int64 `json:"cache_read"`
+	CacheWrite int64 `json:"cache_write"`
+}
+
+// DefaultAIPrices is the verified Anthropic price schedule used when AI_PRICES is omitted.
+func DefaultAIPrices() map[string]AIModelPrice {
+	return map[string]AIModelPrice{
+		"claude-haiku-5-5":  {Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000},
+		"claude-sonnet-5-5": {Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000},
+	}
+}
+
 // LoadAI reads optional Anthropic credentials and validates AI request settings.
 // A missing key is allowed so the API can run with AI unavailable.
 func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error) {
-	cfg := AI{ExtractModel: valueOr(lookup, keyAIExtractModel, defaultAIExtractModel), EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel)}
+	cfg := AI{
+		ExtractModel:    valueOr(lookup, keyAIExtractModel, defaultAIExtractModel),
+		EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel),
+		BaseURL:         valueOr(lookup, keyAIBaseURL, defaultAIBaseURL),
+		Prices:          DefaultAIPrices(),
+	}
+	if strings.TrimSpace(cfg.ExtractModel) == "" || strings.TrimSpace(cfg.EscalationModel) == "" {
+		return AI{}, errors.New("AI_EXTRACT_MODEL and AI_ESCALATION_MODEL must be non-empty")
+	}
+	baseURL, err := url.Parse(cfg.BaseURL)
+	if err != nil || baseURL.Scheme != "https" || baseURL.Host == "" || baseURL.User != nil || baseURL.RawQuery != "" || baseURL.Fragment != "" {
+		return AI{}, fmt.Errorf("%s %q must be an https URL", keyAIBaseURL, cfg.BaseURL)
+	}
+	if raw, ok := lookup(keyAIPrices); ok {
+		prices := make(map[string]AIModelPrice)
+		decoder := json.NewDecoder(strings.NewReader(raw))
+		decoder.DisallowUnknownFields()
+		if err := decoder.Decode(&prices); err != nil {
+			return AI{}, fmt.Errorf("%s must be a JSON model price object: %w", keyAIPrices, err)
+		}
+		if err := decoder.Decode(new(any)); err != io.EOF {
+			return AI{}, fmt.Errorf("%s must contain exactly one JSON object", keyAIPrices)
+		}
+		for model, price := range prices {
+			if strings.TrimSpace(model) == "" || price.Input < 0 || price.Output < 0 || price.CacheRead < 0 || price.CacheWrite < 0 {
+				return AI{}, fmt.Errorf("%s contains invalid price entry for model %q", keyAIPrices, model)
+			}
+		}
+		cfg.Prices = prices
+	}
 	limits := []struct {
 		key      string
 		fallback int
@@ -69,13 +123,7 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		return AI{}, fmt.Errorf("%s %q is not a positive duration", keyAIRequestTimeout, rawTimeout)
 	}
 	cfg.RequestTimeout = timeout
-	rawRetries := valueOr(lookup, keyAIMaxRetries, fmt.Sprint(defaultAIMaxRetries))
-	retries, err := parseIntInRange(func(key string) (string, bool) {
-		if key == keyAIMaxRetries {
-			return rawRetries, true
-		}
-		return "", false
-	}, keyAIMaxRetries, defaultAIMaxRetries, 0, 5)
+	retries, err := parseIntInRange(lookup, keyAIMaxRetries, defaultAIMaxRetries, 0, 5)
 	if err != nil {
 		return AI{}, err
 	}

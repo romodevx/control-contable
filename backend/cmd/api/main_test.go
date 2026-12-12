@@ -45,7 +45,7 @@ func testConfig() config.Config {
 		RateLimit:      config.RateLimit{PerSecond: 1, Burst: 3},
 		RequestTimeout: 10 * time.Second,
 		// The documented defaults (MODULE-aiassist §2.4), as LoadAI would set them.
-		AI: config.AI{TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
+		AI: config.AI{ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
 	}
 }
 

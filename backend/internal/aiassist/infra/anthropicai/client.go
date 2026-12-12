@@ -35,9 +35,10 @@ type Client struct {
 // New constructs an Anthropic adapter. Additional SDK options support test servers
 // and deployments with an alternate compatible endpoint.
 func New(cfg config.AI, options ...option.RequestOption) *Client {
-	requestOptions := make([]option.RequestOption, 0, len(options)+3)
+	requestOptions := make([]option.RequestOption, 0, len(options)+5)
+	requestOptions = append(requestOptions, option.WithoutEnvironmentDefaults(), option.WithBaseURL(cfg.BaseURL))
 	if key := cfg.APIKey.Reveal(); key != "" {
-		requestOptions = append(requestOptions, option.WithAPIKey(key))
+		requestOptions = append(requestOptions, option.WithHeader("x-api-key", key))
 	}
 	if cfg.RequestTimeout > 0 {
 		requestOptions = append(requestOptions, option.WithRequestTimeout(cfg.RequestTimeout))
@@ -140,6 +141,12 @@ func mapUsage(model anthropic.Model, usage anthropic.Usage) domain.Usage {
 func unavailable(err error) error {
 	var apiErr *anthropic.Error
 	if errors.As(err, &apiErr) {
+		switch apiErr.StatusCode {
+		case 400, 413:
+			return fmt.Errorf("%w: Anthropic rejected the request with HTTP %d", domain.ErrNotReadable, apiErr.StatusCode)
+		case 401, 403:
+			return fmt.Errorf("%w: Anthropic rejected credentials or permissions with HTTP %d", domain.ErrProviderMisconfigured, apiErr.StatusCode)
+		}
 		return fmt.Errorf("%w: Anthropic returned HTTP %d", domain.ErrUnavailable, apiErr.StatusCode)
 	}
 	return fmt.Errorf("%w: Anthropic request failed", domain.ErrUnavailable)
@@ -182,10 +189,12 @@ func withExtra(keys []string, extra string) []string {
 // DefaultPriceTable holds Anthropic's list prices in micro-USD per million tokens, checked
 // against https://platform.claude.com/docs/en/about-claude/pricing on 2026-12-11. CacheWrite is
 // the 5-minute TTL rate. Haiku's rates are the <= 100K-token prompt tier; extraction prompts
-// stay far below it. Override through configuration when prices change.
+// stay far below it. Configuration may override this table when prices change.
 func DefaultPriceTable() domain.PriceTable {
-	return domain.PriceTable{
-		"claude-haiku-5-5":  {Input: 100_000, Output: 500_000, CacheRead: 10_000, CacheWrite: 125_000},
-		"claude-sonnet-5-5": {Input: 2_000_000, Output: 10_000_000, CacheRead: 100_000, CacheWrite: 2_500_000},
+	prices := config.DefaultAIPrices()
+	result := make(domain.PriceTable, len(prices))
+	for model, price := range prices {
+		result[model] = domain.ModelPrice{Input: price.Input, Output: price.Output, CacheRead: price.CacheRead, CacheWrite: price.CacheWrite}
 	}
+	return result
 }

@@ -28,6 +28,11 @@ retain in usage accounting.
   is deterministic and does not consume quota.
 - Only `outcome = ok` counts. An unreadable document, refusal, provider error or failed call
   does not consume quota. Quota response includes used, limit and reset time.
+- AI-2.2/AI-3.2 must add a separate per-user billed-outcome budget that counts every provider
+  call regardless of outcome, plus a per-minute limit. This spend-abuse cap complements the
+  `ok`-only success quota; it does not charge failed attempts against the user's success
+  allowance. Candidate daily limits (trial: 3× remaining success quota or fixed 30/day; paid:
+  100/day) are proposals pending owner approval.
 - Acquire `pg_advisory_xact_lock` keyed by user for the pre-provider quota check. Record the
   outcome in a separate transaction after the provider call, without recounting or acquiring a
   second lock. Record uses a bounded non-cancelable context so disconnects do not lose usage;

@@ -91,7 +91,8 @@ type Config struct {
 	TrustedProxyHops int
 	// RequestTimeout is the deadline of every request's context.
 	RequestTimeout time.Duration
-	AI             AI
+	// AI contains validated provider, price, and quota settings.
+	AI AI
 }
 
 // Load reads and validates the configuration. The error joins every problem

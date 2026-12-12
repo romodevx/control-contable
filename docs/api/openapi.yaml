@@ -5335,6 +5335,7 @@ paths:
     post:
       tags: [AI Assist]
       operationId: createDocumentExtraction
+      x-frozen: sha256:c0d97969c16dca7886b7fb61b2b152698abfe33f8f7f33b2564b56f0d4d6698d
       summary: Extract a draft from an invoice document
       description: >-
         Requires `module_aiassist`; when the flag is OFF (including when either dependency is
@@ -5448,6 +5449,7 @@ paths:
     post:
       tags: [AI Assist]
       operationId: getDeductibilityAdvice
+      x-frozen: sha256:6dc0fafb80dd268f540b25092b8b45262ec63e2275e1999101b42a708db991f6
       summary: Get rules-first deductibility advice
       description: >-
         Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404.
@@ -5525,6 +5527,7 @@ paths:
     get:
       tags: [AI Assist]
       operationId: getAiQuota
+      x-frozen: sha256:e81a0386462fcd2595fc46fe54c430a5a12725a3ac6cfd0fd715912c9f0b538f
       summary: Get the current user's AI quota
       description: Current scan and advice usage, plan and reset information.
       x-module: module_aiassist
@@ -5545,6 +5548,8 @@ paths:
                 upgrade_required: false
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
 
 components:
   securitySchemes:
@@ -7053,24 +7058,28 @@ components:
         - low_confidence
         - date_in_future
     DraftString:
+      x-frozen: sha256:d7e5ee469218868424aa6231765577ed6c6af5d2ce24d557c5100df226aeb692
       type: object
       required: [value, confidence]
       properties:
         value: { type: [string, 'null'], maxLength: 300 }
         confidence: { type: number, minimum: 0, maximum: 1 }
     DraftCents:
+      x-frozen: sha256:12781d81f99435e7266d7c73b7c4efcd72a07f108da0ab2a9264c19a43b0702e
       type: object
       required: [value, confidence]
       properties:
         value: { type: [integer, 'null'], format: int64, minimum: 0, maximum: 99999999999999 }
         confidence: { type: number, minimum: 0, maximum: 1 }
     DraftDate:
+      x-frozen: sha256:d863a1c5ff38a28cb2e560fd031b39bfbcebc50b5f990d8c890df2ac5b8e343a
       type: object
       required: [value, confidence]
       properties:
         value: { type: [string, 'null'], format: date }
         confidence: { type: number, minimum: 0, maximum: 1 }
     AiQuotaState:
+      x-frozen: sha256:d44114d8209171c8852e4acb54472247dca88974896e1768277b8fa4e15da3cc
       type: object
       required: [used, limit, resets_at, upgrade_required]
       properties:
@@ -7079,12 +7088,14 @@ components:
         resets_at: { type: [string, 'null'], format: date-time }
         upgrade_required: { type: boolean }
     AiQuotaCounter:
+      x-frozen: sha256:0eb309483ce6aa1dcaa7533b22e118076b53628bec76f24b43bd38a1bc5a0ede
       type: object
       required: [used, limit]
       properties:
         used: { type: integer, minimum: 0 }
         limit: { type: integer, minimum: 0 }
     AiQuota:
+      x-frozen: sha256:23ee4b64e040dc9e2f4ee8221ad2e07da0d3e43240cb463110da52a0151cf4c7
       type: object
       required: [scans, advice, access_level, resets_at, upgrade_required]
       properties:
@@ -7096,6 +7107,7 @@ components:
         resets_at: { type: [string, 'null'], format: date-time }
         upgrade_required: { type: boolean }
     DocumentDraftFields:
+      x-frozen: sha256:e11347180d4c113f3628e57ace04aa24b59a160abee0a935f4402dd4bddbbd52
       type: object
       properties:
         issued_on: { $ref: '#/components/schemas/DraftDate' }
@@ -7111,6 +7123,7 @@ components:
         iva_withheld_cents: { $ref: '#/components/schemas/DraftCents' }
         total_cents: { $ref: '#/components/schemas/DraftCents' }
     DocumentDraftWarning:
+      x-frozen: sha256:ae96a2ebfe835bf6a34b87a74604c34b3e26c42085a694e44fa12dc9993cdf17
       type: object
       required: [code, message]
       properties:
@@ -7118,6 +7131,7 @@ components:
         field: { type: string, maxLength: 64, description: Same dotted naming as `FieldError.field`. }
         message: { type: string, maxLength: 300, description: Safe to show; never contains an RFC. }
     DocumentDraft:
+      x-frozen: sha256:f0ee1c8b8d000afd33c187fc1236e9cdd85062e662dcb57c74cd99eb44e7630d
       type: object
       required: [source, direction, fields, suggested_category_code, warnings, quota]
       properties:
@@ -7131,6 +7145,7 @@ components:
           items: { $ref: '#/components/schemas/DocumentDraftWarning' }
         quota: { $ref: '#/components/schemas/AiQuotaState' }
     DeductibilityAdviceRequest:
+      x-frozen: sha256:0d56fb23f316ef8ccb63bb5c5d7602586e7d3a92d4b821cd45f4f1e391c2e506
       type: object
       required: [regime_code, description, amount_cents, payment_method, has_cfdi, paid_on]
       additionalProperties: false
@@ -7150,6 +7165,7 @@ components:
         has_cfdi: { type: boolean }
         paid_on: { type: string, format: date }
     DeductibilityAdvice:
+      x-frozen: sha256:a951bd4c0dd86a6646b64409f3000d0661618aea9555322488d4ded293a68f22
       type: object
       required: [verdict, reasons, legal_basis, conditions, legend, source, suggested_category_code, quota]
       properties:
