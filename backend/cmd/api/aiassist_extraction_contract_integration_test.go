@@ -132,10 +132,33 @@ func TestContract_createDocumentExtraction(t *testing.T) {
 		return c.ServeOp(t, contracttest.Op("createDocumentExtraction"), env.handler,
 			extractionMultipart(t, data, key, second.Tokens.AccessToken, secondTaxpayer.Id.String()))
 	}
-	assert.Equal(t, http.StatusRequestEntityTooLarge, serveSecond(bytes.Repeat([]byte("x"), 5<<20+1), "large").Code)
+	large := serveSecond(bytes.Repeat([]byte("x"), 5<<20+1), "large")
+	assert.Equal(t, http.StatusRequestEntityTooLarge, large.Code)
+	assert.Contains(t, large.Body.String(), "payload_too_large")
 	garbage := serveSecond([]byte("not a document"), "garbage")
 	assert.Equal(t, http.StatusBadRequest, garbage.Code)
 	assert.Contains(t, garbage.Body.String(), "unsupported_file")
+
+	// An unreadable document answers 422 and consumes no success quota.
+	secondConsent := c.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v1"}`, second.Tokens.AccessToken))
+	require.Equal(t, http.StatusNoContent, secondConsent.Code)
+	reader.err = domain.ErrNotReadable
+	unreadable := serveSecond(png, "unreadable")
+	reader.err = nil
+	assert.Equal(t, http.StatusUnprocessableEntity, unreadable.Code, unreadable.Body.String())
+	assert.Contains(t, unreadable.Body.String(), "not_readable")
+	quota := c.ServeOp(t, contracttest.Op("getAiQuota"), env.handler,
+		env.send(http.MethodGet, "/v1/me/ai-quota", "", second.Tokens.AccessToken))
+	require.Equal(t, http.StatusOK, quota.Code, quota.Body.String())
+	var secondQuota gen.AiQuota
+	require.NoError(t, json.Unmarshal(quota.Body.Bytes(), &secondQuota))
+	assert.Equal(t, 0, secondQuota.Scans.Used, "a failed scan consumes no quota")
+
+	// No valid token: 401.
+	unauthenticated := c.ServeOp(t, contracttest.Op("createDocumentExtraction"), env.handler,
+		extractionMultipart(t, png, "no-token", "not-a-token", taxpayerID))
+	assert.Equal(t, http.StatusUnauthorized, unauthenticated.Code)
 
 	// The other caller cannot use this taxpayer.
 	other := env.signUp(t, "other-extraction.contract@example.mx", acceptableSample)
@@ -143,6 +166,7 @@ func TestContract_createDocumentExtraction(t *testing.T) {
 		extractionMultipart(t, png, "unowned", other.Tokens.AccessToken, taxpayerID))
 	assert.Equal(t, http.StatusNotFound, unowned.Code)
 
+	require.NotEmpty(t, env.logs.String(), "log capture must be wired, or the checks below pass vacuously")
 	for _, marker := range []string{"MARCADOR-SECRETO-XYZ", "ABC010101AB1", "xml-key-secret", "ai-key", failedKey} {
 		assert.NotContains(t, env.logs.String(), marker, fmt.Sprintf("logs exposed %q", marker))
 	}
@@ -168,7 +192,9 @@ func TestContract_createDocumentExtractionRateLimit(t *testing.T) {
 			extractionMultipart(t, imageBuffer.Bytes(), fmt.Sprintf("rate-%d", i), user.Tokens.AccessToken, taxpayer.Id.String()))
 		if i == 6 {
 			seventh = rec
+			continue
 		}
+		assert.NotEqual(t, http.StatusTooManyRequests, rec.Code, "request %d must be admitted", i+1)
 	}
 	require.NotNil(t, seventh)
 	assert.Equal(t, http.StatusTooManyRequests, seventh.Code, seventh.Body.String())
