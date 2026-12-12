@@ -22,8 +22,7 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// The adapter calls the purge functions as cc_worker through the System unit of work
-// and maps every target's count, in the function order.
+// The adapter calls the records purge as cc_worker and maps targets in function order.
 func TestPurger_ReportsEveryTargetAsTheWorker(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	// email_verification_failures is ENABLE (not FORCE) RLS: the owner seeds it directly.
@@ -45,8 +44,15 @@ VALUES (sha256('closed-window'), 2, now() - interval '25 hours')`)
 		{Target: "incomes"}, {Target: "expenses"}, {Target: "personal_deductions"},
 		{Target: "refresh_tokens"}, {Target: "email_verifications"},
 		{Target: "email_verification_failures", Purged: 1}, {Target: "notification_log"},
-		{Target: "auth_email_outbox"}, {Target: "ai_idempotency_keys"},
+		{Target: "auth_email_outbox"},
 	}, counts)
+	var aiPurged int
+	require.NoError(t, units.System(t.Context(), func(ctx context.Context) error {
+		var err error
+		aiPurged, err = infra.NewPurger().PurgeAIIdempotencyKeys(ctx, usecase.DefaultBatchSize)
+		return err
+	}))
+	assert.Zero(t, aiPurged)
 }
 
 func TestPurger_RefusesToRunOutsideAUnitOfWork(t *testing.T) {

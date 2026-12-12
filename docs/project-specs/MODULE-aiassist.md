@@ -201,7 +201,11 @@ provider endpoint.
   hours returns 409/replay without another provider call or quota charge. Never cache the
   draft response server-side; persist only the key, status and ledger id.
 - **Idempotency retention (AI-2.2c):** purge `ai_idempotency_keys` older than 24 h in the
-  retention worker.
+  retention worker with `purge_ai_idempotency_keys(batch_size)`, a function executable only by
+  `cc_worker` and bounded to 5000 rows per call.
+  Its transaction is separate from records/auth/notification retention so
+  an AI cleanup failure is logged at ERROR and marks the job failed without rolling back or
+  blocking the legal purge.
 - **Upload limits (AI-2.2):** the router validates and buffers the entire multipart body, capped
   at 5 MiB + 64 KiB, before the handler checks taxpayer ownership. Malformed or oversized bodies
   receive the same response for owned and unowned taxpayers, so this order does not disclose

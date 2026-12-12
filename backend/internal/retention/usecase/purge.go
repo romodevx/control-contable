@@ -1,4 +1,4 @@
-// Package usecase holds the records retention job (M9-08): the worker's
+// Package usecase holds the retention job (M9-08, AI-2.2c): the worker's
 // periodic purge of soft-deleted records 30 days after their deletion and of
 // dead auth state (expired or revoked sessions, expired sign-ups, ended
 // verification-failure windows).
@@ -6,10 +6,11 @@
 // The rules (what goes, when, and who may delete it) live in the database:
 // the SECURITY DEFINER function purge_soft_deleted, owned by
 // cc_worker_definer, computes its own cutoffs and its policies match only
-// rows past them. This job only drives it: bounded passes, each in its own
-// short System unit of work (no user context), until a pass comes back short
-// of the batch size or the per-run pass limit is reached. It runs whatever
-// the module flags say: retention is a legal promise, not a feature.
+// rows past them. AI idempotency keys have a separate bounded purge function
+// and unit of work, so its failure cannot roll back records or auth deletion.
+// This job drives bounded passes (no user context) until a pass comes back
+// short of the batch size or the per-run pass limit is reached. It runs
+// whatever the module flags say: retention is a legal promise, not a feature.
 //
 // Idempotent and safe under a worker split brain: a second, overlapping run
 // finds the rows gone (the database re-checks every row it deletes), and a
@@ -55,6 +56,7 @@ type TargetCount struct {
 // Purger runs one bounded purge pass inside the unit of work in ctx.
 type Purger interface {
 	PurgeBatch(ctx context.Context, batchSize int) ([]TargetCount, error)
+	PurgeAIIdempotencyKeys(ctx context.Context, batchSize int) (int, error)
 }
 
 // PurgeDeps are what a PurgeJob needs.
@@ -95,30 +97,40 @@ func (j *PurgeJob) Interval() time.Duration { return jobInterval }
 // logged in every case.
 func (j *PurgeJob) Run(ctx context.Context) error {
 	var totals tally
+	var aiPurgeErr error
 	more := false
 	for range j.deps.MaxBatches {
 		if err := ctx.Err(); err != nil {
 			j.report(ctx, totals, more)
 			return err
 		}
-		counts, err := j.pass(ctx)
+		counts, err := j.recordsPass(ctx)
+		aiMore := false
 		if err != nil {
 			j.report(ctx, totals, more)
 			return fmt.Errorf("records purge pass: %w", err)
 		}
 		totals.add(counts)
-		more = j.filled(counts)
+		aiPurged, err := j.aiPass(ctx)
+		if err != nil {
+			j.deps.Logger.ErrorContext(ctx, "retention target purge failed",
+				slog.String("target", "ai_idempotency_keys"), slog.Any("error", err))
+			aiPurgeErr = errors.Join(aiPurgeErr, fmt.Errorf("ai_idempotency_keys purge: %w", err))
+		} else {
+			totals.addTarget("ai_idempotency_keys", aiPurged)
+			aiMore = aiPurged >= j.deps.BatchSize
+		}
+		more = j.filled(counts) || aiMore
 		if !more {
 			break
 		}
 	}
 	j.report(ctx, totals, more)
-	return nil
+	return aiPurgeErr
 }
 
-// pass runs one purge pass in its own System unit of work, so each pass
-// commits on its own and holds its row locks briefly.
-func (j *PurgeJob) pass(ctx context.Context) ([]TargetCount, error) {
+// recordsPass commits the legal records/auth/notification purge independently.
+func (j *PurgeJob) recordsPass(ctx context.Context) ([]TargetCount, error) {
 	var counts []TargetCount
 	err := j.deps.System.System(ctx, func(ctx context.Context) error {
 		var err error
@@ -126,6 +138,17 @@ func (j *PurgeJob) pass(ctx context.Context) ([]TargetCount, error) {
 		return err
 	})
 	return counts, err
+}
+
+// aiPass isolates AI idempotency cleanup so its failure cannot roll back records.
+func (j *PurgeJob) aiPass(ctx context.Context) (int, error) {
+	var purged int
+	err := j.deps.System.System(ctx, func(ctx context.Context) error {
+		var err error
+		purged, err = j.deps.Purger.PurgeAIIdempotencyKeys(ctx, j.deps.BatchSize)
+		return err
+	})
+	return purged, err
 }
 
 // filled reports whether any target deleted a full batch, so rows may remain.
@@ -162,9 +185,16 @@ func (t *tally) add(counts []TargetCount) {
 	}
 	t.passes++
 	for _, c := range counts {
-		if _, seen := t.purged[c.Target]; !seen {
-			t.order = append(t.order, c.Target)
-		}
-		t.purged[c.Target] += c.Purged
+		t.addTarget(c.Target, c.Purged)
 	}
+}
+
+func (t *tally) addTarget(target string, purged int) {
+	if t.purged == nil {
+		t.purged = make(map[string]int)
+	}
+	if _, seen := t.purged[target]; !seen {
+		t.order = append(t.order, target)
+	}
+	t.purged[target] += purged
 }
