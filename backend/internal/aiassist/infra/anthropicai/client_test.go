@@ -1,0 +1,153 @@
+package anthropicai
+
+import (
+	"context"
+	"encoding/base64"
+	"encoding/json"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/anthropics/anthropic-sdk-go/v2/option"
+	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/control-contable/backend/internal/platform/config"
+)
+
+const draftJSON = `{"issued_on":{"value":"2026-01-02","confidence":0.9},"issuer_rfc":{"value":"AAA010101AAA","confidence":0.8},"issuer_name":{"value":"Emisor","confidence":0.8},"receiver_rfc":{"value":"BBB010101BBB","confidence":0.9},"receiver_name":{"value":"Receptor","confidence":0.8},"cfdi_uuid":{"value":"00000000-0000-0000-0000-000000000001","confidence":0.9},"payment_method":{"value":"PUE","confidence":0.7},"subtotal_cents":{"value":10000,"confidence":0.9},"iva_cents":{"value":1600,"confidence":0.9},"isr_withheld_cents":{"value":-1,"confidence":0},"iva_withheld_cents":{"value":-1,"confidence":0},"total_cents":{"value":11600,"confidence":0.9},"suggested_category_code":{"value":"servicios_profesionales","confidence":0.6}}`
+
+func messageResponse(text, reason string) string {
+	return fmt.Sprintf(`{"id":"msg_test","type":"message","role":"assistant","model":"claude-haiku-5-5","content":[{"type":"text","text":%q}],"stop_reason":%q,"stop_sequence":null,"usage":{"input_tokens":12,"output_tokens":8,"cache_read_input_tokens":3,"cache_creation_input_tokens":2}}`, text, reason)
+}
+
+func testClient(server *httptest.Server) *Client {
+	return New(config.AI{APIKey: config.NewSecret("runtime-test-key"), RequestTimeout: 0}, option.WithBaseURL(server.URL))
+}
+
+func TestReadRequestAndImageResponse(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		require.NoError(t, err)
+		var req map[string]any
+		require.NoError(t, json.Unmarshal(body, &req))
+		require.Equal(t, "claude-haiku-5-5", req["model"])
+		require.EqualValues(t, 1024, req["max_tokens"])
+		_, hasTemp := req["temperature"]
+		require.False(t, hasTemp)
+		out := req["output_config"].(map[string]any)
+		require.Equal(t, "json_schema", out["format"].(map[string]any)["type"])
+		schema := out["format"].(map[string]any)["schema"].(map[string]any)
+		require.Equal(t, false, schema["additionalProperties"])
+		required := schema["required"].([]any)
+		require.Len(t, required, 13)
+		for _, field := range []string{"issued_on", "issuer_rfc", "issuer_name", "receiver_rfc", "receiver_name", "cfdi_uuid", "payment_method", "subtotal_cents", "iva_cents", "isr_withheld_cents", "iva_withheld_cents", "total_cents", "suggested_category_code"} {
+			require.Contains(t, required, field)
+		}
+		system := req["system"].([]any)[0].(map[string]any)
+		require.Equal(t, "ephemeral", system["cache_control"].(map[string]any)["type"])
+		messages := req["messages"].([]any)
+		blocks := messages[0].(map[string]any)["content"].([]any)
+		image := blocks[0].(map[string]any)
+		require.Equal(t, "image", image["type"])
+		require.Equal(t, base64.StdEncoding.EncodeToString([]byte("png")), image["source"].(map[string]any)["data"])
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, messageResponse(draftJSON, "end_turn"))
+	}))
+	defer server.Close()
+	reader := testClient(server)
+	got, usage, err := reader.Read(context.Background(), domain.Document{Kind: domain.DocumentPNG, Bytes: []byte("png")}, "claude-haiku-5-5", []string{"servicios_profesionales"})
+	require.NoError(t, err)
+	require.Equal(t, "AAA010101AAA", got.IssuerRFC.Value)
+	require.Equal(t, int64(3), usage.CacheReadTokens)
+	require.Equal(t, "claude-haiku-5-5", usage.Model)
+}
+
+func TestReadPDFAndErrorMapping(t *testing.T) {
+	tests := []struct {
+		name   string
+		status int
+		body   string
+		want   error
+		pdf    bool
+	}{
+		{name: "pdf success", status: 200, body: messageResponse(draftJSON, "end_turn"), pdf: true},
+		{name: "refusal", status: 200, body: messageResponse("", "refusal"), want: domain.ErrRefused},
+		{name: "truncated", status: 200, body: messageResponse("{}", "max_tokens"), want: domain.ErrNotReadable},
+		{name: "malformed model json", status: 200, body: messageResponse("{", "end_turn"), want: domain.ErrNotReadable},
+		{name: "server error", status: 500, body: `{"error":{"type":"api_error","message":"down"}}`, want: domain.ErrUnavailable},
+		{name: "overloaded", status: 529, body: `{"error":{"type":"overloaded_error","message":"busy"}}`, want: domain.ErrUnavailable},
+		{name: "rate limited", status: 429, body: `{"error":{"type":"rate_limit_error","message":"slow"}}`, want: domain.ErrUnavailable},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if tt.pdf {
+					body, _ := io.ReadAll(r.Body)
+					require.True(t, strings.Contains(string(body), `"type":"document"`))
+					require.True(t, strings.Contains(string(body), `"media_type":"application/pdf"`))
+				}
+				w.Header().Set("Content-Type", "application/json")
+				w.WriteHeader(tt.status)
+				_, _ = io.WriteString(w, tt.body)
+			}))
+			defer server.Close()
+			_, _, err := testClient(server).Read(context.Background(), domain.Document{Kind: domain.DocumentPDF, Bytes: []byte("pdf")}, "model", nil)
+			if tt.want != nil {
+				require.ErrorIs(t, err, tt.want)
+			} else {
+				require.NoError(t, err)
+			}
+		})
+	}
+}
+
+func TestClassify(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		require.True(t, strings.Contains(string(body), "incierto"))
+		require.False(t, strings.Contains(string(body), "temperature"))
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, messageResponse(`{"category_code":"servicios_profesionales","explanation":"Coincide con el catálogo.","confidence":0.8}`, "end_turn"))
+	}))
+	defer server.Close()
+	got, _, err := testClient(server).Classify(context.Background(), "consultoría", []string{"servicios_profesionales"}, "claude-haiku-5-5")
+	require.NoError(t, err)
+	require.Equal(t, "servicios_profesionales", got.CategoryCode)
+	require.Equal(t, 0.8, got.Confidence)
+}
+
+func TestReadErrorDoesNotExposeDocumentBytes(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+		_, _ = io.WriteString(w, `{"error":{"type":"api_error","message":"bad"}}`)
+	}))
+	defer server.Close()
+	secretBytes := []byte("invoice-private-bytes")
+	_, _, err := testClient(server).Read(context.Background(), domain.Document{Kind: domain.DocumentPNG, Bytes: secretBytes}, "model", nil)
+	require.ErrorIs(t, err, domain.ErrUnavailable)
+	require.NotContains(t, err.Error(), string(secretBytes))
+}
+
+// The schema must be byte-identical on every request (grammar and prompt caches), and building
+// it must not write into the caller's catalog slice.
+func TestDraftSchemaIsDeterministicAndDoesNotAliasCatalog(t *testing.T) {
+	catalog := make([]string, 1, 4)
+	catalog[0] = "software"
+	first, err := json.Marshal(draftSchema(catalog))
+	require.NoError(t, err)
+	for range 20 {
+		again, err := json.Marshal(draftSchema(catalog))
+		require.NoError(t, err)
+		require.JSONEq(t, string(first), string(again))
+		require.Equal(t, string(first), string(again))
+	}
+	_ = classificationSchema(catalog)
+	require.Equal(t, []string{"software"}, catalog)
+	spare := slices.Grow(catalog, 0)[1:cap(catalog)]
+	require.Empty(t, spare[0], "classificationSchema must not write past len(catalog)")
+}
