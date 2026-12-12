@@ -134,3 +134,22 @@ func migrationState(t *testing.T, p *goose.Provider, version int64) goose.State 
 	t.Fatalf("migration %d not found", version)
 	return ""
 }
+
+// Account deletion is the ledger's only delete path: cc_app has no DELETE on ai_usage, so the
+// users -> ai_usage cascade must still remove the rows under FORCE RLS.
+func TestAIUsage_AccountDeletionCascades(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	app := db.Connect(t, pgtest.RoleApp)
+	seedUsers(t, app, userA)
+	_, err := execAsUser(t, app, userA, `INSERT INTO ai_usage
+(user_id, kind, model, input_tokens, output_tokens, cost_micro_usd, outcome)
+VALUES ($1, 'advise', 'claude-test', 1, 2, 3, 'ok')`, userA)
+	require.NoError(t, err)
+
+	affected, err := execAsUser(t, app, userA, "DELETE FROM users WHERE id = $1", userA)
+	require.NoError(t, err)
+	require.EqualValues(t, 1, affected)
+
+	owner := db.Connect(t, pgtest.RoleOwner)
+	assert.Equal(t, []string{"0"}, queryStrings(t, owner, "SELECT count(*)::text FROM ai_usage"))
+}

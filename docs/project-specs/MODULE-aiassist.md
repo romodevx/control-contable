@@ -196,7 +196,7 @@ User-scoped table with RLS ENABLE + FORCE and per-user policies:
 `created_at`. No `taxpayer_id`: quota is per user, and a taxpayer foreign key would have to
 cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 
-No document content or extracted values are stored. Index `(user_id, created_at)`. Monthly
+No document content or extracted values are stored. Partial index `(user_id, kind, created_at) WHERE outcome = 'ok'`. Monthly
 quota count, advisory lock and insertion are defined in
 [ADR-0016](../adr/0016-ai-metering-and-quotas.md).
 

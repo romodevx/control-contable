@@ -35,7 +35,8 @@ CREATE TABLE ai_usage (
 );
 COMMENT ON TABLE ai_usage IS
   'Metadata-only AI usage ledger; never store document content, prompts or model responses (MODULE-aiassist 8.2).';
-CREATE INDEX ai_usage_user_created_idx ON ai_usage (user_id, created_at);
+-- Serves the quota count: successful rows of one kind for one user, optionally since month start.
+CREATE INDEX ai_usage_quota_idx ON ai_usage (user_id, kind, created_at) WHERE outcome = 'ok';
 
 ALTER TABLE ai_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_usage FORCE ROW LEVEL SECURITY;
