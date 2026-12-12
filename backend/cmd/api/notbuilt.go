@@ -56,10 +56,6 @@ func (notBuilt) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCatW
 // M10 module_aiassist: contract frozen in AI-1.2; quota is built in AI-1.4,
 // extraction in AI-2.2 and advice in AI-3.2.
 
-func (notBuilt) CreateDocumentExtraction(context.Context, gen.CreateDocumentExtractionRequestObject) (gen.CreateDocumentExtractionResponseObject, error) {
-	return nil, errNotBuilt
-}
-
 func (notBuilt) GetDeductibilityAdvice(context.Context, gen.GetDeductibilityAdviceRequestObject) (gen.GetDeductibilityAdviceResponseObject, error) {
 	return nil, errNotBuilt
 }

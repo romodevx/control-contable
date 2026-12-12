@@ -341,6 +341,14 @@ func (f *fakeExpenses) Totals(ctx context.Context, q usecase.PeriodQuery) (useca
 // regime except 626 física (isr_not_applicable) and 606.
 type fakeCategories struct{}
 
+func (fakeCategories) Codes(context.Context) ([]string, error) {
+	codes := make([]string, 0, len(businessRules))
+	for _, rule := range businessRules {
+		codes = append(codes, string(rule.Rule.Category))
+	}
+	return codes, nil
+}
+
 var businessRules = []usecase.CategoryEntry{
 	{Rule: domain.CategoryRule{Category: "software", Deductibility: domain.Deductible, DefaultDeductible: true, IVACreditable: true}, Name: "Software y suscripciones", LegalBasis: "LISR 103"},
 	{Rule: domain.CategoryRule{Category: "papeleria", Deductibility: domain.Deductible, DefaultDeductible: true, IVACreditable: true}, Name: "Papelería", LegalBasis: "LISR 103"},

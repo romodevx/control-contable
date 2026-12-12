@@ -1,29 +1,46 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"log/slog"
+	"time"
 
+	"github.com/romodevx/control-contable/backend/adapter/http/router"
 	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/anthropicai"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/cfdixml"
 	aiassiststore "github.com/romodevx/control-contable/backend/internal/aiassist/infra/store"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
+	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
 
 // aiQuotaWiring is the quota module's composition root input.
 type aiQuotaWiring struct {
-	config config.AI
-	tx     tx.Manager
-	clock  clock.Clock
-	logger *slog.Logger
+	config     config.AI
+	tx         tx.Manager
+	clock      clock.Clock
+	logger     *slog.Logger
+	limits     *ratelimitpg.Store
+	taxpayers  aiTaxpayerQueries
+	categories expensesusecase.CategoryCodeReader
 }
 
-type aiQuotaModule struct{ handler *aiQuotaHandler }
+type aiQuotaModule struct {
+	handler           *aiQuotaHandler
+	extractionHandler *aiassisthttp.ExtractionHandler
+	userLimits        map[string]router.Limiter
+}
 
 func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if w.tx == nil || w.clock == nil || w.logger == nil {
@@ -33,6 +50,13 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		if _, ok := w.config.Prices[model]; !ok {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
+	}
+	perMinute := ratelimit.PerWindow("user_ai_document_extraction", w.config.PerMinuteCallLimit, time.Minute)
+	if err := perMinute.Validate(); err != nil {
+		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
+	}
+	if w.limits == nil || w.taxpayers == nil || w.categories == nil {
+		return aiQuotaModule{}, fmt.Errorf("%w: extraction wiring", aiassistusecase.ErrMissingExtractionDependency)
 	}
 	accessPolicy := access.NewPolicy(w.tx, accessgorm.NewStore(), accessgorm.NewStore(), w.clock)
 	store := aiassiststore.New()
@@ -49,5 +73,63 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
-	return aiQuotaModule{handler: aiassisthttp.NewHandler(quota, consent)}, nil
+	var reader aiassistusecase.DocumentReader = anthropicai.New(w.config)
+	if w.config.APIKey.Reveal() == "" {
+		w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured")
+		reader = unavailableDocumentReader{}
+	}
+	extractor, err := aiassistusecase.NewExtractor(aiassistusecase.ExtractorDependencies{
+		Tx: w.tx, Inspector: upload.Inspector{}, XML: cfdixml.Parser{}, Consent: consent,
+		Idempotency: store, Limiter: aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser),
+		Quota: quota, Reader: reader, Catalog: categoryCodeAdapter{reader: w.categories},
+		RFCs: taxpayerRFCAdapter{queries: w.taxpayers}, ExtractModel: w.config.ExtractModel,
+		EscalationModel: w.config.EscalationModel, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
+	})
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	return aiQuotaModule{
+		handler: aiassisthttp.NewHandler(quota, consent),
+		extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{
+			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers}, Clock: w.clock,
+		}),
+		userLimits: map[string]router.Limiter{
+			"createDocumentExtraction": w.limits.Bucket(perMinute),
+		},
+	}, nil
+}
+
+const aiassistUploadLimit = int64(upload.MaxUploadBytes + (64 << 10))
+
+type categoryCodeAdapter struct {
+	reader expensesusecase.CategoryCodeReader
+}
+
+func (a categoryCodeAdapter) Codes(ctx context.Context, userID string) ([]string, error) {
+	return a.reader.CategoryCodes(ctx, userID)
+}
+
+type aiTaxpayerQueries interface {
+	taxpayersusecase.TaxpayerProfileReader
+	OwnsRFC(ctx context.Context, userID, rfc string) (bool, error)
+}
+
+type taxpayerRFCAdapter struct{ queries aiTaxpayerQueries }
+
+func (a taxpayerRFCAdapter) Owns(ctx context.Context, userID, rfc string) (bool, error) {
+	return a.queries.OwnsRFC(ctx, userID, rfc)
+}
+
+type unavailableDocumentReader struct{}
+
+func (unavailableDocumentReader) Read(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+	return domain.RawDraft{}, domain.Usage{}, domain.ErrUnavailable
+}
+
+func aiPrices(configured map[string]config.AIModelPrice) domain.PriceTable {
+	prices := make(domain.PriceTable, len(configured))
+	for model, price := range configured {
+		prices[model] = domain.ModelPrice{Input: price.Input, Output: price.Output, CacheRead: price.CacheRead, CacheWrite: price.CacheWrite}
+	}
+	return prices
 }

@@ -85,6 +85,8 @@ type Options struct {
 	Logger         *slog.Logger
 	// MaxBodyBytes caps the request body; 0 means DefaultMaxBodyBytes.
 	MaxBodyBytes int64
+	// OperationBodyLimits overrides MaxBodyBytes for the named operationId.
+	OperationBodyLimits map[string]int64
 	// NotBuilt lists the operationIds whose handler does not exist yet
 	// (P0-29 FU2). They answer the hidden-module 404 whatever their flag,
 	// before authentication, validation or the handler, so turning a module
@@ -168,7 +170,11 @@ func (g *registrar) HandleFunc(pattern string, handler func(http.ResponseWriter,
 		return
 	}
 	var next http.Handler = http.HandlerFunc(handler)
-	next = validate(route, g.opts.MaxBodyBytes, next)
+	maxBody := g.opts.MaxBodyBytes
+	if limit, ok := g.opts.OperationBodyLimits[route.Operation.OperationID]; ok {
+		maxBody = limit
+	}
+	next = validate(route, maxBody, next)
 	if limiter, ok := g.opts.UserLimits[route.Operation.OperationID]; ok {
 		next = limit(limiter, principalKey, g.opts.Logger, next)
 	}

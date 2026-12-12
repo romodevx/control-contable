@@ -78,12 +78,12 @@ type XMLParser interface {
 
 // CategoryCatalog returns accepted expense category codes.
 type CategoryCatalog interface {
-	Codes(context.Context) ([]string, error)
+	Codes(ctx context.Context, userID string) ([]string, error)
 }
 
-// TaxpayerRFCs returns RFCs owned by one user.
-type TaxpayerRFCs interface {
-	RFCs(context.Context, string) ([]string, error)
+// RFCOwnership checks a candidate RFC against the caller's blind-index ownership data.
+type RFCOwnership interface {
+	Owns(ctx context.Context, userID, rfc string) (bool, error)
 }
 
 // Classification is the model's untrusted category suggestion.
