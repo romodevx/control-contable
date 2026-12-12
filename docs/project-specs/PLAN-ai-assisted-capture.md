@@ -108,8 +108,10 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
 - **SDK.** Official `github.com/anthropics/anthropic-sdk-go`. This is a new dependency and
   needs owner approval. Configuration comes from env (12-factor):
   - `ANTHROPIC_API_KEY` (secret store in prod, never in the repo or the app);
+  - `AI_BASE_URL=https://api.anthropic.com` (must be an HTTPS URL; SDK ambient endpoint/auth defaults are disabled);
   - `AI_EXTRACT_MODEL=claude-haiku-5-5`;
   - `AI_ESCALATION_MODEL=claude-sonnet-5-5`;
+  - optional `AI_PRICES` JSON model-to-price table (`input`, `output`, `cache_read`, `cache_write`, micro-USD per million tokens); defaults to the verified price table, and startup fails if either configured model is missing;
   - timeouts.
 - **Structured outputs.** The model returns JSON that matches a schema, with an enum of our
   category keys and no free-form legal text. Prompt caching covers the system prompt and the
@@ -233,16 +235,16 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
 | AI-1.5 | Anthropic adapter behind ports, config from env, timeouts/retries, usage → ledger, fake for tests | backend-sr | 1.1 | 1 d |
 | **AI-2** | **Document extraction** | | AI-1 | **4–6 d** |
 | AI-2.1 | CFDI 4.0 XML parser (table tests with synthetic XML) | backend-sr | — | 0.5–1 d |
-| AI-2.2 | Extraction use case: validation, escalation, direction detection, endpoint, contract tests, per-user AI rate limit (at most 2 concurrent/burst requests on extraction and advice via `platform/ratelimit`, ADR-0005) | backend-sr | 1.4, 1.5, 2.1 | 1–1.5 d |
+| AI-2.2 | Extraction use case: validation, escalation, direction detection, endpoint, contract tests; per-user concurrency limiter (test near the limit), billed-outcome daily + per-minute budget (proposal pending owner: trial 3× remaining quota or 30/day, paid 100/day), server-side current-notice consent, per-user 24 h `Idempotency-Key` replay/409 without a second provider call or quota charge (store key/status/ledger id only), route-specific 5 MB cap before multipart parsing, one part, magic-byte type check, server PDF page count, image dimension check before decode + re-encode to strip EXIF, XML depth/token caps + 1 MB read limit, validate every draft field, fixed provider error messages, and log-capture test | backend-sr | 1.4, 1.5, 2.1 | 1–1.5 d |
 | AI-2.3 | Eval set: about 30 synthetic invoices and receipts (PDF + photo-like renders, fake data), accuracy script, cost report | qa-sr | 1.5 | 1 d |
 | AI-2.4 | Mobile scan flow: picker, downscale, review state, errors, privacy notice, widget tests | Claude (Flutter) | 1.2 | 1.5–2 d |
 | **AI-3** | **Deductibility advisor** | | AI-1 | **2–3 d** |
 | AI-3.1 | Rules engine over the MODULE-expenses catalog §2.2–2.6, per regime (pure, table tests) | backend-sr | — | 1 d |
-| AI-3.2 | Classifier (free text → catalog key + explanation) + endpoint + contract tests | backend-sr | 1.5, 3.1 | 0.5–1 d |
+| AI-3.2 | Classifier (free text → catalog key + explanation) + endpoint + contract tests; billed-outcome daily/per-minute budget, server-side current-notice consent before sending descriptions, catalog-only reasons/legal basis (never model `Explanation`), fixed provider error messages and log-capture test | backend-sr | 1.5, 3.1 | 0.5–1 d |
 | AI-3.3 | Mobile "¿Es deducible?" sheet + tests | Claude (Flutter) | 1.2 | 0.5–1 d |
 | **AI-4** | **Launch readiness** (owner-blocked parts) | | AI-2, AI-3 | **1–2 d + owner** |
-| AI-4.1 | Aviso de privacidad update + consent version bump | pm + owner's lawyer (Q10) | — | owner |
-| AI-4.2 | Spend alert + metrics (tokens, latency, escalation, refusals) + runbook | devops-sr | AI-2 | 0.5 d |
+| AI-4.1 | Aviso de privacidad update + consent version bump; consent version is checked server-side before scan and advice provider calls | pm + owner's lawyer (Q10) | — | owner |
+| AI-4.2 | Spend alert + metrics (tokens, latency, escalation, refusals); alert on metering-failure ERROR and circuit-break after N consecutive failures; Secret Manager key scoped to that secret + rotation runbook entry | devops-sr | AI-2 | 0.5 d |
 | AI-4.3 | k6 load test of the extraction endpoint against the fake (p95 budget) | qa-sr | AI-2 | 0.5 d |
 | AI-4.4 | CPA review of the advisor rules and wording (WH-17 style) | owner | AI-3 | owner |
 

@@ -18,11 +18,14 @@ func TestLoadAI(t *testing.T) {
 		want    config.AI
 		wantErr string
 	}{
-		{name: "defaults", env: map[string]string{}, want: config.AI{ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300}},
-		{name: "overrides", env: map[string]string{"ANTHROPIC_API_KEY": "runtime-secret-value", "AI_EXTRACT_MODEL": "custom", "AI_ESCALATION_MODEL": "other", "AI_REQUEST_TIMEOUT": "9s", "AI_MAX_RETRIES": "3", "AI_TRIAL_SCAN_LIMIT": "5", "AI_TRIAL_ADVICE_LIMIT": "6", "AI_PAID_SCAN_LIMIT": "100", "AI_PAID_ADVICE_LIMIT": "101"}, want: config.AI{APIKey: config.NewSecret("runtime-secret-value"), ExtractModel: "custom", EscalationModel: "other", RequestTimeout: 9 * time.Second, MaxRetries: 3, TrialScanLimit: 5, TrialAdviceLimit: 6, PaidScanLimit: 100, PaidAdviceLimit: 101}},
+		{name: "defaults", env: map[string]string{}, want: config.AI{ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300}},
+		{name: "overrides", env: map[string]string{"ANTHROPIC_API_KEY": "runtime-secret-value", "AI_EXTRACT_MODEL": "custom", "AI_ESCALATION_MODEL": "other", "AI_BASE_URL": "https://provider.example/v1", "AI_PRICES": `{"custom":{"input":1,"output":2,"cache_read":3,"cache_write":4},"other":{"input":5,"output":6,"cache_read":7,"cache_write":8}}`, "AI_REQUEST_TIMEOUT": "9s", "AI_MAX_RETRIES": "3", "AI_TRIAL_SCAN_LIMIT": "5", "AI_TRIAL_ADVICE_LIMIT": "6", "AI_PAID_SCAN_LIMIT": "100", "AI_PAID_ADVICE_LIMIT": "101"}, want: config.AI{APIKey: config.NewSecret("runtime-secret-value"), ExtractModel: "custom", EscalationModel: "other", BaseURL: "https://provider.example/v1", Prices: map[string]config.AIModelPrice{"custom": {Input: 1, Output: 2, CacheRead: 3, CacheWrite: 4}, "other": {Input: 5, Output: 6, CacheRead: 7, CacheWrite: 8}}, RequestTimeout: 9 * time.Second, MaxRetries: 3, TrialScanLimit: 5, TrialAdviceLimit: 6, PaidScanLimit: 100, PaidAdviceLimit: 101}},
 		{name: "bad timeout", env: map[string]string{"AI_REQUEST_TIMEOUT": "soon"}, wantErr: "AI_REQUEST_TIMEOUT"},
 		{name: "bad retries", env: map[string]string{"AI_MAX_RETRIES": "-1"}, wantErr: "AI_MAX_RETRIES"},
 		{name: "bad quota limit", env: map[string]string{"AI_TRIAL_SCAN_LIMIT": "0"}, wantErr: "AI_TRIAL_SCAN_LIMIT"},
+		{name: "empty model", env: map[string]string{"AI_EXTRACT_MODEL": "  "}, wantErr: "must be non-empty"},
+		{name: "invalid base URL", env: map[string]string{"AI_BASE_URL": "http://provider.example"}, wantErr: "must be an https URL"},
+		{name: "invalid prices", env: map[string]string{"AI_PRICES": `{"model":{"input":-1}}`}, wantErr: "AI_PRICES"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

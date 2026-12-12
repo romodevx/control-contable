@@ -83,11 +83,11 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 
 // Run checks quota in a short locked transaction, runs the provider callback
 // outside all database transactions, then stores metadata in a second short
-// transaction. Calls already
-// in flight may finish after another call consumes the last slot; those
-// successful results are still recorded because the user received the value.
+// transaction. Calls already in flight may finish after another call consumes
+// the last slot; those successful results are still recorded because the user
+// received the value.
 // The resulting overshoot is bounded by the per-user AI rate limit.
-func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind, requestID string, run func(context.Context) (domain.Usage, domain.Outcome, int64, error)) (domain.Usage, error) {
+func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind, requestID string, run func(context.Context) (ProviderResult, error)) (domain.Usage, error) {
 	if kind != domain.KindScan && kind != domain.KindAdvice {
 		return domain.Usage{}, fmt.Errorf("aiassist: unknown quota kind %q", kind)
 	}
@@ -97,17 +97,17 @@ func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind,
 	if err := s.check(ctx, userID, kind); err != nil {
 		return domain.Usage{}, err
 	}
-	usage, outcome, cost, callErr := run(ctx)
-	if !validOutcome(outcome) {
-		outcome = domain.OutcomeError
+	result, callErr := run(ctx)
+	if !validOutcome(result.Outcome) {
+		result.Outcome = domain.OutcomeError
 	}
-	if callErr != nil && outcome == domain.OutcomeOK {
-		outcome = domain.OutcomeError
+	if callErr != nil && result.Outcome == domain.OutcomeOK {
+		result.Outcome = domain.OutcomeError
 	}
-	if err := s.record(ctx, userID, kind, requestID, usage, outcome, cost); err != nil {
-		s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(outcome)), slog.String("model", usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
+	if err := s.record(ctx, userID, kind, requestID, result.Usage, result.Outcome, result.CostMicroUSD); err != nil {
+		s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(result.Outcome)), slog.String("model", result.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
 	}
-	return usage, callErr
+	return result.Usage, callErr
 }
 
 func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kind) error {

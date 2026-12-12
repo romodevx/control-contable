@@ -18,7 +18,7 @@ read-only reference data with no RLS.
 | Layer | Item | Flag | Notes |
 |---|---|---|---|
 | Platform | P0 Foundation | none (always on) | Not a product module; it is what every module runs on |
-| Product | M1–M9 | `module_<name>` | Can be shipped and demoed on their own |
+| Product | M1–M10 | `module_<name>` | Can be shipped and demoed on their own |
 
 ## P0 — Foundation (platform, no flag)
 
@@ -169,5 +169,5 @@ Each preset has an E2E smoke test.
 | Preset | Flags ON |
 |---|---|
 | `demo_core` | auth, taxpayers, incomes, expenses, tax_engine, dashboard, aiassist |
-| `demo_monetization` | `demo_core` + subscriptions |
-| `demo_full` | all M1–M9 + annual |
+| `demo_monetization` | `demo_core` (including `module_aiassist` / M10) + subscriptions |
+| `demo_full` | all M1–M10 + annual |

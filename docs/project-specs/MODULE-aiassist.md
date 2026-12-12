@@ -165,6 +165,39 @@ analytics. Do not send a document to the provider until the one-time consent is 
 XML external-entity expansion is unavailable in `encoding/xml`; billion-laughs expansion is
 not applicable. Enforce parser depth and input-size limits.
 
+### 5.1 Requirements owed by AI-2/AI-3 (security gate AI-1)
+
+These are launch-gate requirements for the extraction and advice stories; AI-1 ships neither
+provider endpoint.
+
+- **Billed-outcome budget (AI-2.2/AI-3.2):** every provider call consumes a per-user daily
+  budget regardless of outcome, plus a per-minute limit. Proposal pending owner decision:
+  3× remaining success quota or 30 attempts/day for trial users, and 100 attempts/day for
+  paid users. Keep the existing success quota as a separate user-facing counter.
+- **Concurrency (AI-2.2):** ship a per-user concurrency limiter in the same story as extraction;
+  test requests arriving near the limit.
+- **Metering resilience (AI-4.x):** alert on the metering-failure ERROR log and stop/circuit
+  new provider calls after N consecutive metering failures; select N during implementation.
+- **Consent (AI-2.2 and AI-3.2):** before any provider call, check server-side that the user
+  consented to the current privacy-notice version. This covers scans and advice because the
+  advice description is sent to the provider.
+- **Extraction idempotency (AI-2.2):** scope `Idempotency-Key` per user. A retry within 24
+  hours returns 409/replay without another provider call or quota charge. Never cache the
+  draft response server-side; persist only the key, status and ledger id.
+- **Upload limits (AI-2.2):** apply a route-specific 5 MB cap before multipart parsing; accept
+  one part only; verify media type from magic bytes; count PDF pages server-side; check image
+  dimensions before full decode; re-encode images to strip EXIF; cap XML depth and token count
+  and read no more than 1 MB.
+- **Untrusted model output (AI-2.2/AI-3.2):** never copy free text from `Explanation` into
+  `reasons` or `legal_basis`; those fields use catalog text only. Validate every draft field
+  server-side before returning it.
+- **Provider errors (AI-2.2/AI-3.2):** map provider sentinels to fixed-message error codes;
+  never expose SDK response text.
+- **Provider key (AI-4.x):** store the key in Secret Manager with access scoped to that secret
+  and add key rotation to the runbook.
+- **Logging (AI-2.2/AI-3.2):** add a log-capture test proving request bodies and advice
+  descriptions are never logged.
+
 ## 6. Feature flag `module_aiassist`
 
 OFF by default; requires `module_incomes` and `module_expenses`. Either dependency OFF implies

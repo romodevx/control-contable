@@ -25,6 +25,13 @@ type UsageRecord struct {
 	RequestID    string
 }
 
+// ProviderResult groups provider output and its metering metadata.
+type ProviderResult struct {
+	Usage        domain.Usage
+	Outcome      domain.Outcome
+	CostMicroUSD int64
+}
+
 // DocumentReader extracts a proposed draft from a supported document.
 type DocumentReader interface {
 	Read(ctx context.Context, document domain.Document, model string, catalogCodes []string) (domain.RawDraft, domain.Usage, error)

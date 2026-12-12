@@ -11,6 +11,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 	"github.com/stretchr/testify/require"
@@ -80,6 +81,10 @@ func TestReadPDFAndErrorMapping(t *testing.T) {
 		{name: "truncated", status: 200, body: messageResponse("{}", "max_tokens"), want: domain.ErrNotReadable},
 		{name: "malformed model json", status: 200, body: messageResponse("{", "end_turn"), want: domain.ErrNotReadable},
 		{name: "server error", status: 500, body: `{"error":{"type":"api_error","message":"down"}}`, want: domain.ErrUnavailable},
+		{name: "bad request", status: 400, body: `{"error":{"type":"invalid_request_error","message":"bad image"}}`, want: domain.ErrNotReadable},
+		{name: "too large", status: 413, body: `{"error":{"type":"request_too_large","message":"too large"}}`, want: domain.ErrNotReadable},
+		{name: "unauthorized", status: 401, body: `{"error":{"type":"authentication_error","message":"bad key"}}`, want: domain.ErrProviderMisconfigured},
+		{name: "forbidden", status: 403, body: `{"error":{"type":"permission_error","message":"denied"}}`, want: domain.ErrProviderMisconfigured},
 		{name: "overloaded", status: 529, body: `{"error":{"type":"overloaded_error","message":"busy"}}`, want: domain.ErrUnavailable},
 		{name: "rate limited", status: 429, body: `{"error":{"type":"rate_limit_error","message":"slow"}}`, want: domain.ErrUnavailable},
 	}
@@ -104,6 +109,46 @@ func TestReadPDFAndErrorMapping(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestConfiguredEndpointAndKeyIgnoreAnthropicEnvironment(t *testing.T) {
+	t.Setenv("ANTHROPIC_BASE_URL", "https://bogus.invalid")
+	t.Setenv("ANTHROPIC_AUTH_TOKEN", "bogus-token")
+	var gotKey, gotAuthorization string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		gotKey = r.Header.Get("x-api-key")
+		gotAuthorization = r.Header.Get("Authorization")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, messageResponse(draftJSON, "end_turn"))
+	}))
+	defer server.Close()
+	configuredKey := strings.Repeat("c", 32)
+	cfg := config.AI{APIKey: config.NewSecret(configuredKey), BaseURL: server.URL}
+	_, _, err := New(cfg).Read(context.Background(), domain.Document{Kind: domain.DocumentPNG, Bytes: []byte("png")}, "model", nil)
+	require.NoError(t, err)
+	require.Equal(t, configuredKey, gotKey)
+	require.Empty(t, gotAuthorization)
+}
+
+func TestNetworkAndTimeoutErrorsAreUnavailable(t *testing.T) {
+	t.Run("network failure", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+		endpoint := server.URL
+		server.Close()
+		cfg := config.AI{APIKey: config.NewSecret(strings.Repeat("k", 32)), BaseURL: endpoint}
+		_, _, err := New(cfg).Read(context.Background(), domain.Document{Kind: domain.DocumentPNG, Bytes: []byte("png")}, "model", nil)
+		require.ErrorIs(t, err, domain.ErrUnavailable)
+	})
+	t.Run("timeout", func(t *testing.T) {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			time.Sleep(100 * time.Millisecond)
+			w.WriteHeader(http.StatusOK)
+		}))
+		defer server.Close()
+		cfg := config.AI{APIKey: config.NewSecret(strings.Repeat("k", 32)), BaseURL: server.URL, RequestTimeout: 20 * time.Millisecond}
+		_, _, err := New(cfg).Read(context.Background(), domain.Document{Kind: domain.DocumentPNG, Bytes: []byte("png")}, "model", nil)
+		require.ErrorIs(t, err, domain.ErrUnavailable)
+	})
 }
 
 func TestClassify(t *testing.T) {
