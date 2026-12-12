@@ -235,7 +235,7 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
 | AI-1.5 | Anthropic adapter behind ports, config from env, timeouts/retries, usage → ledger, fake for tests | backend-sr | 1.1 | 1 d |
 | **AI-2** | **Document extraction** | | AI-1 | **4–6 d** |
 | AI-2.1 | CFDI 4.0 XML parser (table tests with synthetic XML) | backend-sr | — | 0.5–1 d |
-| AI-2.2 | Extraction use case: validation, escalation, direction detection, endpoint, contract tests; per-user concurrency limiter (test near the limit), billed-outcome daily + per-minute budget (proposal pending owner: trial 3× remaining quota or 30/day, paid 100/day), server-side current-notice consent, per-user 24 h `Idempotency-Key` replay/409 without a second provider call or quota charge (store key/status/ledger id only), route-specific 5 MB cap before multipart parsing, one part, magic-byte type check, server PDF page count, image dimension check before decode + re-encode to strip EXIF, XML depth/token caps + 1 MB read limit, validate every draft field, fixed provider error messages, and log-capture test | backend-sr | 1.4, 1.5, 2.1 | 1–1.5 d |
+| AI-2.2 | Extraction use case: validation, escalation, direction detection, endpoint, contract tests; per-user concurrency limiter (test near the limit), billed-outcome daily + per-minute budget (owner decision: trial 30/day, paid 100/day, 6/min), server-side current-notice consent, per-user 24 h `Idempotency-Key` replay/409 without a second provider call or quota charge (store key/status/ledger id only), route-specific 5 MB cap before multipart parsing, one part, magic-byte type check, server PDF page count, image dimension check before decode + re-encode to strip EXIF, XML depth/token caps + 1 MB read limit, validate every draft field, fixed provider error messages, and log-capture test | backend-sr | 1.4, 1.5, 2.1 | 1–1.5 d |
 | AI-2.3 | Eval set: about 30 synthetic invoices and receipts (PDF + photo-like renders, fake data), accuracy script, cost report | qa-sr | 1.5 | 1 d |
 | AI-2.4 | Mobile scan flow: picker, downscale, review state, errors, privacy notice, widget tests | Claude (Flutter) | 1.2 | 1.5–2 d |
 | **AI-3** | **Deductibility advisor** | | AI-1 | **2–3 d** |
@@ -311,5 +311,7 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
   (heavy-user cost about 15 MXN per month, M4 target raised to ≤ 15 MXN).
 - Models: Haiku 5.5 by default, one escalation to Sonnet 5.5 on a failed validation.
 - Order: AI first; the remaining CSF subtasks fill gaps while AI PRs wait for review.
+- Billed-call cap (2026-12-12): 30 billed calls/day on trial, 100/day on paid, shared across
+  scans and advice; failed calls count here but never against the success quota.
 - Still pending from the owner: Anthropic Console account, API key in the local env (never in
   chat), spend limit, ZDR request; the lawyer's review of the AI clause before production.
