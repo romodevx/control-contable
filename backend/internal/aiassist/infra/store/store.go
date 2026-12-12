@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"time"
 
+	"gorm.io/gorm/clause"
+
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
@@ -15,9 +17,89 @@ import (
 type Store struct{}
 
 var _ usecase.QuotaLedger = Store{}
+var _ usecase.ConsentStore = Store{}
+var _ usecase.IdempotencyStore = Store{}
 
 // New returns a stateless ledger repository.
 func New() Store { return Store{} }
+
+type consentRow struct {
+	UserID     string    `gorm:"column:user_id;primaryKey"`
+	Version    string    `gorm:"column:version;primaryKey"`
+	AcceptedAt time.Time `gorm:"column:accepted_at"`
+}
+
+func (consentRow) TableName() string { return "ai_consents" }
+
+type idempotencyRow struct {
+	UserID    string    `gorm:"column:user_id;primaryKey"`
+	Kind      string    `gorm:"column:kind;primaryKey"`
+	KeyHash   []byte    `gorm:"column:key_hash;primaryKey"`
+	CreatedAt time.Time `gorm:"column:created_at"`
+}
+
+func (idempotencyRow) TableName() string { return "ai_idempotency_keys" }
+
+// HasAccepted checks the current notice version using the caller's RLS transaction.
+func (Store) HasAccepted(ctx context.Context, userID string, version domain.ConsentVersion) (bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return false, err
+	}
+	var count int64
+	if err := db.Model(&consentRow{}).Where("user_id = ? AND version = ?", userID, version).Count(&count).Error; err != nil {
+		return false, fmt.Errorf("aiassist store: check consent: %w", err)
+	}
+	return count > 0, nil
+}
+
+// Accept records current-version consent without duplicating an existing acceptance.
+func (Store) Accept(ctx context.Context, userID string, version domain.ConsentVersion) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	row := consentRow{UserID: userID, Version: string(version)}
+	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
+		return fmt.Errorf("aiassist store: accept consent: %w", err)
+	}
+	return nil
+}
+
+// Claim stores only the SHA-256 digest and permits reuse after the 24-hour window.
+// It relies on READ COMMITTED isolation, the primary key, and ON CONFLICT DO NOTHING
+// to ensure only one concurrent caller claims a key. Callers must invoke it in a
+// short transaction and must never keep that transaction open around a provider call.
+func (Store) Claim(ctx context.Context, userID, kind string, keyHash [32]byte, now time.Time) (bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return false, err
+	}
+	cutoff := now.Add(-24 * time.Hour)
+	if err := db.Where("user_id = ? AND kind = ? AND key_hash = ? AND created_at <= ?", userID, kind, keyHash[:], cutoff).
+		Delete(&idempotencyRow{}).Error; err != nil {
+		return false, fmt.Errorf("aiassist store: expire idempotency key: %w", err)
+	}
+	row := idempotencyRow{UserID: userID, Kind: kind, KeyHash: keyHash[:], CreatedAt: now}
+	result := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&row)
+	if result.Error != nil {
+		return false, fmt.Errorf("aiassist store: claim idempotency key: %w", result.Error)
+	}
+	return result.RowsAffected > 0, nil
+}
+
+// Release deletes one caller-owned idempotency claim using the caller's RLS transaction.
+func (Store) Release(ctx context.Context, userID, kind string, keyHash [32]byte) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Where("user_id = ? AND kind = ? AND key_hash = ?", userID, kind, keyHash[:]).
+		Delete(&idempotencyRow{}).Error; err != nil {
+		return fmt.Errorf("aiassist store: release idempotency key: %w", err)
+	}
+	return nil
+}
 
 type usageRow struct {
 	UserID          string    `gorm:"column:user_id"`
@@ -62,6 +144,19 @@ func (Store) CountOK(ctx context.Context, userID string, kind domain.Kind, since
 	var count int64
 	if err := query.Count(&count).Error; err != nil {
 		return 0, fmt.Errorf("aiassist store: count successful usage: %w", err)
+	}
+	return int(count), nil
+}
+
+// CountBilledSince counts provider calls with reported token usage since one instant.
+func (Store) CountBilledSince(ctx context.Context, userID string, since time.Time) (int, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var count int64
+	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ? AND (input_tokens > 0 OR output_tokens > 0)", userID, since).Count(&count).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: count billed usage: %w", err)
 	}
 	return int(count), nil
 }

@@ -49,6 +49,11 @@ func validate(route *routers.Route, maxBody int64, next http.Handler) http.Handl
 			Options:    options,
 		})
 		if err != nil {
+			var tooLarge *http.MaxBytesError
+			if errors.As(err, &tooLarge) {
+				_ = httperr.Write(w, r, apperr.Mapper{}, apperr.New(apperr.CodePayloadTooLarge, "Request body is too large."))
+				return
+			}
 			_ = httperr.Write(w, r, apperr.Mapper{}, invalid(err, fieldErrors(err)))
 			return
 		}

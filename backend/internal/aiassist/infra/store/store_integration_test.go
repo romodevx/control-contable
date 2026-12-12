@@ -38,6 +38,7 @@ FROM v`
 
 type env struct {
 	app   *sql.DB
+	owner *sql.DB
 	txm   *pgdb.TxManager
 	store store.Store
 }
@@ -48,7 +49,7 @@ func newEnv(t *testing.T) *env {
 	app := db.Connect(t, pgtest.RoleApp)
 	txm, err := pgdb.NewTxManager(app)
 	require.NoError(t, err)
-	e := &env{app: app, txm: txm, store: store.New()}
+	e := &env{app: app, owner: db.Connect(t, pgtest.RoleOwner), txm: txm, store: store.New()}
 	for _, userID := range []string{userA, userB} {
 		require.NoError(t, pgtest.AsUser(t.Context(), app, userID, func(tx *sql.Tx) error {
 			_, err := tx.ExecContext(t.Context(), insertUserSQL, userID)
@@ -125,4 +126,22 @@ func TestStoreLockedCountAndInsertSerializesConcurrentQuotaSpends(t *testing.T) 
 		return err
 	}))
 	assert.Equal(t, cap, count)
+}
+
+func TestStoreCountBilledSinceExcludesZeroTokenCalls(t *testing.T) {
+	e := newEnv(t)
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		if err := e.store.Insert(ctx, usecase.UsageRecord{UserID: userA, Kind: domain.KindScan, Usage: domain.Usage{Model: "fixture", InputTokens: 12}, Outcome: domain.OutcomeError}); err != nil {
+			return err
+		}
+		return e.store.Insert(ctx, usecase.UsageRecord{UserID: userA, Kind: domain.KindScan, Usage: domain.Usage{Model: "fixture"}, Outcome: domain.OutcomeError})
+	}))
+
+	var count int
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		count, err = e.store.CountBilledSince(ctx, userA, time.Now().Add(-time.Hour))
+		return err
+	}))
+	assert.Equal(t, 1, count)
 }

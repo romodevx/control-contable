@@ -26,13 +26,15 @@ retain in usage accounting.
   trial. Paid quota is 300 successful scans and 300 successful advice requests per calendar
   month in `America/Mexico_City`. The two operation kinds have independent counters. XML import
   is deterministic and does not consume quota.
-- Only `outcome = ok` counts. An unreadable document, refusal, provider error or failed call
-  does not consume quota. Quota response includes used, limit and reset time.
-- AI-2.2/AI-3.2 must add a separate per-user billed-outcome budget that counts every provider
-  call regardless of outcome, plus a per-minute limit. This spend-abuse cap complements the
+- Only `outcome = ok` counts toward success quota. For the separate billed daily cap, count
+  calls with positive input or output token usage; zero-token failures (missing key, provider
+  outage before usage) are excluded. Quota response includes used, limit and reset time.
+- AI-2.2/AI-3.2 must add a separate per-user billed-call budget that counts every call with
+  reported token usage regardless of outcome, plus a per-minute limit. Zero-token failures do
+  not count because no provider usage was reported. This spend-abuse cap complements the
   `ok`-only success quota; it does not charge failed attempts against the user's success
-  allowance. Candidate daily limits (trial: 3× remaining success quota or fixed 30/day; paid:
-  100/day) are proposals pending owner approval.
+  allowance. Owner decision (2026-12-12): 30 billed calls/day
+  for trial and 100/day for paid, shared across kinds, Mexico City day; per-minute default 6.
 - Acquire `pg_advisory_xact_lock` keyed by user for the pre-provider quota check. Record the
   outcome in a separate transaction after the provider call, without recounting or acquiring a
   second lock. Record uses a bounded non-cancelable context so disconnects do not lose usage;
@@ -42,6 +44,12 @@ retain in usage accounting.
   in-flight quota overshoot. Denied requests return 429 with `Retry-After`.
 - Configure a provider monthly spend limit and alert when 80% of monthly budget is reached.
   The owner must set the Console spend limit and alert budget before production use.
+- The check-then-act daily cap may overshoot by at most
+  `application instances × AI_MAX_INFLIGHT_PER_USER × 2 calls`, because one extraction can
+  make a primary call and one escalation. The configured provider spend limit is the global
+  backstop for this bounded race.
+- A provider error releases the request's idempotency key. Retrying with the same client key
+  can therefore make and bill another call; the per-user daily cap bounds retries.
 - `ai_usage` has RLS ENABLE + FORCE, user-scoped policies, and the partial quota index `(user_id, kind, created_at) WHERE outcome = 'ok'`.
 
 ## Alternatives considered

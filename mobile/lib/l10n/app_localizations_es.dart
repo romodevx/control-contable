@@ -3213,6 +3213,159 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get remindersSubjectToConfirmation => 'Fechas sujetas a confirmación.';
+
+  @override
+  String get aiScanAction => 'Escanear factura';
+
+  @override
+  String aiScanQuota(int used, int limit) {
+    return 'Escaneos: $used/$limit';
+  }
+
+  @override
+  String get aiScanTakePhoto => 'Tomar foto';
+
+  @override
+  String get aiScanChoosePhoto => 'Elegir foto';
+
+  @override
+  String get aiScanChooseFile => 'Elegir PDF o XML';
+
+  @override
+  String get aiScanPrivacyTitle => 'Aviso de privacidad';
+
+  @override
+  String get aiScanPrivacyBody =>
+      'Para leer tu documento lo enviamos a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.';
+
+  @override
+  String get aiScanReadPrivacy => 'Leer aviso de privacidad';
+
+  @override
+  String get aiScanAccept => 'Aceptar y continuar';
+
+  @override
+  String get aiScanCancel => 'Cancelar';
+
+  @override
+  String get aiScanProgress => 'Leyendo factura…';
+
+  @override
+  String get aiScanReviewPrompt =>
+      'Factura leída. Revisa los datos antes de guardar.';
+
+  @override
+  String get aiScanOtherForm =>
+      'La factura parece corresponder al otro formulario.';
+
+  @override
+  String get aiScanUseData => 'Usar datos';
+
+  @override
+  String get aiScanUpgrade => 'Mejora tu plan';
+
+  @override
+  String get aiScanRetry => 'Reintentar';
+
+  @override
+  String get aiScanManualEntry => 'Capturar manualmente';
+
+  @override
+  String get aiScanErrorPhotoTooLarge => 'El archivo debe pesar 5 MB o menos';
+
+  @override
+  String get aiScanErrorXmlTooLarge => 'El archivo XML debe pesar 1 MB o menos';
+
+  @override
+  String get aiScanErrorConsent =>
+      'No pudimos guardar tu consentimiento. Intenta de nuevo.';
+
+  @override
+  String get aiScanErrorQuota =>
+      'No pudimos consultar tus escaneos disponibles. Intenta de nuevo.';
+
+  @override
+  String get aiScanErrorConnection =>
+      'No pudimos conectar. Revisa tu conexión y reintenta.';
+
+  @override
+  String get aiScanErrorUnreadable =>
+      'No pudimos leer el documento; intenta con mejor luz o captura manual';
+
+  @override
+  String get aiScanErrorUnsupported =>
+      'No es un CFDI válido o el archivo no es compatible';
+
+  @override
+  String get aiDraftReadFromInvoice => 'Leído de la factura';
+
+  @override
+  String aiDraftReviewField(String field) {
+    return 'Revisa este dato: $field';
+  }
+
+  @override
+  String get aiDraftFieldDate => 'fecha';
+
+  @override
+  String get aiDraftFieldIssuerRfc => 'RFC del emisor';
+
+  @override
+  String get aiDraftFieldIssuerName => 'nombre del emisor';
+
+  @override
+  String get aiDraftFieldReceiverRfc => 'RFC del receptor';
+
+  @override
+  String get aiDraftFieldReceiverName => 'nombre del receptor';
+
+  @override
+  String get aiDraftFieldSubtotal => 'subtotal';
+
+  @override
+  String get aiDraftFieldIva => 'IVA';
+
+  @override
+  String get aiDraftFieldIsrWithheld => 'ISR retenido';
+
+  @override
+  String get aiDraftFieldIvaWithheld => 'IVA retenido';
+
+  @override
+  String get aiDraftFieldTotal => 'total';
+
+  @override
+  String get aiDraftFieldCfdiUuid => 'UUID del CFDI';
+
+  @override
+  String get aiDraftFieldPaymentMethod => 'forma de pago';
+
+  @override
+  String get aiScanErrorAlreadyProcessed =>
+      'Este documento ya se procesó o se está procesando. Revisa tus movimientos antes de escanearlo de nuevo.';
+
+  @override
+  String get aiScanErrorUploadTooLarge => 'El archivo es demasiado grande';
+
+  @override
+  String get aiScanErrorQuotaExhausted => 'Agotaste tus escaneos disponibles.';
+
+  @override
+  String get aiScanErrorQuotaUpgrade =>
+      'Agotaste tus escaneos disponibles. Mejora tu plan.';
+
+  @override
+  String aiScanErrorRateLimited(int seconds) {
+    return 'Demasiados intentos, espera $seconds segundos';
+  }
+
+  @override
+  String get aiScanErrorServiceUnavailable =>
+      'El servicio no está disponible; puedes capturar manualmente';
+
+  @override
+  String get aiScanErrorManualCapture =>
+      'No pudimos leer el documento; puedes capturarlo manualmente.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

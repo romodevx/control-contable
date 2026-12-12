@@ -21,8 +21,8 @@ import (
 
 func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(),
-		TrialScanLimit: 1, TrialAdviceLimit: 1, PaidScanLimit: 2, PaidAdviceLimit: 2,
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(),
+		TrialScanLimit: 1, TrialAdviceLimit: 1, PaidScanLimit: 2, PaidAdviceLimit: 2, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100,
 	}, clock.NewFixed(time.Date(2026, 12, 11, 10, 0, 0, 0, clock.Location())), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 
@@ -43,9 +43,27 @@ func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 	require.Len(t, ledger.rows, 1)
 }
 
+func TestQuotaServiceQuotaExhaustionCarriesPolicyReset(t *testing.T) {
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location())
+	ledger := &memoryLedger{rows: makeUsageRows(1, domain.KindScan, domain.OutcomeOK), times: []time.Time{now}}
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelPro}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), PaidScanLimit: 1, PaidAdviceLimit: 2, PaidDailyCallLimit: 100,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("provider must not run after quota exhaustion")
+		return usecase.ProviderResult{}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrQuotaExhausted)
+	var exhausted *usecase.QuotaExhaustedError
+	require.ErrorAs(t, err, &exhausted)
+	want := time.Date(2027, 1, 1, 0, 0, 0, 0, clock.Location())
+	require.Equal(t, &want, exhausted.ResetsAt)
+}
+
 func TestQuotaServiceRunRecordsFailureWithoutConsumingQuota(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	providerErr := errors.New("provider unavailable")
 	_, err = service.Run(context.Background(), userID, domain.KindScan, "req-fail", func(context.Context) (usecase.ProviderResult, error) {
@@ -64,7 +82,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	ledger := &memoryLedger{insertErr: errors.New("ledger unavailable")}
 	var logs bytes.Buffer
 	logger := slog.New(slog.NewJSONHandler(&logs, nil))
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), logger)
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}, testClock(), logger)
 	require.NoError(t, err)
 	want := domain.Usage{Model: "safe-model", InputTokens: 7, OutputTokens: 3}
 	providerErr := errors.New("provider returned a recoverable failure")
@@ -74,6 +92,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	require.ErrorIs(t, err, providerErr)
 	require.Equal(t, want, got)
 	require.Contains(t, logs.String(), "ERROR")
+	require.Contains(t, logs.String(), `"event":"ai_metering_failed"`)
 	require.Contains(t, logs.String(), "safe-model")
 	require.NotContains(t, logs.String(), userID)
 	require.Equal(t, 1, strings.Count(logs.String(), "\n"))
@@ -81,7 +100,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 
 func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 	ledger := &memoryLedger{}
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1}, testClock(), slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}, testClock(), slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	gate := make(chan struct{})
 	passed := make(chan struct{}, 2)
@@ -114,12 +133,13 @@ func TestQuotaServiceRunAllowsOnlyAlreadyInFlightOvershoot(t *testing.T) {
 
 func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
 	for _, tt := range []struct {
-		name  string
-		level access.Level
-		used  int
-		want  error
+		name            string
+		level           access.Level
+		used            int
+		want            error
+		wantRateLimited bool
 	}{
-		{name: "read only", level: access.LevelReadOnly, want: usecase.ErrQuotaExhausted},
+		{name: "read only has no success quota", level: access.LevelReadOnly, want: usecase.ErrQuotaExhausted},
 		{name: "pro paid limit remains available", level: access.LevelPro, used: 3},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -130,6 +150,13 @@ func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
 				called = true
 				return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
 			})
+			if tt.wantRateLimited {
+				var limited *usecase.ErrRateLimited
+				require.ErrorAs(t, err, &limited)
+				require.Greater(t, limited.RetryAfter, time.Duration(0))
+				require.False(t, called)
+				return
+			}
 			if tt.want != nil {
 				require.ErrorIs(t, err, tt.want)
 				require.False(t, called)
@@ -139,6 +166,102 @@ func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
 			require.True(t, called)
 		})
 	}
+}
+
+func TestQuotaServiceDailyWindowUsesPolicyLocationForUTCClock(t *testing.T) {
+	utc := time.FixedZone("UTC", 0)
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, utc)
+	previousLocalDay := time.Date(2026, 12, 12, 3, 0, 0, 0, utc)
+	ledger := &memoryLedger{
+		rows:  []usecase.UsageRecord{{Kind: domain.KindAdvice, Outcome: domain.OutcomeError}},
+		times: []time.Time{previousLocalDay},
+	}
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelTrial}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 1,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	called := false
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		called = true
+		return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+	})
+	require.NoError(t, err, "a call before policy-local midnight is outside today's billed window")
+	require.True(t, called)
+}
+
+func TestQuotaServiceRunRejectsAtDailyBilledCallLimitBeforeProvider(t *testing.T) {
+	now := time.Date(2026, 12, 12, 23, 59, 0, 0, clock.Location())
+	ledger := &memoryLedger{rows: []usecase.UsageRecord{{Kind: domain.KindAdvice, Outcome: domain.OutcomeError}}, times: []time.Time{now}}
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelTrial}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 1,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	called := false
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		called = true
+		return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+	})
+	var limited *usecase.ErrRateLimited
+	require.ErrorAs(t, err, &limited)
+	require.Equal(t, time.Minute, limited.RetryAfter)
+	require.False(t, called)
+}
+
+func TestQuotaServiceDailyBilledWindowUsesMexicoCityMidnight(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		now        time.Time
+		rowAt      time.Time
+		wantDenied bool
+	}{
+		{
+			name:       "23:30 local counts today's billed call",
+			now:        time.Date(2026, 12, 12, 23, 30, 0, 0, clock.Location()),
+			rowAt:      time.Date(2026, 12, 12, 23, 0, 0, 0, clock.Location()),
+			wantDenied: true,
+		},
+		{
+			name:  "00:30 local starts a new billed-call day",
+			now:   time.Date(2026, 12, 13, 0, 30, 0, 0, clock.Location()),
+			rowAt: time.Date(2026, 12, 12, 23, 30, 0, 0, clock.Location()),
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ledger := &memoryLedger{rows: []usecase.UsageRecord{{Kind: domain.KindAdvice, Outcome: domain.OutcomeError}}, times: []time.Time{tt.rowAt}}
+			service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelTrial}, consentReaderStub{}, domain.QuotaPolicy{
+				Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 1,
+			}, clock.NewFixed(tt.now), slog.New(slog.DiscardHandler))
+			require.NoError(t, err)
+			called := false
+			_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+				called = true
+				return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+			})
+			if tt.wantDenied {
+				var limited *usecase.ErrRateLimited
+				require.ErrorAs(t, err, &limited)
+				require.False(t, called)
+				return
+			}
+			require.NoError(t, err)
+			require.True(t, called)
+		})
+	}
+}
+
+func TestQuotaServiceRunRecordsEveryProviderCall(t *testing.T) {
+	ledger := &memoryLedger{}
+	service := newQuotaService(t, ledger, accessStub{level: access.LevelTrial}, testClock())
+	_, err := service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		return usecase.ProviderResult{Calls: []usecase.CallRecord{
+			{Usage: domain.Usage{Model: "haiku"}, Outcome: domain.OutcomeNotReadable},
+			{Usage: domain.Usage{Model: "sonnet"}, Outcome: domain.OutcomeOK},
+		}}, nil
+	})
+	require.NoError(t, err)
+	require.Len(t, ledger.rows, 2)
+	require.Equal(t, domain.OutcomeNotReadable, ledger.rows[0].Outcome)
+	require.Equal(t, domain.OutcomeOK, ledger.rows[1].Outcome)
 }
 
 func TestQuotaServicePassesLevelWindowToLedger(t *testing.T) {
@@ -186,14 +309,15 @@ func TestQuotaServiceCheckPropagatesDependencyErrors(t *testing.T) {
 }
 
 func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
-	for _, name := range []string{"tx", "ledger", "access", "clock", "location", "logger"} {
+	for _, name := range []string{"tx", "ledger", "access", "consent", "clock", "location", "logger"} {
 		t.Run(name, func(t *testing.T) {
 			var txm tx.Manager = &memoryTx{}
 			var ledger usecase.QuotaLedger = &memoryLedger{}
 			var accessView usecase.AccessView = accessStub{}
+			var consent usecase.ConsentReader = consentReaderStub{}
 			var clk clock.Clock
 			clk = testClock()
-			policy := domain.QuotaPolicy{Location: clock.Location()}
+			policy := domain.QuotaPolicy{Location: clock.Location(), TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}
 			logger := slog.New(slog.DiscardHandler)
 			switch name {
 			case "tx":
@@ -202,6 +326,8 @@ func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
 				ledger = nil
 			case "access":
 				accessView = nil
+			case "consent":
+				consent = nil
 			case "clock":
 				clk = nil
 			case "location":
@@ -209,7 +335,7 @@ func TestNewQuotaServiceRejectsNilDependencies(t *testing.T) {
 			case "logger":
 				logger = nil
 			}
-			_, err := usecase.NewQuotaService(txm, ledger, accessView, policy, clk, logger)
+			_, err := usecase.NewQuotaService(txm, ledger, accessView, consent, policy, clk, logger)
 			require.ErrorIs(t, err, usecase.ErrMissingQuotaDependency)
 		})
 	}
@@ -238,7 +364,7 @@ func TestQuotaServiceRunRejectsUnknownKindAndNilCallback(t *testing.T) {
 
 func newQuotaService(t *testing.T, ledger *memoryLedger, accessView accessStub, clk clock.Clock) *usecase.QuotaService {
 	t.Helper()
-	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessView, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 2, TrialAdviceLimit: 2, PaidScanLimit: 5, PaidAdviceLimit: 5}, clk, slog.New(slog.DiscardHandler))
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessView, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 2, TrialAdviceLimit: 2, PaidScanLimit: 5, PaidAdviceLimit: 5, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}, clk, slog.New(slog.DiscardHandler))
 	require.NoError(t, err)
 	return service
 }
@@ -269,6 +395,12 @@ func (m *memoryTx) ReadOnly(ctx context.Context, _ string, work tx.Work) error {
 type accessStub struct {
 	level access.Level
 	err   error
+}
+
+type consentReaderStub struct{}
+
+func (consentReaderStub) ConsentState(context.Context, string) (string, bool, error) {
+	return "2026-12-v2", false, nil
 }
 
 func (a accessStub) View(context.Context, string) (access.View, error) {
@@ -346,6 +478,17 @@ func (l *memoryLedger) CountOK(_ context.Context, user string, kind domain.Kind,
 	l.locksMu.Unlock()
 	if wasLocked {
 		lock.Unlock()
+	}
+	return count, nil
+}
+func (l *memoryLedger) CountBilledSince(_ context.Context, _ string, since time.Time) (int, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	count := 0
+	for i := range l.rows {
+		if i >= len(l.times) || !l.times[i].Before(since) {
+			count++
+		}
 	}
 	return count, nil
 }

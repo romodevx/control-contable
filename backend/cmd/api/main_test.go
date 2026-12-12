@@ -45,7 +45,8 @@ func testConfig() config.Config {
 		RateLimit:      config.RateLimit{PerSecond: 1, Burst: 3},
 		RequestTimeout: 10 * time.Second,
 		// The documented defaults (MODULE-aiassist §2.4), as LoadAI would set them.
-		AI: config.AI{ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
+		AI: config.AI{ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+			TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6},
 	}
 }
 
@@ -109,7 +110,7 @@ func newHandlerWithModules(t *testing.T, cfg config.Config, db health.Pinger, f 
 }
 
 func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flagService, auth authModule,
-	records recordModules, taxEngine taxEngineModule, logger *slog.Logger) http.Handler {
+	records recordModules, taxEngine taxEngineModule, logger *slog.Logger, readers ...aiassistusecase.DocumentReader) http.Handler {
 	t.Helper()
 	dashboard, history, annual := stubDashboardModule(), stubHistoryModule(), stubAnnualModule()
 	if taxEngine.estimator != nil { // the real modules (contract tests): the real dashboard, history and annual over them
@@ -138,10 +139,15 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{})}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}})}
 	if records.taxpayers.tx != nil {
 		var err error
-		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger})
+		var reader aiassistusecase.DocumentReader
+		if len(readers) > 0 {
+			reader = readers[0]
+		}
+		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger,
+			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader})
 		require.NoError(t, err)
 	}
 	h, err := newHandler(cfg, deps{logger: logger, db: db, flags: f, auth: auth, taxpayers: records.taxpayers,
@@ -153,8 +159,18 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 
 type quotaStateStub struct{}
 
+type extractionStub struct{}
+
+func (extractionStub) Extract(context.Context, aiassistusecase.ExtractRequest) (aiassistusecase.Extraction, error) {
+	return aiassistusecase.Extraction{}, nil
+}
+
+type taxpayerCheckStub struct{}
+
+func (taxpayerCheckStub) CheckTaxpayer(context.Context, string, string) error { return nil }
+
 func (quotaStateStub) State(context.Context, string) (aiassistusecase.Quota, error) {
-	return aiassistusecase.Quota{AccessLevel: access.LevelTrial}, nil
+	return aiassistusecase.Quota{AccessLevel: access.LevelTrial, ConsentVersion: "2026-12-v2"}, nil
 }
 
 // testAuthKeys are fixture keys (all one byte each), never real ones.

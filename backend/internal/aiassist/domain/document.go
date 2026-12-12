@@ -13,6 +13,8 @@ const (
 	DocumentPNG DocumentKind = "image/png"
 	// DocumentPDF is a PDF document.
 	DocumentPDF DocumentKind = "application/pdf"
+	// DocumentXML is an XML document.
+	DocumentXML DocumentKind = "application/xml"
 )
 
 // Document is held in memory only; callers must not persist or log its bytes.
@@ -86,6 +88,10 @@ func CostMicroUSD(usage Usage, prices PriceTable) int64 {
 }
 
 var (
+	// ErrUnsupportedFile means the bytes are not a supported document.
+	ErrUnsupportedFile = errors.New("aiassist: unsupported file")
+	// ErrPayloadTooLarge means a document exceeds its size or page limit.
+	ErrPayloadTooLarge = errors.New("aiassist: payload too large")
 	// ErrNotReadable means the provider could not return a usable extraction.
 	ErrNotReadable = errors.New("aiassist: document not readable")
 	// ErrRefused means the provider refused to process the request.

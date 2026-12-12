@@ -5335,13 +5335,15 @@ paths:
     post:
       tags: [AI Assist]
       operationId: createDocumentExtraction
-      x-frozen: sha256:c0d97969c16dca7886b7fb61b2b152698abfe33f8f7f33b2564b56f0d4d6698d
+      x-frozen: sha256:80f7d26fcbfe12f7db810220692997ec17b7f0fc638c8940ec87d7da7b71640b
       summary: Extract a draft from an invoice document
       description: >-
         Requires `module_aiassist`; when the flag is OFF (including when either dependency is
-        OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`:
+        OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`;
+        the server detects its type from the content, regardless of the declared part media type:
         JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are
-        processed in memory and are not stored. XML parsing is deterministic and consumes no
+        processed in memory by this service and not stored on our servers; the provider may
+        retain inputs for a limited period. XML parsing is deterministic and consumes no
         AI quota. AI processing requires recorded consent. Successful AI scans consume quota;
         failures do not. Reuse an Idempotency-Key for retries.
       x-module: module_aiassist
@@ -5360,7 +5362,7 @@ paths:
             schema:
               type: object
               required: [file]
-              additionalProperties: false
+              additionalProperties: true
               properties:
                 file:
                   type: string
@@ -5370,9 +5372,6 @@ paths:
                     application/xml or text/xml (≤ 1 MB).
             example:
               file: '<synthetic CFDI XML bytes>'
-            encoding:
-              file:
-                contentType: image/jpeg, image/png, application/pdf, application/xml, text/xml
       responses:
         '200':
           description: Extracted draft for user review; no income or expense is saved.
@@ -5409,6 +5408,20 @@ paths:
               example: { error: { code: unsupported_file, message: Unsupported file., request_id: req_01J9Z6Q4X8 } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '403':
+          description: AI processing needs consent to the current AI notice; XML imports don't.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: consent_required, message: Accept the current AI notice before processing., request_id: req_01J9Z6Q4X8 } }
+        '409':
+          description: This Idempotency-Key was already used in the last 24 h; the draft is not stored, so it cannot be replayed. Send a new key to scan again.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: idempotency_conflict, message: This key was already used. Send a new key to scan again., request_id: req_01J9Z6Q4X8 } }
         '413':
           description: File exceeds the format-specific byte limit.
           headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
@@ -5449,7 +5462,7 @@ paths:
     post:
       tags: [AI Assist]
       operationId: getDeductibilityAdvice
-      x-frozen: sha256:6dc0fafb80dd268f540b25092b8b45262ec63e2275e1999101b42a708db991f6
+      x-frozen: sha256:ac51778ac342d8a4b0a5abb60cbf48ce00205868ccdbbe18245c9e29331084f2
       summary: Get rules-first deductibility advice
       description: >-
         Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404.
@@ -5503,6 +5516,20 @@ paths:
               example: { error: { code: validation_failed, message: One or more fields are invalid., request_id: req_01J9Z6Q4X8 } }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '403':
+          description: AI processing needs consent to the current AI notice; XML imports don't.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: consent_required, message: Accept the current AI notice before processing., request_id: req_01J9Z6Q4X8 } }
+        '409':
+          description: This Idempotency-Key was already used in the last 24 h; the draft is not stored, so it cannot be replayed. Send a new key to scan again.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: idempotency_conflict, message: This key was already used. Send a new key to scan again., request_id: req_01J9Z6Q4X8 } }
         '429':
           description: Rate limit exceeded or AI quota exhausted.
           headers:
@@ -5527,7 +5554,7 @@ paths:
     get:
       tags: [AI Assist]
       operationId: getAiQuota
-      x-frozen: sha256:e81a0386462fcd2595fc46fe54c430a5a12725a3ac6cfd0fd715912c9f0b538f
+      x-frozen: sha256:5a60886b10867c7a7895fe053e9244bc6a60afb3d97348616dee54e42a6729dd
       summary: Get the current user's AI quota
       description: Current scan and advice usage, plan and reset information.
       x-module: module_aiassist
@@ -5546,6 +5573,44 @@ paths:
                 access_level: trial
                 resets_at: null
                 upgrade_required: false
+                consent: { current_version: '2026-12-v2', accepted: false }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/me/ai-consent:
+    put:
+      tags: [AI Assist]
+      operationId: acceptAiConsent
+      x-frozen: sha256:571024985d7c4f10cba526de4e7e45cd6094632f4235d1f1f91eea8891c4e816
+      summary: Accept the current AI notice
+      description: Records consent for the current notice version. Repeating the same version is safe.
+      x-module: module_aiassist
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AiConsentRequest' }
+            example: { version: '2026-12-v2' }
+      responses:
+        '204':
+          description: Consent accepted or already recorded.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+        '400':
+          description: The submitted version is invalid or stale.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example:
+                error:
+                  code: validation_failed
+                  message: One or more fields are invalid.
+                  request_id: req_01J9Z6Q4X8
+                  details:
+                    - { field: version, code: consent_version_stale, message: Accept the current AI notice version. }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -6468,6 +6533,8 @@ components:
         - payload_too_large
         - not_readable
         - quota_exhausted
+        - consent_required
+        - idempotency_conflict
     FieldError:
       x-frozen: sha256:8de017f335831a0658c87486c7cb050faa553f4215e6cd7df03de2b74384fc3d
       type: object
@@ -7095,9 +7162,9 @@ components:
         used: { type: integer, minimum: 0 }
         limit: { type: integer, minimum: 0 }
     AiQuota:
-      x-frozen: sha256:23ee4b64e040dc9e2f4ee8221ad2e07da0d3e43240cb463110da52a0151cf4c7
+      x-frozen: sha256:284ad3582e542811c44feafd299764641d2dc4ee243cc91edfa91e00a7778d3c
       type: object
-      required: [scans, advice, access_level, resets_at, upgrade_required]
+      required: [scans, advice, access_level, resets_at, upgrade_required, consent]
       properties:
         scans: { $ref: '#/components/schemas/AiQuotaCounter' }
         advice: { $ref: '#/components/schemas/AiQuotaCounter' }
@@ -7106,6 +7173,22 @@ components:
           description: The caller's access level (P0 access policy); `trial` has lifetime limits, `pro`/`comp` monthly limits, `read_only` limit 0.
         resets_at: { type: [string, 'null'], format: date-time }
         upgrade_required: { type: boolean }
+        consent: { $ref: '#/components/schemas/AiConsentState' }
+    AiConsentState:
+      x-frozen: sha256:78011e59f2109f4bb27a2e95022fa4270ca8f61fc81b2308cb5f906142883791
+      type: object
+      required: [current_version, accepted]
+      additionalProperties: false
+      properties:
+        current_version: { type: string, maxLength: 32 }
+        accepted: { type: boolean, description: True when the caller accepted current_version. }
+    AiConsentRequest:
+      x-frozen: sha256:3c7d846515334df24625e6886d1138be772240595bd62e36e13b2bac4801d56c
+      type: object
+      required: [version]
+      additionalProperties: false
+      properties:
+        version: { type: string, minLength: 1, maxLength: 32, description: Opaque notice identifier checked against the configured current version; clients do not author it. }
     DocumentDraftFields:
       x-frozen: sha256:e11347180d4c113f3628e57ace04aa24b59a160abee0a935f4402dd4bddbbd52
       type: object

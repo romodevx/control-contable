@@ -13,7 +13,9 @@ Sources: [PLAN-ai-assisted-capture.md](PLAN-ai-assisted-capture.md) §§1–7,
 Prefill an income or expense form from an invoice photo/PDF, import a CFDI 4.0 XML
 deterministically, and show rules-first deductibility advice for an expense. The user reviews
 and confirms; this module never saves an income or expense. Documents are processed in memory
-and are not stored. See [PRD NG2](PRD.md) for the SAT boundary.
+by this service and are not stored on our servers. The provider may retain them for a limited
+period; see the first-scan notice in §8. Lawyer review of that notice is pending. See
+[PRD NG2](PRD.md) for the SAT boundary.
 
 ## 2. Domain rules
 
@@ -62,9 +64,17 @@ legend. With multiple regimes, use the regime selected on the form.
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
 `https://api.anthropic.com`; the SDK ignores `ANTHROPIC_*` process variables), `AI_EXTRACT_MODEL`,
-`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
+`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_EXTRACT_REQUEST_TIMEOUT` (default `26s`; at most
+the API server's `30s` WriteTimeout minus `4s` headroom for the post-call reads and the response), `AI_MAX_CONCURRENT_DECODES` (default 2),
+`AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
 MTok; the API refuses to start if a configured model has no price), and the quota limits
-`AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`.
+`AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
+the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
+(default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
+`2026-12-v2`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
+concurrent AI calls per user per process). `AI_MAX_CONCURRENT_DECODES` bounds full image
+decodes process-wide and waits honor request cancellation. Across N application instances,
+the in-process per-user concurrency bound is N×this configured value.
 
 ### 2.4 Quotas and concurrency
 
@@ -105,7 +115,7 @@ MTok; the API refuses to start if a configured model has no price), and the quot
 
 - **Given** the receiver RFC is mine, **when** a document is read, **then** it suggests an
   expense; if the issuer RFC is mine, it suggests income. If neither matches, it warns
-  “Esta factura no es de tu RFC” and I can continue.
+  “Esta factura no corresponde a uno de tus RFC” and I can continue.
 
 ### US-AI4 Deductibility advice
 
@@ -133,9 +143,9 @@ MTok; the API refuses to start if a configured model has no price), and the quot
 
 ### US-AI8 Privacy
 
-- **Given** I have not scanned before, **when** I start the first scan, **then** a one-time
-  notice explains that an AI provider processes the image and it is not stored. The privacy
-  notice version is bumped and my consent is recorded.
+- **Given** I have not scanned before, **when** I start the first scan, **then** a one-time notice
+  names Anthropic, the US transfer, server non-storage, and possible limited provider retention.
+  The privacy notice version is bumped and my consent is recorded.
 
 ## 4. Errors → problem+json
 
@@ -179,9 +189,12 @@ These are launch-gate requirements for the extraction and advice stories; AI-1 s
 provider endpoint.
 
 - **Billed-outcome budget (AI-2.2/AI-3.2):** every provider call consumes a per-user daily
-  budget regardless of outcome, plus a per-minute limit. Proposal pending owner decision:
-  3× remaining success quota or 30 attempts/day for trial users, and 100 attempts/day for
-  paid users. Keep the existing success quota as a separate user-facing counter.
+  budget regardless of outcome, plus a per-minute limit. Owner decision (2026-12-12): 30
+  billed calls/day for trial users and 100/day for paid users (pro, comp), shared across scans
+  and advice, day boundary in America/Mexico_City; read_only gets 0. Per-minute limit 6
+  (engineering default, configurable). Escalation counts as a second billed call. Exceeding
+  either answers 429 `rate_limited` with `Retry-After`. Keep the existing success quota as a
+  separate user-facing counter.
 - **Concurrency (AI-2.2):** ship a per-user concurrency limiter in the same story as extraction;
   test requests arriving near the limit.
 - **Metering resilience (AI-4.x):** alert on the metering-failure ERROR log and stop/circuit
@@ -192,10 +205,18 @@ provider endpoint.
 - **Extraction idempotency (AI-2.2):** scope `Idempotency-Key` per user. A retry within 24
   hours returns 409/replay without another provider call or quota charge. Never cache the
   draft response server-side; persist only the key, status and ledger id.
-- **Upload limits (AI-2.2):** apply a route-specific 5 MB cap before multipart parsing; accept
-  one part only; verify media type from magic bytes; count PDF pages server-side; check image
-  dimensions before full decode; re-encode images to strip EXIF; cap XML depth and token count
-  and read no more than 1 MB.
+- **Idempotency retention (AI-2.2c):** purge `ai_idempotency_keys` older than 24 h in the
+  retention worker with `purge_ai_idempotency_keys(batch_size)`, a function executable only by
+  `cc_worker` and bounded to 5000 rows per call.
+  Its transaction is separate from records/auth/notification retention so
+  an AI cleanup failure is logged at ERROR and marks the job failed without rolling back or
+  blocking the legal purge.
+- **Upload limits (AI-2.2):** the router validates and buffers the entire multipart body, capped
+  at 5 MiB + 64 KiB, before the handler checks taxpayer ownership. Malformed or oversized bodies
+  receive the same response for owned and unowned taxpayers, so this order does not disclose
+  ownership. The handler accepts one part only; verifies media type from magic bytes; counts PDF
+  pages server-side; checks image dimensions before full decode; re-encodes images to strip EXIF;
+  caps XML depth and token count; and reads no more than 1 MiB of XML.
 - **Untrusted model output (AI-2.2/AI-3.2):** never copy free text from `Explanation` into
   `reasons` or `legal_basis`; those fields use catalog text only. Validate every draft field
   server-side before returning it.
@@ -237,7 +258,9 @@ With the flag OFF, client scan/advice controls are hidden.
    Returns `{verdict, reasons[], legal_basis, conditions[], legend, source,
    suggested_category_code, quota}` where source is `rules|rules_ai`.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
-   resets_at, upgrade_required}`.
+   resets_at, upgrade_required, consent: {current_version, accepted}}`.
+4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated
+   acceptance is idempotent. Extraction and advice require this consent before provider use.
 - Extracted RFCs are returned in the draft because they pre-fill the form; the existing
   warning `rfc_check_digit_mismatch` is reused for a check-digit mismatch.
 
@@ -256,6 +279,22 @@ cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 No document content or extracted values are stored. Partial index `(user_id, kind, created_at) WHERE outcome = 'ok'`. Monthly
 quota count, advisory lock and insertion are defined in
 [ADR-0016](../adr/0016-ai-metering-and-quotas.md).
+
+### 8.3 Consent and idempotency records (AI-2.2a)
+
+The first-scan notice says: “Para leer tu documento lo enviamos a Anthropic, un proveedor de
+inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor
+no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.”
+It links to the privacy notice. **This text awaits lawyer review before production.** The active
+consent version is `2026-12-v2` so prior acceptance of the previous wording is requested again.
+
+`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores only the
+SHA-256 digest of a client key for 24 hours; request content, raw keys and generated drafts are
+never persisted. Both tables use RLS ENABLE + FORCE and cascade only when the account is deleted.
+
+The AI-2.2a pre-release contract change adds consent state to `getAiQuota`, adds
+`PUT /v1/me/ai-consent`, and documents consent-required and idempotency-conflict responses.
+The module flag remains OFF by default and this contract has not shipped.
 
 ## 9. Out of scope
 

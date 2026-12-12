@@ -10,6 +10,7 @@ const ModulePlatform = "platform"
 
 // operationModules maps every operationId in the contract to its x-module.
 var operationModules = map[string]string{
+	"acceptAiConsent":            "module_aiassist",      // PUT /v1/me/ai-consent
 	"addTaxpayerRegime":          "module_taxpayers",     // POST /v1/taxpayers/{taxpayerId}/regimes
 	"archiveTaxpayer":            "module_taxpayers",     // POST /v1/taxpayers/{taxpayerId}/archive
 	"archiveTaxpayerRegime":      "module_taxpayers",     // DELETE /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}
@@ -167,6 +168,7 @@ var routeModules = map[string]string{
 	"POST /v1/taxpayers/{taxpayerId}/salary-statements":                               "module_annual",        // createSalaryStatement
 	"POST /v1/taxpayers/{taxpayerId}/unarchive":                                       "module_taxpayers",     // unarchiveTaxpayer
 	"POST /v1/webhooks/revenuecat":                                                    "module_subscriptions", // receiveRevenueCatWebhook
+	"PUT /v1/me/ai-consent":                                                           "module_aiassist",      // acceptAiConsent
 	"PUT /v1/reminder-settings":                                                       "module_reminders",     // putReminderSettings
 	"PUT /v1/taxpayers/{taxpayerId}/annual-inputs/{fiscalYear}":                       "module_annual",        // putAnnualInputs
 	"PUT /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}/filed-payments/{fiscalYear}": "module_annual",        // putFiledPayments

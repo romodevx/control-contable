@@ -13,42 +13,67 @@ import (
 
 const (
 	// maxAIQuotaLimit bounds configurable quota counters to a practical range.
-	maxAIQuotaLimit           = 1_000_000
-	secretAnthropicAPIKey     = "ANTHROPIC_API_KEY" //nolint:gosec // environment variable name, not credential material.
-	keyAIExtractModel         = "AI_EXTRACT_MODEL"
-	keyAIEscalationModel      = "AI_ESCALATION_MODEL"
-	keyAIRequestTimeout       = "AI_REQUEST_TIMEOUT"
-	keyAIBaseURL              = "AI_BASE_URL"
-	keyAIPrices               = "AI_PRICES"
-	keyAIMaxRetries           = "AI_MAX_RETRIES"
-	keyAITrialScanLimit       = "AI_TRIAL_SCAN_LIMIT"
-	keyAITrialAdviceLimit     = "AI_TRIAL_ADVICE_LIMIT"
-	keyAIPaidScanLimit        = "AI_PAID_SCAN_LIMIT"
-	keyAIPaidAdviceLimit      = "AI_PAID_ADVICE_LIMIT"
-	defaultAIExtractModel     = "claude-haiku-5-5"
-	defaultAIEscalationModel  = "claude-sonnet-5-5"
-	defaultAIRequestTimeout   = 20 * time.Second
-	defaultAIBaseURL          = "https://api.anthropic.com"
-	defaultAIMaxRetries       = 1
-	defaultAITrialScanLimit   = 10
-	defaultAITrialAdviceLimit = 10
-	defaultAIPaidScanLimit    = 300
-	defaultAIPaidAdviceLimit  = 300
+	maxAIQuotaLimit                = 1_000_000
+	secretAnthropicAPIKey          = "ANTHROPIC_API_KEY" //nolint:gosec // environment variable name, not credential material.
+	keyAIExtractModel              = "AI_EXTRACT_MODEL"
+	keyAIEscalationModel           = "AI_ESCALATION_MODEL"
+	keyAIRequestTimeout            = "AI_REQUEST_TIMEOUT"
+	keyAIExtractRequestTimeout     = "AI_EXTRACT_REQUEST_TIMEOUT"
+	keyAIMaxConcurrentDecodes      = "AI_MAX_CONCURRENT_DECODES"
+	keyAIBaseURL                   = "AI_BASE_URL"
+	keyAIPrices                    = "AI_PRICES"
+	keyAIConsentVersion            = "AI_CONSENT_VERSION"
+	keyAIMaxRetries                = "AI_MAX_RETRIES"
+	keyAITrialScanLimit            = "AI_TRIAL_SCAN_LIMIT"
+	keyAITrialAdviceLimit          = "AI_TRIAL_ADVICE_LIMIT"
+	keyAIPaidScanLimit             = "AI_PAID_SCAN_LIMIT"
+	keyAIPaidAdviceLimit           = "AI_PAID_ADVICE_LIMIT"
+	keyAITrialDailyCallLimit       = "AI_TRIAL_DAILY_CALL_LIMIT"
+	keyAIPaidDailyCallLimit        = "AI_PAID_DAILY_CALL_LIMIT"
+	keyAIMaxInflightPerUser        = "AI_MAX_INFLIGHT_PER_USER"
+	keyAIPerMinuteCallLimit        = "AI_PER_MINUTE_CALL_LIMIT"
+	defaultAIExtractModel          = "claude-haiku-5-5"
+	defaultAIEscalationModel       = "claude-sonnet-5-5"
+	defaultAIRequestTimeout        = 20 * time.Second
+	defaultAIExtractRequestTimeout = 26 * time.Second
+	// extractResponseHeadroom covers the extraction's post-call reads (their
+	// own 3 s budget, usecase.postCallReadTimeout) plus writing the response,
+	// so a billed call never outlives the server's WriteTimeout.
+	extractResponseHeadroom       = 4 * time.Second
+	defaultAIBaseURL              = "https://api.anthropic.com"
+	defaultAIConsentVersion       = "2026-12-v2"
+	defaultAIMaxRetries           = 1
+	defaultAITrialScanLimit       = 10
+	defaultAITrialAdviceLimit     = 10
+	defaultAIPaidScanLimit        = 300
+	defaultAIPaidAdviceLimit      = 300
+	defaultAITrialDailyCallLimit  = 30
+	defaultAIPaidDailyCallLimit   = 100
+	defaultAIMaxInflightPerUser   = 2
+	defaultAIMaxConcurrentDecodes = 2
+	defaultAIPerMinuteCallLimit   = 6
 )
 
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
-	APIKey           Secret
-	BaseURL          string
-	Prices           map[string]AIModelPrice
-	ExtractModel     string
-	EscalationModel  string
-	RequestTimeout   time.Duration
-	MaxRetries       int
-	TrialScanLimit   int
-	TrialAdviceLimit int
-	PaidScanLimit    int
-	PaidAdviceLimit  int
+	APIKey                Secret
+	ConsentVersion        string
+	BaseURL               string
+	Prices                map[string]AIModelPrice
+	ExtractModel          string
+	EscalationModel       string
+	RequestTimeout        time.Duration
+	ExtractRequestTimeout time.Duration
+	MaxRetries            int
+	TrialScanLimit        int
+	TrialAdviceLimit      int
+	PaidScanLimit         int
+	PaidAdviceLimit       int
+	TrialDailyCallLimit   int
+	PaidDailyCallLimit    int
+	MaxInflightPerUser    int
+	MaxConcurrentDecodes  int
+	PerMinuteCallLimit    int
 }
 
 // AIModelPrice contains micro-USD per million-token prices for one model.
@@ -74,10 +99,17 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		ExtractModel:    valueOr(lookup, keyAIExtractModel, defaultAIExtractModel),
 		EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel),
 		BaseURL:         valueOr(lookup, keyAIBaseURL, defaultAIBaseURL),
+		ConsentVersion:  valueOr(lookup, keyAIConsentVersion, defaultAIConsentVersion),
 		Prices:          DefaultAIPrices(),
+	}
+	if version, ok := lookup(keyAIConsentVersion); ok {
+		cfg.ConsentVersion = version
 	}
 	if strings.TrimSpace(cfg.ExtractModel) == "" || strings.TrimSpace(cfg.EscalationModel) == "" {
 		return AI{}, errors.New("AI_EXTRACT_MODEL and AI_ESCALATION_MODEL must be non-empty")
+	}
+	if len(cfg.ConsentVersion) < 1 || len(cfg.ConsentVersion) > 32 || strings.TrimSpace(cfg.ConsentVersion) != cfg.ConsentVersion {
+		return AI{}, fmt.Errorf("%s must contain 1 to 32 non-whitespace characters", keyAIConsentVersion)
 	}
 	baseURL, err := url.Parse(cfg.BaseURL)
 	if err != nil || baseURL.Scheme != "https" || baseURL.Host == "" || baseURL.User != nil || baseURL.RawQuery != "" || baseURL.Fragment != "" {
@@ -109,6 +141,10 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		{keyAITrialAdviceLimit, defaultAITrialAdviceLimit, &cfg.TrialAdviceLimit},
 		{keyAIPaidScanLimit, defaultAIPaidScanLimit, &cfg.PaidScanLimit},
 		{keyAIPaidAdviceLimit, defaultAIPaidAdviceLimit, &cfg.PaidAdviceLimit},
+		{keyAITrialDailyCallLimit, defaultAITrialDailyCallLimit, &cfg.TrialDailyCallLimit},
+		{keyAIPaidDailyCallLimit, defaultAIPaidDailyCallLimit, &cfg.PaidDailyCallLimit},
+		{keyAIMaxInflightPerUser, defaultAIMaxInflightPerUser, &cfg.MaxInflightPerUser},
+		{keyAIPerMinuteCallLimit, defaultAIPerMinuteCallLimit, &cfg.PerMinuteCallLimit},
 	}
 	for _, limit := range limits {
 		parsed, err := parseIntInRange(lookup, limit.key, limit.fallback, 1, maxAIQuotaLimit)
@@ -117,12 +153,21 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		}
 		*limit.target = parsed
 	}
+	if cfg.MaxConcurrentDecodes, err = parseIntInRange(lookup, keyAIMaxConcurrentDecodes, defaultAIMaxConcurrentDecodes, 1, 32); err != nil {
+		return AI{}, err
+	}
 	rawTimeout := valueOr(lookup, keyAIRequestTimeout, defaultAIRequestTimeout.String())
 	timeout, err := time.ParseDuration(rawTimeout)
 	if err != nil || timeout <= 0 {
 		return AI{}, fmt.Errorf("%s %q is not a positive duration", keyAIRequestTimeout, rawTimeout)
 	}
 	cfg.RequestTimeout = timeout
+	rawExtractTimeout := valueOr(lookup, keyAIExtractRequestTimeout, defaultAIExtractRequestTimeout.String())
+	extractTimeout, err := time.ParseDuration(rawExtractTimeout)
+	if err != nil || extractTimeout <= 0 || extractTimeout+extractResponseHeadroom > httpWriteTimeout {
+		return AI{}, fmt.Errorf("%s %q must be a positive duration of at most %s", keyAIExtractRequestTimeout, rawExtractTimeout, httpWriteTimeout-extractResponseHeadroom)
+	}
+	cfg.ExtractRequestTimeout = extractTimeout
 	retries, err := parseIntInRange(lookup, keyAIMaxRetries, defaultAIMaxRetries, 0, 5)
 	if err != nil {
 		return AI{}, err

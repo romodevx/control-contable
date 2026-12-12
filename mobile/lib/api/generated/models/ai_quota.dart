@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'access_level.dart';
+import 'ai_consent_state.dart';
 import 'ai_quota_counter.dart';
 
 part 'ai_quota.freezed.dart';
@@ -21,6 +22,7 @@ abstract class AiQuota with _$AiQuota {
     @JsonKey(includeIfNull: true, name: 'resets_at')
     required DateTime? resetsAt,
     @JsonKey(name: 'upgrade_required') required bool upgradeRequired,
+    required AiConsentState consent,
   }) = _AiQuota;
 
   factory AiQuota.fromJson(Map<String, Object?> json) =>

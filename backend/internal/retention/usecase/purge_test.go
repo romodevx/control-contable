@@ -17,11 +17,18 @@ import (
 )
 
 // fakeSystem runs work inline, as tx.SystemManager would, counting the units of work.
-type fakeSystem struct{ calls int }
+type fakeSystem struct {
+	calls   int
+	commits int
+}
 
 func (f *fakeSystem) System(ctx context.Context, work tx.Work) error {
 	f.calls++
-	return work(ctx)
+	err := work(ctx)
+	if err == nil {
+		f.commits++
+	}
+	return err
 }
 
 // fakePurger replays one scripted pass per call and records the batch sizes asked for.
@@ -32,6 +39,16 @@ type fakePurger struct {
 	calls   int
 	batches []int
 	inUnit  []bool
+	aiErr   error
+	aiCalls int
+}
+
+func (f *fakePurger) PurgeAIIdempotencyKeys(ctx context.Context, batchSize int) (int, error) {
+	f.aiCalls++
+	if f.aiErr != nil {
+		return 0, f.aiErr
+	}
+	return 0, nil
 }
 
 type unitKey struct{}
@@ -99,13 +116,14 @@ func TestPurgeJob_LoopsWhileATargetFillsItsBatch(t *testing.T) {
 	require.NoError(t, newJob(t, system, purger, &logs, 5).Run(t.Context()))
 
 	assert.Equal(t, 3, purger.calls)
-	assert.Equal(t, 3, system.calls, "one short transaction per pass")
+	assert.Equal(t, 6, system.calls, "records and AI purge each have one short transaction per pass")
+	assert.Equal(t, 3, purger.aiCalls)
 	assert.Equal(t, []int{testBatch, testBatch, testBatch}, purger.batches)
 	assert.Equal(t, []bool{true, true, true}, purger.inUnit, "every pass runs inside the System unit of work")
 	entry := lastLog(t, &logs)
 	assert.Equal(t, "records purge finished", entry["msg"])
 	assert.EqualValues(t, 3, entry["passes"])
-	assert.Equal(t, map[string]any{"incomes": float64(12), "refresh_tokens": float64(17)}, entry["purged"])
+	assert.Equal(t, map[string]any{"incomes": float64(12), "refresh_tokens": float64(17), "ai_idempotency_keys": float64(0)}, entry["purged"])
 }
 
 // MaxBatches bounds one run; what is left goes on the next run.
@@ -134,7 +152,25 @@ func TestPurgeJob_FailedPassStopsTheRun(t *testing.T) {
 	assert.Equal(t, 2, purger.calls)
 	entry := lastLog(t, &logs)
 	assert.EqualValues(t, 1, entry["passes"])
-	assert.Equal(t, map[string]any{"incomes": float64(testBatch), "refresh_tokens": float64(0)}, entry["purged"])
+	assert.Equal(t, map[string]any{"incomes": float64(testBatch), "refresh_tokens": float64(0), "ai_idempotency_keys": float64(0)}, entry["purged"])
+}
+
+func TestPurgeJob_AIPurgeFailureDoesNotRollBackRecords(t *testing.T) {
+	boom := errors.New("AI purge unavailable")
+	system := &fakeSystem{}
+	purger := &fakePurger{passes: [][]usecase.TargetCount{pass(testBatch, 0), pass(2, 0)}, aiErr: boom}
+	var logs bytes.Buffer
+
+	err := newJob(t, system, purger, &logs, 3).Run(t.Context())
+
+	require.ErrorIs(t, err, boom)
+	assert.Equal(t, 4, system.calls, "both targets get separate units of work on each pass")
+	assert.Equal(t, 2, system.commits, "records work commits even though both AI units fail")
+	assert.Equal(t, 2, purger.calls, "records purge continues through the short final pass")
+	assert.Equal(t, 2, purger.aiCalls, "AI cleanup is attempted independently on each pass")
+	assert.Contains(t, logs.String(), `"level":"ERROR"`)
+	assert.Contains(t, logs.String(), `"target":"ai_idempotency_keys"`)
+	assert.Contains(t, logs.String(), `"incomes":12`)
 }
 
 // A cancelled run (timeout, lost leadership, shutdown) starts no further pass.

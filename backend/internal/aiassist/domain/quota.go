@@ -42,11 +42,25 @@ const (
 
 // QuotaPolicy contains limits supplied by runtime configuration.
 type QuotaPolicy struct {
-	Location         *time.Location
-	TrialScanLimit   int
-	TrialAdviceLimit int
-	PaidScanLimit    int
-	PaidAdviceLimit  int
+	Location            *time.Location
+	TrialScanLimit      int
+	TrialAdviceLimit    int
+	PaidScanLimit       int
+	PaidAdviceLimit     int
+	TrialDailyCallLimit int
+	PaidDailyCallLimit  int
+}
+
+// DailyCallLimit returns the shared billed-call cap for an entitlement.
+func (p QuotaPolicy) DailyCallLimit(level AccessLevel) int {
+	switch level {
+	case AccessTrial:
+		return p.TrialDailyCallLimit
+	case AccessPro, AccessComp:
+		return p.PaidDailyCallLimit
+	default:
+		return 0
+	}
 }
 
 // State is one operation kind's quota as returned to the caller.

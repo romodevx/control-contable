@@ -20,6 +20,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -161,7 +162,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	aiQuota, err := newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger})
+	aiQuota, err := newAIQuotaModule(aiQuotaWiring{
+		config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger, limits: auth.limits,
+		taxpayers: records.taxpayers.queries, categories: records.expenses.expenses,
+	})
 	if err != nil {
 		return err
 	}
@@ -325,20 +329,21 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		return nil, fmt.Errorf("load embedded contract: %w", err)
 	}
 	server := api{
-		Handler:          health.New(d.db, version, d.logger),
-		flagsHandler:     flagshttp.New(d.flags, d.logger),
-		authHandler:      d.auth.handler,
-		accountHandler:   d.auth.account,
-		SessionHandler:   d.auth.sessions,
-		taxpayersHandler: d.taxpayers.handler,
-		incomesHandler:   d.incomes.handler,
-		expensesHandler:  d.expenses.handler,
-		taxEngineHandler: d.taxEngine.handler,
-		dashboardHandler: d.dashboard.handler,
-		historyHandler:   d.history.handler,
-		annualHandler:    d.annual.handler,
-		remindersHandler: d.reminders.handler,
-		aiQuotaHandler:   d.aiQuota.handler,
+		Handler:             health.New(d.db, version, d.logger),
+		flagsHandler:        flagshttp.New(d.flags, d.logger),
+		authHandler:         d.auth.handler,
+		accountHandler:      d.auth.account,
+		SessionHandler:      d.auth.sessions,
+		taxpayersHandler:    d.taxpayers.handler,
+		incomesHandler:      d.incomes.handler,
+		expensesHandler:     d.expenses.handler,
+		taxEngineHandler:    d.taxEngine.handler,
+		dashboardHandler:    d.dashboard.handler,
+		historyHandler:      d.history.handler,
+		annualHandler:       d.annual.handler,
+		remindersHandler:    d.reminders.handler,
+		aiQuotaHandler:      d.aiQuota.handler,
+		aiExtractionHandler: d.aiQuota.extractionHandler,
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -370,8 +375,11 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 	if d.aiQuota.handler == nil {
 		return nil, errors.New("api: no AI quota handler: module_aiassist operations would panic")
 	}
+	if d.aiQuota.extractionHandler == nil {
+		return nil, errors.New("api: no AI extraction handler: module_aiassist operations would panic")
+	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
-		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits)
+		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
 	if err != nil {
 		return nil, err
 	}
@@ -383,9 +391,10 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		// access tokens (M1-07). The RevenueCat webhook secret joins when M7
 		// builds receiveRevenueCatWebhook; until then it is not built and
 		// answered before authentication.
-		Authenticators: map[string]router.Authenticator{router.SchemeBearer: d.auth.authn},
-		Logger:         d.logger,
-		NotBuilt:       notBuiltOperations(),
+		Authenticators:      map[string]router.Authenticator{router.SchemeBearer: d.auth.authn},
+		Logger:              d.logger,
+		NotBuilt:            notBuiltOperations(),
+		OperationBodyLimits: map[string]int64{"createDocumentExtraction": aiassistUploadLimit},
 		// Per-client limits of each auth operation, after the flag gate
 		// (MODULE-auth §5), keyed like the edge limiter.
 		OperationLimits: d.auth.clientLimits,
@@ -409,7 +418,12 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		// The client network keys the per-(email, network) login budget
 		// (ADR-0005), resolved behind the same trusted proxies.
 		middleware.WithClientNetwork(middleware.ClientNetwork(cfg.TrustedProxyHops)),
-		middleware.Deadline(cfg.RequestTimeout),
+		middleware.DeadlineFor(cfg.RequestTimeout, func(r *http.Request) time.Duration {
+			if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/document-extractions") {
+				return cfg.AI.ExtractRequestTimeout
+			}
+			return 0
+		}),
 	), nil
 }
 

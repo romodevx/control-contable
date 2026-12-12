@@ -28,6 +28,7 @@ var notUserText = map[string]string{ //nolint:gosec // G101: contract field name
 	"logout:refresh_token":                                "opaque token, compared by hash",
 	"refreshSession:refresh_token":                        "opaque token, compared by hash",
 	"register:accepted_documents[].version":               "checked against the published versions",
+	"acceptAiConsent:version":                             "checked against the configured current notice version",
 	"receiveRevenueCatWebhook:api_version":                "server-to-server, never displayed",
 	"receiveRevenueCatWebhook:event.app_user_id":          "server-to-server, never displayed",
 	"receiveRevenueCatWebhook:event.original_app_user_id": "server-to-server, never displayed",

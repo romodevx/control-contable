@@ -1,0 +1,18 @@
+{
+  "id": "invoice-26",
+  "kind": "photo",
+  "fields": {
+    "cfdi_uuid": "68007bd6-6568-41fd-9253-2d2631b04267",
+    "isr_withheld_cents": 0,
+    "issued_on": "2026-08-24",
+    "issuer_name": "SERVICIOS FICTICIOS SA",
+    "issuer_rfc": "ABC010101AB1",
+    "iva_cents": 21465,
+    "iva_withheld_cents": 0,
+    "payment_method": "card_credit",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": "XAXX010101000",
+    "subtotal_cents": 134161,
+    "total_cents": 155626
+  }
+}

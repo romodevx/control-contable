@@ -59,8 +59,8 @@ linters:
             - pkg: github.com/jackc
               desc: the driver lives in infra/ only (ADR-0001 Dependency Rule)
         # ADR-0007: the shared fiscal kernel is held to the domain's rule,
-        # without the domain's external allowlist (internal/archtest
-        # kernel-imports is the authority; this is the editor-time hint).
+        # with the exact NFC package needed for RFC canonicalization.
+        # internal/archtest's kernel-imports rule is the matching authority.
         kernel:
           files:
             - "**/internal/kernel/**"
@@ -68,6 +68,7 @@ linters:
           allow:
             - $gostd
             - github.com/romodevx/control-contable/backend/internal
+            - golang.org/x/text/unicode/norm$
           deny:
             - pkg: net/http
               desc: the shared kernel knows nothing of HTTP (ADR-0007)

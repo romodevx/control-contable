@@ -131,6 +131,27 @@ func TestCreate_BlindIndexIsPerUser(t *testing.T) {
 	requireCode(t, err, apperr.CodeRFCAlreadyRegistered)
 }
 
+func TestQueries_OwnsRFCUsesScopedBlindIndexUnderRLS(t *testing.T) {
+	e := newEnv(t, userA, userB).wire(t)
+	created, err := e.taxpayers.Create(t.Context(), userA, fisica(rfcFisica))
+	require.NoError(t, err)
+	owned, err := e.queries.OwnsRFC(t.Context(), userA, "pexj-900215-hk8")
+	require.NoError(t, err)
+	assert.True(t, owned)
+	owned, err = e.queries.OwnsRFC(t.Context(), userB, rfcFisica)
+	require.NoError(t, err)
+	assert.False(t, owned, "RLS and the user-scoped hash hide user A's RFC")
+	owned, err = e.queries.OwnsRFC(t.Context(), userA, "XAXX010101000")
+	require.NoError(t, err)
+	assert.False(t, owned, "invalid RFCs do not query the store")
+	archived, err := e.taxpayers.Archive(t.Context(), userA, created.Taxpayer.ID)
+	require.NoError(t, err)
+	owned, err = e.queries.OwnsRFC(t.Context(), userA, rfcFisica)
+	require.NoError(t, err)
+	assert.False(t, owned, "archived taxpayer RFCs do not match active ownership")
+	assert.False(t, archived.ArchivedAt.IsZero())
+}
+
 func TestCreate_FiveConcurrentCreatesAtNineAdmitExactlyOne(t *testing.T) {
 	e := newEnv(t, userA).wire(t)
 	for n := 1; n <= access.TaxpayerCap-1; n++ {
