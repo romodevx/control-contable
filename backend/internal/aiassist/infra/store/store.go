@@ -88,6 +88,19 @@ func (Store) Claim(ctx context.Context, userID, kind string, keyHash [32]byte, n
 	return result.RowsAffected > 0, nil
 }
 
+// Release deletes one caller-owned idempotency claim using the caller's RLS transaction.
+func (Store) Release(ctx context.Context, userID, kind string, keyHash [32]byte) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Where("user_id = ? AND kind = ? AND key_hash = ?", userID, kind, keyHash[:]).
+		Delete(&idempotencyRow{}).Error; err != nil {
+		return fmt.Errorf("aiassist store: release idempotency key: %w", err)
+	}
+	return nil
+}
+
 type usageRow struct {
 	UserID          string    `gorm:"column:user_id"`
 	Kind            string    `gorm:"column:kind"`
@@ -131,6 +144,19 @@ func (Store) CountOK(ctx context.Context, userID string, kind domain.Kind, since
 	var count int64
 	if err := query.Count(&count).Error; err != nil {
 		return 0, fmt.Errorf("aiassist store: count successful usage: %w", err)
+	}
+	return int(count), nil
+}
+
+// CountBilledSince counts every usage outcome across operations since one instant.
+func (Store) CountBilledSince(ctx context.Context, userID string, since time.Time) (int, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var count int64
+	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ?", userID, since).Count(&count).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: count billed usage: %w", err)
 	}
 	return int(count), nil
 }

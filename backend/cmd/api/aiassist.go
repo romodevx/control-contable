@@ -44,6 +44,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		Location:       clock.Location(),
 		TrialScanLimit: w.config.TrialScanLimit, TrialAdviceLimit: w.config.TrialAdviceLimit,
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
+		TrialDailyCallLimit: w.config.TrialDailyCallLimit, PaidDailyCallLimit: w.config.PaidDailyCallLimit,
 	}, w.clock, w.logger)
 	if err != nil {
 		return aiQuotaModule{}, err

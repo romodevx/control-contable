@@ -12,6 +12,7 @@ import (
 type QuotaLedger interface {
 	LockUser(ctx context.Context, userID string) error
 	CountOK(ctx context.Context, userID string, kind domain.Kind, since *time.Time) (int, error)
+	CountBilledSince(ctx context.Context, userID string, since time.Time) (int, error)
 	Insert(ctx context.Context, row UsageRecord) error
 }
 
@@ -29,6 +30,7 @@ type ConsentReader interface {
 // IdempotencyStore atomically claims a hash for 24 hours without storing raw keys or payloads.
 type IdempotencyStore interface {
 	Claim(ctx context.Context, userID, kind string, keyHash [32]byte, now time.Time) (claimed bool, err error)
+	Release(ctx context.Context, userID, kind string, keyHash [32]byte) error
 }
 
 // UsageRecord is the metadata persisted for one AI operation.
@@ -46,11 +48,42 @@ type ProviderResult struct {
 	Usage        domain.Usage
 	Outcome      domain.Outcome
 	CostMicroUSD int64
+	Calls        []CallRecord
+	SkipRecord   bool
+}
+
+// CallRecord contains metering data for one actual provider call.
+type CallRecord struct {
+	Usage        domain.Usage
+	Outcome      domain.Outcome
+	CostMicroUSD int64
 }
 
 // DocumentReader extracts a proposed draft from a supported document.
 type DocumentReader interface {
 	Read(ctx context.Context, document domain.Document, model string, catalogCodes []string) (domain.RawDraft, domain.Usage, error)
+}
+
+// DocumentInspector validates media bytes without exposing upload infrastructure.
+type DocumentInspector interface {
+	Sniff([]byte) (domain.DocumentKind, error)
+	Check(domain.DocumentKind, []byte) error
+	Prepare(domain.DocumentKind, []byte) (domain.Document, error)
+}
+
+// XMLParser deterministically parses CFDI XML into raw extraction fields.
+type XMLParser interface {
+	Parse([]byte) (domain.RawDraft, error)
+}
+
+// CategoryCatalog returns accepted expense category codes.
+type CategoryCatalog interface {
+	Codes(context.Context) ([]string, error)
+}
+
+// TaxpayerRFCs returns RFCs owned by one user.
+type TaxpayerRFCs interface {
+	RFCs(context.Context, string) ([]string, error)
 }
 
 // Classification is the model's untrusted category suggestion.

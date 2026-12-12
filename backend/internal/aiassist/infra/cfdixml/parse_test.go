@@ -30,6 +30,13 @@ func TestParseMapsInvoice(t *testing.T) {
 	require.Equal(t, missingString(), draft.SuggestedCategoryCode)
 }
 
+func TestParserAdapterMapsCFDISentinels(t *testing.T) {
+	_, err := (Parser{}).Parse([]byte("<broken"))
+	require.ErrorIs(t, err, domain.ErrUnsupportedFile)
+	_, err = (Parser{}).Parse([]byte(strings.Repeat("x", MaxBytes+1)))
+	require.ErrorIs(t, err, domain.ErrPayloadTooLarge)
+}
+
 func TestParseOptionalTimbreAndIVA(t *testing.T) {
 	xml := strings.Replace(invoice, ` xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital"`, "", 1)
 	xml = strings.Replace(xml, `<cfdi:Impuestos><cfdi:Traslados><cfdi:Traslado Impuesto="002" Importe="19.75"/></cfdi:Traslados></cfdi:Impuestos>`, "", 1)

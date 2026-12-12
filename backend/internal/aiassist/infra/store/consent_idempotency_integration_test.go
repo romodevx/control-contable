@@ -76,6 +76,33 @@ func TestStoreClaimConcurrentExpiredKeyHasOneWinner(t *testing.T) {
 	assertConcurrentClaimWinner(t, e, keyHash, now)
 }
 
+func TestStoreReleaseOnlyDeletesCallersIdempotencyKey(t *testing.T) {
+	e := newEnv(t)
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
+	keyHash := sha256.Sum256([]byte("release-isolation-key"))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		claimed, err := e.store.Claim(ctx, userA, "extract", keyHash, now)
+		require.True(t, claimed)
+		return err
+	}))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userB, func(ctx context.Context) error {
+		return e.store.Release(ctx, userA, "extract", keyHash)
+	}))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		claimed, err := e.store.Claim(ctx, userA, "extract", keyHash, now.Add(time.Minute))
+		require.False(t, claimed, "user B's RLS-scoped release must leave A's row intact")
+		return err
+	}))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Release(ctx, userA, "extract", keyHash)
+	}))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		claimed, err := e.store.Claim(ctx, userA, "extract", keyHash, now.Add(2*time.Minute))
+		require.True(t, claimed, "user A can release their own row")
+		return err
+	}))
+}
+
 func assertConcurrentClaimWinner(t *testing.T, e *env, keyHash [32]byte, now time.Time) {
 	t.Helper()
 	const workers = 8
