@@ -64,8 +64,8 @@ legend. With multiple regimes, use the regime selected on the form.
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
 `https://api.anthropic.com`; the SDK ignores `ANTHROPIC_*` process variables), `AI_EXTRACT_MODEL`,
-`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_EXTRACT_REQUEST_TIMEOUT` (default `28s`, less
-than the API server's `30s` WriteTimeout), `AI_MAX_CONCURRENT_DECODES` (default 2),
+`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_EXTRACT_REQUEST_TIMEOUT` (default `26s`; at most
+the API server's `30s` WriteTimeout minus `4s` headroom for the post-call reads and the response), `AI_MAX_CONCURRENT_DECODES` (default 2),
 `AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
 MTok; the API refuses to start if a configured model has no price), and the quota limits
 `AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
