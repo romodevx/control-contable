@@ -32,6 +32,9 @@ The fixed seed is recorded in the `go:generate` directive. Change the seed expli
 
 The targets are evaluation goals, not a reason to modify fixture truths to match model output. Withholdings, receipts without RFC/UUID, and boundary totals are included to expose weaknesses.
 
+If a provider call fails and escalation is disabled, the runner scores that case using an empty
+draft, marks its status as `error`, and records zero accuracy for every field in that case.
+
 ## Known limitations
 - The renders print the payment method as the app enum (for example `CARD_CREDIT`), not the SAT
   form (`04 Tarjeta de crédito`), so payment-method accuracy is optimistic. Follow-up: render SAT

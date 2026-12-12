@@ -98,8 +98,9 @@ func dereference[T any](value *T) any {
 // null recall is measured only over values expected to be absent.
 func Aggregate(cases []ScoredCase) Summary {
 	s := Summary{Fields: make(map[string]FieldStats), Documents: len(cases)}
+	costs := make([]int64, 0, len(cases))
 	for _, c := range cases {
-		s.CostMicroUSD += c.CostMicroUSD
+		costs = append(costs, c.CostMicroUSD)
 		if c.Escalated {
 			s.Escalated++
 		}
@@ -119,6 +120,7 @@ func Aggregate(cases []ScoredCase) Summary {
 			s.Fields[field] = stats
 		}
 	}
+	s.CostMicroUSD = SumCostMicroUSD(costs)
 	sort.Slice(s.Latencies, func(i, j int) bool { return s.Latencies[i] < s.Latencies[j] })
 	return s
 }
