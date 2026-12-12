@@ -58,6 +58,14 @@ basis: it may map free text only to a catalog key from the enum and explain the 
 Advice includes reasons, catalog legal basis, conditions and the mandatory informational
 legend. With multiple regimes, use the regime selected on the form.
 
+### 2.4a Configuration (env, 12-factor)
+
+`ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
+`https://api.anthropic.com`; the SDK ignores `ANTHROPIC_*` process variables), `AI_EXTRACT_MODEL`,
+`AI_ESCALATION_MODEL`, `AI_REQUEST_TIMEOUT`, `AI_MAX_RETRIES`, `AI_PRICES` (JSON, micro-USD per
+MTok; the API refuses to start if a configured model has no price), and the quota limits
+`AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`.
+
 ### 2.4 Quotas and concurrency
 
 - Trial entitlement: 10 successful scans and 10 successful advice requests total over the
@@ -192,7 +200,8 @@ provider endpoint.
   `reasons` or `legal_basis`; those fields use catalog text only. Validate every draft field
   server-side before returning it.
 - **Provider errors (AI-2.2/AI-3.2):** map provider sentinels to fixed-message error codes;
-  never expose SDK response text.
+  never expose SDK response text. `ErrProviderMisconfigured` (401/403: bad or revoked key) is
+  logged at ERROR and answers `503 upstream_unavailable`, like an outage.
 - **Provider key (AI-4.x):** store the key in Secret Manager with access scoped to that secret
   and add key rotation to the runbook.
 - **Logging (AI-2.2/AI-3.2):** add a log-capture test proving request bodies and advice
