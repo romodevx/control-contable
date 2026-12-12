@@ -23,7 +23,7 @@ abstract class AiAssistClient {
 
   /// Extract a draft from an invoice document.
   ///
-  /// Requires `module_aiassist`; when the flag is OFF (including when either dependency is OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`: JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are processed in memory and are not stored. XML parsing is deterministic and consumes no AI quota. AI processing requires recorded consent. Successful AI scans consume quota; failures do not. Reuse an Idempotency-Key for retries.
+  /// Requires `module_aiassist`; when the flag is OFF (including when either dependency is OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`; the server detects its type from the content, regardless of the declared part media type: JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are processed in memory and are not stored. XML parsing is deterministic and consumes no AI quota. AI processing requires recorded consent. Successful AI scans consume quota; failures do not. Reuse an Idempotency-Key for retries.
   ///
   /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
   ///

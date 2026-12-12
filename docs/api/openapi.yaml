@@ -5335,11 +5335,12 @@ paths:
     post:
       tags: [AI Assist]
       operationId: createDocumentExtraction
-      x-frozen: sha256:b212a50099b8271d7743448e53834595a2b4a1346b17536aab2365e5b448da67
+      x-frozen: sha256:95bb6732ccf3beefaa9cc190d521a2891fd73225a571a1cdd814504d224e92ef
       summary: Extract a draft from an invoice document
       description: >-
         Requires `module_aiassist`; when the flag is OFF (including when either dependency is
-        OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`:
+        OFF) or the taxpayer is not owned by the caller, answers 404. Send exactly one `file`;
+        the server detects its type from the content, regardless of the declared part media type:
         JPEG or PNG up to 5 MB; PDF up to 5 MB and 3 pages; XML up to 1 MB. Documents are
         processed in memory and are not stored. XML parsing is deterministic and consumes no
         AI quota. AI processing requires recorded consent. Successful AI scans consume quota;
@@ -5360,7 +5361,7 @@ paths:
             schema:
               type: object
               required: [file]
-              additionalProperties: false
+              additionalProperties: true
               properties:
                 file:
                   type: string
@@ -5370,9 +5371,6 @@ paths:
                     application/xml or text/xml (≤ 1 MB).
             example:
               file: '<synthetic CFDI XML bytes>'
-            encoding:
-              file:
-                contentType: image/jpeg, image/png, application/pdf, application/xml, text/xml
       responses:
         '200':
           description: Extracted draft for user review; no income or expense is saved.

@@ -116,7 +116,7 @@ func (Store) ExistsRFCHash(ctx context.Context, userID string, hash []byte) (boo
 		return false, err
 	}
 	var count int64
-	err = db.Model(&newTaxpayerRow{}).Where("user_id = ? AND rfc_hash = ?", userID, hash).Count(&count).Error
+	err = db.Model(&newTaxpayerRow{}).Where("user_id = ? AND rfc_hash = ? AND archived_at IS NULL", userID, hash).Count(&count).Error
 	if err != nil {
 		return false, translate("check RFC ownership", err)
 	}

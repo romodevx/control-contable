@@ -55,6 +55,14 @@ type ErrRateLimited struct{ RetryAfter time.Duration }
 
 func (*ErrRateLimited) Error() string { return "aiassist: rate limited" }
 
+// QuotaExhaustedError carries the reset instant for windowed quotas. A nil
+// reset denotes a lifetime or non-renewing quota.
+type QuotaExhaustedError struct{ ResetsAt *time.Time }
+
+func (*QuotaExhaustedError) Error() string { return ErrQuotaExhausted.Error() }
+
+func (*QuotaExhaustedError) Unwrap() error { return ErrQuotaExhausted }
+
 // NewQuotaService validates and wires quota dependencies.
 func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, consent ConsentReader, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
 	if txm == nil || ledger == nil || accessView == nil || consent == nil || clk == nil || policy.Location == nil || logger == nil {
@@ -146,13 +154,13 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		}
 		level := domain.AccessLevel(view.Level)
 		now := s.clock.Now()
-		since, _ := s.policy.Window(level, now)
+		since, resetsAt := s.policy.Window(level, now)
 		used, err := s.ledger.CountOK(ctx, userID, kind, since)
 		if err != nil {
 			return fmt.Errorf("aiassist: count quota: %w", err)
 		}
 		if used >= s.policy.Limit(level, kind) {
-			return apperr.Wrap(ErrQuotaExhausted, apperr.CodeQuotaExhausted, "AI quota exhausted.")
+			return apperr.Wrap(&QuotaExhaustedError{ResetsAt: resetsAt}, apperr.CodeQuotaExhausted, "AI quota exhausted.")
 		}
 		localNow := now.In(s.policy.Location)
 		dayStart := time.Date(localNow.Year(), localNow.Month(), localNow.Day(), 0, 0, 0, 0, s.policy.Location)

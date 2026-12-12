@@ -4,6 +4,8 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"log/slog"
 	"mime/multipart"
 	"net/http/httptest"
 	"strings"
@@ -19,11 +21,14 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
+	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
+	"github.com/romodevx/control-contable/backend/internal/platform/tx"
 )
 
 func TestCreateDocumentExtractionMapsErrors(t *testing.T) {
-	reset := time.Now().Add(10 * time.Second)
+	now := quotaTestNow()
 	tests := []struct {
 		name       string
 		err        error
@@ -37,8 +42,9 @@ func TestCreateDocumentExtractionMapsErrors(t *testing.T) {
 		{name: "idempotency", err: usecase.ErrIdempotencyConflict, code: "idempotency_conflict", status: 409},
 		{name: "unreadable", err: domain.ErrNotReadable, code: "not_readable", status: 422},
 		{name: "rate limited rounds up", err: &usecase.ErrRateLimited{RetryAfter: 100 * time.Millisecond}, code: "rate_limited", status: 429, retryAfter: "1"},
-		{name: "quota reset countdown", err: quotaError(&reset), code: "quota_exhausted", status: 429, retryAfter: "10"},
-		{name: "quota missing reset defaults one day", err: quotaError(nil), code: "quota_exhausted", status: 429, retryAfter: "86400"},
+		{name: "quota reset countdown", err: quotaError(t, access.LevelPro, now), code: "quota_exhausted", status: 429, retryAfter: "10"},
+		{name: "quota missing reset defaults one day", err: quotaError(t, access.LevelTrial, now), code: "quota_exhausted", status: 429, retryAfter: "86400"},
+		{name: "read only quota has no reset", err: quotaError(t, access.LevelReadOnly, now), code: "quota_exhausted", status: 429, retryAfter: "86400"},
 		{name: "unavailable", err: domain.ErrUnavailable, code: "upstream_unavailable", status: 503},
 	}
 	for _, tt := range tests {
@@ -120,7 +126,11 @@ type taxpayerCheckerFake struct{}
 func (taxpayerCheckerFake) CheckTaxpayer(context.Context, string, string) error { return nil }
 
 func newExtractionHandler(extractor aiassisthttp.Extractor) *aiassisthttp.ExtractionHandler {
-	return aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractor, Taxpayers: taxpayerCheckerFake{}})
+	return aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractor, Taxpayers: taxpayerCheckerFake{}, Clock: clock.NewFixed(quotaTestNow())})
+}
+
+func quotaTestNow() time.Time {
+	return time.Date(2026, 12, 31, 23, 59, 50, 500_000_000, clock.Location())
 }
 
 func (f extractorFake) Extract(context.Context, usecase.ExtractRequest) (usecase.Extraction, error) {
@@ -160,12 +170,49 @@ func multipartParts(t *testing.T, parts ...multipartPart) *multipart.Reader {
 	return multipart.NewReader(strings.NewReader(body.String()), writer.Boundary())
 }
 
-func quotaError(resetsAt *time.Time) error {
-	return quotaWrapped{resetsAt: resetsAt}
+func quotaError(t *testing.T, level access.Level, now time.Time) error {
+	t.Helper()
+	service, err := usecase.NewQuotaService(quotaTestTx{}, quotaTestLedger{}, quotaTestAccess{level: level}, quotaTestConsent{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 1, PaidScanLimit: 1, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	_, err = service.Run(context.Background(), "user-1", domain.KindScan, "request", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("provider must not run when quota is exhausted")
+		return usecase.ProviderResult{}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrQuotaExhausted)
+	var exhausted *usecase.QuotaExhaustedError
+	require.ErrorAs(t, err, &exhausted)
+	var appError *apperr.Error
+	require.True(t, errors.As(err, &appError))
+	require.Equal(t, apperr.CodeQuotaExhausted, appError.Code)
+	return err
 }
 
-type quotaWrapped struct{ resetsAt *time.Time }
+type quotaTestTx struct{}
 
-func (e quotaWrapped) Error() string        { return usecase.ErrQuotaExhausted.Error() }
-func (e quotaWrapped) Unwrap() error        { return usecase.ErrQuotaExhausted }
-func (e quotaWrapped) ResetsAt() *time.Time { return e.resetsAt }
+func (quotaTestTx) ReadWrite(ctx context.Context, _ string, work tx.Work) error { return work(ctx) }
+func (quotaTestTx) ReadOnly(ctx context.Context, _ string, work tx.Work) error  { return work(ctx) }
+
+type quotaTestLedger struct{}
+
+func (quotaTestLedger) LockUser(context.Context, string) error { return nil }
+func (quotaTestLedger) CountOK(context.Context, string, domain.Kind, *time.Time) (int, error) {
+	return 1, nil
+}
+func (quotaTestLedger) CountBilledSince(context.Context, string, time.Time) (int, error) {
+	return 0, nil
+}
+func (quotaTestLedger) Insert(context.Context, usecase.UsageRecord) error { return nil }
+
+type quotaTestAccess struct{ level access.Level }
+
+func (a quotaTestAccess) View(context.Context, string) (access.View, error) {
+	return access.View{Level: a.level}, nil
+}
+
+type quotaTestConsent struct{}
+
+func (quotaTestConsent) ConsentState(context.Context, string) (string, bool, error) {
+	return "v1", false, nil
+}

@@ -15,6 +15,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
 	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
 )
@@ -54,6 +55,7 @@ func NewHandler(quota QuotaStateReader, consent ConsentAcceptor) *Handler {
 type ExtractionDependencies struct {
 	Extractor Extractor
 	Taxpayers TaxpayerChecker
+	Clock     clock.Clock
 }
 
 // ExtractionHandler implements document extraction independently from the
@@ -61,11 +63,15 @@ type ExtractionDependencies struct {
 type ExtractionHandler struct {
 	extractor Extractor
 	taxpayers TaxpayerChecker
+	clock     clock.Clock
 }
 
 // NewExtractionHandler builds the document extraction adapter.
 func NewExtractionHandler(deps ExtractionDependencies) *ExtractionHandler {
-	return &ExtractionHandler{extractor: deps.Extractor, taxpayers: deps.Taxpayers}
+	if deps.Clock == nil {
+		deps.Clock = clock.NewSystem()
+	}
+	return &ExtractionHandler{extractor: deps.Extractor, taxpayers: deps.Taxpayers, clock: deps.Clock}
 }
 
 // CreateDocumentExtraction implements POST /v1/taxpayers/{taxpayerId}/document-extractions.
@@ -85,7 +91,7 @@ func (h *ExtractionHandler) CreateDocumentExtraction(ctx context.Context, reques
 	}
 	data, err := readUpload(request.Body)
 	if err != nil {
-		response := extractionError(ctx, err)
+		response := extractionError(ctx, err, h.clock.Now())
 		if response == nil {
 			return nil, err
 		}
@@ -96,7 +102,7 @@ func (h *ExtractionHandler) CreateDocumentExtraction(ctx context.Context, reques
 		Bytes: data, RequestID: requestid.From(ctx),
 	})
 	if err != nil {
-		response := extractionError(ctx, err)
+		response := extractionError(ctx, err, h.clock.Now())
 		if response == nil {
 			return nil, err
 		}
@@ -180,7 +186,7 @@ func documentWarnings(warnings []domain.Warning) []gen.DocumentDraftWarning {
 	return result
 }
 
-func extractionError(ctx context.Context, err error) gen.CreateDocumentExtractionResponseObject {
+func extractionError(ctx context.Context, err error, now time.Time) gen.CreateDocumentExtractionResponseObject {
 	code, message, status, retry := gen.ErrorCodeUnsupportedFile, "Unsupported file.", 400, 0
 	var limited *usecase.ErrRateLimited
 	switch {
@@ -194,7 +200,7 @@ func extractionError(ctx context.Context, err error) gen.CreateDocumentExtractio
 	case errors.Is(err, domain.ErrNotReadable):
 		code, message, status = gen.ErrorCodeNotReadable, "Could not read the document.", 422
 	case errors.Is(err, usecase.ErrQuotaExhausted):
-		code, message, status, retry = gen.ErrorCodeQuotaExhausted, "AI quota exhausted.", 429, quotaRetryAfter(err)
+		code, message, status, retry = gen.ErrorCodeQuotaExhausted, "AI quota exhausted.", 429, quotaRetryAfter(err, now)
 	case errors.As(err, &limited):
 		code, message, status, retry = gen.ErrorCodeRateLimited, "Too many requests.", 429, max(int((limited.RetryAfter+time.Second-1)/time.Second), 1)
 	case errors.Is(err, domain.ErrUnavailable):
@@ -230,12 +236,16 @@ func errorResponse(ctx context.Context, code gen.ErrorCode, message string) gen.
 	return body
 }
 
-func quotaRetryAfter(err error) int {
-	var reset interface{ ResetsAt() *time.Time }
-	if !errors.As(err, &reset) || reset.ResetsAt() == nil {
+func quotaRetryAfter(err error, now time.Time) int {
+	var exhausted *usecase.QuotaExhaustedError
+	if !errors.As(err, &exhausted) || exhausted.ResetsAt == nil {
 		return 86400
 	}
-	return max(int((time.Until(*reset.ResetsAt())+time.Second-1)/time.Second), 1)
+	remaining := exhausted.ResetsAt.Sub(now)
+	if remaining <= 0 {
+		return 1
+	}
+	return max(int((remaining+time.Second-1)/time.Second), 1)
 }
 
 // GetAiQuota implements GET /v1/me/ai-quota.

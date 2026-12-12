@@ -91,7 +91,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	return aiQuotaModule{
 		handler: aiassisthttp.NewHandler(quota, consent),
 		extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{
-			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers},
+			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers}, Clock: w.clock,
 		}),
 		userLimits: map[string]router.Limiter{
 			"createDocumentExtraction": w.limits.Bucket(perMinute),

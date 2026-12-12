@@ -5,8 +5,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"io"
+	"mime/multipart"
 	"net/http"
 	"net/http/httptest"
+	"net/textproto"
 	"strings"
 	"testing"
 
@@ -36,9 +39,10 @@ const (
 // operation would hit the nil embedded interface.
 type fakeAPI struct {
 	gen.StrictServerInterface
-	calls     *[]string
-	loginBody *gen.LoginJSONRequestBody
-	incomeErr error
+	calls           *[]string
+	loginBody       *gen.LoginJSONRequestBody
+	incomeErr       error
+	extractionCalls *int
 }
 
 func (f fakeAPI) GetHealth(context.Context, gen.GetHealthRequestObject) (gen.GetHealthResponseObject, error) {
@@ -60,6 +64,32 @@ func (f fakeAPI) ListIncomes(context.Context, gen.ListIncomesRequestObject) (gen
 func (f fakeAPI) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCatWebhookRequestObject) (gen.ReceiveRevenueCatWebhookResponseObject, error) {
 	*f.calls = append(*f.calls, "receiveRevenueCatWebhook")
 	return gen.ReceiveRevenueCatWebhook200Response{}, nil
+}
+
+func (f fakeAPI) CreateDocumentExtraction(_ context.Context, req gen.CreateDocumentExtractionRequestObject) (gen.CreateDocumentExtractionResponseObject, error) {
+	*f.extractionCalls++
+	part, err := req.Body.NextPart()
+	if err != nil {
+		return extractionBadRequest("unsupported_file"), nil
+	}
+	data, err := io.ReadAll(part)
+	if err != nil {
+		return extractionBadRequest("unsupported_file"), nil
+	}
+	if len(data) < 2 || data[0] != 0xff || data[1] != 0xd8 {
+		return extractionBadRequest("unsupported_file"), nil
+	}
+	if _, err := req.Body.NextPart(); err == nil {
+		return extractionBadRequest("unsupported_file"), nil
+	}
+	return gen.CreateDocumentExtraction200JSONResponse{}, nil
+}
+
+func extractionBadRequest(code string) gen.CreateDocumentExtraction400JSONResponse {
+	var body gen.ErrorResponse
+	body.Error.Code = gen.ErrorCode(code)
+	body.Error.Message = "Unsupported file."
+	return gen.CreateDocumentExtraction400JSONResponse{Body: body}
 }
 
 type flagSet map[string]bool
@@ -84,11 +114,12 @@ func (a recordingAuthn) Authenticate(next http.Handler) http.Handler {
 }
 
 type harness struct {
-	handler   http.Handler
-	calls     []string
-	authnSeen []string
-	loginBody gen.LoginJSONRequestBody
-	logs      bytes.Buffer
+	handler         http.Handler
+	calls           []string
+	authnSeen       []string
+	loginBody       gen.LoginJSONRequestBody
+	extractionCalls int
+	logs            bytes.Buffer
 }
 
 type setup struct {
@@ -105,7 +136,7 @@ func newHarness(t testing.TB, s setup) *harness {
 	spec, err := gen.GetSpec()
 	require.NoError(t, err)
 	h := &harness{}
-	api := fakeAPI{calls: &h.calls, loginBody: &h.loginBody, incomeErr: s.incomeErr}
+	api := fakeAPI{calls: &h.calls, loginBody: &h.loginBody, incomeErr: s.incomeErr, extractionCalls: &h.extractionCalls}
 	h.handler, err = router.New(api, spec, router.Options{
 		Flags:               s.flags,
 		Authenticators:      routertest.Authenticators(recordingAuthn{deny: s.denyAuthn, paths: &h.authnSeen}),
@@ -116,6 +147,92 @@ func newHarness(t testing.TB, s setup) *harness {
 	})
 	require.NoError(t, err)
 	return h
+}
+
+func TestCreateDocumentExtractionRouterValidatesMultipartAtRoute(t *testing.T) {
+	t.Run("valid multipart reaches handler", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t, multipartTestPart{name: "file", contentType: "image/jpeg", data: []byte{0xff, 0xd8, 0xff}})
+		rec := h.doMultipart(body, contentType, true)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		require.Equal(t, 1, h.extractionCalls)
+	})
+	t.Run("oversized body is problem json before handler", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t, multipartTestPart{name: "file", contentType: "application/octet-stream", data: bytes.Repeat([]byte("x"), 6<<20)})
+		rec := h.doMultipart(body, contentType, true)
+		require.Equal(t, http.StatusRequestEntityTooLarge, rec.Code)
+		require.Equal(t, "application/json", rec.Header().Get("Content-Type"))
+		require.Contains(t, rec.Body.String(), `"code":"payload_too_large"`)
+		require.Zero(t, h.extractionCalls)
+	})
+	t.Run("octet stream file part reaches handler", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t, multipartTestPart{name: "file", contentType: "application/octet-stream", data: []byte{0xff, 0xd8, 0xff}})
+		rec := h.doMultipart(body, contentType, true)
+		require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+		require.Equal(t, 1, h.extractionCalls)
+	})
+	t.Run("two parts are rejected by handler", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t,
+			multipartTestPart{name: "file", contentType: "application/octet-stream", data: []byte{0xff, 0xd8, 0xff}},
+			multipartTestPart{name: "other", contentType: "application/octet-stream", data: []byte("x")},
+		)
+		rec := h.doMultipart(body, contentType, true)
+		require.Equal(t, http.StatusBadRequest, rec.Code)
+		require.Contains(t, rec.Body.String(), `"code":"unsupported_file"`)
+		require.Equal(t, 1, h.extractionCalls)
+	})
+	t.Run("text bytes are sniffed as unsupported", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t, multipartTestPart{name: "file", contentType: "application/octet-stream", data: []byte("not an image")})
+		rec := h.doMultipart(body, contentType, true)
+		require.Equal(t, http.StatusBadRequest, rec.Code)
+		require.Contains(t, rec.Body.String(), `"code":"unsupported_file"`)
+		require.Equal(t, 1, h.extractionCalls)
+	})
+	t.Run("missing idempotency key is contract validation error", func(t *testing.T) {
+		h := newHarness(t, setup{flags: flagSet{"module_aiassist": true}, operationBodyLimits: map[string]int64{"createDocumentExtraction": 5<<20 + 64<<10}})
+		body, contentType := extractionMultipart(t, multipartTestPart{name: "file", contentType: "application/octet-stream", data: []byte("jpeg")})
+		rec := h.doMultipart(body, contentType, false)
+		require.Equal(t, http.StatusBadRequest, rec.Code)
+		require.Contains(t, rec.Body.String(), `"code":"validation_failed"`)
+		require.Zero(t, h.extractionCalls)
+	})
+}
+
+type multipartTestPart struct {
+	name, contentType string
+	data              []byte
+}
+
+func extractionMultipart(t *testing.T, parts ...multipartTestPart) ([]byte, string) {
+	t.Helper()
+	var body bytes.Buffer
+	writer := multipart.NewWriter(&body)
+	for _, part := range parts {
+		header := make(textproto.MIMEHeader)
+		header.Set("Content-Disposition", fmt.Sprintf(`form-data; name="%s"; filename="upload.bin"`, part.name))
+		header.Set("Content-Type", part.contentType)
+		w, err := writer.CreatePart(header)
+		require.NoError(t, err)
+		_, err = w.Write(part.data)
+		require.NoError(t, err)
+	}
+	require.NoError(t, writer.Close())
+	return body.Bytes(), writer.FormDataContentType()
+}
+
+func (h *harness) doMultipart(body []byte, contentType string, includeIdempotency bool) *httptest.ResponseRecorder {
+	req := httptest.NewRequest(http.MethodPost, "/v1/taxpayers/"+validTaxpayer+"/document-extractions", bytes.NewReader(body))
+	req.Header.Set("Content-Type", contentType)
+	if includeIdempotency {
+		req.Header.Set("Idempotency-Key", "router-test-key")
+	}
+	rec := httptest.NewRecorder()
+	h.handler.ServeHTTP(rec, req)
+	return rec
 }
 
 func TestOperationBodyLimitOverridesDefault(t *testing.T) {

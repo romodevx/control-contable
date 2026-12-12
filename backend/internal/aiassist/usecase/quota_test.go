@@ -43,6 +43,24 @@ func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {
 	require.Len(t, ledger.rows, 1)
 }
 
+func TestQuotaServiceQuotaExhaustionCarriesPolicyReset(t *testing.T) {
+	now := time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location())
+	ledger := &memoryLedger{rows: makeUsageRows(1, domain.KindScan, domain.OutcomeOK), times: []time.Time{now}}
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelPro}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), PaidScanLimit: 1, PaidAdviceLimit: 2, PaidDailyCallLimit: 100,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("provider must not run after quota exhaustion")
+		return usecase.ProviderResult{}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrQuotaExhausted)
+	var exhausted *usecase.QuotaExhaustedError
+	require.ErrorAs(t, err, &exhausted)
+	want := time.Date(2027, 1, 1, 0, 0, 0, 0, clock.Location())
+	require.Equal(t, &want, exhausted.ResetsAt)
+}
+
 func TestQuotaServiceRunRecordsFailureWithoutConsumingQuota(t *testing.T) {
 	ledger := &memoryLedger{}
 	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{Location: clock.Location(), TrialScanLimit: 1, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100}, testClock(), slog.New(slog.DiscardHandler))

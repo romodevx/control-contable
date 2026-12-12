@@ -202,10 +202,12 @@ provider endpoint.
   draft response server-side; persist only the key, status and ledger id.
 - **Idempotency retention (AI-2.2c):** purge `ai_idempotency_keys` older than 24 h in the
   retention worker.
-- **Upload limits (AI-2.2):** apply a route-specific 5 MB cap before multipart parsing; accept
-  one part only; verify media type from magic bytes; count PDF pages server-side; check image
-  dimensions before full decode; re-encode images to strip EXIF; cap XML depth and token count
-  and read no more than 1 MB.
+- **Upload limits (AI-2.2):** the router validates and buffers the entire multipart body, capped
+  at 5 MiB + 64 KiB, before the handler checks taxpayer ownership. Malformed or oversized bodies
+  receive the same response for owned and unowned taxpayers, so this order does not disclose
+  ownership. The handler accepts one part only; verifies media type from magic bytes; counts PDF
+  pages server-side; checks image dimensions before full decode; re-encodes images to strip EXIF;
+  caps XML depth and token count; and reads no more than 1 MiB of XML.
 - **Untrusted model output (AI-2.2/AI-3.2):** never copy free text from `Explanation` into
   `reasons` or `legal_basis`; those fields use catalog text only. Validate every draft field
   server-side before returning it.
