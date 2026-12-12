@@ -61,6 +61,8 @@ func Sniff(data []byte) (domain.DocumentKind, error) {
 	return "", ErrUnsupported
 }
 
+// hasXMLRootStart intentionally accepts only XML declarations or ASCII-letter roots;
+// this upload path accepts CFDI documents with a cfdi:Comprobante root, not generic XML.
 func hasXMLRootStart(data []byte) bool {
 	return len(data) >= 2 && data[0] == '<' && ((data[1] >= 'A' && data[1] <= 'Z') || (data[1] >= 'a' && data[1] <= 'z'))
 }
@@ -155,22 +157,76 @@ func maxPagesDictionaryCount(data []byte) int {
 
 func dictionaryEnd(data []byte, start int) int {
 	depth := 0
-	for index := start; index+1 < len(data); index++ {
-		if data[index] == '<' && data[index+1] == '<' {
-			depth++
+	for index := start; index < len(data); index++ {
+		switch data[index] {
+		case '(':
+			index = literalStringEnd(data, index)
+			if index < 0 {
+				return -1
+			}
+			continue
+		case '%':
+			index = commentEnd(data, index)
+			continue
+		case '<':
+			if index+1 < len(data) && data[index+1] == '<' {
+				depth++
+				index++
+				continue
+			}
+			index = hexStringEnd(data, index)
+			if index < 0 {
+				return -1
+			}
+			continue
+		case '>':
+			if index+1 >= len(data) || data[index+1] != '>' {
+				continue
+			}
+			depth--
 			index++
-			continue
-		}
-		if data[index] != '>' || data[index+1] != '>' {
-			continue
-		}
-		depth--
-		index++
-		if depth == 0 {
-			return index + 1
+			if depth == 0 {
+				return index + 1
+			}
 		}
 	}
 	return -1
+}
+
+func literalStringEnd(data []byte, start int) int {
+	depth := 1
+	for index := start + 1; index < len(data); index++ {
+		switch data[index] {
+		case '\\':
+			index++
+		case '(':
+			depth++
+		case ')':
+			depth--
+			if depth == 0 {
+				return index
+			}
+		}
+	}
+	return -1
+}
+
+func hexStringEnd(data []byte, start int) int {
+	for index := start + 1; index < len(data); index++ {
+		if data[index] == '>' {
+			return index
+		}
+	}
+	return -1
+}
+
+func commentEnd(data []byte, start int) int {
+	for index := start + 1; index < len(data); index++ {
+		if data[index] == '\r' || data[index] == '\n' {
+			return index
+		}
+	}
+	return len(data)
 }
 
 // CheckPDF rejects invalid PDFs and PDFs with more than three pages.

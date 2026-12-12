@@ -90,6 +90,28 @@ func TestCheckPDFUsesPagesDictionaryCount(t *testing.T) {
 	require.ErrorIs(t, CheckPDF(data), ErrTooManyPages)
 }
 
+func TestCheckPDFIgnoresDictionaryDelimitersInStringsCommentsAndHexStrings(t *testing.T) {
+	for _, content := range []string{
+		"(>> fake) /Count 5",
+		"(nested (>> fake) and escaped \\( text \\) text) /Count 5",
+		"% >> fake\n/Count 5",
+		"% >> fake\r/Count 5",
+		"<abc << >> fake> /Count 5",
+	} {
+		t.Run(content, func(t *testing.T) {
+			data := []byte("%PDF-1.7\n<< /Type /Pages " + content + " >>\n" + repeatPage(2))
+			require.ErrorIs(t, CheckPDF(data), ErrTooManyPages)
+		})
+	}
+}
+
+func TestPDFDictionaryScannerHandlesUnterminatedTokens(t *testing.T) {
+	require.Equal(t, -1, dictionaryEnd([]byte("<< (unterminated"), 0))
+	require.Equal(t, -1, dictionaryEnd([]byte("<< <unterminated"), 0))
+	require.Equal(t, -1, dictionaryEnd([]byte("<< % comment >>"), 0))
+	require.Equal(t, len("% comment"), commentEnd([]byte("% comment"), 0))
+}
+
 func TestPDFPageCountIgnoresCountOutsidePagesDictionary(t *testing.T) {
 	data := []byte("%PDF-1.7\n<< /Type /Catalog /Count 99 >>\n" + repeatPage(1))
 	got, err := PDFPageCount(data)
