@@ -61,8 +61,10 @@ func Sniff(data []byte) (domain.DocumentKind, error) {
 	return "", ErrUnsupported
 }
 
-// hasXMLRootStart intentionally accepts only XML declarations or ASCII-letter roots;
-// this upload path accepts CFDI documents with a cfdi:Comprobante root, not generic XML.
+// hasXMLRootStart only sniffs that the bytes look like XML: an XML declaration or an
+// ASCII-letter root (narrower than XML NameStartChar on purpose). It does not check
+// the root element; the CFDI parser (infra/cfdixml) later rejects anything that is not
+// a well-formed cfdi:Comprobante 4.0.
 func hasXMLRootStart(data []byte) bool {
 	return len(data) >= 2 && data[0] == '<' && ((data[1] >= 'A' && data[1] <= 'Z') || (data[1] >= 'a' && data[1] <= 'z'))
 }
