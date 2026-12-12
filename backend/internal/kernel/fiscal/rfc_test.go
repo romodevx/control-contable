@@ -33,3 +33,9 @@ func TestNormalizeRFCTrimsAndUppercasesEnye(t *testing.T) {
 	require.True(t, valid)
 	require.Equal(t, "ÑAA800101AB1", normalized)
 }
+
+func TestNormalizeRFCNormalizesDecomposedEnye(t *testing.T) {
+	normalized, valid, _ := fiscal.NormalizeRFC("n\u0303aa800101ab1")
+	require.True(t, valid)
+	require.Equal(t, "ÑAA800101AB1", normalized)
+}

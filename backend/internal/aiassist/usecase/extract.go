@@ -70,7 +70,10 @@ type Extractor struct{ deps ExtractorDependencies }
 
 // NewExtractor validates the ports and models required for extraction.
 func NewExtractor(deps ExtractorDependencies) (*Extractor, error) {
-	if deps.Tx == nil || deps.Inspector == nil || deps.XML == nil || deps.Consent == nil || deps.Idempotency == nil || deps.Limiter == nil || deps.Quota == nil || deps.Reader == nil || deps.Catalog == nil || deps.TaxpayerRFCs == nil || deps.Clock == nil || deps.Logger == nil || strings.TrimSpace(deps.ExtractModel) == "" || strings.TrimSpace(deps.EscalationModel) == "" {
+	if deps.Tx == nil || deps.Inspector == nil || deps.XML == nil || deps.Consent == nil ||
+		deps.Idempotency == nil || deps.Limiter == nil || deps.Quota == nil || deps.Reader == nil ||
+		deps.Catalog == nil || deps.TaxpayerRFCs == nil || deps.Clock == nil || deps.Logger == nil ||
+		strings.TrimSpace(deps.ExtractModel) == "" || strings.TrimSpace(deps.EscalationModel) == "" {
 		return nil, ErrMissingExtractionDependency
 	}
 	return &Extractor{deps: deps}, nil
@@ -146,11 +149,13 @@ func (e *Extractor) extractAI(ctx context.Context, request ExtractRequest, kind 
 	if err != nil {
 		return Extraction{}, err
 	}
+	// The provider returned a usable draft and its billed usage has been recorded.
+	// Keep the idempotency claim if a later RFC or quota-state read fails.
+	completed = true
 	result, err := e.validatedResult(ctx, request, raw, catalog, "ai")
 	if err != nil {
 		return Extraction{}, err
 	}
-	completed = true
 	return result, nil
 }
 
@@ -213,6 +218,9 @@ type extractionCallResult struct {
 	metering ProviderResult
 }
 
+// readAndValidate records an escalated first call as not_readable. If the final
+// draft remains invalid, it is still returned to the user at low confidence and
+// metered as not_readable; it consumes the billed daily cap but not success quota.
 func (e *Extractor) readAndValidate(ctx context.Context, document domain.Document, catalog []string, requestID string) (extractionCallResult, error) {
 	first, usage, err := e.deps.Reader.Read(ctx, document, e.deps.ExtractModel, catalog)
 	firstCall := e.callRecord(usage, domain.OutcomeOK)
@@ -252,7 +260,7 @@ func (e *Extractor) validatedResult(ctx context.Context, request ExtractRequest,
 		return Extraction{}, err
 	}
 	if directionWarning != nil {
-		warnings = append(warnings, *directionWarning)
+		warnings = appendBoundedWarning(warnings, *directionWarning)
 	}
 	quota, err := e.deps.Quota.State(ctx, request.UserID)
 	if err != nil {
@@ -286,8 +294,23 @@ func containsRFC(rfcs []string, rfc string) bool {
 }
 
 func today(now time.Time) fiscalDate {
-	parsed, _ := fiscal.ParseDate(now.In(clock.Location()).Format("2006-01-02"))
+	parsed, err := fiscal.ParseDate(now.In(clock.Location()).Format("2006-01-02"))
+	if err != nil {
+		panic(fmt.Errorf("aiassist: formatted current date is invalid: %w", err))
+	}
 	return parsed
+}
+
+func appendBoundedWarning(warnings []domain.Warning, warning domain.Warning) []domain.Warning {
+	if len(warnings) >= 20 {
+		return warnings
+	}
+	for _, existing := range warnings {
+		if existing.Code == warning.Code && existing.Field == warning.Field {
+			return warnings
+		}
+	}
+	return append(warnings, warning)
 }
 
 type fiscalDate = fiscal.Date
@@ -353,8 +376,6 @@ func mapProviderError(err error, logger *slog.Logger, requestID string) error {
 		return apperr.Wrap(domain.ErrNotReadable, apperr.CodeNotReadable, "We could not read this document. Fill in the form manually.")
 	case errors.Is(err, domain.ErrProviderMisconfigured):
 		logger.Error("AI provider credentials are unavailable", slog.String("request_id", requestID))
-		return apperr.Wrap(domain.ErrUnavailable, apperr.CodeUpstreamUnavailable, "AI service is temporarily unavailable.")
-	case errors.Is(err, domain.ErrUnavailable):
 		return apperr.Wrap(domain.ErrUnavailable, apperr.CodeUpstreamUnavailable, "AI service is temporarily unavailable.")
 	default:
 		return apperr.Wrap(domain.ErrUnavailable, apperr.CodeUpstreamUnavailable, "AI service is temporarily unavailable.")

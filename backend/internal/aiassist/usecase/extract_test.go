@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -87,6 +88,169 @@ func TestExtractDocumentRetriesSameKeyAfterUnavailableProvider(t *testing.T) {
 	require.Equal(t, 2, providerCalls)
 }
 
+func TestExtractDocumentReleasesClaimAfterProviderPanic(t *testing.T) {
+	deps := extractionDeps()
+	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
+	providerCalls := 0
+	deps.Reader = readerFunc(func(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+		providerCalls++
+		if providerCalls == 1 {
+			panic("provider panic")
+		}
+		return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
+	})
+	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+	require.NoError(t, err)
+	request := usecase.ExtractRequest{UserID: userID, IdempotencyKey: "panic-key", Bytes: []byte("image"), RequestID: "req"}
+	require.Panics(t, func() { _, _ = service.Extract(context.Background(), request) })
+	require.Equal(t, 1, deps.idempotency.releases)
+	_, err = service.Extract(context.Background(), request)
+	require.NoError(t, err)
+	require.Equal(t, 2, providerCalls)
+}
+
+func TestExtractDocumentReleasesClaimAfterCanceledProviderCall(t *testing.T) {
+	deps := extractionDeps()
+	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
+	providerCalls := 0
+	entered := make(chan struct{})
+	deps.Reader = readerFunc(func(ctx context.Context, _ domain.Document, _ string, _ []string) (domain.RawDraft, domain.Usage, error) {
+		providerCalls++
+		if providerCalls == 1 {
+			close(entered)
+			<-ctx.Done()
+			return domain.RawDraft{}, domain.Usage{Model: "extract"}, ctx.Err()
+		}
+		return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
+	})
+	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+	require.NoError(t, err)
+	request := usecase.ExtractRequest{UserID: userID, IdempotencyKey: "cancel-key", Bytes: []byte("image"), RequestID: "req"}
+	ctx, cancel := context.WithCancel(context.Background())
+	result := make(chan error, 1)
+	go func() { _, callErr := service.Extract(ctx, request); result <- callErr }()
+	<-entered
+	cancel()
+	require.Error(t, <-result)
+	require.Equal(t, 1, deps.idempotency.releases)
+	_, err = service.Extract(context.Background(), request)
+	require.NoError(t, err)
+	require.Equal(t, 2, providerCalls)
+}
+
+func TestExtractDocumentReleasesClaimAfterQuotaDenials(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		outcome   domain.Outcome
+		wantError error
+	}{
+		{name: "daily billed cap", outcome: domain.OutcomeError},
+		{name: "success quota", outcome: domain.OutcomeOK, wantError: usecase.ErrQuotaExhausted},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			deps := extractionDeps()
+			deps.Inspector = testInspector{kind: domain.DocumentJPEG}
+			if tc.name == "daily billed cap" {
+				deps.ledger.rows = append(deps.ledger.rows, usecase.UsageRecord{UserID: userID, Kind: domain.KindAdvice, Outcome: tc.outcome})
+				deps.ledger.times = append(deps.ledger.times, time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location()))
+				quota, quotaErr := usecase.NewQuotaService(&memoryTx{}, deps.ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{
+					Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 1, PaidDailyCallLimit: 100,
+				}, clock.NewFixed(time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location())), slog.New(slog.DiscardHandler))
+				require.NoError(t, quotaErr)
+				deps.Quota = quota
+			} else {
+				for i := 0; i < 10; i++ {
+					deps.ledger.rows = append(deps.ledger.rows, usecase.UsageRecord{UserID: userID, Kind: domain.KindScan, Outcome: domain.OutcomeOK})
+					deps.ledger.times = append(deps.ledger.times, time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location()))
+				}
+			}
+			providerCalls := 0
+			deps.Reader = readerFunc(func(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+				providerCalls++
+				return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
+			})
+			service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+			require.NoError(t, err)
+			request := usecase.ExtractRequest{UserID: userID, IdempotencyKey: "quota-key", Bytes: []byte("image"), RequestID: "req"}
+			_, err = service.Extract(context.Background(), request)
+			if tc.wantError != nil {
+				require.ErrorIs(t, err, tc.wantError)
+			} else {
+				var limited *usecase.ErrRateLimited
+				require.ErrorAs(t, err, &limited)
+			}
+			require.Equal(t, 0, providerCalls)
+			require.Equal(t, 1, deps.idempotency.releases)
+			deps.ledger.rows = nil
+			deps.ledger.times = nil
+			_, err = service.Extract(context.Background(), request)
+			require.NoError(t, err)
+			require.Equal(t, 1, providerCalls)
+		})
+	}
+}
+
+func TestInFlightLimiterConcurrentCallsAreBoundedPerUser(t *testing.T) {
+	limiter := usecase.NewInFlightLimiter(2)
+	providerEntered := make(chan string, 8)
+	attempted := make(chan struct{}, 7)
+	releaseProvider := make(chan struct{})
+	type result struct {
+		user string
+		err  error
+	}
+	results := make(chan result, 8)
+	var wg sync.WaitGroup
+	callProvider := func(user string) {
+		defer wg.Done()
+		release, err := limiter.Acquire(user)
+		attempted <- struct{}{}
+		if err == nil {
+			defer release()
+			providerEntered <- user
+			<-releaseProvider
+		}
+		results <- result{user: user, err: err}
+	}
+	for i := 0; i < 6; i++ {
+		wg.Add(1)
+		go callProvider(userID)
+	}
+	wg.Add(1)
+	go callProvider("other-user")
+	admittedByUser := map[string]int{}
+	for len(admittedByUser) == 0 || admittedByUser[userID] < 2 || admittedByUser["other-user"] < 1 {
+		admittedByUser[<-providerEntered]++
+	}
+	for i := 0; i < 7; i++ {
+		<-attempted
+	}
+	close(releaseProvider)
+	wg.Wait()
+	close(results)
+	counts := map[string]int{}
+	limited := map[string]int{}
+	for got := range results {
+		if got.err == nil {
+			counts[got.user]++
+			continue
+		}
+		var rateLimited *usecase.ErrRateLimited
+		require.ErrorAs(t, got.err, &rateLimited)
+		limited[got.user]++
+	}
+	require.Equal(t, 2, counts[userID])
+	require.Equal(t, 1, counts["other-user"])
+	require.Equal(t, 4, limited[userID])
+	require.Zero(t, limited["other-user"])
+	release, err := limiter.Acquire(userID)
+	require.NoError(t, err, "admission works after all provider calls release")
+	release()
+	release, err = limiter.Acquire("other-user")
+	require.NoError(t, err)
+	release()
+}
+
 func TestExtractDocumentSuccessfulKeyConflictsWithoutProviderRetry(t *testing.T) {
 	deps := extractionDeps()
 	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
@@ -100,6 +264,29 @@ func TestExtractDocumentSuccessfulKeyConflictsWithoutProviderRetry(t *testing.T)
 	request := usecase.ExtractRequest{UserID: userID, TaxpayerID: "taxpayer", IdempotencyKey: "success-key", Bytes: []byte("image"), RequestID: "req"}
 	_, err = service.Extract(context.Background(), request)
 	require.NoError(t, err)
+	_, err = service.Extract(context.Background(), request)
+	require.ErrorIs(t, err, usecase.ErrIdempotencyConflict)
+	require.Equal(t, 1, providerCalls)
+}
+
+func TestExtractDocumentKeepsClaimAfterBilledProviderWhenResultValidationFails(t *testing.T) {
+	deps := extractionDeps()
+	deps.Inspector = testInspector{kind: domain.DocumentJPEG}
+	providerCalls := 0
+	deps.Reader = readerFunc(func(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+		providerCalls++
+		return validRawDraft(), domain.Usage{Model: "extract", InputTokens: 1}, nil
+	})
+	deps.TaxpayerRFCs = taxpayerRFCsFunc(func(context.Context, string) ([]string, error) {
+		return nil, errors.New("taxpayer RFC lookup failed")
+	})
+	service, err := usecase.NewExtractor(deps.ExtractorDependencies)
+	require.NoError(t, err)
+	request := usecase.ExtractRequest{UserID: userID, IdempotencyKey: "billed-key", Bytes: []byte("image"), RequestID: "req"}
+	_, err = service.Extract(context.Background(), request)
+	require.Error(t, err)
+	require.Len(t, deps.ledger.rows, 1, "provider use must be metered")
+	require.Zero(t, deps.idempotency.releases, "a billed provider result keeps its claim")
 	_, err = service.Extract(context.Background(), request)
 	require.ErrorIs(t, err, usecase.ErrIdempotencyConflict)
 	require.Equal(t, 1, providerCalls)

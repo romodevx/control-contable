@@ -1,6 +1,8 @@
 package domain_test
 
 import (
+	"math"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -8,6 +10,32 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 )
+
+func TestValidateDraftBoundsAndDeduplicatesHostileWarnings(t *testing.T) {
+	today, err := fiscal.ParseDate("2026-12-12")
+	require.NoError(t, err)
+	hostile := domain.StringField{Value: strings.Repeat("x", 301), Confidence: math.NaN()}
+	raw := domain.RawDraft{
+		IssuedOn:  hostile,
+		IssuerRFC: hostile, IssuerName: hostile, ReceiverRFC: hostile, ReceiverName: hostile,
+		CFDIUUID: hostile, PaymentMethod: hostile,
+		SubtotalCents:         domain.CentsField{Value: -2, Confidence: math.NaN()},
+		IVACents:              domain.CentsField{Value: -2, Confidence: math.NaN()},
+		ISRWithheldCents:      domain.CentsField{Value: -2, Confidence: math.NaN()},
+		IVAWithheldCents:      domain.CentsField{Value: -2, Confidence: math.NaN()},
+		TotalCents:            domain.CentsField{Value: -2, Confidence: math.NaN()},
+		SuggestedCategoryCode: hostile,
+	}
+	_, warnings, _ := domain.ValidateDraft(raw, nil, today)
+	require.LessOrEqual(t, len(warnings), 20)
+	pairs := map[string]struct{}{}
+	for _, warning := range warnings {
+		key := warning.Code + "\x00" + warning.Field
+		_, exists := pairs[key]
+		require.False(t, exists, "warning pair must be unique: %s / %s", warning.Code, warning.Field)
+		pairs[key] = struct{}{}
+	}
+}
 
 func TestValidateDraftReturnsContractFieldsAndNullsInvalidSuggestions(t *testing.T) {
 	today, err := fiscal.ParseDate("2026-12-12")

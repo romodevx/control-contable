@@ -1,6 +1,10 @@
 package fiscal
 
-import "strings"
+import (
+	"strings"
+
+	"golang.org/x/text/unicode/norm"
+)
 
 const rfcAlphabet = "0123456789ABCDEFGHIJKLMN&OPQRSTUVWXYZ Ñ"
 
@@ -15,7 +19,7 @@ func ValidateRFC(raw string) (valid, checkDigitMatches bool) {
 // NormalizeRFC trims and NFC-normalizes raw, uppercases ASCII letters and ñ,
 // and reports shape/date validity separately from the advisory check digit.
 func NormalizeRFC(raw string) (normalized string, valid, checkDigitMatches bool) {
-	value := strings.Map(upperRFCRune, strings.TrimSpace(raw))
+	value := strings.Map(upperRFCRune, norm.NFC.String(strings.TrimSpace(raw)))
 	runes := []rune(value)
 	if len(runes) != 12 && len(runes) != 13 {
 		return "", false, false

@@ -120,7 +120,7 @@ func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
 		want            error
 		wantRateLimited bool
 	}{
-		{name: "read only has no billed-call budget", level: access.LevelReadOnly, wantRateLimited: true},
+		{name: "read only has no success quota", level: access.LevelReadOnly, want: usecase.ErrQuotaExhausted},
 		{name: "pro paid limit remains available", level: access.LevelPro, used: 3},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -147,6 +147,27 @@ func TestQuotaServiceRunRejectsReadOnlyAndUsesPaidLimit(t *testing.T) {
 			require.True(t, called)
 		})
 	}
+}
+
+func TestQuotaServiceDailyWindowUsesPolicyLocationForUTCClock(t *testing.T) {
+	utc := time.FixedZone("UTC", 0)
+	now := time.Date(2026, 12, 12, 12, 0, 0, 0, utc)
+	previousLocalDay := time.Date(2026, 12, 12, 3, 0, 0, 0, utc)
+	ledger := &memoryLedger{
+		rows:  []usecase.UsageRecord{{Kind: domain.KindAdvice, Outcome: domain.OutcomeError}},
+		times: []time.Time{previousLocalDay},
+	}
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{level: access.LevelTrial}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 1,
+	}, clock.NewFixed(now), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	called := false
+	_, err = service.Run(context.Background(), userID, domain.KindScan, "req", func(context.Context) (usecase.ProviderResult, error) {
+		called = true
+		return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+	})
+	require.NoError(t, err, "a call before policy-local midnight is outside today's billed window")
+	require.True(t, called)
 }
 
 func TestQuotaServiceRunRejectsAtDailyBilledCallLimitBeforeProvider(t *testing.T) {

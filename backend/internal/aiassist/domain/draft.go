@@ -64,8 +64,17 @@ var validPaymentMethods = []string{"cash", "transfer", "card_debit", "card_credi
 func ValidateDraft(raw RawDraft, catalog []string, today fiscal.Date) (Draft, []Warning, int) {
 	var draft Draft
 	warnings := make([]Warning, 0)
+	warningKeys := make(map[struct{ code, field string }]struct{})
 	failures := 0
 	addWarning := func(code, field, message string) {
+		key := struct{ code, field string }{code, field}
+		if len(warnings) == 20 {
+			return
+		}
+		if _, exists := warningKeys[key]; exists {
+			return
+		}
+		warningKeys[key] = struct{}{}
 		warnings = append(warnings, Warning{Code: code, Field: field, Message: message})
 	}
 	validateConfidence := func(confidence float64, field string) bool { //nolint:forbidigo // confidence is a contract decimal in [0,1].

@@ -96,9 +96,10 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 // Run checks quota in a short locked transaction, runs the provider callback
 // outside all database transactions, then stores metadata in a second short
 // transaction. Calls already in flight may finish after another call consumes
-// the last slot; those successful results are still recorded because the user
-// received the value.
-// The resulting overshoot is bounded by the per-user AI rate limit.
+// the last slot; those results are still recorded because the user received the
+// value. An escalated first call is recorded as not_readable. A final still-invalid
+// draft is returned to the user and recorded as not_readable, so it does not consume
+// success quota; billed calls remain bounded by the per-user AI rate limit.
 func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind, requestID string, run func(context.Context) (ProviderResult, error)) (domain.Usage, error) {
 	if kind != domain.KindScan && kind != domain.KindAdvice {
 		return domain.Usage{}, fmt.Errorf("aiassist: unknown quota kind %q", kind)
@@ -146,7 +147,15 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		level := domain.AccessLevel(view.Level)
 		now := s.clock.Now()
 		since, _ := s.policy.Window(level, now)
-		dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, s.policy.Location)
+		used, err := s.ledger.CountOK(ctx, userID, kind, since)
+		if err != nil {
+			return fmt.Errorf("aiassist: count quota: %w", err)
+		}
+		if used >= s.policy.Limit(level, kind) {
+			return apperr.Wrap(ErrQuotaExhausted, apperr.CodeQuotaExhausted, "AI quota exhausted.")
+		}
+		localNow := now.In(s.policy.Location)
+		dayStart := time.Date(localNow.Year(), localNow.Month(), localNow.Day(), 0, 0, 0, 0, s.policy.Location)
 		billed, err := s.ledger.CountBilledSince(ctx, userID, dayStart)
 		if err != nil {
 			return fmt.Errorf("aiassist: count billed calls: %w", err)
@@ -154,13 +163,6 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		if billed >= s.policy.DailyCallLimit(level) {
 			nextDay := dayStart.AddDate(0, 0, 1)
 			return rateLimitError(nextDay.Sub(now), "The AI daily request limit has been reached.")
-		}
-		used, err := s.ledger.CountOK(ctx, userID, kind, since)
-		if err != nil {
-			return fmt.Errorf("aiassist: count quota: %w", err)
-		}
-		if used >= s.policy.Limit(level, kind) {
-			return apperr.Wrap(ErrQuotaExhausted, apperr.CodeQuotaExhausted, "AI quota exhausted.")
 		}
 		return nil
 	})
