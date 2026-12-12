@@ -20,6 +20,7 @@ const (
 	keyAIRequestTimeout       = "AI_REQUEST_TIMEOUT"
 	keyAIBaseURL              = "AI_BASE_URL"
 	keyAIPrices               = "AI_PRICES"
+	keyAIConsentVersion       = "AI_CONSENT_VERSION"
 	keyAIMaxRetries           = "AI_MAX_RETRIES"
 	keyAITrialScanLimit       = "AI_TRIAL_SCAN_LIMIT"
 	keyAITrialAdviceLimit     = "AI_TRIAL_ADVICE_LIMIT"
@@ -29,6 +30,7 @@ const (
 	defaultAIEscalationModel  = "claude-sonnet-5-5"
 	defaultAIRequestTimeout   = 20 * time.Second
 	defaultAIBaseURL          = "https://api.anthropic.com"
+	defaultAIConsentVersion   = "2026-12-v1"
 	defaultAIMaxRetries       = 1
 	defaultAITrialScanLimit   = 10
 	defaultAITrialAdviceLimit = 10
@@ -39,6 +41,7 @@ const (
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
 	APIKey           Secret
+	ConsentVersion   string
 	BaseURL          string
 	Prices           map[string]AIModelPrice
 	ExtractModel     string
@@ -74,10 +77,17 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		ExtractModel:    valueOr(lookup, keyAIExtractModel, defaultAIExtractModel),
 		EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel),
 		BaseURL:         valueOr(lookup, keyAIBaseURL, defaultAIBaseURL),
+		ConsentVersion:  valueOr(lookup, keyAIConsentVersion, defaultAIConsentVersion),
 		Prices:          DefaultAIPrices(),
+	}
+	if version, ok := lookup(keyAIConsentVersion); ok {
+		cfg.ConsentVersion = version
 	}
 	if strings.TrimSpace(cfg.ExtractModel) == "" || strings.TrimSpace(cfg.EscalationModel) == "" {
 		return AI{}, errors.New("AI_EXTRACT_MODEL and AI_ESCALATION_MODEL must be non-empty")
+	}
+	if len(cfg.ConsentVersion) < 1 || len(cfg.ConsentVersion) > 32 || strings.TrimSpace(cfg.ConsentVersion) != cfg.ConsentVersion {
+		return AI{}, fmt.Errorf("%s must contain 1 to 32 non-whitespace characters", keyAIConsentVersion)
 	}
 	baseURL, err := url.Parse(cfg.BaseURL)
 	if err != nil || baseURL.Scheme != "https" || baseURL.Host == "" || baseURL.User != nil || baseURL.RawQuery != "" || baseURL.Fragment != "" {

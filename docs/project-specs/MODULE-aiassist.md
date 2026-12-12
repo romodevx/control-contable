@@ -66,7 +66,8 @@ legend. With multiple regimes, use the regime selected on the form.
 MTok; the API refuses to start if a configured model has no price), and the quota limits
 `AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
 the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
-(default 100) and `AI_PER_MINUTE_CALL_LIMIT` (default 6).
+(default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
+`2026-12-v1`, 1–32 non-whitespace characters).
 
 ### 2.4 Quotas and concurrency
 
@@ -242,7 +243,9 @@ With the flag OFF, client scan/advice controls are hidden.
    Returns `{verdict, reasons[], legal_basis, conditions[], legend, source,
    suggested_category_code, quota}` where source is `rules|rules_ai`.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
-   resets_at, upgrade_required}`.
+   resets_at, upgrade_required, consent: {current_version, accepted}}`.
+4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated
+   acceptance is idempotent. Extraction and advice require this consent before provider use.
 - Extracted RFCs are returned in the draft because they pre-fill the form; the existing
   warning `rfc_check_digit_mismatch` is reused for a check-digit mismatch.
 
@@ -261,6 +264,16 @@ cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 No document content or extracted values are stored. Partial index `(user_id, kind, created_at) WHERE outcome = 'ok'`. Monthly
 quota count, advisory lock and insertion are defined in
 [ADR-0016](../adr/0016-ai-metering-and-quotas.md).
+
+### 8.3 Consent and idempotency records (AI-2.2a)
+
+`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores only the
+SHA-256 digest of a client key for 24 hours; request content, raw keys and generated drafts are
+never persisted. Both tables use RLS ENABLE + FORCE and cascade only when the account is deleted.
+
+The AI-2.2a pre-release contract change adds consent state to `getAiQuota`, adds
+`PUT /v1/me/ai-consent`, and documents consent-required and idempotency-conflict responses.
+The module flag remains OFF by default and this contract has not shipped.
 
 ## 9. Out of scope
 

@@ -41,5 +41,7 @@ const _$ErrorCodeEnumMap = {
   ErrorCode.payloadTooLarge: 'payload_too_large',
   ErrorCode.notReadable: 'not_readable',
   ErrorCode.quotaExhausted: 'quota_exhausted',
+  ErrorCode.consentRequired: 'consent_required',
+  ErrorCode.idempotencyConflict: 'idempotency_conflict',
   ErrorCode.$unknown: r'$unknown',
 };

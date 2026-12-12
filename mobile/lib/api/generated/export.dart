@@ -70,6 +70,8 @@ export 'models/draft_date.dart';
 export 'models/ai_quota_state.dart';
 export 'models/ai_quota_counter.dart';
 export 'models/ai_quota.dart';
+export 'models/ai_consent_state.dart';
+export 'models/ai_consent_request.dart';
 export 'models/document_draft_fields.dart';
 export 'models/document_draft_warning.dart';
 export 'models/document_draft.dart';

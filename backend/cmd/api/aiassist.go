@@ -35,7 +35,12 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		}
 	}
 	accessPolicy := access.NewPolicy(w.tx, accessgorm.NewStore(), accessgorm.NewStore(), w.clock)
-	quota, err := aiassistusecase.NewQuotaService(w.tx, aiassiststore.New(), accessPolicy, domain.QuotaPolicy{
+	store := aiassiststore.New()
+	consent, err := aiassistusecase.NewConsentService(w.tx, store, w.config.ConsentVersion)
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	quota, err := aiassistusecase.NewQuotaServiceWithConsent(w.tx, store, accessPolicy, consent, domain.QuotaPolicy{
 		Location:       clock.Location(),
 		TrialScanLimit: w.config.TrialScanLimit, TrialAdviceLimit: w.config.TrialAdviceLimit,
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
@@ -43,5 +48,5 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
-	return aiQuotaModule{handler: aiassisthttp.NewHandler(quota)}, nil
+	return aiQuotaModule{handler: aiassisthttp.NewHandler(quota, consent)}, nil
 }

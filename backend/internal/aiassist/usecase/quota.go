@@ -35,16 +35,32 @@ type Quota struct {
 	AccessLevel     access.Level
 	ResetsAt        *time.Time
 	UpgradeRequired bool
+	ConsentVersion  string
+	ConsentAccepted bool
 }
 
 // QuotaService owns quota reads and metering around provider calls.
 type QuotaService struct {
-	txm    tx.Manager
-	ledger QuotaLedger
-	access AccessView
-	policy domain.QuotaPolicy
-	clock  clock.Clock
-	logger *slog.Logger
+	txm     tx.Manager
+	ledger  QuotaLedger
+	access  AccessView
+	policy  domain.QuotaPolicy
+	clock   clock.Clock
+	logger  *slog.Logger
+	consent *ConsentService
+}
+
+// NewQuotaServiceWithConsent wires the consent state exposed alongside quota.
+func NewQuotaServiceWithConsent(txm tx.Manager, ledger QuotaLedger, accessView AccessView, consent *ConsentService, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
+	service, err := NewQuotaService(txm, ledger, accessView, policy, clk, logger)
+	if err != nil {
+		return nil, err
+	}
+	if consent == nil {
+		return nil, ErrMissingQuotaDependency
+	}
+	service.consent = consent
+	return service, nil
 }
 
 // NewQuotaService validates and wires quota dependencies.
@@ -76,6 +92,14 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 		}
 		scanState, adviceState, summaryReset, upgrade := s.policy.Summary(level, scans, advice, now)
 		out = Quota{Scans: scanState, Advice: adviceState, AccessLevel: view.Level, ResetsAt: summaryReset, UpgradeRequired: upgrade}
+		if s.consent == nil {
+			return nil
+		}
+		out.ConsentVersion = string(s.consent.current)
+		out.ConsentAccepted, err = s.consent.store.HasAccepted(ctx, userID, s.consent.current)
+		if err != nil {
+			return fmt.Errorf("aiassist: read consent: %w", err)
+		}
 		return nil
 	})
 	return out, err

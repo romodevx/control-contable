@@ -17,7 +17,7 @@ import (
 )
 
 func TestHandlerRequiresPrincipal(t *testing.T) {
-	response, err := aiassisthttp.NewHandler(quotaReaderStub{}).GetAiQuota(context.Background(), gen.GetAiQuotaRequestObject{})
+	response, err := aiassisthttp.NewHandler(quotaReaderStub{}, nil).GetAiQuota(context.Background(), gen.GetAiQuotaRequestObject{})
 	require.NoError(t, err)
 	unauthorized, ok := response.(gen.GetAiQuota401JSONResponse)
 	require.True(t, ok)
@@ -29,9 +29,10 @@ func TestHandlerMapsQuota(t *testing.T) {
 	reader := quotaReaderStub{quota: usecase.Quota{
 		Scans: usecaseState(2, 10), Advice: usecaseState(3, 10), AccessLevel: access.LevelPro,
 		ResetsAt: &reset, UpgradeRequired: false,
+		ConsentVersion: "2026-12-v1", ConsentAccepted: true,
 	}}
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
-	response, err := aiassisthttp.NewHandler(reader).GetAiQuota(ctx, gen.GetAiQuotaRequestObject{})
+	response, err := aiassisthttp.NewHandler(reader, nil).GetAiQuota(ctx, gen.GetAiQuotaRequestObject{})
 	require.NoError(t, err)
 	mapped, ok := response.(gen.GetAiQuota200JSONResponse)
 	require.True(t, ok)
@@ -40,18 +41,40 @@ func TestHandlerMapsQuota(t *testing.T) {
 	require.Equal(t, 3, mapped.Body.Advice.Used)
 	require.Equal(t, gen.Pro, mapped.Body.AccessLevel)
 	require.Equal(t, &reset, mapped.Body.ResetsAt)
+	require.Equal(t, gen.AiConsentState{CurrentVersion: "2026-12-v1", Accepted: true}, mapped.Body.Consent)
+}
+
+func TestHandlerAcceptsConsentForAuthenticatedUser(t *testing.T) {
+	consent := &consentAcceptorStub{}
+	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
+	response, err := aiassisthttp.NewHandler(quotaReaderStub{}, consent).AcceptAiConsent(ctx,
+		gen.AcceptAiConsentRequestObject{Body: &gen.AiConsentRequest{Version: "2026-12-v1"}})
+	require.NoError(t, err)
+	require.IsType(t, gen.AcceptAiConsent204Response{}, response)
+	require.Equal(t, "user-1", consent.userID)
+	require.Equal(t, "2026-12-v1", consent.version)
 }
 
 func TestHandlerPropagatesStateError(t *testing.T) {
 	want := errors.New("state failed")
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
-	_, err := aiassisthttp.NewHandler(quotaReaderStub{err: want}).GetAiQuota(ctx, gen.GetAiQuotaRequestObject{})
+	_, err := aiassisthttp.NewHandler(quotaReaderStub{err: want}, nil).GetAiQuota(ctx, gen.GetAiQuotaRequestObject{})
 	require.ErrorIs(t, err, want)
 }
 
 type quotaReaderStub struct {
 	quota usecase.Quota
 	err   error
+}
+
+type consentAcceptorStub struct {
+	userID  string
+	version string
+}
+
+func (s *consentAcceptorStub) Accept(_ context.Context, userID, version string) error {
+	s.userID, s.version = userID, version
+	return nil
 }
 
 func (s quotaReaderStub) State(_ context.Context, userID string) (usecase.Quota, error) {

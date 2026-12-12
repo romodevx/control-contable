@@ -8,6 +8,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import '../models/ai_consent_request.dart';
 import '../models/ai_quota.dart';
 import '../models/deductibility_advice.dart';
 import '../models/deductibility_advice_request.dart';
@@ -52,4 +53,10 @@ abstract class AiAssistClient {
   /// Current scan and advice usage, plan and reset information.
   @GET('/v1/me/ai-quota')
   Future<AiQuota> getAiQuota();
+
+  /// Accept the current AI notice.
+  ///
+  /// Records consent for the current notice version. Repeating the same version is safe.
+  @PUT('/v1/me/ai-consent')
+  Future<void> acceptAiConsent({@Body() required AiConsentRequest body});
 }
