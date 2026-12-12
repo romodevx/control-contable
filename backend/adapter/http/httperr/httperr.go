@@ -31,6 +31,10 @@ var statusByCode = map[apperr.Code]int{
 	apperr.CodeUpstreamUnavailable:      http.StatusServiceUnavailable,
 	apperr.CodeInternalError:            http.StatusInternalServerError,
 	apperr.CodeInvalidPassword:          http.StatusForbidden,
+	apperr.CodeUnsupportedFile:          http.StatusBadRequest,
+	apperr.CodePayloadTooLarge:          http.StatusRequestEntityTooLarge,
+	apperr.CodeNotReadable:              http.StatusUnprocessableEntity,
+	apperr.CodeQuotaExhausted:           http.StatusTooManyRequests,
 }
 
 // Status returns the HTTP status for code; an unknown code is a 500.

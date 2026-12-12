@@ -135,7 +135,7 @@ All errors use the shared RFC 9457 `problem+json` envelope.
 | Cannot read valid supported document | 422 | `not_readable` | Does not consume quota |
 | Monthly/trial quota exhausted | 429 | `quota_exhausted` | Includes reset and quota details |
 | Per-minute rate limited | 429 | `rate_limited` | Includes `Retry-After` |
-| AI provider unavailable | 503 | `ai_unavailable` | Manual form remains usable |
+| AI provider unavailable | 503 | `upstream_unavailable` | Manual form remains usable |
 | Flag OFF | 404 | shared not-found | Same as other disabled modules |
 
 JPEG/PNG and PDF are limited to 5 MB; PDFs to 3 pages. XML is limited to 1 MB. The XML
@@ -186,7 +186,7 @@ With the flag OFF, client scan/advice controls are hidden.
    `Idempotency-Key`; JPEG/PNG ≤ 5 MB, PDF ≤ 5 MB and ≤ 3 pages, XML ≤ 1 MB. Returns
    `200 DocumentDraft`: `{source, direction, fields, suggested_category, warnings[], quota}`.
 2. `POST /v1/taxpayers/{taxpayer_id}/deductibility-advice`: JSON
-   `{regime_code, category_key?, description, amount_cents, payment_method, has_cfdi, paid_on}`.
+   `{regime_code, category_code?, description, amount_cents, payment_method, has_cfdi, paid_on}`.
    Returns `{verdict, reasons[], legal_basis, conditions[], legend, source, quota}` where
    source is `rules|rules+ai`.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, resets_at}`.

@@ -42,8 +42,6 @@ enum ErrorCode {
   notReadable('not_readable'),
   @JsonValue('quota_exhausted')
   quotaExhausted('quota_exhausted'),
-  @JsonValue('ai_unavailable')
-  aiUnavailable('ai_unavailable'),
 
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);

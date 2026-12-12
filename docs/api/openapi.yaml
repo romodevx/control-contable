@@ -5441,7 +5441,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
-              example: { error: { code: ai_unavailable, message: AI service unavailable., request_id: req_01J9Z6Q4X8 } }
+              example: { error: { code: upstream_unavailable, message: Service temporarily unavailable., request_id: req_01J9Z6Q4X8 } }
   /v1/taxpayers/{taxpayerId}/deductibility-advice:
     parameters:
       - $ref: '#/components/parameters/TaxpayerId'
@@ -5520,7 +5520,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
-              example: { error: { code: ai_unavailable, message: AI service unavailable., request_id: req_01J9Z6Q4X8 } }
+              example: { error: { code: upstream_unavailable, message: Service temporarily unavailable., request_id: req_01J9Z6Q4X8 } }
   /v1/me/ai-quota:
     get:
       tags: [AI Assist]
@@ -6463,7 +6463,6 @@ components:
         - payload_too_large
         - not_readable
         - quota_exhausted
-        - ai_unavailable
     FieldError:
       x-frozen: sha256:8de017f335831a0658c87486c7cb050faa553f4215e6cd7df03de2b74384fc3d
       type: object

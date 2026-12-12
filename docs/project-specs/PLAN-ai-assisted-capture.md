@@ -150,9 +150,9 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
     - `422 not_readable` (does not consume quota)
     - `429` with Retry-After (rate limit) or `quota_exhausted`
     - `404` when the flag is OFF
-    - `503 ai_unavailable`
+    - `503 upstream_unavailable`
 - `POST /v1/taxpayers/{taxpayer_id}/deductibility-advice`
-  - Request: `{regime_code, category_key?, description, amount_cents, payment_method, has_cfdi, paid_on}`
+  - Request: `{regime_code, category_code?, description, amount_cents, payment_method, has_cfdi, paid_on}`
   - `200`: `{verdict, reasons[], legal_basis, conditions[], legend, source: rules|rules+ai, quota}`
 - `GET /v1/me/ai-quota` returns `{scans: {used, limit}, advice: {used, limit}, resets_at}`.
 - Contract tests for every endpoint. The Dart client is regenerated (ADR-0003).
