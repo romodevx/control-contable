@@ -49,7 +49,7 @@ func TestLoad(t *testing.T) {
 				Env: config.EnvDev, HTTPAddr: ":8080", LogLevel: slog.LevelInfo,
 				RateLimit: config.RateLimit{PerSecond: 10, Burst: 20}, TrustedProxyHops: 0,
 				RequestTimeout: 10 * time.Second,
-				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
+				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2},
 			},
 		},
 		{
@@ -64,7 +64,7 @@ func TestLoad(t *testing.T) {
 				Env: config.EnvProduction, HTTPAddr: ":9090", LogLevel: slog.LevelDebug,
 				RateLimit: config.RateLimit{PerSecond: 5, Burst: 7}, TrustedProxyHops: 1,
 				RequestTimeout: 4 * time.Second,
-				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
+				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2},
 			},
 		},
 		{
@@ -75,7 +75,7 @@ func TestLoad(t *testing.T) {
 				Env: config.EnvStaging, HTTPAddr: ":8080", LogLevel: slog.LevelWarn,
 				RateLimit:      config.RateLimit{PerSecond: 10, Burst: 20},
 				RequestTimeout: 10 * time.Second,
-				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300},
+				AI:             config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", BaseURL: "https://api.anthropic.com", Prices: config.DefaultAIPrices(), RequestTimeout: 20 * time.Second, MaxRetries: 1, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300, TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2},
 			},
 		},
 	}

@@ -67,7 +67,9 @@ MTok; the API refuses to start if a configured model has no price), and the quot
 `AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
 the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
 (default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
-`2026-12-v1`, 1–32 non-whitespace characters).
+`2026-12-v1`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
+concurrent AI calls per user per process). Across N application instances, the in-process
+concurrency bound is N×this configured value.
 
 ### 2.4 Quotas and concurrency
 

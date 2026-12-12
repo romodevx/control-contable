@@ -50,6 +50,11 @@ type QuotaService struct {
 	consent ConsentReader
 }
 
+// ErrRateLimited carries the retry delay for a denied AI request.
+type ErrRateLimited struct{ RetryAfter time.Duration }
+
+func (*ErrRateLimited) Error() string { return "aiassist: rate limited" }
+
 // NewQuotaService validates and wires quota dependencies.
 func NewQuotaService(txm tx.Manager, ledger QuotaLedger, accessView AccessView, consent ConsentReader, policy domain.QuotaPolicy, clk clock.Clock, logger *slog.Logger) (*QuotaService, error) {
 	if txm == nil || ledger == nil || accessView == nil || consent == nil || clk == nil || policy.Location == nil || logger == nil {
@@ -91,9 +96,10 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 // Run checks quota in a short locked transaction, runs the provider callback
 // outside all database transactions, then stores metadata in a second short
 // transaction. Calls already in flight may finish after another call consumes
-// the last slot; those successful results are still recorded because the user
-// received the value.
-// The resulting overshoot is bounded by the per-user AI rate limit.
+// the last slot; those results are still recorded because the user received the
+// value. An escalated first call is recorded as not_readable. A final still-invalid
+// draft is returned to the user and recorded as not_readable, so it does not consume
+// success quota; billed calls remain bounded by the per-user AI rate limit.
 func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind, requestID string, run func(context.Context) (ProviderResult, error)) (domain.Usage, error) {
 	if kind != domain.KindScan && kind != domain.KindAdvice {
 		return domain.Usage{}, fmt.Errorf("aiassist: unknown quota kind %q", kind)
@@ -111,8 +117,20 @@ func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind,
 	if callErr != nil && result.Outcome == domain.OutcomeOK {
 		result.Outcome = domain.OutcomeError
 	}
-	if err := s.record(ctx, userID, kind, requestID, result.Usage, result.Outcome, result.CostMicroUSD); err != nil {
-		s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(result.Outcome)), slog.String("model", result.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
+	calls := result.Calls
+	if len(calls) == 0 && !result.SkipRecord {
+		calls = []CallRecord{{Usage: result.Usage, Outcome: result.Outcome, CostMicroUSD: result.CostMicroUSD}}
+	}
+	for _, call := range calls {
+		if !validOutcome(call.Outcome) {
+			call.Outcome = domain.OutcomeError
+		}
+		if callErr != nil && call.Outcome == domain.OutcomeOK && len(result.Calls) == 0 {
+			call.Outcome = domain.OutcomeError
+		}
+		if err := s.record(ctx, userID, kind, requestID, call.Usage, call.Outcome, call.CostMicroUSD); err != nil {
+			s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(call.Outcome)), slog.String("model", call.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
+		}
 	}
 	return result.Usage, callErr
 }
@@ -127,7 +145,8 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 			return fmt.Errorf("aiassist: read access: %w", err)
 		}
 		level := domain.AccessLevel(view.Level)
-		since, _ := s.policy.Window(level, s.clock.Now())
+		now := s.clock.Now()
+		since, _ := s.policy.Window(level, now)
 		used, err := s.ledger.CountOK(ctx, userID, kind, since)
 		if err != nil {
 			return fmt.Errorf("aiassist: count quota: %w", err)
@@ -135,8 +154,22 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		if used >= s.policy.Limit(level, kind) {
 			return apperr.Wrap(ErrQuotaExhausted, apperr.CodeQuotaExhausted, "AI quota exhausted.")
 		}
+		localNow := now.In(s.policy.Location)
+		dayStart := time.Date(localNow.Year(), localNow.Month(), localNow.Day(), 0, 0, 0, 0, s.policy.Location)
+		billed, err := s.ledger.CountBilledSince(ctx, userID, dayStart)
+		if err != nil {
+			return fmt.Errorf("aiassist: count billed calls: %w", err)
+		}
+		if billed >= s.policy.DailyCallLimit(level) {
+			nextDay := dayStart.AddDate(0, 0, 1)
+			return rateLimitError(nextDay.Sub(now), "The AI daily request limit has been reached.")
+		}
 		return nil
 	})
+}
+
+func rateLimitError(retryAfter time.Duration, message string) error {
+	return apperr.Wrap(&ErrRateLimited{RetryAfter: retryAfter}, apperr.CodeRateLimited, message)
 }
 
 func (s *QuotaService) record(ctx context.Context, userID string, kind domain.Kind, requestID string, usage domain.Usage, outcome domain.Outcome, cost int64) error {

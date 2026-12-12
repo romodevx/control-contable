@@ -122,6 +122,25 @@ func TestAIUsageMigration_DownRemovesLedgerAndFlag(t *testing.T) {
 	assert.Equal(t, goose.StateApplied, migrationState(t, p, aiUsageVersion))
 }
 
+func TestAIUsageBilledIndexMigration_DownUp(t *testing.T) {
+	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
+	p, err := migrations.NewProvider(owner)
+	require.NoError(t, err)
+	_, err = p.Up(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"ai_usage_user_created_idx"}, queryStrings(t, owner, `
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'ai_usage' AND indexname = 'ai_usage_user_created_idx'`))
+	_, err = p.DownTo(t.Context(), aiUsageVersion)
+	require.NoError(t, err)
+	assert.Empty(t, queryStrings(t, owner, `
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'ai_usage' AND indexname = 'ai_usage_user_created_idx'`))
+	_, err = p.Up(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, goose.StateApplied, migrationState(t, p, 20261212110000))
+	assert.Equal(t, []string{"ai_usage_user_created_idx"}, queryStrings(t, owner, `
+SELECT indexname FROM pg_indexes WHERE schemaname = 'public' AND tablename = 'ai_usage' AND indexname = 'ai_usage_user_created_idx'`))
+}
+
 func migrationState(t *testing.T, p *goose.Provider, version int64) goose.State {
 	t.Helper()
 	statuses, err := p.Status(t.Context())

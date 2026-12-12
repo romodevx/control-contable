@@ -3,6 +3,7 @@ package aiassisttest
 
 import (
 	"context"
+	"sync"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
@@ -13,6 +14,33 @@ type Reader struct {
 	Draft domain.RawDraft
 	Usage domain.Usage
 	Err   error
+}
+
+// ReadResponse is one deterministic answer returned by SequenceReader.
+type ReadResponse struct {
+	Draft domain.RawDraft
+	Usage domain.Usage
+	Err   error
+}
+
+// SequenceReader returns configured provider responses in order and records model names.
+type SequenceReader struct {
+	mu        sync.Mutex
+	Responses []ReadResponse
+	Models    []string
+}
+
+// Read returns the next response, reusing the final response if exhausted.
+func (f *SequenceReader) Read(_ context.Context, _ domain.Document, model string, _ []string) (domain.RawDraft, domain.Usage, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.Models = append(f.Models, model)
+	if len(f.Responses) == 0 {
+		return domain.RawDraft{}, domain.Usage{}, nil
+	}
+	index := min(len(f.Models)-1, len(f.Responses)-1)
+	response := f.Responses[index]
+	return response.Draft, response.Usage, response.Err
 }
 
 func (f Reader) Read(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {

@@ -39,6 +39,18 @@ func TestSniff(t *testing.T) {
 	}
 }
 
+func TestInspectorMapsUploadSentinelsAndPreservesPDF(t *testing.T) {
+	inspector := Inspector{}
+	_, err := inspector.Sniff([]byte("unknown"))
+	require.ErrorIs(t, err, domain.ErrUnsupportedFile)
+	require.ErrorIs(t, inspector.Check(domain.DocumentPDF, []byte("%PDF-1.7\n/Type /Pages\n"+repeatPage(4))), domain.ErrPayloadTooLarge)
+	pdf := []byte("%PDF-1.7\n/Type /Pages\n" + repeatPage(1))
+	document, err := inspector.Prepare(domain.DocumentPDF, pdf)
+	require.NoError(t, err)
+	require.Equal(t, domain.DocumentPDF, document.Kind)
+	require.Equal(t, pdf, document.Bytes)
+}
+
 func TestCheckSize(t *testing.T) {
 	for _, tc := range []struct {
 		kind  domain.DocumentKind

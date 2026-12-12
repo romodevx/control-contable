@@ -86,3 +86,16 @@ func TestQuotaPolicyLimitAndState(t *testing.T) {
 	require.Equal(t, 10, state.Used)
 	require.True(t, state.UpgradeRequired)
 }
+
+func TestQuotaPolicyDailyCallLimitAndQuotaState(t *testing.T) {
+	policy := domain.QuotaPolicy{Location: clock.Location(), TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, TrialScanLimit: 10}
+	require.Equal(t, 30, policy.DailyCallLimit(domain.AccessTrial))
+	require.Equal(t, 100, policy.DailyCallLimit(domain.AccessComp))
+	require.Zero(t, policy.DailyCallLimit(domain.AccessReadOnly))
+
+	state := policy.QuotaState(domain.AccessTrial, domain.KindScan, 10, time.Date(2026, 12, 12, 10, 0, 0, 0, clock.Location()))
+	require.Equal(t, 10, state.Used)
+	require.Equal(t, 10, state.Limit)
+	require.True(t, state.UpgradeRequired)
+	require.Nil(t, state.ResetsAt)
+}
