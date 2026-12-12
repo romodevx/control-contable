@@ -1,6 +1,6 @@
 # PLAN — Epic AI: AI-assisted capture with Claude
 
-Status: **waiting for owner approval** (2026-12-11)
+Status: **approved by owner** (2026-12-11)
 Epic branch: `epic/AI-ai-assisted-capture` (from `dev`)
 Owner request (2026-12-11): "comienza con la integración AI usaremos Claude".
 Related: PLAN-csf-import.md (CSF story, approved, in progress), NET capture (separate plan, later).
@@ -302,3 +302,12 @@ mobile ──JSON──▶ /v1/taxpayers/{id}/deductibility-advice ──▶ use
    flag, SAT adapter, UI) fill gaps while AI PRs wait for review. Both stay behind flags.
 6. **Privacy/legal:** OK to bump the aviso version with an "AI processing" clause drafted by
    us, pending your lawyer's review before production (Q10).
+
+## 7. Owner decisions (2026-12-11)
+- Plan approved. Packages `anthropic-sdk-go` and `image_picker` approved.
+- Quotas: trial 10 scans + 10 advice in total; paid 300 scans + 300 advice per month
+  (heavy-user cost about 15 MXN per month, M4 target raised to ≤ 15 MXN).
+- Models: Haiku 5.5 by default, one escalation to Sonnet 5.5 on a failed validation.
+- Order: AI first; the remaining CSF subtasks fill gaps while AI PRs wait for review.
+- Still pending from the owner: Anthropic Console account, API key in the local env (never in
+  chat), spend limit, ZDR request; the lawyer's review of the AI clause before production.
