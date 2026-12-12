@@ -61,7 +61,7 @@ deductible in their regime, and the category hint alone doesn't answer that.
 - **US-AI3 Income vs. expense.**
   - If the receiver RFC is mine, the scan proposes an expense; if the issuer RFC is mine, an
     income.
-  - If the RFC is not one of my taxpayers, I get the warning "Esta factura no es de tu RFC"
+  - If the RFC is not one of my taxpayers, I get the warning "Esta factura no corresponde a uno de tus RFC"
     and can still continue.
 - **US-AI4 Deductibility advice.**
   - When I tap "¿Es deducible?" on an expense, I see a verdict: deducible, parcialmente,
@@ -80,8 +80,9 @@ deductible in their regime, and the category hint alone doesn't answer that.
 - **US-AI7 Flag OFF.** The scan and advice buttons are hidden and the endpoints return 404,
   the same as other modules.
 - **US-AI8 Privacy.**
-  - Before the first scan I see a one-time notice that the image is processed by an AI
-    provider and not stored.
+  - Before the first scan I see a one-time notice naming Anthropic, the US transfer, that our
+    servers do not store the document, and that the provider may retain it for a limited time.
+    The wording awaits lawyer review.
   - The aviso de privacidad version is bumped and my consent is recorded.
 
 ## 2. Design (@architect, @tech-lead)

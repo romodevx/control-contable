@@ -16,7 +16,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
 )
 
-const consentVersion = "2026-12-v1"
+const consentVersion = "2026-12-v2"
 
 func TestConsentServiceAcceptsCurrentVersionIdempotently(t *testing.T) {
 	store := &memoryConsentStore{}

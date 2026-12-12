@@ -23,18 +23,18 @@ func TestStoreConsentAndIdempotencyUseCallerTransactionAnd24HourWindow(t *testin
 	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)
 
 	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
-		return e.store.Accept(ctx, userA, domain.ConsentVersion("2026-12-v1"))
+		return e.store.Accept(ctx, userA, domain.ConsentVersion("2026-12-v2"))
 	}))
 	var accepted bool
 	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
 		var err error
-		accepted, err = e.store.HasAccepted(ctx, userA, domain.ConsentVersion("2026-12-v1"))
+		accepted, err = e.store.HasAccepted(ctx, userA, domain.ConsentVersion("2026-12-v2"))
 		return err
 	}))
 	require.True(t, accepted)
 	require.NoError(t, e.txm.ReadOnly(t.Context(), userB, func(ctx context.Context) error {
 		var err error
-		accepted, err = e.store.HasAccepted(ctx, userB, domain.ConsentVersion("2026-12-v1"))
+		accepted, err = e.store.HasAccepted(ctx, userB, domain.ConsentVersion("2026-12-v2"))
 		return err
 	}))
 	require.False(t, accepted, "RLS hides A's consent from B")

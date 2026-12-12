@@ -45,7 +45,7 @@ func testConfig() config.Config {
 		RateLimit:      config.RateLimit{PerSecond: 1, Burst: 3},
 		RequestTimeout: 10 * time.Second,
 		// The documented defaults (MODULE-aiassist §2.4), as LoadAI would set them.
-		AI: config.AI{ConsentVersion: "2026-12-v1", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+		AI: config.AI{ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
 			TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6},
 	}
 }
@@ -170,7 +170,7 @@ type taxpayerCheckStub struct{}
 func (taxpayerCheckStub) CheckTaxpayer(context.Context, string, string) error { return nil }
 
 func (quotaStateStub) State(context.Context, string) (aiassistusecase.Quota, error) {
-	return aiassistusecase.Quota{AccessLevel: access.LevelTrial, ConsentVersion: "2026-12-v1"}, nil
+	return aiassistusecase.Quota{AccessLevel: access.LevelTrial, ConsentVersion: "2026-12-v2"}, nil
 }
 
 // testAuthKeys are fixture keys (all one byte each), never real ones.

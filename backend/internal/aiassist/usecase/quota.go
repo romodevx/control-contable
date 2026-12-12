@@ -137,7 +137,7 @@ func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind,
 			call.Outcome = domain.OutcomeError
 		}
 		if err := s.record(ctx, userID, kind, requestID, call.Usage, call.Outcome, call.CostMicroUSD); err != nil {
-			s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("kind", string(kind)), slog.String("outcome", string(call.Outcome)), slog.String("model", call.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
+			s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("event", "ai_metering_failed"), slog.String("kind", string(kind)), slog.String("outcome", string(call.Outcome)), slog.String("model", call.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
 		}
 	}
 	return result.Usage, callErr

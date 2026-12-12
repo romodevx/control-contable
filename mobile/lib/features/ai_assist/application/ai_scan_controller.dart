@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
@@ -66,6 +67,9 @@ enum AiScanFailure {
   /// The service is temporarily unavailable.
   serviceUnavailable,
 
+  /// The same scan was already processed or is still in progress (409).
+  alreadyProcessed,
+
   /// The document failed for an unexpected reason.
   manualCaptureSuggested,
 }
@@ -102,7 +106,6 @@ class AiScanController extends ChangeNotifier {
   File? _file;
   String? _extension;
   String? _taxpayerId;
-  int _conflictRetries = 0;
   bool _disposed = false;
 
   /// Whether the current attempt is waiting for consent.
@@ -119,11 +122,11 @@ class AiScanController extends ChangeNotifier {
     required String taxpayerId,
   }) async {
     if (_disposed) return;
+    if (_file?.path != file.path) await _deletePendingFileBestEffort();
     _file = file;
     _extension = extension.toLowerCase();
     _taxpayerId = taxpayerId;
     _key = _newId();
-    _conflictRetries = 0;
     result = null;
     failure = null;
     retryAfterSeconds = null;
@@ -133,10 +136,14 @@ class AiScanController extends ChangeNotifier {
             ? AiScanFailure.xmlTooLarge
             : AiScanFailure.photoOrPdfTooLarge,
       );
+      await _deletePendingFileBestEffort();
       return;
     }
     await _loadQuota();
-    if (status == AiScanStatus.failed) return;
+    if (status == AiScanStatus.failed) {
+      await _deletePendingFileBestEffort();
+      return;
+    }
     if (_extension != 'xml' && quota?.consent.accepted == false) {
       status = AiScanStatus.needsConsent;
       _notifyListeners();
@@ -156,6 +163,7 @@ class AiScanController extends ChangeNotifier {
       await _upload();
     } on Object {
       _fail(AiScanFailure.consentSaveFailed);
+      await _deletePendingFileBestEffort();
     }
   }
 
@@ -164,6 +172,7 @@ class AiScanController extends ChangeNotifier {
     if (_disposed) return;
     if (!requiresConsent) return;
     status = AiScanStatus.idle;
+    unawaited(_deletePendingFileBestEffort());
     _notifyListeners();
   }
 
@@ -209,14 +218,17 @@ class AiScanController extends ChangeNotifier {
       if (_disposed) return;
       result = uploadedDraft;
       status = AiScanStatus.complete;
+      await _deletePendingFileBestEffort();
     } on DioException catch (error) {
       if (_disposed) return;
       final statusCode = error.response?.statusCode;
       final code = _errorCode(error);
-      if (statusCode == 409 && _conflictRetries == 0) {
-        _conflictRetries++;
-        _key = _newId();
-        await _upload();
+      if (statusCode == 409) {
+        // The server kept the claim: the first attempt may have been billed.
+        // Re-scanning is the user's explicit choice, never automatic.
+        _fail(AiScanFailure.alreadyProcessed);
+        await _deletePendingFileBestEffort();
+        _notifyListeners();
         return;
       }
       if (statusCode == 403 && code == 'consent_required') {
@@ -236,7 +248,20 @@ class AiScanController extends ChangeNotifier {
       if (_disposed) return;
       _fail(AiScanFailure.manualCaptureSuggested);
     }
+    // A failed file is kept so retry() can resend it; the next scan, a
+    // cancelled consent or dispose() deletes it.
     _notifyListeners();
+  }
+
+  Future<void> _deletePendingFileBestEffort() async {
+    final file = _file;
+    if (file == null) return;
+    _file = null;
+    try {
+      await file.delete();
+    } on Object {
+      // Best-effort cleanup (the file may already be gone); never mask state.
+    }
   }
 
   ({AiScanFailure failure, int? retryAfterSeconds}) _failure(
@@ -320,6 +345,7 @@ class AiScanController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    unawaited(_deletePendingFileBestEffort());
     super.dispose();
   }
 

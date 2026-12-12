@@ -4,6 +4,7 @@ package upload
 import (
 	"bytes"
 	"compress/zlib"
+	"context"
 	"errors"
 	"image"
 	"image/color"
@@ -21,6 +22,7 @@ const (
 	maxXMLBytes      = 1 << 20
 	maxInflatedBytes = 20 << 20
 	maxImagePixels   = 40_000_000
+	maxDecodedBytes  = 128 << 20
 	maxImageSide     = 12000
 	maxImageEdge     = 1568
 	maxPDFPages      = 10000
@@ -37,7 +39,6 @@ var (
 	pagePattern      = regexp.MustCompile(`/Type` + separatorPattern + `/Page\b`)
 	pagesTypePattern = regexp.MustCompile(`/Type` + separatorPattern + `/Pages\b`)
 	countPattern     = regexp.MustCompile(`/Count` + separatorPattern + `([0-9]+)\b`)
-	streamPattern    = regexp.MustCompile(`stream\r?\n`)
 )
 
 // Sniff determines a document kind from its bytes, ignoring client metadata.
@@ -86,58 +87,141 @@ func CheckSize(kind domain.DocumentKind, n int) error {
 
 // PDFPageCount counts page dictionaries in raw PDF bytes and Flate streams.
 func PDFPageCount(data []byte) (int, error) {
-	starts := streamPattern.FindAllIndex(data, -1)
+	pages, _, err := PDFPageCountContext(context.Background(), data)
+	return pages, err
+}
+
+// PDFPageCountContext counts pages and reports the bounded parser's work units.
+// The scanner returns ErrUnsupported for an unterminated token.
+func PDFPageCountContext(ctx context.Context, data []byte) (int, int64, error) {
+	if err := ctx.Err(); err != nil {
+		return 0, 0, err
+	}
+	starts, err := streamRanges(ctx, data)
+	if err != nil {
+		return 0, 0, err
+	}
+	work := int64(len(data)) // stream marker scan
 	visible := append([]byte(nil), data...)
 	for _, start := range starts {
-		endRel := bytes.Index(data[start[1]:], []byte("endstream"))
-		if endRel >= 0 {
-			for i := start[1]; i < start[1]+endRel; i++ {
-				visible[i] = ' '
-			}
+		if err := ctx.Err(); err != nil {
+			return 0, 0, err
 		}
+		clear(visible[start.start:start.end])
 	}
+	work += int64(len(data)) // copy
+	work += int64(len(data)) // page pattern scan
 	count := len(pagePattern.FindAll(visible, -1))
-	pageTreeCount := maxPagesDictionaryCount(visible)
+	pageTreeCount, _, scanErr := maxPagesDictionaryCountContext(ctx, visible)
+	work += int64(len(data)) // dictionary scanner
+	if scanErr != nil {
+		return 0, work, scanErr
+	}
 	inflated := 0
 	for _, start := range starts {
-		endRel := bytes.Index(data[start[1]:], []byte("endstream"))
-		if endRel < 0 {
-			continue
+		if err := ctx.Err(); err != nil {
+			return 0, work, err
 		}
-		compressed := data[start[1] : start[1]+endRel]
+		compressed := data[start.start:start.end]
 		reader, err := zlib.NewReader(bytes.NewReader(compressed))
 		if err != nil {
 			continue
 		}
+		work += int64(len(compressed)) // compressed input supplied to zlib
 		remaining := maxInflatedBytes - inflated
-		decoded, readErr := io.ReadAll(io.LimitReader(reader, int64(remaining)+1))
+		decoded, readErr := io.ReadAll(io.LimitReader(contextReader{ctx: ctx, reader: reader}, int64(remaining)+1))
 		closeErr := reader.Close()
+		if err := ctx.Err(); err != nil {
+			return 0, work, err
+		}
 		if len(decoded) > remaining {
-			return 0, ErrUnsupported
+			return 0, work, ErrUnsupported
 		}
 		if readErr != nil || closeErr != nil {
 			continue
 		}
 		inflated += len(decoded)
+		work += int64(len(decoded)) // inflated bytes produced by zlib
+		work += int64(len(decoded)) // page pattern scan
 		count += len(pagePattern.FindAll(decoded, -1))
-		pageTreeCount = max(pageTreeCount, maxPagesDictionaryCount(decoded))
+		inflatedPageTreeCount, _, scanErr := maxPagesDictionaryCountContext(ctx, decoded)
+		work += int64(len(decoded)) // dictionary scan
+		if scanErr != nil {
+			return 0, work, scanErr
+		}
+		pageTreeCount = max(pageTreeCount, inflatedPageTreeCount)
 	}
 	count = max(count, pageTreeCount)
 	if count == 0 {
-		return 0, ErrUnsupported
+		return 0, work, ErrUnsupported
 	}
-	return count, nil
+	return count, work, nil
 }
 
-func maxPagesDictionaryCount(data []byte) int {
+type contextReader struct {
+	ctx    context.Context
+	reader io.Reader
+}
+
+func (r contextReader) Read(buffer []byte) (int, error) {
+	if err := r.ctx.Err(); err != nil {
+		return 0, err
+	}
+	return r.reader.Read(buffer)
+}
+
+type pdfStreamRange struct{ start, end int }
+
+func streamRanges(ctx context.Context, data []byte) ([]pdfStreamRange, error) {
+	streams := make([]pdfStreamRange, 0)
+	position := 0
+	for position < len(data) {
+		if position&4095 == 0 {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		relative := bytes.Index(data[position:], []byte("stream"))
+		if relative < 0 {
+			break
+		}
+		marker := position + relative
+		content := marker + len("stream")
+		if content < len(data) && data[content] == '\r' {
+			content++
+		}
+		if content >= len(data) || data[content] != '\n' {
+			position = marker + len("stream")
+			continue
+		}
+		content++
+		endRelative := bytes.Index(data[content:], []byte("endstream"))
+		if endRelative < 0 {
+			break
+		}
+		end := content + endRelative
+		streams = append(streams, pdfStreamRange{start: content, end: end})
+		position = end + len("endstream")
+	}
+	return streams, nil
+}
+
+func maxPagesDictionaryCountContext(ctx context.Context, data []byte) (int, int64, error) {
 	maxCount := 0
+	var examined int64
 	for start := 0; start+1 < len(data); start++ {
+		if start&4095 == 0 {
+			if err := ctx.Err(); err != nil {
+				return maxCount, examined, err
+			}
+		}
 		if data[start] != '<' || data[start+1] != '<' {
 			continue
 		}
-		end := dictionaryEnd(data, start)
+		end, scanned := dictionaryEndCount(data, start)
+		examined += int64(scanned)
 		if end < 0 {
-			continue
+			break
 		}
 		dictionary := data[start:end]
 		if !pagesTypePattern.Match(dictionary) {
@@ -154,17 +238,22 @@ func maxPagesDictionaryCount(data []byte) int {
 		}
 		start = end - 1
 	}
-	return maxCount
+	return maxCount, examined, nil
 }
 
 func dictionaryEnd(data []byte, start int) int {
+	end, _ := dictionaryEndCount(data, start)
+	return end
+}
+
+func dictionaryEndCount(data []byte, start int) (int, int) {
 	depth := 0
 	for index := start; index < len(data); index++ {
 		switch data[index] {
 		case '(':
 			index = literalStringEnd(data, index)
 			if index < 0 {
-				return -1
+				return -1, len(data) - start
 			}
 			continue
 		case '%':
@@ -178,7 +267,7 @@ func dictionaryEnd(data []byte, start int) int {
 			}
 			index = hexStringEnd(data, index)
 			if index < 0 {
-				return -1
+				return -1, len(data) - start
 			}
 			continue
 		case '>':
@@ -188,11 +277,11 @@ func dictionaryEnd(data []byte, start int) int {
 			depth--
 			index++
 			if depth == 0 {
-				return index + 1
+				return index + 1, index + 1 - start
 			}
 		}
 	}
-	return -1
+	return -1, len(data) - start
 }
 
 func literalStringEnd(data []byte, start int) int {
@@ -245,15 +334,36 @@ func CheckPDF(data []byte) error {
 
 // PrepareImage validates, resizes, composites, and JPEG-encodes an image.
 func PrepareImage(kind domain.DocumentKind, data []byte) (domain.Document, error) {
+	return PrepareImageContext(context.Background(), nil, kind, data)
+}
+
+// PrepareImageContext validates image dimensions before decoding and bounds
+// concurrent image decodes process-wide when a semaphore is supplied.
+func PrepareImageContext(ctx context.Context, decodes *DecodeSemaphore, kind domain.DocumentKind, data []byte) (domain.Document, error) {
 	if kind != domain.DocumentJPEG && kind != domain.DocumentPNG {
 		return domain.Document{}, ErrUnsupported
+	}
+	if err := ctx.Err(); err != nil {
+		return domain.Document{}, err
 	}
 	config, _, err := image.DecodeConfig(bytes.NewReader(data))
 	if err != nil {
 		return domain.Document{}, ErrUnsupported
 	}
-	if config.Width <= 0 || config.Height <= 0 || config.Width > maxImageSide || config.Height > maxImageSide || int64(config.Width)*int64(config.Height) > maxImagePixels {
+	if config.Width <= 0 || config.Height <= 0 || config.Width > maxImageSide || config.Height > maxImageSide ||
+		int64(config.Width)*int64(config.Height) > maxImagePixels || estimateDecodedBytes(config, is16BitPNG(data)) > decodedBudgetFor(kind, data) {
 		return domain.Document{}, ErrUnsupported
+	}
+	release := func() {}
+	if decodes != nil {
+		release, err = decodes.Acquire(ctx)
+		if err != nil {
+			return domain.Document{}, err
+		}
+	}
+	defer release()
+	if err := ctx.Err(); err != nil {
+		return domain.Document{}, err
 	}
 	img, _, err := image.Decode(bytes.NewReader(data))
 	if err != nil {
@@ -282,6 +392,61 @@ func PrepareImage(kind domain.DocumentKind, data []byte) (domain.Document, error
 		return domain.Document{}, ErrUnsupported
 	}
 	return domain.Document{Kind: domain.DocumentJPEG, Bytes: out.Bytes()}, nil
+}
+
+func estimateDecodedBytes(config image.Config, highBitDepth bool) int64 {
+	bytesPerPixel := int64(4)
+	if highBitDepth {
+		bytesPerPixel = 8
+	}
+	return int64(config.Width) * int64(config.Height) * bytesPerPixel
+}
+
+func is16BitPNG(data []byte) bool {
+	return len(data) >= 26 && bytes.HasPrefix(data, []byte("\x89PNG\r\n\x1a\n")) && data[24] == 16
+}
+
+func decodedBudgetFor(kind domain.DocumentKind, data []byte) int64 {
+	budget := int64(maxDecodedBytes)
+	if kind == domain.DocumentJPEG && isProgressiveJPEG(data) {
+		budget /= 2
+	}
+	return budget
+}
+
+func isProgressiveJPEG(data []byte) bool {
+	for index := 2; index+3 < len(data); {
+		if data[index] != 0xff {
+			index++
+			continue
+		}
+		for index < len(data) && data[index] == 0xff {
+			index++
+		}
+		if index >= len(data) {
+			return false
+		}
+		marker := data[index]
+		index++
+		if marker == 0xd9 || marker == 0xda {
+			return false
+		}
+		if marker >= 0xd0 && marker <= 0xd7 || marker == 0x01 {
+			continue
+		}
+		if index+1 >= len(data) {
+			return false
+		}
+		length := int(data[index])<<8 | int(data[index+1])
+		if length < 2 || index+length > len(data) {
+			return false
+		}
+		if marker == 0xc2 {
+			return true
+		}
+		index += length
+	}
+	return false
 }
 
 // boxResize uses integer overlap weights for an area average: O(srcW*srcH) time

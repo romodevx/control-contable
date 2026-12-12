@@ -3236,7 +3236,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get aiScanPrivacyBody =>
-      'Un proveedor de inteligencia artificial procesa el documento para leerlo. El documento no se almacena.';
+      'Para leer tu documento lo enviamos a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.';
 
   @override
   String get aiScanReadPrivacy => 'Leer aviso de privacidad';
@@ -3295,6 +3295,54 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiScanErrorUnsupported =>
       'No es un CFDI válido o el archivo no es compatible';
+
+  @override
+  String get aiDraftReadFromInvoice => 'Leído de la factura';
+
+  @override
+  String aiDraftReviewField(String field) {
+    return 'Revisa este dato: $field';
+  }
+
+  @override
+  String get aiDraftFieldDate => 'fecha';
+
+  @override
+  String get aiDraftFieldIssuerRfc => 'RFC del emisor';
+
+  @override
+  String get aiDraftFieldIssuerName => 'nombre del emisor';
+
+  @override
+  String get aiDraftFieldReceiverRfc => 'RFC del receptor';
+
+  @override
+  String get aiDraftFieldReceiverName => 'nombre del receptor';
+
+  @override
+  String get aiDraftFieldSubtotal => 'subtotal';
+
+  @override
+  String get aiDraftFieldIva => 'IVA';
+
+  @override
+  String get aiDraftFieldIsrWithheld => 'ISR retenido';
+
+  @override
+  String get aiDraftFieldIvaWithheld => 'IVA retenido';
+
+  @override
+  String get aiDraftFieldTotal => 'total';
+
+  @override
+  String get aiDraftFieldCfdiUuid => 'UUID del CFDI';
+
+  @override
+  String get aiDraftFieldPaymentMethod => 'forma de pago';
+
+  @override
+  String get aiScanErrorAlreadyProcessed =>
+      'Este documento ya se procesó o se está procesando. Revisa tus movimientos antes de escanearlo de nuevo.';
 
   @override
   String get aiScanErrorUploadTooLarge => 'El archivo es demasiado grande';

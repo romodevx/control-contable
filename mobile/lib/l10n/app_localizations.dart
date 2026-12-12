@@ -5191,7 +5191,7 @@ abstract class AppLocalizations {
   /// Explains how the document is processed.
   ///
   /// In es, this message translates to:
-  /// **'Un proveedor de inteligencia artificial procesa el documento para leerlo. El documento no se almacena.'**
+  /// **'Para leer tu documento lo enviamos a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.'**
   String get aiScanPrivacyBody;
 
   /// Opens the privacy notice.
@@ -5295,6 +5295,96 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No es un CFDI válido o el archivo no es compatible'**
   String get aiScanErrorUnsupported;
+
+  /// No description provided for @aiDraftReadFromInvoice.
+  ///
+  /// In es, this message translates to:
+  /// **'Leído de la factura'**
+  String get aiDraftReadFromInvoice;
+
+  /// No description provided for @aiDraftReviewField.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa este dato: {field}'**
+  String aiDraftReviewField(String field);
+
+  /// No description provided for @aiDraftFieldDate.
+  ///
+  /// In es, this message translates to:
+  /// **'fecha'**
+  String get aiDraftFieldDate;
+
+  /// No description provided for @aiDraftFieldIssuerRfc.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC del emisor'**
+  String get aiDraftFieldIssuerRfc;
+
+  /// No description provided for @aiDraftFieldIssuerName.
+  ///
+  /// In es, this message translates to:
+  /// **'nombre del emisor'**
+  String get aiDraftFieldIssuerName;
+
+  /// No description provided for @aiDraftFieldReceiverRfc.
+  ///
+  /// In es, this message translates to:
+  /// **'RFC del receptor'**
+  String get aiDraftFieldReceiverRfc;
+
+  /// No description provided for @aiDraftFieldReceiverName.
+  ///
+  /// In es, this message translates to:
+  /// **'nombre del receptor'**
+  String get aiDraftFieldReceiverName;
+
+  /// No description provided for @aiDraftFieldSubtotal.
+  ///
+  /// In es, this message translates to:
+  /// **'subtotal'**
+  String get aiDraftFieldSubtotal;
+
+  /// No description provided for @aiDraftFieldIva.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get aiDraftFieldIva;
+
+  /// No description provided for @aiDraftFieldIsrWithheld.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR retenido'**
+  String get aiDraftFieldIsrWithheld;
+
+  /// No description provided for @aiDraftFieldIvaWithheld.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA retenido'**
+  String get aiDraftFieldIvaWithheld;
+
+  /// No description provided for @aiDraftFieldTotal.
+  ///
+  /// In es, this message translates to:
+  /// **'total'**
+  String get aiDraftFieldTotal;
+
+  /// No description provided for @aiDraftFieldCfdiUuid.
+  ///
+  /// In es, this message translates to:
+  /// **'UUID del CFDI'**
+  String get aiDraftFieldCfdiUuid;
+
+  /// No description provided for @aiDraftFieldPaymentMethod.
+  ///
+  /// In es, this message translates to:
+  /// **'forma de pago'**
+  String get aiDraftFieldPaymentMethod;
+
+  /// No description provided for @aiScanErrorAlreadyProcessed.
+  ///
+  /// In es, this message translates to:
+  /// **'Este documento ya se procesó o se está procesando. Revisa tus movimientos antes de escanearlo de nuevo.'**
+  String get aiScanErrorAlreadyProcessed;
 
   /// The uploaded document exceeds the service limit.
   ///

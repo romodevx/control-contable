@@ -66,9 +66,9 @@ type DocumentReader interface {
 
 // DocumentInspector validates media bytes without exposing upload infrastructure.
 type DocumentInspector interface {
-	Sniff([]byte) (domain.DocumentKind, error)
-	Check(domain.DocumentKind, []byte) error
-	Prepare(domain.DocumentKind, []byte) (domain.Document, error)
+	Sniff(context.Context, []byte) (domain.DocumentKind, error)
+	Check(context.Context, domain.DocumentKind, []byte) error
+	Prepare(context.Context, domain.DocumentKind, []byte) (domain.Document, error)
 }
 
 // XMLParser deterministically parses CFDI XML into raw extraction fields.

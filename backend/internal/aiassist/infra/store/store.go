@@ -148,14 +148,14 @@ func (Store) CountOK(ctx context.Context, userID string, kind domain.Kind, since
 	return int(count), nil
 }
 
-// CountBilledSince counts every usage outcome across operations since one instant.
+// CountBilledSince counts provider calls with reported token usage since one instant.
 func (Store) CountBilledSince(ctx context.Context, userID string, since time.Time) (int, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return 0, err
 	}
 	var count int64
-	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ?", userID, since).Count(&count).Error; err != nil {
+	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ? AND (input_tokens > 0 OR output_tokens > 0)", userID, since).Count(&count).Error; err != nil {
 		return 0, fmt.Errorf("aiassist store: count billed usage: %w", err)
 	}
 	return int(count), nil

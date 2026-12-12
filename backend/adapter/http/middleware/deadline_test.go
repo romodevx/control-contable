@@ -74,6 +74,25 @@ func TestDeadline_setsTheRequestContextDeadline(t *testing.T) {
 	})
 }
 
+func TestDeadlineForUsesOperationTimeout(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		const fallback = 10 * time.Second
+		const operation = 28 * time.Second
+		var got time.Time
+		h := middleware.DeadlineFor(fallback, func(r *http.Request) time.Duration {
+			if r.Method == http.MethodPost && r.URL.Path == "/v1/taxpayers/id/document-extractions" {
+				return operation
+			}
+			return 0
+		})(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+			got, _ = r.Context().Deadline()
+		}))
+
+		h.ServeHTTP(httptest.NewRecorder(), httptest.NewRequest(http.MethodPost, "/v1/taxpayers/id/document-extractions", nil))
+		assert.Equal(t, time.Now().Add(operation), got)
+	})
+}
+
 // A client-supplied shorter deadline (an earlier cancellation) still wins.
 func TestDeadline_keepsAnEarlierParentDeadline(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {

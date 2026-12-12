@@ -248,8 +248,9 @@ class _ScanStateSheet extends ConsumerWidget {
     final state = controller.status;
     final l10n = AppLocalizations.of(context);
     if (state == AiScanStatus.needsConsent) {
+      // Scrollable: the notice must stay readable at 200 % text scale.
       return SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -362,6 +363,7 @@ class _ScanStateSheet extends ConsumerWidget {
     AiScanFailure.connectionFailed => l10n.aiScanErrorConnection,
     AiScanFailure.unreadableDocument => l10n.aiScanErrorUnreadable,
     AiScanFailure.unsupportedDocument => l10n.aiScanErrorUnsupported,
+    AiScanFailure.alreadyProcessed => l10n.aiScanErrorAlreadyProcessed,
     AiScanFailure.uploadedDocumentTooLarge => l10n.aiScanErrorUploadTooLarge,
     AiScanFailure.quotaExhausted => l10n.aiScanErrorQuotaExhausted,
     AiScanFailure.quotaExhaustedUpgrade => l10n.aiScanErrorQuotaUpgrade,

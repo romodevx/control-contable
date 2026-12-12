@@ -29,6 +29,14 @@ Dropped: #177 security note 2 (outbox key rotation drops in-flight rows). Done i
 [#180](https://github.com/romodevx/control-contable/pull/180): `AUTH_OUTBOX_PREVIOUS_KEY` slot and
 the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
+## AI-assisted capture (AI-4)
+
+| Item | Origin | Status | Owner agent |
+|---|---|---|---|
+| Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
+| Turn `event=ai_metering_failed` into a metric with an alert (a billed call that was not metered undercounts quota and the daily cap) | AI-2 code-review gate minor | open | devops-sr |
+| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
+
 ## Subscriptions (M7)
 
 | Item | Origin | Status | Owner agent |
@@ -79,6 +87,8 @@ distinctness) are done in FU2-3.
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
 | AI scan sheet: Android back can close the state sheet mid-flow (upload continues without UI); add PopScope or a cancel action | AI-2.4 review (#236) | open | Claude (Flutter) |
 | AI scan prefill: forms have no RFC, counterpart name or withholding fields, so those draft values are shown for review but not persisted | AI-2.4 (#236) | open | product-owner + Claude (Flutter) |
+| AI scan prefill: highlight low-confidence values in amber on the form fields themselves (MODULE-aiassist §7); today only a review banner lists them | AI-2 QA gate F1 | open | Claude (Flutter) |
+| AI direction detection matches the user's RFCs across all taxpayers, not only the form's taxpayer; revisit if one subscription manages unrelated taxpayers | AI-2 QA gate F6 | open | product-owner |
 
 ## Repository hygiene
 
