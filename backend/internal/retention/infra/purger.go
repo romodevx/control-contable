@@ -1,5 +1,5 @@
 // Package infra is the PostgreSQL adapter of the records retention job: it
-// calls purge_soft_deleted (M9-08) on the unit of work in ctx.
+// calls the bounded purge functions on the unit of work in ctx.
 package infra
 
 import (
@@ -14,8 +14,9 @@ import (
 // cc_worker_definer) and EXECUTE is granted to cc_worker only; it computes
 // its own cutoffs and returns one row per target, in a fixed order.
 const purgeSQL = "SELECT target, purged FROM purge_soft_deleted(?)"
+const purgeAIIdempotencyKeysSQL = "SELECT purge_ai_idempotency_keys(?)"
 
-// Purger implements usecase.Purger over purge_soft_deleted.
+// Purger implements usecase.Purger over the records and AI idempotency purges.
 type Purger struct{}
 
 var _ usecase.Purger = Purger{}
@@ -44,5 +45,10 @@ func (Purger) PurgeBatch(ctx context.Context, batchSize int) ([]usecase.TargetCo
 	for i, r := range rows {
 		counts[i] = usecase.TargetCount{Target: r.Target, Purged: r.Purged}
 	}
+	var aiIdempotencyKeysPurged int
+	if err := db.Raw(purgeAIIdempotencyKeysSQL, batchSize).Scan(&aiIdempotencyKeysPurged).Error; err != nil {
+		return nil, fmt.Errorf("purge_ai_idempotency_keys: %w", err)
+	}
+	counts = append(counts, usecase.TargetCount{Target: "ai_idempotency_keys", Purged: aiIdempotencyKeysPurged})
 	return counts, nil
 }

@@ -188,7 +188,8 @@ func TestPurgeSoftDeleted_NoReachBeyondThePurge(t *testing.T) {
 	policies := queryStrings(t, owner, `
 SELECT tablename || ' ' || cmd FROM pg_policies
 WHERE $1 = ANY (roles) AND tablename <> 'users' AND policyname LIKE '%\_purge\_%' ORDER BY 1`, workerDefinerRole)
-	var want []string
+	// ai_idempotency_keys (AI-2.2c2c) is purged by its own definer function on the same role.
+	want := []string{"ai_idempotency_keys DELETE", "ai_idempotency_keys SELECT"}
 	for _, target := range []string{
 		purgeTargetEmailOutbox, purgeTargetFailures, purgeTargetVerifications, purgeTargetExpenses, purgeTargetIncomes,
 		purgeTargetNotificationLog, purgeTargetPersonalDeductions, purgeTargetRefreshTokens,
