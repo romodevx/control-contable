@@ -13,6 +13,8 @@ const (
 	DocumentPNG DocumentKind = "image/png"
 	// DocumentPDF is a PDF document.
 	DocumentPDF DocumentKind = "application/pdf"
+	// DocumentXML is an XML document.
+	DocumentXML DocumentKind = "application/xml"
 )
 
 // Document is held in memory only; callers must not persist or log its bytes.
