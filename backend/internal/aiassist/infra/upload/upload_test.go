@@ -26,6 +26,9 @@ func TestSniff(t *testing.T) {
 		{"pdf", []byte("%PDF-1.7"), domain.DocumentPDF, nil},
 		{"xml", []byte("\xef\xbb\xbf \t\n<?xml version='1.0'?>"), domain.DocumentXML, nil},
 		{"xml root", []byte(" \n<root/>"), domain.DocumentXML, nil},
+		{"xml unclosed root", []byte("<texto sin cerrar"), domain.DocumentXML, nil},
+		{"xml less than space", []byte("< "), "", ErrUnsupported},
+		{"xml less than digit", []byte("<1root"), "", ErrUnsupported},
 		{"unsupported", []byte("hello"), "", ErrUnsupported},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -73,6 +76,37 @@ func TestPDFPageCountAndCheck(t *testing.T) {
 	require.ErrorIs(t, err, ErrUnsupported)
 	_, err = PDFPageCount([]byte("%PDF\nstream\nnot-zlib\nendstream"))
 	require.ErrorIs(t, err, ErrUnsupported)
+}
+
+func TestPDFPageCountToleratesSeparatorsAndComments(t *testing.T) {
+	data := []byte("%PDF-1.7\n/Type\t% comment\r\n\f/Page\x00 /Type\r\n/Pages")
+	got, err := PDFPageCount(data)
+	require.NoError(t, err)
+	require.Equal(t, 1, got)
+}
+
+func TestCheckPDFUsesPagesDictionaryCount(t *testing.T) {
+	data := []byte("%PDF-1.7\n<< /Type\t% comment\n/Pages /Count 5 >>\n" + repeatPage(2))
+	require.ErrorIs(t, CheckPDF(data), ErrTooManyPages)
+}
+
+func TestPDFPageCountIgnoresCountOutsidePagesDictionary(t *testing.T) {
+	data := []byte("%PDF-1.7\n<< /Type /Catalog /Count 99 >>\n" + repeatPage(1))
+	got, err := PDFPageCount(data)
+	require.NoError(t, err)
+	require.Equal(t, 1, got)
+}
+
+func TestCheckPDFRejectsHugePagesDictionaryCount(t *testing.T) {
+	data := []byte("%PDF-1.7\n<< /Type /Pages /Count 999999999999999999999999 >>\n" + repeatPage(1))
+	require.ErrorIs(t, CheckPDF(data), ErrTooManyPages)
+}
+
+func TestPDFPageCountReadsInflatedPagesDictionaryCount(t *testing.T) {
+	compressed := zlibData(t, []byte("<< /Type /Pages /Count 5 >>"))
+	pdf := append([]byte("%PDF\nstream\n"), compressed...)
+	pdf = append(pdf, []byte("\nendstream")...)
+	require.ErrorIs(t, CheckPDF(pdf), ErrTooManyPages)
 }
 
 func TestPrepareImage(t *testing.T) {

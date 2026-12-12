@@ -10,6 +10,7 @@ import (
 	"image/jpeg"
 	"io"
 	"regexp"
+	"strconv"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 )
@@ -22,6 +23,7 @@ const (
 	maxImagePixels   = 40_000_000
 	maxImageSide     = 12000
 	maxImageEdge     = 1568
+	maxPDFPages      = 10000
 )
 
 var (
@@ -30,9 +32,12 @@ var (
 	// ErrTooLarge indicates a document exceeded its per-kind size limit.
 	ErrTooLarge = errors.New("aiassist: upload too large")
 	// ErrTooManyPages indicates a PDF contains more than three pages.
-	ErrTooManyPages = errors.New("aiassist: too many PDF pages")
-	pagePattern     = regexp.MustCompile(`/Type\s*/Page\b`)
-	streamPattern   = regexp.MustCompile(`stream\r?\n`)
+	ErrTooManyPages  = errors.New("aiassist: too many PDF pages")
+	separatorPattern = `(?:[\x00\t\n\f\r ]|%[^\r\n]*(?:\r\n|\r|\n|$))*`
+	pagePattern      = regexp.MustCompile(`/Type` + separatorPattern + `/Page\b`)
+	pagesTypePattern = regexp.MustCompile(`/Type` + separatorPattern + `/Pages\b`)
+	countPattern     = regexp.MustCompile(`/Count` + separatorPattern + `([0-9]+)\b`)
+	streamPattern    = regexp.MustCompile(`stream\r?\n`)
 )
 
 // Sniff determines a document kind from its bytes, ignoring client metadata.
@@ -50,10 +55,14 @@ func Sniff(data []byte) (domain.DocumentKind, error) {
 		text = text[3:]
 	}
 	text = bytes.TrimLeft(text, " \t\r\n\v\f")
-	if bytes.HasPrefix(text, []byte("<?xml")) || bytes.HasPrefix(text, []byte("<")) {
+	if bytes.HasPrefix(text, []byte("<?xml")) || hasXMLRootStart(text) {
 		return domain.DocumentXML, nil
 	}
 	return "", ErrUnsupported
+}
+
+func hasXMLRootStart(data []byte) bool {
+	return len(data) >= 2 && data[0] == '<' && ((data[1] >= 'A' && data[1] <= 'Z') || (data[1] >= 'a' && data[1] <= 'z'))
 }
 
 // CheckSize enforces the per-kind maximum upload size.
@@ -84,6 +93,7 @@ func PDFPageCount(data []byte) (int, error) {
 		}
 	}
 	count := len(pagePattern.FindAll(visible, -1))
+	pageTreeCount := maxPagesDictionaryCount(visible)
 	inflated := 0
 	for _, start := range starts {
 		endRel := bytes.Index(data[start[1]:], []byte("endstream"))
@@ -106,11 +116,61 @@ func PDFPageCount(data []byte) (int, error) {
 		}
 		inflated += len(decoded)
 		count += len(pagePattern.FindAll(decoded, -1))
+		pageTreeCount = max(pageTreeCount, maxPagesDictionaryCount(decoded))
 	}
+	count = max(count, pageTreeCount)
 	if count == 0 {
 		return 0, ErrUnsupported
 	}
 	return count, nil
+}
+
+func maxPagesDictionaryCount(data []byte) int {
+	maxCount := 0
+	for start := 0; start+1 < len(data); start++ {
+		if data[start] != '<' || data[start+1] != '<' {
+			continue
+		}
+		end := dictionaryEnd(data, start)
+		if end < 0 {
+			continue
+		}
+		dictionary := data[start:end]
+		if !pagesTypePattern.Match(dictionary) {
+			start = end - 1
+			continue
+		}
+		for _, match := range countPattern.FindAllSubmatch(dictionary, -1) {
+			parsed, err := strconv.ParseUint(string(match[1]), 10, 64)
+			if err != nil || parsed > maxPDFPages {
+				maxCount = maxPDFPages + 1
+				continue
+			}
+			maxCount = max(maxCount, int(parsed))
+		}
+		start = end - 1
+	}
+	return maxCount
+}
+
+func dictionaryEnd(data []byte, start int) int {
+	depth := 0
+	for index := start; index+1 < len(data); index++ {
+		if data[index] == '<' && data[index+1] == '<' {
+			depth++
+			index++
+			continue
+		}
+		if data[index] != '>' || data[index+1] != '>' {
+			continue
+		}
+		depth--
+		index++
+		if depth == 0 {
+			return index + 1
+		}
+	}
+	return -1
 }
 
 // CheckPDF rejects invalid PDFs and PDFs with more than three pages.
