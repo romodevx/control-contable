@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:control_contable/api/generated/api_client.dart';
 import 'package:control_contable/api/generated/models/ai_consent_request.dart';
 import 'package:control_contable/api/generated/models/ai_quota.dart';
+import 'package:control_contable/api/generated/models/deductibility_advice.dart';
+import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
 import 'package:control_contable/api/generated/models/document_draft.dart';
 import 'package:control_contable/core/network/api_client_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -20,6 +22,13 @@ abstract interface class AiAssistRepository {
     required File file,
     required String idempotencyKey,
     required String taxpayerId,
+  });
+
+  /// Asks whether an expense is deductible, with a key kept for retries.
+  Future<DeductibilityAdvice> advise({
+    required String taxpayerId,
+    required String idempotencyKey,
+    required DeductibilityAdviceRequest request,
   });
 }
 
@@ -46,6 +55,17 @@ class ApiAiAssistRepository implements AiAssistRepository {
     taxpayerId: taxpayerId,
     idempotencyKey: idempotencyKey,
     file: file,
+  );
+
+  @override
+  Future<DeductibilityAdvice> advise({
+    required String taxpayerId,
+    required String idempotencyKey,
+    required DeductibilityAdviceRequest request,
+  }) => _client.aiAssist.getDeductibilityAdvice(
+    taxpayerId: taxpayerId,
+    idempotencyKey: idempotencyKey,
+    body: request,
   );
 }
 

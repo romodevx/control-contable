@@ -9,12 +9,14 @@ import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/router/app_router.dart';
+import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/expenses/expenses_routes.dart';
 import 'package:control_contable/features/expenses/presentation/expense_category_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../ai_assist/fake_ai_assist_repository.dart';
 import '../taxpayers/pump_onboarding.dart' show inputLabeled, tapText, typeInto;
 import '../taxpayers/taxpayers_fakes.dart';
 import 'expenses_fakes.dart';
@@ -87,6 +89,38 @@ void main() {
       );
 
       expect(find.text('Escanear factura'), findsOneWidget);
+    });
+
+    testWidgets('"¿Es deducible?" sends the form facts for the chosen '
+        'category (US-AI4)', (tester) async {
+      final ai = FakeAiAssistRepository();
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+        overrides: [aiAssistRepositoryProvider.overrideWithValue(ai)],
+      );
+      await pickCategory(tester, 'Software y suscripciones');
+      await typeInto(tester, _amount, '500');
+
+      await tapText(tester, '¿Es deducible?');
+
+      final request = ai.adviceRequests.single;
+      expect(request.regimeCode, '612');
+      expect(request.categoryCode, 'software');
+      expect(request.amountCents, 58000);
+      expect(request.hasCfdi, isTrue);
+      expect(request.paidOn, '2026-10-13');
+      expect(find.text('Deducible'), findsOneWidget);
+    });
+
+    testWidgets('"¿Es deducible?" is hidden while module_aiassist is OFF', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      expect(find.text('¿Es deducible?'), findsNothing);
     });
 
     // QA M3/M4 D1: the picker is a button for assistive technology too.
