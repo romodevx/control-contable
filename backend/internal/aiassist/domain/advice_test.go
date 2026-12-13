@@ -22,6 +22,12 @@ func TestAdvise(t *testing.T) {
 		conditions []string
 	}{
 		{
+			name:    "unknown deductibility value is uncertain, never deductible",
+			facts:   domain.AdviceFacts{Deductibility: "renamed_value", HasCFDI: true},
+			verdict: domain.VerdictUncertain,
+			reasons: []string{"No pude evaluar este gasto con el catálogo. Elige la categoría en el formulario o consulta a tu contador."},
+		},
+		{
 			name:       "deductible with standard conditions",
 			facts:      domain.AdviceFacts{Deductibility: "deductible", DefaultDeductible: true, HasCFDI: true, CategoryName: "Software", LegalBasis: basis, Legend: legend},
 			verdict:    domain.VerdictDeductible,

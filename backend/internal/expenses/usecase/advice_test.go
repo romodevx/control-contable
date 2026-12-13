@@ -29,6 +29,8 @@ func TestAdviceFacts(t *testing.T) {
 	}{
 		{name: "happy path", regime: fiscal.RegimeBusiness, category: "software", payment: domain.PaymentCardDebit, totalPaid: 580_00, wantHint: domain.Hint{Deductibility: domain.Deductible, DefaultDeductible: true}, wantIVA: true},
 		{name: "regime not held", regime: fiscal.RegimeRESICO, category: "software", payment: domain.PaymentCardDebit, totalPaid: 580_00, wantError: "regime_not_active", wantField: "regime"},
+		{name: "unknown payment method", regime: fiscal.RegimeBusiness, category: "software", payment: "bitcoin", totalPaid: 580_00, wantError: "invalid", wantField: "payment_method"},
+		{name: "missing payment method", regime: fiscal.RegimeBusiness, category: "software", payment: "", totalPaid: 580_00, wantError: "required", wantField: "payment_method"},
 		{name: "unknown category", regime: fiscal.RegimeBusiness, category: "unknown", payment: domain.PaymentCardDebit, totalPaid: 580_00, wantError: "unknown_category", wantField: "category_code"},
 		{name: "cash total exceeds dated limit", regime: fiscal.RegimeBusiness, category: "software", payment: domain.PaymentCash, totalPaid: 2_001_00, wantHint: domain.Hint{Deductibility: domain.Deductible, DefaultDeductible: true}, wantCash: true},
 		{name: "combustible cash requires electronic payment", regime: fiscal.RegimeBusiness, category: "combustible", payment: domain.PaymentCash, totalPaid: 100_00, wantHint: domain.Hint{Deductibility: domain.Deductible, DefaultDeductible: true}, wantCash: true, wantNote: "Sólo deducible si lo pagas con tarjeta"},

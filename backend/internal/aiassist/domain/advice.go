@@ -5,7 +5,7 @@ import "unicode/utf8"
 // AdviceFacts are catalog and expense facts used by the rules engine. This
 // package owns the shape so the domain does not depend on expenses.
 type AdviceFacts struct {
-	Deductibility         string
+	Deductibility         Deductibility
 	DefaultDeductible     bool
 	HasCFDI               bool
 	CashOverLimit         bool
@@ -18,6 +18,18 @@ type AdviceFacts struct {
 	Legend                string
 	Classified            *Classification
 }
+
+// Deductibility is a catalog rule's hint for the payer (MODULE-expenses
+// §2.2), resolved by the expenses module.
+type Deductibility string
+
+// The catalog's deductibility hints.
+const (
+	DeductibilityFull          Deductibility = "deductible"
+	DeductibilityPartial       Deductibility = "partially_deductible"
+	DeductibilityNone          Deductibility = "not_deductible"
+	DeductibilityISRNotApplies Deductibility = "isr_not_applicable"
+)
 
 // Classification is a catalog classification suggested from untrusted text.
 type Classification struct {
@@ -54,6 +66,7 @@ const (
 )
 
 const (
+	reasonUnknownRule    = "No pude evaluar este gasto con el catálogo. Elige la categoría en el formulario o consulta a tu contador."
 	reasonLowConfidence  = "No estoy seguro de la categoría de este gasto. Elige la categoría en el formulario para una respuesta más precisa."
 	reasonResicoIVA      = "En RESICO tus gastos no reducen tu ISR, pero el IVA que pagaste sí puede acreditarse."
 	reasonResico         = "En RESICO tus gastos no reducen tu ISR."
@@ -97,7 +110,7 @@ func Advise(f AdviceFacts) Advice {
 	if f.Note != "" {
 		out.Reasons = append(out.Reasons, f.Note)
 	}
-	if out.Verdict == VerdictNotDeductible && !f.HasCFDI && f.Deductibility != "isr_not_applicable" && f.Deductibility != "not_deductible" {
+	if out.Verdict == VerdictNotDeductible && !f.HasCFDI && f.Deductibility != DeductibilityISRNotApplies && f.Deductibility != DeductibilityNone {
 		out.Conditions = append(out.Conditions, conditionRequestCFDI)
 	}
 	if out.Verdict == VerdictDeductible || out.Verdict == VerdictPartial {
@@ -113,7 +126,7 @@ func Advise(f AdviceFacts) Advice {
 
 func adviseRules(f AdviceFacts, out *Advice) {
 	switch f.Deductibility {
-	case "isr_not_applicable":
+	case DeductibilityISRNotApplies:
 		out.Verdict = VerdictNotDeductible
 		if f.RESICOPF {
 			if f.IVACreditable {
@@ -124,32 +137,44 @@ func adviseRules(f AdviceFacts, out *Advice) {
 		} else {
 			out.Reasons = append(out.Reasons, reasonISRNA)
 		}
-	case "not_deductible":
+	case DeductibilityNone:
 		out.Verdict = VerdictNotDeductible
 		out.Reasons = append(out.Reasons, reasonNotDeductible)
+	case DeductibilityFull, DeductibilityPartial:
+		adviseDeductible(f, out)
 	default:
-		if !f.HasCFDI {
-			out.Verdict = VerdictNotDeductible
-			out.Reasons = append(out.Reasons, reasonNoCFDI)
-		}
-		if f.CashOverLimit {
-			out.Verdict = VerdictNotDeductible
-			reason := reasonCash
-			if f.ElectronicPaymentOnly {
-				reason = reasonElectronic
-			}
-			out.Reasons = append(out.Reasons, reason)
-		}
-		if out.Verdict != VerdictNotDeductible {
-			if f.Deductibility == "partially_deductible" {
-				out.Verdict = VerdictPartial
-				out.Reasons = append(out.Reasons, reasonPartial)
-			} else {
-				out.Verdict = VerdictDeductible
-				out.Reasons = append(out.Reasons, reasonDeductible)
-			}
-		}
+		out.Verdict = VerdictUncertain
+		out.Reasons = append(out.Reasons, reasonUnknownRule)
 	}
+}
+
+// adviseDeductible applies the CFDI and cash requirements to a category
+// that may lower ISR.
+func adviseDeductible(f AdviceFacts, out *Advice) {
+	if !f.HasCFDI {
+		out.Verdict = VerdictNotDeductible
+		out.Reasons = append(out.Reasons, reasonNoCFDI)
+	}
+	if f.CashOverLimit {
+		out.Verdict = VerdictNotDeductible
+		out.Reasons = append(out.Reasons, cashReason(f))
+	}
+	switch {
+	case out.Verdict == VerdictNotDeductible:
+	case f.Deductibility == DeductibilityPartial:
+		out.Verdict = VerdictPartial
+		out.Reasons = append(out.Reasons, reasonPartial)
+	default:
+		out.Verdict = VerdictDeductible
+		out.Reasons = append(out.Reasons, reasonDeductible)
+	}
+}
+
+func cashReason(f AdviceFacts) string {
+	if f.ElectronicPaymentOnly {
+		return reasonElectronic
+	}
+	return reasonCash
 }
 
 func capAdvice(values []string, count, maxRunes int) []string {
