@@ -52,9 +52,24 @@ type Classifier struct {
 	Result usecase.Classification
 	Usage  domain.Usage
 	Err    error
+	Calls  []ClassificationCall
+	OnCall func(context.Context, string, []string, string) (usecase.Classification, domain.Usage, error)
+}
+
+// ClassificationCall captures provider inputs for use-case assertions.
+type ClassificationCall struct {
+	Description string
+	Codes       []string
+	Model       string
 }
 
 // Classify returns the configured result and error without provider access.
-func (f Classifier) Classify(context.Context, string, []string, string) (usecase.Classification, domain.Usage, error) {
+
+// Classify records each configured classification call and returns its response.
+func (f *Classifier) Classify(ctx context.Context, description string, codes []string, model string) (usecase.Classification, domain.Usage, error) {
+	f.Calls = append(f.Calls, ClassificationCall{Description: description, Codes: append([]string(nil), codes...), Model: model})
+	if f.OnCall != nil {
+		return f.OnCall(ctx, description, codes, model)
+	}
 	return f.Result, f.Usage, f.Err
 }

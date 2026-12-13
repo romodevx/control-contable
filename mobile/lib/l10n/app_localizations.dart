@@ -5421,6 +5421,138 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No pudimos leer el documento; puedes capturarlo manualmente.'**
   String get aiScanErrorManualCapture;
+
+  /// Button and sheet title for deductibility advice.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Es deducible?'**
+  String get aiAdviceAction;
+
+  /// Shown while deductibility advice loads.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisando tu gasto…'**
+  String get aiAdviceProgress;
+
+  /// Verdict: the expense is deductible.
+  ///
+  /// In es, this message translates to:
+  /// **'Deducible'**
+  String get aiAdviceVerdictDeducible;
+
+  /// Verdict: only part is deductible.
+  ///
+  /// In es, this message translates to:
+  /// **'Parcialmente deducible'**
+  String get aiAdviceVerdictParcial;
+
+  /// Verdict: not deductible.
+  ///
+  /// In es, this message translates to:
+  /// **'No deducible'**
+  String get aiAdviceVerdictNoDeducible;
+
+  /// Verdict: the advisor is not sure.
+  ///
+  /// In es, this message translates to:
+  /// **'No estoy seguro'**
+  String get aiAdviceVerdictIncierto;
+
+  /// Header of the advice conditions list.
+  ///
+  /// In es, this message translates to:
+  /// **'Condiciones'**
+  String get aiAdviceConditions;
+
+  /// Shown when the form lacks the facts advice needs.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura el monto y la fecha, y elige una categoría o escribe una descripción.'**
+  String get aiAdviceMissingFacts;
+
+  /// AI notice before sending an expense description.
+  ///
+  /// In es, this message translates to:
+  /// **'Para clasificar tu gasto enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.'**
+  String get aiAdvicePrivacyBody;
+
+  /// 409 on advice.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta consulta ya se procesó. Vuelve a preguntar.'**
+  String get aiAdviceErrorAlreadyProcessed;
+
+  /// Advice quota exhausted.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotaste tus consultas con IA. Elige una categoría para consultar sin IA.'**
+  String get aiAdviceErrorQuotaExhausted;
+
+  /// Advice quota exhausted, upgrade possible.
+  ///
+  /// In es, this message translates to:
+  /// **'Agotaste tus consultas con IA. Mejora tu plan o elige una categoría.'**
+  String get aiAdviceErrorQuotaUpgrade;
+
+  /// Advice request rejected by validation.
+  ///
+  /// In es, this message translates to:
+  /// **'Revisa el régimen, la fecha y la categoría del gasto.'**
+  String get aiAdviceErrorInvalid;
+
+  /// Advice provider unavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'El servicio no está disponible. Intenta más tarde.'**
+  String get aiAdviceErrorUnavailable;
+
+  /// Unexpected advice failure.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos consultar. Intenta de nuevo.'**
+  String get aiAdviceErrorUnexpected;
+
+  /// Closes the advice sheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get aiAdviceClose;
+
+  /// Catalog legal basis of the advice.
+  ///
+  /// In es, this message translates to:
+  /// **'Fundamento: {basis}'**
+  String aiAdviceLegalBasis(String basis);
+
+  /// AI advice quota after a request.
+  ///
+  /// In es, this message translates to:
+  /// **'Consultas con IA: {used}/{limit}'**
+  String aiAdviceQuota(int used, int limit);
+
+  /// Advice quota used up, with counts.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste {used} de {limit} consultas con IA.'**
+  String aiAdviceQuotaUsed(int used, int limit);
+
+  /// When the advice quota resets (Mexico City day).
+  ///
+  /// In es, this message translates to:
+  /// **'Se renuevan el {date}.'**
+  String aiAdviceQuotaResets(String date);
+
+  /// Rules-only advice stays available without AI quota.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una categoría para consultar sin IA.'**
+  String get aiAdviceQuotaChooseCategory;
+
+  /// Advice quota used up on a plan that can upgrade.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejora tu plan o elige una categoría para consultar sin IA.'**
+  String get aiAdviceQuotaUpgrade;
 }
 
 class _AppLocalizationsDelegate

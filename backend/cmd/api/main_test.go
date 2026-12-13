@@ -139,7 +139,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}})}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem())}
 	if records.taxpayers.tx != nil {
 		var err error
 		var reader aiassistusecase.DocumentReader
@@ -147,7 +147,8 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 			reader = readers[0]
 		}
 		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger,
-			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader})
+			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader,
+			rules: adviceRulesAdapter{expenses: records.expenses.expenses}})
 		require.NoError(t, err)
 	}
 	h, err := newHandler(cfg, deps{logger: logger, db: db, flags: f, auth: auth, taxpayers: records.taxpayers,
@@ -163,6 +164,12 @@ type extractionStub struct{}
 
 func (extractionStub) Extract(context.Context, aiassistusecase.ExtractRequest) (aiassistusecase.Extraction, error) {
 	return aiassistusecase.Extraction{}, nil
+}
+
+type advisorStub struct{}
+
+func (advisorStub) Advise(context.Context, aiassistusecase.AdviceRequest) (aiassistusecase.AdviceResult, error) {
+	return aiassistusecase.AdviceResult{}, nil
 }
 
 type taxpayerCheckStub struct{}

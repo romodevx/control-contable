@@ -17,6 +17,7 @@ import 'package:control_contable/core/forms/server_field_errors.dart';
 import 'package:control_contable/core/records/record_save.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
 import 'package:control_contable/features/expenses/application/expense_catalog_loader.dart';
@@ -299,6 +300,10 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
           card: _model.isMoral
               ? ExpenseWithholdingCard(model: _model, loader: _preview)
               : null,
+          advice: AiAdviceAction(
+            taxpayerId: widget.taxpayerId,
+            request: () => _model.adviceRequest,
+          ),
         ),
       ],
     );

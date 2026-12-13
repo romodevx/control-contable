@@ -6,6 +6,8 @@ import 'package:control_contable/api/generated/models/ai_consent_state.dart';
 import 'package:control_contable/api/generated/models/ai_quota.dart';
 import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
 import 'package:control_contable/api/generated/models/ai_quota_state.dart';
+import 'package:control_contable/api/generated/models/deductibility_advice.dart';
+import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
 import 'package:control_contable/api/generated/models/document_draft.dart';
 import 'package:control_contable/api/generated/models/document_draft_direction.dart';
 import 'package:control_contable/api/generated/models/document_draft_fields.dart';
@@ -47,6 +49,13 @@ class _Repository implements AiAssistRepository {
     if (next is Exception) throw next;
     return Future.value(next as DocumentDraft);
   }
+
+  @override
+  Future<DeductibilityAdvice> advise({
+    required String taxpayerId,
+    required String idempotencyKey,
+    required DeductibilityAdviceRequest request,
+  }) => throw UnimplementedError();
 }
 
 DocumentDraft _draft() => const DocumentDraft(

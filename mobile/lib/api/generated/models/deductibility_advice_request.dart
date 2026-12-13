@@ -17,6 +17,8 @@ abstract class DeductibilityAdviceRequest with _$DeductibilityAdviceRequest {
 
     /// What was bought, as the user typed it. Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`. Sent to the AI provider only to classify; never stored or logged.
     required String description,
+
+    /// Total paid in centavos, IVA included (subtotal + IVA). Unlike an expense's `amount_cents` (subtotal before IVA), the advisor needs the paid total to apply the dated cash-payment limit (MODULE-expenses §2.5).
     @JsonKey(name: 'amount_cents') required int amountCents,
     @JsonKey(name: 'payment_method') required PaymentMethod paymentMethod,
     @JsonKey(name: 'has_cfdi') required bool hasCfdi,
