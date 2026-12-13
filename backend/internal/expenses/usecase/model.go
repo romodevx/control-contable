@@ -164,3 +164,31 @@ type Preview struct {
 	IVA         money.Cents
 	Warnings    []domain.Warning
 }
+
+// AdviceFactsInput contains the expense facts needed to resolve deductibility
+// advice without storing an expense.
+type AdviceFactsInput struct {
+	UserID        string
+	TaxpayerID    string
+	Regime        fiscal.RegimeCode
+	Category      domain.CategoryCode
+	TotalPaid     int64 // centavos, including IVA
+	PaymentMethod domain.PaymentMethod
+	HasCFDI       bool
+	PaidOn        fiscal.Date
+}
+
+// AdviceFacts is the resolved catalog and rules data for aiassist. It has no
+// presentation prose beyond the catalog's own note and mandatory legend.
+type AdviceFacts struct {
+	Category              domain.CategoryCode
+	CategoryName          string
+	Note                  string
+	LegalBasis            string
+	Hint                  domain.Hint
+	CashOverLimit         bool
+	ElectronicPaymentOnly bool
+	IVACreditable         bool
+	RESICOPF              bool
+	Legend                string
+}
