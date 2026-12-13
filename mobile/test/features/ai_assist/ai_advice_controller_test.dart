@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:control_contable/api/generated/models/access_level.dart';
@@ -29,12 +30,17 @@ class _Repository implements AiAssistRepository {
   final requests = <DeductibilityAdviceRequest>[];
   final consents = <String>[];
   final results = <Object>[];
+  Completer<DeductibilityAdvice>? pending;
+  bool failConsent = false;
 
   @override
   Future<AiQuota> getQuota() async => quota;
 
   @override
-  Future<void> acceptConsent(String version) async => consents.add(version);
+  Future<void> acceptConsent(String version) async {
+    if (failConsent) throw Exception('consent');
+    consents.add(version);
+  }
 
   @override
   Future<DocumentDraft> upload({
@@ -51,6 +57,7 @@ class _Repository implements AiAssistRepository {
   }) async {
     keys.add(idempotencyKey);
     requests.add(request);
+    if (pending case final completer?) return await completer.future;
     final next = results.removeAt(0);
     if (next is Exception) throw next;
     return next as DeductibilityAdvice;
@@ -215,5 +222,49 @@ void main() {
     await controller.ask(taxpayerId: 't1', request: _request);
 
     expect(controller.canRetry, isFalse);
+  });
+
+  test('a double tap on accept sends the request once', () async {
+    repository.results
+      ..add(_error(403, 'consent_required'))
+      ..add(_advice);
+    await controller.ask(taxpayerId: 't1', request: _request);
+
+    await Future.wait([
+      controller.acceptConsentAndContinue(),
+      controller.acceptConsentAndContinue(),
+    ]);
+
+    expect(repository.consents, ['v2']);
+    expect(repository.keys, ['key-1', 'key-1']);
+  });
+
+  test('a stale answer never overwrites a newer question', () async {
+    final slow = Completer<DeductibilityAdvice>();
+    repository.pending = slow;
+    final first = controller.ask(taxpayerId: 't1', request: _request);
+    repository.pending = null;
+    repository.results.add(_error(503, 'upstream_unavailable'));
+    await controller.ask(taxpayerId: 't1', request: _request);
+
+    slow.complete(_advice);
+    await first;
+
+    expect(controller.status, AiAdviceStatus.failed);
+    expect(controller.result, isNull);
+  });
+
+  test('retrying a failed consent save shows the notice again', () async {
+    repository
+      ..results.add(_error(403, 'consent_required'))
+      ..failConsent = true;
+    await controller.ask(taxpayerId: 't1', request: _request);
+    await controller.acceptConsentAndContinue();
+    expect(controller.failure, AiAdviceFailure.consentSaveFailed);
+
+    await controller.retry();
+
+    expect(controller.status, AiAdviceStatus.needsConsent);
+    expect(repository.keys, ['key-1']);
   });
 }

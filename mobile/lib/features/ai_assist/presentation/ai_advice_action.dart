@@ -7,6 +7,7 @@ import 'package:control_contable/api/generated/models/deductibility_advice_verdi
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/features/ai_assist/application/ai_advice_controller.dart';
+import 'package:control_contable/features/ai_assist/application/ai_error.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -116,7 +117,13 @@ class _AdviceSheet extends ConsumerWidget {
       AiAdviceStatus.failed => _Sheet(
         children: [
           _Title(l10n.aiAdviceAction),
-          Text(_failureText(l10n), key: const Key('ai-advice-failure')),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              _failureText(l10n),
+              key: const Key('ai-advice-failure'),
+            ),
+          ),
           const SizedBox(height: 12),
           if (controller.canRetry)
             FilledButton(
@@ -155,7 +162,7 @@ class _AdviceSheet extends ConsumerWidget {
     AiAdviceFailure.quotaExhausted => l10n.aiAdviceErrorQuotaExhausted,
     AiAdviceFailure.quotaExhaustedUpgrade => l10n.aiAdviceErrorQuotaUpgrade,
     AiAdviceFailure.rateLimited => l10n.aiScanErrorRateLimited(
-      controller.retryAfterSeconds ?? 60,
+      controller.retryAfterSeconds ?? aiDefaultRetryAfterSeconds,
     ),
     AiAdviceFailure.serviceUnavailable => l10n.aiAdviceErrorUnavailable,
     AiAdviceFailure.alreadyProcessed => l10n.aiAdviceErrorAlreadyProcessed,

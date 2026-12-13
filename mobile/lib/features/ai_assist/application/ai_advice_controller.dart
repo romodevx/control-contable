@@ -83,6 +83,8 @@ class AiAdviceController extends ChangeNotifier {
   DeductibilityAdviceRequest? _request;
   String? _consentVersion;
   bool _disposed = false;
+  bool _accepting = false;
+  int _generation = 0;
 
   /// Whether retrying the failed request with the same key makes sense.
   bool get canRetry =>
@@ -105,13 +107,17 @@ class AiAdviceController extends ChangeNotifier {
     _taxpayerId = taxpayerId;
     _request = request;
     _key = _newId();
+    _generation++;
     result = null;
     await _send();
   }
 
   /// Records the current notice version and resends the pending request.
   Future<void> acceptConsentAndContinue() async {
-    if (_disposed || status != AiAdviceStatus.needsConsent) return;
+    if (_disposed || _accepting || status != AiAdviceStatus.needsConsent) {
+      return;
+    }
+    _accepting = true;
     try {
       final version =
           _consentVersion ??
@@ -120,6 +126,8 @@ class AiAdviceController extends ChangeNotifier {
     } on Object {
       _fail(AiAdviceFailure.consentSaveFailed);
       return;
+    } finally {
+      _accepting = false;
     }
     await _send();
   }
@@ -131,9 +139,16 @@ class AiAdviceController extends ChangeNotifier {
     _notify();
   }
 
-  /// Resends the failed request with the same idempotency key.
+  /// Resends the failed request with the same idempotency key; a failed
+  /// consent save shows the notice again instead.
   Future<void> retry() async {
     if (_disposed || !canRetry) return;
+    if (failure == AiAdviceFailure.consentSaveFailed) {
+      status = AiAdviceStatus.needsConsent;
+      failure = null;
+      _notify();
+      return;
+    }
     await _send();
   }
 
@@ -142,6 +157,7 @@ class AiAdviceController extends ChangeNotifier {
     final taxpayerId = _taxpayerId;
     final request = _request;
     if (key == null || taxpayerId == null || request == null) return;
+    final generation = _generation;
     status = AiAdviceStatus.loading;
     failure = null;
     retryAfterSeconds = null;
@@ -152,14 +168,15 @@ class AiAdviceController extends ChangeNotifier {
         idempotencyKey: key,
         request: request,
       );
-      if (_disposed) return;
+      if (_disposed || generation != _generation) return;
       result = advice;
       status = AiAdviceStatus.complete;
       _notify();
     } on DioException catch (error) {
-      if (_disposed) return;
+      if (_disposed || generation != _generation) return;
       await _handle(error);
     } on Object {
+      if (generation != _generation) return;
       _fail(AiAdviceFailure.unexpected);
     }
   }
