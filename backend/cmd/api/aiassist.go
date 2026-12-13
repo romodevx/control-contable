@@ -144,15 +144,7 @@ func (a adviceRulesAdapter) Facts(ctx context.Context, input aiassistusecase.Adv
 		TotalPaid: input.AmountCents, PaymentMethod: expensesdomain.PaymentMethod(input.PaymentMethod), HasCFDI: input.HasCFDI, PaidOn: input.PaidOn,
 	})
 	if err != nil {
-		var apiErr *apperr.Error
-		if errors.As(err, &apiErr) {
-			for _, field := range apiErr.Fields {
-				if field.Field == "category_code" && field.Code == "unknown_category" {
-					return domain.AdviceFacts{}, fmt.Errorf("%w: %w", aiassistusecase.ErrAdviceCategoryUnknown, err)
-				}
-			}
-		}
-		return domain.AdviceFacts{}, err
+		return domain.AdviceFacts{}, adviceFactsError(err)
 	}
 	return domain.AdviceFacts{
 		Deductibility: domain.Deductibility(facts.Hint.Deductibility), DefaultDeductible: facts.Hint.DefaultDeductible,
@@ -201,4 +193,20 @@ func aiPrices(configured map[string]config.AIModelPrice) domain.PriceTable {
 		prices[model] = domain.ModelPrice{Input: price.Input, Output: price.Output, CacheRead: price.CacheRead, CacheWrite: price.CacheWrite}
 	}
 	return prices
+}
+
+// adviceFactsError marks the expenses unknown-category field error (its
+// shape is pinned by expenses TestAdviceFacts "unknown category") so the
+// advisor answers incierto instead of a 400 on a field the client never sent.
+func adviceFactsError(err error) error {
+	var apiErr *apperr.Error
+	if !errors.As(err, &apiErr) {
+		return err
+	}
+	for _, field := range apiErr.Fields {
+		if field.Field == "category_code" && field.Code == "unknown_category" {
+			return fmt.Errorf("%w: %w", aiassistusecase.ErrAdviceCategoryUnknown, err)
+		}
+	}
+	return err
 }
