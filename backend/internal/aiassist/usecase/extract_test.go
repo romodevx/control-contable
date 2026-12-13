@@ -592,13 +592,15 @@ func (f rfcOwnershipFunc) Owns(ctx context.Context, user, rfc string) (bool, err
 type memoryIdempotency struct {
 	claims     int
 	releases   int
+	lastKind   string
 	replay     bool
 	releaseErr error
 	claimed    bool
 }
 
-func (m *memoryIdempotency) Claim(context.Context, string, string, [32]byte, time.Time) (bool, error) {
+func (m *memoryIdempotency) Claim(_ context.Context, _ string, kind string, _ [32]byte, _ time.Time) (bool, error) {
 	m.claims++
+	m.lastKind = kind
 	if m.replay || m.claimed {
 		return false, nil
 	}

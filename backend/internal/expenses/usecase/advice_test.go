@@ -72,7 +72,38 @@ func TestAdviceFacts(t *testing.T) {
 			require.Equal(t, tt.wantNote, got.Note)
 			require.Equal(t, tt.wantIVA, got.IVACreditable)
 			require.Equal(t, domain.Legend, got.Legend)
+			require.EqualValues(t, 200_000, got.CashLimitCents)
 			require.Equal(t, []string{"ro"}, h.tx.modes)
+		})
+	}
+}
+
+func TestValidateAdviceContext(t *testing.T) {
+	for _, tt := range []struct {
+		name      string
+		regime    fiscal.RegimeCode
+		paidOn    string
+		wantCode  string
+		wantField string
+	}{
+		{name: "valid context", regime: fiscal.RegimeBusiness, paidOn: "2026-09-12"},
+		{name: "regime not held", regime: fiscal.RegimeRESICO, paidOn: "2026-09-12", wantCode: "regime_not_active", wantField: "regime"},
+		{name: "date outside parameters", regime: fiscal.RegimeBusiness, paidOn: "2020-01-01", wantCode: "out_of_range", wantField: "paid_on"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			h := newHarness(t)
+			err := h.uc.ValidateAdviceContext(t.Context(), usecase.AdviceContextInput{
+				UserID: userA, TaxpayerID: taxpayerA, Regime: tt.regime, PaidOn: date(t, tt.paidOn),
+			})
+			if tt.wantCode == "" {
+				require.NoError(t, err)
+				require.Equal(t, []string{"ro"}, h.tx.modes)
+				return
+			}
+			var apiErr *apperr.Error
+			require.ErrorAs(t, err, &apiErr)
+			require.Equal(t, tt.wantCode, apiErr.Fields[0].Code)
+			require.Equal(t, tt.wantField, apiErr.Fields[0].Field)
 		})
 	}
 }

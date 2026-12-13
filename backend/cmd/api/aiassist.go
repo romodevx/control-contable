@@ -14,7 +14,9 @@ import (
 	aiassiststore "github.com/romodevx/control-contable/backend/internal/aiassist/infra/store"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
+	expensesdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
+	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
@@ -35,11 +37,13 @@ type aiQuotaWiring struct {
 	taxpayers  aiTaxpayerQueries
 	categories expensesusecase.CategoryCodeReader
 	reader     aiassistusecase.DocumentReader
+	rules      aiassistusecase.AdviceRules
 }
 
 type aiQuotaModule struct {
 	handler           *aiQuotaHandler
 	extractionHandler *aiassisthttp.ExtractionHandler
+	adviceHandler     *aiassisthttp.AdviceHandler
 	userLimits        map[string]router.Limiter
 }
 
@@ -56,7 +60,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err := perMinute.Validate(); err != nil {
 		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
 	}
-	if w.limits == nil || w.taxpayers == nil || w.categories == nil {
+	if w.limits == nil || w.taxpayers == nil || w.categories == nil || w.rules == nil {
 		return aiQuotaModule{}, fmt.Errorf("%w: extraction wiring", aiassistusecase.ErrMissingExtractionDependency)
 	}
 	accessPolicy := access.NewPolicy(w.tx, accessgorm.NewStore(), accessgorm.NewStore(), w.clock)
@@ -82,12 +86,25 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured")
 		reader = unavailableDocumentReader{}
 	}
+	inFlight := aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser)
 	extractor, err := aiassistusecase.NewExtractor(aiassistusecase.ExtractorDependencies{
 		Tx: w.tx, Inspector: upload.Inspector{Decodes: upload.NewDecodeSemaphore(w.config.MaxConcurrentDecodes)}, XML: cfdixml.Parser{}, Consent: consent,
-		Idempotency: store, Limiter: aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser),
+		Idempotency: store, Limiter: inFlight,
 		Quota: quota, Reader: reader, Catalog: categoryCodeAdapter{reader: w.categories},
 		RFCs: taxpayerRFCAdapter{queries: w.taxpayers}, ExtractModel: w.config.ExtractModel,
 		EscalationModel: w.config.EscalationModel, ProviderTimeout: w.config.RequestTimeout, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
+	})
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	classifier, ok := reader.(aiassistusecase.CategoryClassifier)
+	if !ok {
+		classifier = unavailableCategoryClassifier{}
+	}
+	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
+		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
+		Quota: quota, Classifier: classifier, Catalog: categoryCodeAdapter{reader: w.categories}, Model: w.config.ExtractModel,
+		Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
 	if err != nil {
 		return aiQuotaModule{}, err
@@ -97,10 +114,40 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{
 			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers}, Clock: w.clock,
 		}),
+		adviceHandler: aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
 		userLimits: map[string]router.Limiter{
 			"createDocumentExtraction": w.limits.Bucket(perMinute),
+			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
 		},
 	}, nil
+}
+
+type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }
+
+func (a adviceRulesAdapter) ValidateContext(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) error {
+	return a.expenses.ValidateAdviceContext(ctx, expensesusecase.AdviceContextInput{UserID: userID, TaxpayerID: taxpayerID, Regime: regime, PaidOn: paidOn})
+}
+
+func (a adviceRulesAdapter) Facts(ctx context.Context, input aiassistusecase.AdviceFactsInput) (domain.AdviceFacts, error) {
+	facts, err := a.expenses.AdviceFacts(ctx, expensesusecase.AdviceFactsInput{
+		UserID: input.UserID, TaxpayerID: input.TaxpayerID, Regime: input.Regime, Category: expensesdomain.CategoryCode(input.CategoryCode),
+		TotalPaid: input.AmountCents, PaymentMethod: expensesdomain.PaymentMethod(input.PaymentMethod), HasCFDI: input.HasCFDI, PaidOn: input.PaidOn,
+	})
+	if err != nil {
+		return domain.AdviceFacts{}, err
+	}
+	return domain.AdviceFacts{
+		Deductibility: domain.Deductibility(facts.Hint.Deductibility), DefaultDeductible: facts.Hint.DefaultDeductible,
+		HasCFDI: input.HasCFDI, CashOverLimit: facts.CashOverLimit, CashLimitCents: facts.CashLimitCents,
+		ElectronicPaymentOnly: facts.ElectronicPaymentOnly, IVACreditable: facts.IVACreditable, RESICOPF: facts.RESICOPF,
+		CategoryName: facts.CategoryName, Note: facts.Note, LegalBasis: facts.LegalBasis, Legend: facts.Legend,
+	}, nil
+}
+
+type unavailableCategoryClassifier struct{}
+
+func (unavailableCategoryClassifier) Classify(context.Context, string, []string, string) (aiassistusecase.Classification, domain.Usage, error) {
+	return aiassistusecase.Classification{}, domain.Usage{}, domain.ErrUnavailable
 }
 
 const aiassistUploadLimit = int64(upload.MaxUploadBytes + (64 << 10))

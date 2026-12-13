@@ -31,6 +31,7 @@ type api struct {
 	*remindersHandler
 	*aiQuotaHandler
 	*aiExtractionHandler
+	*aiAdviceHandler
 }
 
 // flagsHandler and authHandler name the embedded handlers: health.Handler,
@@ -46,6 +47,7 @@ type api struct {
 type (
 	aiQuotaHandler      = aiassisthttp.Handler
 	aiExtractionHandler = aiassisthttp.ExtractionHandler
+	aiAdviceHandler     = aiassisthttp.AdviceHandler
 	flagsHandler        = flagshttp.Handler
 	authHandler         = authhttp.Handler
 	accountHandler      = authhttp.AccountHandler

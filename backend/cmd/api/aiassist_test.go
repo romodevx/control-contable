@@ -9,7 +9,10 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	aiassistdomain "github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
+	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
@@ -32,12 +35,24 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	}
 	module, err := newAIQuotaModule(aiQuotaWiring{
 		config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil)),
-		limits: &ratelimitpg.Store{}, taxpayers: aiTaxpayerQueriesStub{}, categories: categoryCodeReaderStub{},
+		limits: &ratelimitpg.Store{}, taxpayers: aiTaxpayerQueriesStub{}, categories: categoryCodeReaderStub{}, rules: adviceRulesStub{},
 	})
 	require.NoError(t, err)
 	require.NotNil(t, module.extractionHandler)
+	require.NotNil(t, module.adviceHandler)
 	require.Contains(t, module.userLimits, "createDocumentExtraction")
+	require.Contains(t, module.userLimits, "getDeductibilityAdvice")
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
+}
+
+type adviceRulesStub struct{}
+
+func (adviceRulesStub) ValidateContext(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) error {
+	return nil
+}
+
+func (adviceRulesStub) Facts(context.Context, aiassistusecase.AdviceFactsInput) (aiassistdomain.AdviceFacts, error) {
+	return aiassistdomain.AdviceFacts{}, nil
 }
 
 type aiTaxpayerQueriesStub struct{}

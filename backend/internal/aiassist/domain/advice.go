@@ -1,6 +1,9 @@
 package domain
 
-import "unicode/utf8"
+import (
+	"strconv"
+	"unicode/utf8"
+)
 
 // AdviceFacts are catalog and expense facts used by the rules engine. This
 // package owns the shape so the domain does not depend on expenses.
@@ -9,6 +12,7 @@ type AdviceFacts struct {
 	DefaultDeductible     bool
 	HasCFDI               bool
 	CashOverLimit         bool
+	CashLimitCents        int64
 	ElectronicPaymentOnly bool
 	IVACreditable         bool
 	RESICOPF              bool
@@ -74,7 +78,7 @@ const (
 	reasonNotDeductible  = "Esta categoría no es deducible en tu régimen."
 	reasonNoCFDI         = "Sin CFDI el gasto no es deducible."
 	reasonElectronic     = "Este gasto sólo es deducible si lo pagas con tarjeta, transferencia o monedero electrónico."
-	reasonCash           = "Los pagos en efectivo de más de $2,000 no son deducibles."
+	reasonCashPrefix     = "Los pagos en efectivo de más de "
 	reasonDeductible     = "El gasto corresponde a una categoría deducible en tu régimen y cuenta con CFDI."
 	reasonPartial        = "Sólo una parte de este gasto es deducible o tiene topes."
 	conditionRequestCFDI = "Pide el CFDI a tu proveedor."
@@ -174,7 +178,16 @@ func cashReason(f AdviceFacts) string {
 	if f.ElectronicPaymentOnly {
 		return reasonElectronic
 	}
-	return reasonCash
+	return reasonCashPrefix + formatCentsMXN(f.CashLimitCents) + " no son deducibles."
+}
+
+func formatCentsMXN(cents int64) string {
+	whole, fraction := cents/100, cents%100
+	digits := strconv.FormatInt(whole, 10)
+	for index := len(digits) - 3; index > 0; index -= 3 {
+		digits = digits[:index] + "," + digits[index:]
+	}
+	return "$" + digits + "." + strconv.FormatInt(fraction+100, 10)[1:]
 }
 
 func capAdvice(values []string, count, maxRunes int) []string {

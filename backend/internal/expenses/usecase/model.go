@@ -178,6 +178,15 @@ type AdviceFactsInput struct {
 	PaidOn        fiscal.Date
 }
 
+// AdviceContextInput contains the taxpayer and dated regime fields needed to
+// validate advice before a category has been selected.
+type AdviceContextInput struct {
+	UserID     string
+	TaxpayerID string
+	Regime     fiscal.RegimeCode
+	PaidOn     fiscal.Date
+}
+
 // AdviceFacts is the resolved catalog and rules data for aiassist. It has no
 // presentation prose beyond the catalog's own note and mandatory legend.
 type AdviceFacts struct {
@@ -191,4 +200,5 @@ type AdviceFacts struct {
 	IVACreditable         bool
 	RESICOPF              bool
 	Legend                string
+	CashLimitCents        int64
 }

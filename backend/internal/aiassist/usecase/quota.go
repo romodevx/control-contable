@@ -101,6 +101,29 @@ func (s *QuotaService) State(ctx context.Context, userID string) (Quota, error) 
 	return out, err
 }
 
+// AdviceState returns only the advice counter for rules-only responses. It
+// deliberately does not read consent because no provider access is involved.
+func (s *QuotaService) AdviceState(ctx context.Context, userID string) (domain.State, error) {
+	now := s.clock.Now()
+	var state domain.State
+	err := s.txm.ReadOnly(ctx, userID, func(readCtx context.Context) error {
+		view, err := s.access.View(readCtx, userID)
+		if err != nil {
+			return fmt.Errorf("aiassist: read access: %w", err)
+		}
+		level := domain.AccessLevel(view.Level)
+		since, _ := s.policy.Window(level, now)
+		used, err := s.ledger.CountOK(readCtx, userID, domain.KindAdvice, since)
+		if err != nil {
+			return fmt.Errorf("aiassist: count advice: %w", err)
+		}
+		_, advice, _, _ := s.policy.Summary(level, 0, used, now)
+		state = advice
+		return nil
+	})
+	return state, err
+}
+
 // Run checks quota in a short locked transaction, runs the provider callback
 // outside all database transactions, then stores metadata in a second short
 // transaction. Calls already in flight may finish after another call consumes
