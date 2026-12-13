@@ -38,7 +38,7 @@ abstract class AiAssistClient {
 
   /// Get rules-first deductibility advice.
   ///
-  /// Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404. Rules determine the verdict and legal basis; AI may only map description to a catalog category. Advice uses the selected regime. Successful requests consume advice quota. Reuse an Idempotency-Key for retries.
+  /// Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404. Rules determine the verdict and legal basis; AI may only map description to a catalog category. Advice uses the selected regime. With `category_code`, the request is rules-only: it uses no AI, needs no consent and consumes no quota. Without `category_code`, `description` is sent to the AI provider and current consent is required; only a successful classification consumes advice quota. Every provider call counts toward the billed daily and per-minute limits.
   ///
   /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
   @POST('/v1/taxpayers/{taxpayerId}/deductibility-advice')

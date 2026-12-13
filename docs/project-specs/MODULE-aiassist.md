@@ -60,6 +60,19 @@ basis: it may map free text only to a catalog key from the enum and explain the 
 Advice includes reasons, catalog legal basis, conditions and the mandatory informational
 legend. With multiple regimes, use the regime selected on the form.
 
+- A request with `category_code` uses rules only: it needs no AI consent and consumes no AI
+  success or billed-call quota. The advice quota in the response is a read-only current state.
+- Without `category_code`, the description is sent to the provider only after current consent.
+  A valid catalog classification is evaluated by the same rules engine and consumes one advice
+  success slot. Empty, unknown or unreadable classifications return `incierto`, do not consume
+  a success slot, and remain billed. Refusal, unavailability and provider misconfiguration are
+  fixed-message `503 upstream_unavailable` errors. Every attempted provider call counts against
+  the shared daily billed-call budget and per-minute limit.
+- The route-level per-minute limiter runs before request-body parsing, so rules-only requests
+  also count toward it. This intentionally bounds abuse cheaply.
+- A classification with confidence below `0.6` is still a successful advice call: it consumes
+  advice success quota and returns `incierto`.
+
 ### 2.4a Configuration (env, 12-factor)
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
@@ -257,6 +270,11 @@ With the flag OFF, client scan/advice controls are hidden.
    `{regime_code, category_code?, description, amount_cents, payment_method, has_cfdi, paid_on}`.
    Returns `{verdict, reasons[], legal_basis, conditions[], legend, source,
    suggested_category_code, quota}` where source is `rules|rules_ai`.
+   A selected `category_code` takes the free rules-only path; a missing category classifies the
+   description after consent. An unreadable classification returns `incierto` and does not use
+   success quota. The route-level per-minute limiter runs before body parsing, so rules-only
+   requests count toward the limit. Classifications below `0.6` confidence return `incierto`
+   while consuming advice success quota.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
    resets_at, upgrade_required, consent: {current_version, accepted}}`.
 4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated

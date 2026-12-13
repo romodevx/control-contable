@@ -165,6 +165,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	aiQuota, err := newAIQuotaModule(aiQuotaWiring{
 		config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger, limits: auth.limits,
 		taxpayers: records.taxpayers.queries, categories: records.expenses.expenses,
+		rules: adviceRulesAdapter{expenses: records.expenses.expenses},
 	})
 	if err != nil {
 		return err
@@ -344,6 +345,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		remindersHandler:    d.reminders.handler,
 		aiQuotaHandler:      d.aiQuota.handler,
 		aiExtractionHandler: d.aiQuota.extractionHandler,
+		aiAdviceHandler:     d.aiQuota.adviceHandler,
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -377,6 +379,9 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 	}
 	if d.aiQuota.extractionHandler == nil {
 		return nil, errors.New("api: no AI extraction handler: module_aiassist operations would panic")
+	}
+	if d.aiQuota.adviceHandler == nil {
+		return nil, errors.New("api: no AI advice handler: module_aiassist operations would panic")
 	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
 		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
@@ -419,7 +424,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		// (ADR-0005), resolved behind the same trusted proxies.
 		middleware.WithClientNetwork(middleware.ClientNetwork(cfg.TrustedProxyHops)),
 		middleware.DeadlineFor(cfg.RequestTimeout, func(r *http.Request) time.Duration {
-			if r.Method == http.MethodPost && strings.HasSuffix(r.URL.Path, "/document-extractions") {
+			if r.Method == http.MethodPost && (strings.HasSuffix(r.URL.Path, "/document-extractions") || strings.HasSuffix(r.URL.Path, "/deductibility-advice")) {
 				return cfg.AI.ExtractRequestTimeout
 			}
 			return 0

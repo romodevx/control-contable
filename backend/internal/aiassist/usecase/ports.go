@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 )
 
 // QuotaLedger is the consumer-side port to the metadata-only usage ledger.
@@ -89,11 +90,27 @@ type RFCOwnership interface {
 // Classification is the model's untrusted category suggestion.
 type Classification struct {
 	CategoryCode string  `json:"category_code"`
-	Explanation  string  `json:"explanation"`
 	Confidence   float64 `json:"confidence"`
 }
 
 // CategoryClassifier maps a description to one catalog key.
 type CategoryClassifier interface {
 	Classify(ctx context.Context, description string, catalogCodes []string, model string) (Classification, domain.Usage, error)
+}
+
+// AdviceRules is the consumer port to expenses' taxpayer context and rules query.
+type AdviceRules interface {
+	Context(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) ([]string, error)
+	Facts(ctx context.Context, input AdviceFactsInput) (domain.AdviceFacts, error)
+}
+
+// AdviceFactsInput is the minimal expense facts required to evaluate a category.
+type AdviceFactsInput struct {
+	UserID, TaxpayerID string
+	Regime             fiscal.RegimeCode
+	CategoryCode       string
+	AmountCents        int64
+	PaymentMethod      string
+	HasCFDI            bool
+	PaidOn             fiscal.Date
 }

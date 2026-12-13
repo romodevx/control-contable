@@ -80,9 +80,9 @@ func TestAdvise(t *testing.T) {
 		},
 		{
 			name:       "missing CFDI and cash limit both apply",
-			facts:      domain.AdviceFacts{Deductibility: "deductible", CashOverLimit: true},
+			facts:      domain.AdviceFacts{Deductibility: "deductible", CashOverLimit: true, CashLimitCents: 200_000},
 			verdict:    domain.VerdictNotDeductible,
-			reasons:    []string{"Sin CFDI el gasto no es deducible.", "Los pagos en efectivo de más de $2,000 no son deducibles."},
+			reasons:    []string{"Sin CFDI el gasto no es deducible.", "Los pagos en efectivo de más de $2,000.00 no son deducibles."},
 			conditions: []string{"Pide el CFDI a tu proveedor."},
 		},
 		{

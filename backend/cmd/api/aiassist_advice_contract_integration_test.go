@@ -1,0 +1,109 @@
+//go:build integration
+
+package main
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
+	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+)
+
+func TestContract_getDeductibilityAdviceRulesAndAI(t *testing.T) {
+	contract := contracttest.Load(t)
+	classifier := &adviceClassificationReader{result: usecase.Classification{CategoryCode: "servicios_profesionales", Confidence: .9}}
+	env := newContractEnv(t, pingOK{}, withAIReader(classifier))
+	env.apply(t, []string{"module_auth", "module_taxpayers", "module_incomes", "module_expenses", "module_aiassist"}, flagtest.Static{
+		"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": true,
+	})
+	user := env.signUp(t, "advice.contract@example.mx", acceptableSample)
+	created := contract.ServeOp(t, contracttest.Op("createTaxpayer"), env.handler, env.send(http.MethodPost, "/v1/taxpayers",
+		createJSON("", "fisica", "GOMA800101AB6", "Contribuyente", `{"regime_code":"612","start_period":"2026-01"}`), user.Tokens.AccessToken))
+	require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
+	var taxpayer gen.Taxpayer
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &taxpayer))
+	path := "/v1/taxpayers/" + taxpayer.Id.String() + "/deductibility-advice"
+	request := func(category, key string) *http.Request {
+		body := `{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`
+		if category != "" {
+			body = `{"regime_code":"612","category_code":"` + category + `","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`
+		}
+		req := env.send(http.MethodPost, path, body, user.Tokens.AccessToken)
+		req.Header.Set("Idempotency-Key", key)
+		return req
+	}
+	serve := func(category, key string) *httptest.ResponseRecorder {
+		t.Helper()
+		return contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, request(category, key))
+	}
+
+	env.apply(t, []string{"module_aiassist"}, flagtest.Static{"module_aiassist": false})
+	flagtest.AssertHidden(t, contract.Serve(t, env.handler, request("servicios_profesionales", "flag-off")))
+	env.apply(t, []string{"module_aiassist"}, flagtest.Static{"module_aiassist": true})
+
+	// A regime the taxpayer does not hold is a 422 before any AI call.
+	notHeld := env.send(http.MethodPost, path, `{"regime_code":"626","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
+	notHeld.Header.Set("Idempotency-Key", "not-held")
+	require.Equal(t, http.StatusUnprocessableEntity, contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, notHeld).Code)
+	require.Zero(t, classifier.calls)
+
+	// A selected category takes the free path without consent or provider use.
+	rules := serve("servicios_profesionales", "rules-key")
+	require.Equal(t, http.StatusOK, rules.Code, rules.Body.String())
+	var rulesBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(rules.Body.Bytes(), &rulesBody))
+	require.Equal(t, gen.Rules, rulesBody.Source)
+	require.Equal(t, 0, rulesBody.Quota.Used)
+	require.Zero(t, classifier.calls)
+
+	// AI classification requires consent, and a successful category uses quota.
+	require.Equal(t, http.StatusForbidden, serve("", "no-consent").Code)
+	consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
+	require.Equal(t, http.StatusNoContent, consent.Code)
+	ai := serve("", "ai-key")
+	require.Equal(t, http.StatusOK, ai.Code, ai.Body.String())
+	var aiBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(ai.Body.Bytes(), &aiBody))
+	require.Equal(t, gen.RulesAi, aiBody.Source)
+	require.Equal(t, "servicios_profesionales", *aiBody.SuggestedCategoryCode)
+	require.Equal(t, 1, aiBody.Quota.Used)
+	require.Equal(t, "claude-haiku-5-5", classifier.models[0])
+	require.Equal(t, http.StatusConflict, serve("", "ai-key").Code)
+
+	// An empty classification is billed but does not consume a success slot.
+	classifier.result = usecase.Classification{CategoryCode: "", Confidence: .1}
+	uncertain := serve("", "uncertain-key")
+	require.Equal(t, http.StatusOK, uncertain.Code, uncertain.Body.String())
+	var uncertainBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(uncertain.Body.Bytes(), &uncertainBody))
+	require.Equal(t, gen.Incierto, uncertainBody.Verdict)
+	require.Nil(t, uncertainBody.SuggestedCategoryCode)
+	require.Equal(t, 1, uncertainBody.Quota.Used)
+}
+
+type adviceClassificationReader struct {
+	result usecase.Classification
+	err    error
+	calls  int
+	models []string
+}
+
+func (r *adviceClassificationReader) Read(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+	return domain.RawDraft{}, domain.Usage{}, domain.ErrNotReadable
+}
+
+func (r *adviceClassificationReader) Classify(_ context.Context, _ string, _ []string, model string) (usecase.Classification, domain.Usage, error) {
+	r.calls++
+	r.models = append(r.models, model)
+	return r.result, domain.Usage{Model: model, InputTokens: 1}, r.err
+}
