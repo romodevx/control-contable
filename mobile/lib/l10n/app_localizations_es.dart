@@ -3366,6 +3366,72 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiScanErrorManualCapture =>
       'No pudimos leer el documento; puedes capturarlo manualmente.';
+
+  @override
+  String get aiAdviceAction => '¿Es deducible?';
+
+  @override
+  String get aiAdviceProgress => 'Revisando tu gasto…';
+
+  @override
+  String get aiAdviceVerdictDeducible => 'Deducible';
+
+  @override
+  String get aiAdviceVerdictParcial => 'Parcialmente deducible';
+
+  @override
+  String get aiAdviceVerdictNoDeducible => 'No deducible';
+
+  @override
+  String get aiAdviceVerdictIncierto => 'No estoy seguro';
+
+  @override
+  String get aiAdviceConditions => 'Condiciones';
+
+  @override
+  String get aiAdviceMissingFacts =>
+      'Captura el monto y la fecha, y elige una categoría o escribe una descripción.';
+
+  @override
+  String get aiAdvicePrivacyBody =>
+      'Para clasificar tu gasto enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.';
+
+  @override
+  String get aiAdviceErrorAlreadyProcessed =>
+      'Esta consulta ya se procesó. Vuelve a preguntar.';
+
+  @override
+  String get aiAdviceErrorQuotaExhausted =>
+      'Agotaste tus consultas con IA. Elige una categoría para consultar sin IA.';
+
+  @override
+  String get aiAdviceErrorQuotaUpgrade =>
+      'Agotaste tus consultas con IA. Mejora tu plan o elige una categoría.';
+
+  @override
+  String get aiAdviceErrorInvalid =>
+      'Revisa el régimen, la fecha y la categoría del gasto.';
+
+  @override
+  String get aiAdviceErrorUnavailable =>
+      'El servicio no está disponible. Intenta más tarde.';
+
+  @override
+  String get aiAdviceErrorUnexpected =>
+      'No pudimos consultar. Intenta de nuevo.';
+
+  @override
+  String get aiAdviceClose => 'Cerrar';
+
+  @override
+  String aiAdviceLegalBasis(String basis) {
+    return 'Fundamento: $basis';
+  }
+
+  @override
+  String aiAdviceQuota(int used, int limit) {
+    return 'Consultas con IA: $used/$limit';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

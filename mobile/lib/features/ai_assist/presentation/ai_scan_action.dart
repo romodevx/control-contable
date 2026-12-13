@@ -7,10 +7,9 @@ import 'package:control_contable/api/generated/models/document_draft_direction.d
 import 'package:control_contable/core/access/paywall_sheet.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/links/url_opener.dart';
 import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -263,7 +262,7 @@ class _ScanStateSheet extends ConsumerWidget {
               const SizedBox(height: 12),
               Text(l10n.aiScanPrivacyBody),
               TextButton(
-                onPressed: () => unawaited(_openPrivacyNotice(context, ref)),
+                onPressed: () => unawaited(openAiPrivacyNotice(context, ref)),
                 child: Text(l10n.aiScanReadPrivacy),
               ),
               FilledButton(onPressed: onAccept, child: Text(l10n.aiScanAccept)),
@@ -373,16 +372,4 @@ class _ScanStateSheet extends ConsumerWidget {
     AiScanFailure.serviceUnavailable => l10n.aiScanErrorServiceUnavailable,
     AiScanFailure.manualCaptureSuggested => l10n.aiScanErrorManualCapture,
   };
-
-  Future<void> _openPrivacyNotice(BuildContext context, WidgetRef ref) async {
-    final documentsFuture = ref.read(legalDocumentsProvider.future);
-    final openUrl = ref.read(urlOpenerProvider);
-    final documents = await documentsFuture;
-    if (!context.mounted) return;
-    final url = Uri.tryParse(documents.privacyNotice.url);
-    if (url != null) {
-      await openUrl(url);
-      if (!context.mounted) return;
-    }
-  }
 }

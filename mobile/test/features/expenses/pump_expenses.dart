@@ -13,6 +13,7 @@ import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.d
 import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
@@ -64,6 +65,7 @@ class ExpensesHarness {
     Taxpayer? taxpayer,
     String? location = ExpensesRoutes.list,
     Brightness brightness = Brightness.light,
+    List<Override> overrides = const [],
   }) async {
     taxpayers.taxpayers.add(taxpayer ?? anaTwoRegimes);
     await pumpControlContableApp(
@@ -84,6 +86,7 @@ class ExpensesHarness {
         activeTaxpayerStoreProvider.overrideWithValue(
           InMemoryActiveTaxpayerStore(),
         ),
+        ...overrides,
       ],
     );
     container = ProviderScope.containerOf(

@@ -4,6 +4,7 @@ import 'dart:math';
 
 import 'package:control_contable/api/generated/models/ai_quota.dart';
 import 'package:control_contable/api/generated/models/document_draft.dart';
+import 'package:control_contable/features/ai_assist/application/ai_error.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -222,7 +223,7 @@ class AiScanController extends ChangeNotifier {
     } on DioException catch (error) {
       if (_disposed) return;
       final statusCode = error.response?.statusCode;
-      final code = _errorCode(error);
+      final code = aiErrorCode(error);
       if (statusCode == 409) {
         // The server kept the claim: the first attempt may have been billed.
         // Re-scanning is the user's explicit choice, never automatic.
@@ -268,7 +269,7 @@ class AiScanController extends ChangeNotifier {
     DioException error,
   ) {
     final statusCode = error.response?.statusCode;
-    final code = _errorCode(error);
+    final code = aiErrorCode(error);
     if (statusCode == 413) {
       return (
         failure: AiScanFailure.uploadedDocumentTooLarge,
@@ -296,12 +297,10 @@ class AiScanController extends ChangeNotifier {
       );
     }
     if (statusCode == 429 && code == 'rate_limited') {
-      final retryAfter = int.tryParse(
-        (error.response?.headers.value('Retry-After') ?? '').trim(),
-      );
       return (
         failure: AiScanFailure.rateLimited,
-        retryAfterSeconds: retryAfter ?? 60,
+        retryAfterSeconds:
+            aiRetryAfterSeconds(error) ?? aiDefaultRetryAfterSeconds,
       );
     }
     if (statusCode == 503) {
@@ -310,24 +309,13 @@ class AiScanController extends ChangeNotifier {
         retryAfterSeconds: null,
       );
     }
-    if (error.type == DioExceptionType.connectionError ||
-        error.type == DioExceptionType.connectionTimeout ||
-        error.type == DioExceptionType.receiveTimeout ||
-        error.type == DioExceptionType.sendTimeout) {
+    if (isAiConnectionError(error)) {
       return (failure: AiScanFailure.connectionFailed, retryAfterSeconds: null);
     }
     return (
       failure: AiScanFailure.manualCaptureSuggested,
       retryAfterSeconds: null,
     );
-  }
-
-  String? _errorCode(DioException error) {
-    final data = error.response?.data;
-    if (data is! Map) return null;
-    final details = data['error'];
-    if (details is Map) return details['code'] as String?;
-    return data['code'] as String?;
   }
 
   void _fail(AiScanFailure failure, {int? retryAfterSeconds}) {

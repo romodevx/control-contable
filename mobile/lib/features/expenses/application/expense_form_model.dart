@@ -1,3 +1,4 @@
+import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
 import 'package:control_contable/api/generated/models/deductible_source.dart';
 import 'package:control_contable/api/generated/models/expense.dart';
 import 'package:control_contable/api/generated/models/expense_category.dart';
@@ -351,6 +352,29 @@ class ExpenseFormModel extends ChangeNotifier {
 
   /// Whether the IVA rate is asked (housing rent is exempt by law).
   bool get asksIvaRate => !supplier.isResidentialRent;
+
+  /// The facts "¿Es deducible?" sends (US-AI4), or `null` until the amount,
+  /// the date and the payment method are known and either a category is
+  /// chosen or a description is typed. The amount is what was paid, IVA
+  /// included, so the server can apply the cash limit.
+  DeductibilityAdviceRequest? get adviceRequest {
+    final cents = amount.centavos;
+    final day = paidDay;
+    final code = category.value;
+    final text = description.value;
+    if (cents == null || cents <= 0 || day == null) return null;
+    if (method == PaymentMethod.$unknown) return null;
+    if (code == null && text.isEmpty) return null;
+    return DeductibilityAdviceRequest(
+      regimeCode: regimeCode,
+      categoryCode: code,
+      description: text,
+      amountCents: totalCents,
+      paymentMethod: method,
+      hasCfdi: withCfdi,
+      paidOn: day,
+    );
+  }
 
   /// The facts the server derives the supplier withholding from, or `null`
   /// for a persona física and until the category, the amount, the rate and
