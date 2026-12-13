@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:control_contable/api/generated/models/access_level.dart';
@@ -23,17 +24,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 class _Repository implements AiAssistRepository {
   final results = <Object>[];
+  DateTime? resetsAt;
+  Completer<DeductibilityAdvice>? pending;
   final consents = <String>[];
   int adviseCalls = 0;
 
   @override
-  Future<AiQuota> getQuota() async => const AiQuota(
-    scans: AiQuotaCounter(used: 0, limit: 10),
-    advice: AiQuotaCounter(used: 0, limit: 10),
-    accessLevel: AccessLevel.trial,
-    resetsAt: null,
+  Future<AiQuota> getQuota() async => AiQuota(
+    scans: const AiQuotaCounter(used: 0, limit: 10),
+    advice: const AiQuotaCounter(used: 300, limit: 300),
+    accessLevel: AccessLevel.pro,
+    resetsAt: resetsAt,
     upgradeRequired: false,
-    consent: AiConsentState(currentVersion: 'v2', accepted: false),
+    consent: const AiConsentState(currentVersion: 'v2', accepted: false),
   );
 
   @override
@@ -53,6 +56,7 @@ class _Repository implements AiAssistRepository {
     required DeductibilityAdviceRequest request,
   }) async {
     adviseCalls++;
+    if (pending case final completer?) return await completer.future;
     final next = results.removeAt(0);
     if (next is Exception) throw next;
     return next as DeductibilityAdvice;
@@ -207,5 +211,47 @@ void main() {
       findsOneWidget,
     );
     expect(repository.adviseCalls, 0);
+  });
+
+  testWidgets('quota exhausted shows the used quota and the reset day', (
+    tester,
+  ) async {
+    // 2027-01-01 00:00 in Mexico City.
+    repository
+      ..resetsAt = DateTime.utc(2027, 1, 1, 6)
+      ..results.add(_error(429, 'quota_exhausted'));
+    await pump(tester);
+
+    await tester.tap(find.text('¿Es deducible?'));
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('Usaste 300 de 300 consultas con IA'),
+      findsOneWidget,
+    );
+    expect(find.textContaining('1 de enero de 2027'), findsOneWidget);
+  });
+
+  testWidgets('the entry is disabled while a question is in flight', (
+    tester,
+  ) async {
+    final slow = Completer<DeductibilityAdvice>();
+    repository.pending = slow;
+    await pump(tester);
+
+    await tester.tap(find.text('¿Es deducible?'));
+    await tester.pump();
+    Navigator.of(tester.element(find.text('Revisando tu gasto…'))).pop();
+    await tester.pumpAndSettle();
+
+    final button = tester.widget<TextButton>(
+      find.ancestor(
+        of: find.text('¿Es deducible?'),
+        matching: find.byWidgetPredicate((w) => w is TextButton),
+      ),
+    );
+    expect(button.onPressed, isNull);
+    slow.complete(_advice);
+    await tester.pumpAndSettle();
   });
 }

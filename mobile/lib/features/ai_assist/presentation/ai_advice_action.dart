@@ -73,12 +73,19 @@ class _AiAdviceActionState extends ConsumerState<AiAdviceAction> {
   @override
   Widget build(BuildContext context) {
     if (!ref.useFlag(AppModule.aiAssist)) return const SizedBox.shrink();
-    return Align(
-      alignment: AlignmentDirectional.centerStart,
-      child: TextButton.icon(
-        onPressed: () => unawaited(_open()),
-        icon: const Icon(Icons.help_outline),
-        label: Text(AppLocalizations.of(context).aiAdviceAction),
+    // Disabled while a question is in flight: a second one would drop the
+    // first answer after the server already billed it.
+    return ListenableBuilder(
+      listenable: _controller,
+      builder: (context, _) => Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          onPressed: _controller.status == AiAdviceStatus.loading
+              ? null
+              : () => unawaited(_open()),
+          icon: const Icon(Icons.help_outline),
+          label: Text(AppLocalizations.of(context).aiAdviceAction),
+        ),
       ),
     );
   }
@@ -120,7 +127,7 @@ class _AdviceSheet extends ConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              _failureText(l10n),
+              _failureText(context, l10n),
               key: const Key('ai-advice-failure'),
             ),
           ),
@@ -157,19 +164,55 @@ class _AdviceSheet extends ConsumerWidget {
     };
   }
 
-  String _failureText(AppLocalizations l10n) => switch (controller.failure) {
-    AiAdviceFailure.consentSaveFailed => l10n.aiScanErrorConsent,
-    AiAdviceFailure.quotaExhausted => l10n.aiAdviceErrorQuotaExhausted,
-    AiAdviceFailure.quotaExhaustedUpgrade => l10n.aiAdviceErrorQuotaUpgrade,
-    AiAdviceFailure.rateLimited => l10n.aiScanErrorRateLimited(
-      controller.retryAfterSeconds ?? aiDefaultRetryAfterSeconds,
-    ),
-    AiAdviceFailure.serviceUnavailable => l10n.aiAdviceErrorUnavailable,
-    AiAdviceFailure.alreadyProcessed => l10n.aiAdviceErrorAlreadyProcessed,
-    AiAdviceFailure.invalidRequest => l10n.aiAdviceErrorInvalid,
-    AiAdviceFailure.connectionFailed => l10n.aiScanErrorConnection,
-    AiAdviceFailure.unexpected || null => l10n.aiAdviceErrorUnexpected,
-  };
+  String _failureText(BuildContext context, AppLocalizations l10n) =>
+      switch (controller.failure) {
+        AiAdviceFailure.quotaExhausted ||
+        AiAdviceFailure.quotaExhaustedUpgrade => _quotaText(context, l10n),
+        _ => _otherFailureText(l10n),
+      };
+
+  /// US-AI5: how much was used and when it resets (Mexico City day).
+  String _quotaText(BuildContext context, AppLocalizations l10n) {
+    final upgrade = controller.failure == AiAdviceFailure.quotaExhaustedUpgrade;
+    final quota = controller.quota;
+    if (quota == null) {
+      return upgrade
+          ? l10n.aiAdviceErrorQuotaUpgrade
+          : l10n.aiAdviceErrorQuotaExhausted;
+    }
+    final resetsAt = quota.resetsAt;
+    return [
+      l10n.aiAdviceQuotaUsed(quota.advice.used, quota.advice.limit),
+      if (resetsAt != null)
+        l10n.aiAdviceQuotaResets(
+          MaterialLocalizations.of(context)
+              .formatFullDate(_mexicoCityDay(resetsAt)),
+        ),
+      if (upgrade)
+        l10n.aiAdviceQuotaUpgrade
+      else
+        l10n.aiAdviceQuotaChooseCategory,
+    ].join(' ');
+  }
+
+  /// Mexico City has kept UTC−6 all year since 2022 (no DST).
+  static DateTime _mexicoCityDay(DateTime instant) =>
+      instant.toUtc().subtract(const Duration(hours: 6));
+
+  String _otherFailureText(AppLocalizations l10n) =>
+      switch (controller.failure) {
+        AiAdviceFailure.consentSaveFailed => l10n.aiScanErrorConsent,
+        AiAdviceFailure.quotaExhausted => l10n.aiAdviceErrorQuotaExhausted,
+        AiAdviceFailure.quotaExhaustedUpgrade => l10n.aiAdviceErrorQuotaUpgrade,
+        AiAdviceFailure.rateLimited => l10n.aiScanErrorRateLimited(
+          controller.retryAfterSeconds ?? aiDefaultRetryAfterSeconds,
+        ),
+        AiAdviceFailure.serviceUnavailable => l10n.aiAdviceErrorUnavailable,
+        AiAdviceFailure.alreadyProcessed => l10n.aiAdviceErrorAlreadyProcessed,
+        AiAdviceFailure.invalidRequest => l10n.aiAdviceErrorInvalid,
+        AiAdviceFailure.connectionFailed => l10n.aiScanErrorConnection,
+        AiAdviceFailure.unexpected || null => l10n.aiAdviceErrorUnexpected,
+      };
 }
 
 class _Result extends StatelessWidget {

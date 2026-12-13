@@ -7244,7 +7244,7 @@ components:
           items: { $ref: '#/components/schemas/DocumentDraftWarning' }
         quota: { $ref: '#/components/schemas/AiQuotaState' }
     DeductibilityAdviceRequest:
-      x-frozen: sha256:0d56fb23f316ef8ccb63bb5c5d7602586e7d3a92d4b821cd45f4f1e391c2e506
+      x-frozen: sha256:177cd0bf6166aa9b8d1ac4d5223baff86a15ffc86ea0ad3c240c5ec3afbf384f
       type: object
       required: [regime_code, description, amount_cents, payment_method, has_cfdi, paid_on]
       additionalProperties: false
@@ -7259,7 +7259,14 @@ components:
           type: string
           maxLength: 200
           description: 'What was bought, as the user typed it. Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`. Sent to the AI provider only to classify; never stored or logged.'
-        amount_cents: { type: integer, format: int64, minimum: 0 }
+        amount_cents:
+          type: integer
+          format: int64
+          minimum: 0
+          description: >-
+            Total paid in centavos, IVA included (subtotal + IVA). Unlike an expense's
+            `amount_cents` (subtotal before IVA), the advisor needs the paid total to apply
+            the dated cash-payment limit (MODULE-expenses §2.5).
         payment_method: { $ref: '#/components/schemas/PaymentMethod' }
         has_cfdi: { type: boolean }
         paid_on: { type: string, format: date }

@@ -42,10 +42,10 @@ func TestAdvise(t *testing.T) {
 			conditions: []string{"Conserva el CFDI y el comprobante de pago.", "Págalo con tarjeta, transferencia o monedero electrónico."},
 		},
 		{
-			name:    "low confidence takes precedence and carries catalog text",
+			name:    "low confidence takes precedence and drops the guessed category's note and basis",
 			facts:   domain.AdviceFacts{Deductibility: "deductible", Classified: &domain.Classification{Confidence: 0.59}, Note: note, LegalBasis: basis, Legend: legend},
 			verdict: domain.VerdictUncertain,
-			reasons: []string{"No estoy seguro de la categoría de este gasto. Elige la categoría en el formulario para una respuesta más precisa.", note},
+			reasons: []string{"No estoy seguro de la categoría de este gasto. Elige la categoría en el formulario para una respuesta más precisa."},
 		},
 		{
 			name:       "confidence threshold is inclusive",
@@ -112,7 +112,9 @@ func TestAdvise(t *testing.T) {
 			require.Equal(t, tt.verdict, got.Verdict)
 			require.Equal(t, tt.reasons, got.Reasons)
 			require.Equal(t, append([]string{}, tt.conditions...), got.Conditions)
-			if tt.facts.LegalBasis != "" {
+			if got.Verdict == domain.VerdictUncertain {
+				require.Empty(t, got.LegalBasis)
+			} else if tt.facts.LegalBasis != "" {
 				require.Equal(t, string([]rune(tt.facts.LegalBasis)[:min(200, len([]rune(tt.facts.LegalBasis)))]), got.LegalBasis)
 			}
 			if tt.facts.Legend != "" {

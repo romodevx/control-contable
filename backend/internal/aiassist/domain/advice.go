@@ -106,11 +106,13 @@ func Advise(f AdviceFacts) Advice {
 		Conditions: make([]string, 0, 2),
 	}
 	if f.Classified != nil && f.Classified.Confidence < LowClassificationConfidence {
+		// The guessed category is not trusted: show none of its catalog text.
+		out.LegalBasis = ""
 		out.Verdict = VerdictUncertain
 		out.Reasons = append(out.Reasons, reasonLowConfidence)
-	} else {
-		adviseRules(f, &out)
+		return out
 	}
+	adviseRules(f, &out)
 	if f.Note != "" {
 		out.Reasons = append(out.Reasons, f.Note)
 	}

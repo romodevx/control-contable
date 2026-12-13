@@ -158,8 +158,13 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	if err != nil {
 		return AdviceResult{}, err
 	}
-	category := classification.CategoryCode
-	return AdviceResult{Advice: domain.Advise(facts), Source: "rules_ai", SuggestedCategoryCode: &category, Quota: quota}, nil
+	advice := domain.Advise(facts)
+	result := AdviceResult{Advice: advice, Source: "rules_ai", Quota: quota}
+	if advice.Verdict != domain.VerdictUncertain {
+		category := classification.CategoryCode
+		result.SuggestedCategoryCode = &category
+	}
+	return result, nil
 }
 
 func (a *Advisor) uncertainResult(ctx context.Context, userID string) (AdviceResult, error) {

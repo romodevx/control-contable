@@ -267,4 +267,20 @@ void main() {
     expect(controller.status, AiAdviceStatus.needsConsent);
     expect(repository.keys, ['key-1']);
   });
+
+  test(
+    'quota exhaustion keeps the quota so the sheet can show the reset',
+    () async {
+      repository.quota = repository.quota.copyWith(
+        upgradeRequired: false,
+        resetsAt: DateTime.utc(2027, 1, 1, 6),
+      );
+      repository.results.add(_error(429, 'quota_exhausted'));
+
+      await controller.ask(taxpayerId: 't1', request: _request);
+
+      expect(controller.failure, AiAdviceFailure.quotaExhausted);
+      expect(controller.quota?.resetsAt, DateTime.utc(2027, 1, 1, 6));
+    },
+  );
 }

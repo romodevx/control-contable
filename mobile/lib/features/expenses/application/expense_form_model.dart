@@ -354,7 +354,8 @@ class ExpenseFormModel extends ChangeNotifier {
   bool get asksIvaRate => !supplier.isResidentialRent;
 
   /// The facts "¿Es deducible?" sends (US-AI4), or `null` until the amount,
-  /// the date and the payment method are known and either a category is
+  /// the date, the payment method and the IVA (a rate or a typed amount)
+  /// are known and either a category is
   /// chosen or a description is typed. The amount is what was paid, IVA
   /// included, so the server can apply the cash limit.
   DeductibilityAdviceRequest? get adviceRequest {
@@ -365,6 +366,11 @@ class ExpenseFormModel extends ChangeNotifier {
     if (cents == null || cents <= 0 || day == null) return null;
     if (method == PaymentMethod.$unknown) return null;
     if (code == null && text.isEmpty) return null;
+    // The total drives the cash limit: never send it without its IVA.
+    final rate = IvaRate.fromJson(ivaRate.value ?? '');
+    final typedIva =
+        _suggestions.isUsers(ivaAmount) && ivaAmount.centavos != null;
+    if (!typedIva && rate == IvaRate.$unknown) return null;
     return DeductibilityAdviceRequest(
       regimeCode: regimeCode,
       categoryCode: code,

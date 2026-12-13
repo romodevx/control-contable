@@ -275,6 +275,9 @@ With the flag OFF, client scan/advice controls are hidden.
    success quota. The route-level per-minute limiter runs before body parsing, so rules-only
    requests count toward the limit. Classifications below `0.6` confidence return `incierto`
    while consuming advice success quota.
+   `amount_cents` is the total paid with IVA (subtotal + IVA), not the expense subtotal: the
+   advisor applies the dated cash-payment limit to it. A low-confidence classification answers
+   `incierto` with no legal basis, catalog note or suggested category.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
    resets_at, upgrade_required, consent: {current_version, accepted}}`.
 4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated
