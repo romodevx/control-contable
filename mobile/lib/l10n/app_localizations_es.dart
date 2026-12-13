@@ -3432,6 +3432,24 @@ class AppLocalizationsEs extends AppLocalizations {
   String aiAdviceQuota(int used, int limit) {
     return 'Consultas con IA: $used/$limit';
   }
+
+  @override
+  String aiAdviceQuotaUsed(int used, int limit) {
+    return 'Usaste $used de $limit consultas con IA.';
+  }
+
+  @override
+  String aiAdviceQuotaResets(String date) {
+    return 'Se renuevan el $date.';
+  }
+
+  @override
+  String get aiAdviceQuotaChooseCategory =>
+      'Elige una categoría para consultar sin IA.';
+
+  @override
+  String get aiAdviceQuotaUpgrade =>
+      'Mejora tu plan o elige una categoría para consultar sin IA.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

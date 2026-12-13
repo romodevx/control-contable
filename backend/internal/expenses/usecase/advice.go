@@ -33,6 +33,8 @@ func (u *Expenses) AdviceFacts(ctx context.Context, in AdviceFactsInput) (Advice
 		payer := profile.payer(hold)
 		hint := domain.ResolveDeductibility(entry.Rule, payer)
 		cashOver := domain.CashOverLimit(in.PaymentMethod, in.TotalPaid, int64(dated.CashPaymentLimit), entry.Rule.ElectronicPaymentOnly)
+		// effectiveDeductible without a user override: advice is about the
+		// category default (MODULE-expenses §2.4); keep the two in step.
 		effectiveDefault := hint.DefaultDeductible && in.HasCFDI && !cashOver
 		draft := domain.Draft{HasCFDI: in.HasCFDI}
 		out = AdviceFacts{

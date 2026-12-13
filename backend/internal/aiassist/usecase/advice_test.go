@@ -90,6 +90,11 @@ func TestAdvisorClampsClassificationConfidence(t *testing.T) {
 			got, err := service.Advise(context.Background(), adviceRequest(nil))
 			require.NoError(t, err)
 			require.Equal(t, tc.verdict, got.Advice.Verdict)
+			if tc.verdict == domain.VerdictUncertain {
+				require.Nil(t, got.SuggestedCategoryCode, "an untrusted guess is not suggested")
+			} else {
+				require.Equal(t, "services", *got.SuggestedCategoryCode)
+			}
 			require.Equal(t, 1, got.Quota.Advice.Used)
 			require.Equal(t, domain.OutcomeOK, base.ledger.rows[0].Outcome)
 		})

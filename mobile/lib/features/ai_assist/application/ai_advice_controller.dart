@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:control_contable/api/generated/models/ai_quota.dart';
 import 'package:control_contable/api/generated/models/deductibility_advice.dart';
 import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
 import 'package:control_contable/features/ai_assist/application/ai_error.dart';
@@ -77,6 +78,9 @@ class AiAdviceController extends ChangeNotifier {
 
   /// Seconds from a numeric Retry-After header, when rate limited.
   int? retryAfterSeconds;
+
+  /// The quota read after a `quota_exhausted` answer, for the reset copy.
+  AiQuota? quota;
 
   String? _key;
   String? _taxpayerId;
@@ -222,7 +226,7 @@ class AiAdviceController extends ChangeNotifier {
 
   Future<AiAdviceFailure> _quotaFailure() async {
     try {
-      final quota = await repository.getQuota();
+      final quota = this.quota = await repository.getQuota();
       return quota.upgradeRequired
           ? AiAdviceFailure.quotaExhaustedUpgrade
           : AiAdviceFailure.quotaExhausted;

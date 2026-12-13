@@ -5529,6 +5529,30 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Consultas con IA: {used}/{limit}'**
   String aiAdviceQuota(int used, int limit);
+
+  /// Advice quota used up, with counts.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste {used} de {limit} consultas con IA.'**
+  String aiAdviceQuotaUsed(int used, int limit);
+
+  /// When the advice quota resets (Mexico City day).
+  ///
+  /// In es, this message translates to:
+  /// **'Se renuevan el {date}.'**
+  String aiAdviceQuotaResets(String date);
+
+  /// Rules-only advice stays available without AI quota.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige una categoría para consultar sin IA.'**
+  String get aiAdviceQuotaChooseCategory;
+
+  /// Advice quota used up on a plan that can upgrade.
+  ///
+  /// In es, this message translates to:
+  /// **'Mejora tu plan o elige una categoría para consultar sin IA.'**
+  String get aiAdviceQuotaUpgrade;
 }
 
 class _AppLocalizationsDelegate

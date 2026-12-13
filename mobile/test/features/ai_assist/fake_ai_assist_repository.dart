@@ -17,6 +17,9 @@ class FakeAiAssistRepository implements AiAssistRepository {
   /// Every advice request, in order.
   final adviceRequests = <DeductibilityAdviceRequest>[];
 
+  /// Thrown by [advise] instead of answering, when set.
+  Exception? adviceFailure;
+
   @override
   Future<AiQuota> getQuota() async => const AiQuota(
     scans: AiQuotaCounter(used: 0, limit: 10),
@@ -44,6 +47,7 @@ class FakeAiAssistRepository implements AiAssistRepository {
     required DeductibilityAdviceRequest request,
   }) async {
     adviceRequests.add(request);
+    if (adviceFailure case final failure?) throw failure;
     return DeductibilityAdvice(
       verdict: DeductibilityAdviceVerdict.deducible,
       reasons: const ['Razón'],

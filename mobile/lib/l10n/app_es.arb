@@ -4264,5 +4264,19 @@
   "@aiAdviceQuota": {
     "description": "AI advice quota after a request.",
     "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } }
-  }
+  },
+  "aiAdviceQuotaUsed": "Usaste {used} de {limit} consultas con IA.",
+  "@aiAdviceQuotaUsed": {
+    "description": "Advice quota used up, with counts.",
+    "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } }
+  },
+  "aiAdviceQuotaResets": "Se renuevan el {date}.",
+  "@aiAdviceQuotaResets": {
+    "description": "When the advice quota resets (Mexico City day).",
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "aiAdviceQuotaChooseCategory": "Elige una categoría para consultar sin IA.",
+  "@aiAdviceQuotaChooseCategory": { "description": "Rules-only advice stays available without AI quota." },
+  "aiAdviceQuotaUpgrade": "Mejora tu plan o elige una categoría para consultar sin IA.",
+  "@aiAdviceQuotaUpgrade": { "description": "Advice quota used up on a plan that can upgrade." }
 }
