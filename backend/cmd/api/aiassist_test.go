@@ -47,8 +47,8 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 
 type adviceRulesStub struct{}
 
-func (adviceRulesStub) ValidateContext(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) error {
-	return nil
+func (adviceRulesStub) Context(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) ([]string, error) {
+	return []string{"software"}, nil
 }
 
 func (adviceRulesStub) Facts(context.Context, aiassistusecase.AdviceFactsInput) (aiassistdomain.AdviceFacts, error) {

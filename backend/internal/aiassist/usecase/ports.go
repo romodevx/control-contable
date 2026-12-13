@@ -100,7 +100,7 @@ type CategoryClassifier interface {
 
 // AdviceRules is the consumer port to expenses' taxpayer context and rules query.
 type AdviceRules interface {
-	ValidateContext(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) error
+	Context(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) ([]string, error)
 	Facts(ctx context.Context, input AdviceFactsInput) (domain.AdviceFacts, error)
 }
 

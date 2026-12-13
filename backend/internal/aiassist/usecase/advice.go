@@ -22,6 +22,9 @@ import (
 // ErrMissingAdviceDependency identifies incomplete advisor wiring.
 var ErrMissingAdviceDependency = errors.New("aiassist: missing advice dependency")
 
+// ErrAdviceCategoryUnknown marks a category that disappeared from expense rules.
+var ErrAdviceCategoryUnknown = errors.New("aiassist: advice category is unknown")
+
 const maxAdviceDescriptionRunes = 200
 const adviceLegend = "Esto es un aproximado. No todos los gastos aplican para tu giro comercial."
 
@@ -55,7 +58,6 @@ type AdvisorDependencies struct {
 	Limiter     *InFlightLimiter
 	Quota       *QuotaService
 	Classifier  CategoryClassifier
-	Catalog     CategoryCatalog
 	Model       string
 	Prices      domain.PriceTable
 	Clock       clock.Clock
@@ -67,7 +69,7 @@ type Advisor struct{ deps AdvisorDependencies }
 
 // NewAdvisor validates all required advice dependencies.
 func NewAdvisor(deps AdvisorDependencies) (*Advisor, error) {
-	if deps.Tx == nil || deps.Rules == nil || deps.Consent == nil || deps.Idempotency == nil || deps.Limiter == nil || deps.Quota == nil || deps.Classifier == nil || deps.Catalog == nil || deps.Clock == nil || deps.Logger == nil || strings.TrimSpace(deps.Model) == "" {
+	if deps.Tx == nil || deps.Rules == nil || deps.Consent == nil || deps.Idempotency == nil || deps.Limiter == nil || deps.Quota == nil || deps.Classifier == nil || deps.Clock == nil || deps.Logger == nil || strings.TrimSpace(deps.Model) == "" {
 		return nil, ErrMissingAdviceDependency
 	}
 	return &Advisor{deps: deps}, nil
@@ -92,7 +94,8 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	if request.Description == "" {
 		return AdviceResult{}, adviceFieldError("description", "required", "This field is required.")
 	}
-	if err := a.deps.Rules.ValidateContext(ctx, request.UserID, request.TaxpayerID, request.Regime, request.PaidOn); err != nil {
+	codes, err := a.deps.Rules.Context(ctx, request.UserID, request.TaxpayerID, request.Regime, request.PaidOn)
+	if err != nil {
 		return AdviceResult{}, err
 	}
 	if err := a.requireConsent(ctx, request.UserID); err != nil {
@@ -114,14 +117,8 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 			a.releaseClaim(ctx, request)
 		}
 	}()
-	var codes []string
 	var classification Classification
 	_, err = a.deps.Quota.Run(ctx, request.UserID, domain.KindAdvice, request.RequestID, func(callCtx context.Context) (ProviderResult, error) {
-		var catalogErr error
-		codes, catalogErr = a.deps.Catalog.Codes(callCtx, request.UserID)
-		if catalogErr != nil {
-			return ProviderResult{SkipRecord: true}, fmt.Errorf("aiassist: read advice category catalog: %w", catalogErr)
-		}
 		result, usage, callErr := a.deps.Classifier.Classify(callCtx, request.Description, codes, a.deps.Model)
 		call := CallRecord{Usage: usage, Outcome: domain.OutcomeOK, CostMicroUSD: domain.CostMicroUSD(usage, a.deps.Prices)}
 		if errors.Is(callErr, domain.ErrNotReadable) || (callErr == nil && !containsCode(codes, result.CategoryCode)) {
@@ -147,11 +144,17 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 		if quotaErr != nil {
 			return AdviceResult{}, quotaErr
 		}
-		category := (*string)(nil)
-		return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", SuggestedCategoryCode: category, Quota: quota}, nil
+		return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", Quota: quota}, nil
 	}
 	facts, err := a.deps.Rules.Facts(resultCtx, adviceFactsInput(request, classification.CategoryCode))
 	if err != nil {
+		if errors.Is(err, ErrAdviceCategoryUnknown) {
+			quota, quotaErr := a.adviceQuota(resultCtx, request.UserID)
+			if quotaErr != nil {
+				return AdviceResult{}, quotaErr
+			}
+			return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", Quota: quota}, nil
+		}
 		return AdviceResult{}, err
 	}
 	facts.Classified = &domain.Classification{Confidence: classification.Confidence}

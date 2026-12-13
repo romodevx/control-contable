@@ -61,6 +61,7 @@ func TestAdvisorClassifiesThenEvaluatesRulesAndRecordsQuota(t *testing.T) {
 	require.Equal(t, []string{"context", "facts"}, rules.events)
 	require.Equal(t, []string{"context", "consent", "claim", "provider", "facts"}, order)
 	require.Equal(t, "café", classifier.Calls[0].Description)
+	require.Equal(t, []string{"services"}, classifier.Calls[0].Codes)
 	require.Equal(t, "extract", classifier.Calls[0].Model)
 	require.Equal(t, "rules_ai", got.Source)
 	require.Equal(t, "services", *got.SuggestedCategoryCode)
@@ -89,6 +90,8 @@ func TestAdvisorClampsClassificationConfidence(t *testing.T) {
 			got, err := service.Advise(context.Background(), adviceRequest(nil))
 			require.NoError(t, err)
 			require.Equal(t, tc.verdict, got.Advice.Verdict)
+			require.Equal(t, 1, got.Quota.Advice.Used)
+			require.Equal(t, domain.OutcomeOK, base.ledger.rows[0].Outcome)
 		})
 	}
 }
@@ -120,8 +123,24 @@ func TestAdvisorUnreadableClassificationIsBilledButDoesNotUseSuccessQuota(t *tes
 			require.Len(t, base.ledger.rows, 1)
 			require.Equal(t, domain.OutcomeNotReadable, base.ledger.rows[0].Outcome)
 			require.Zero(t, got.Quota.Advice.Used)
+			require.Equal(t, []string{"services"}, classifier.Calls[0].Codes)
+			require.Equal(t, 0, base.idempotency.releases)
 		})
 	}
+}
+
+func TestAdvisorUnknownFactsCategoryReturnsUncertainAfterSuccessfulClassification(t *testing.T) {
+	base := extractionDeps()
+	classifier := &aiassisttest.Classifier{Result: usecase.Classification{CategoryCode: "services", Confidence: .9}, Usage: domain.Usage{Model: "extract"}}
+	rules := &adviceRulesFake{factsErr: usecase.ErrAdviceCategoryUnknown}
+	service := newAdvisor(t, base, rules, classifier)
+	got, err := service.Advise(context.Background(), adviceRequest(nil))
+	require.NoError(t, err)
+	require.Equal(t, domain.VerdictUncertain, got.Advice.Verdict)
+	require.Nil(t, got.SuggestedCategoryCode)
+	require.Equal(t, 1, got.Quota.Advice.Used)
+	require.Equal(t, domain.OutcomeOK, base.ledger.rows[0].Outcome)
+	require.Zero(t, base.idempotency.releases)
 }
 
 // A failed call is metered (billed cap) but releases the claim, so the app's
@@ -269,12 +288,12 @@ type adviceRulesFake struct {
 	order             *[]string
 }
 
-func (f *adviceRulesFake) ValidateContext(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) error {
+func (f *adviceRulesFake) Context(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) ([]string, error) {
 	f.events = append(f.events, "context")
 	if f.order != nil {
 		*f.order = append(*f.order, "context")
 	}
-	return f.validateErr
+	return []string{"services"}, f.validateErr
 }
 
 func (f *adviceRulesFake) Facts(ctx context.Context, _ usecase.AdviceFactsInput) (domain.AdviceFacts, error) {
@@ -308,7 +327,7 @@ func newAdvisor(t *testing.T, base extractionTestDeps, rules *adviceRulesFake, c
 	t.Helper()
 	service, err := usecase.NewAdvisor(usecase.AdvisorDependencies{
 		Tx: base.Tx, Rules: rules, Consent: base.Consent, Idempotency: base.Idempotency, Limiter: base.Limiter,
-		Quota: base.Quota, Classifier: classifier, Catalog: base.Catalog, Model: "extract", Prices: domain.PriceTable{"extract": {Input: 1}}, Clock: base.Clock, Logger: base.Logger,
+		Quota: base.Quota, Classifier: classifier, Model: "extract", Prices: domain.PriceTable{"extract": {Input: 1}}, Clock: base.Clock, Logger: base.Logger,
 	})
 	require.NoError(t, err)
 	return service

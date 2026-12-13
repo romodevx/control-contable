@@ -68,6 +68,10 @@ legend. With multiple regimes, use the regime selected on the form.
   a success slot, and remain billed. Refusal, unavailability and provider misconfiguration are
   fixed-message `503 upstream_unavailable` errors. Every attempted provider call counts against
   the shared daily billed-call budget and per-minute limit.
+- The route-level per-minute limiter runs before request-body parsing, so rules-only requests
+  also count toward it. This intentionally bounds abuse cheaply.
+- A classification with confidence below `0.6` is still a successful advice call: it consumes
+  advice success quota and returns `incierto`.
 
 ### 2.4a Configuration (env, 12-factor)
 
@@ -268,7 +272,9 @@ With the flag OFF, client scan/advice controls are hidden.
    suggested_category_code, quota}` where source is `rules|rules_ai`.
    A selected `category_code` takes the free rules-only path; a missing category classifies the
    description after consent. An unreadable classification returns `incierto` and does not use
-   success quota.
+   success quota. The route-level per-minute limiter runs before body parsing, so rules-only
+   requests count toward the limit. Classifications below `0.6` confidence return `incierto`
+   while consuming advice success quota.
 3. `GET /v1/me/ai-quota`: `{scans: {used, limit}, advice: {used, limit}, access_level,
    resets_at, upgrade_required, consent: {current_version, accepted}}`.
 4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated

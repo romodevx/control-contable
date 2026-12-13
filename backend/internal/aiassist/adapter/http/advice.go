@@ -28,11 +28,7 @@ type AdviceHandler struct {
 }
 
 // NewAdviceHandler builds the advice HTTP adapter.
-func NewAdviceHandler(advisor Advisor, taxpayers TaxpayerChecker, clocks ...clock.Clock) *AdviceHandler {
-	var clk clock.Clock = clock.NewSystem()
-	if len(clocks) > 0 && clocks[0] != nil {
-		clk = clocks[0]
-	}
+func NewAdviceHandler(advisor Advisor, taxpayers TaxpayerChecker, clk clock.Clock) *AdviceHandler {
 	return &AdviceHandler{advisor: advisor, taxpayers: taxpayers, clock: clk}
 }
 
@@ -45,10 +41,10 @@ func (h *AdviceHandler) GetDeductibilityAdvice(ctx context.Context, request gen.
 			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
 		}}, nil
 	}
-	if h.advisor == nil || h.taxpayers == nil || request.Body == nil {
-		if request.Body == nil {
-			return nil, apperr.New(apperr.CodeValidationFailed, "One or more fields are invalid.").WithFields(apperr.FieldError{Field: "body", Code: "required", Message: "This field is required."})
-		}
+	if request.Body == nil {
+		return nil, apperr.New(apperr.CodeValidationFailed, "One or more fields are invalid.").WithFields(apperr.FieldError{Field: "body", Code: "required", Message: "This field is required."})
+	}
+	if h.advisor == nil || h.taxpayers == nil || h.clock == nil {
 		return nil, apperr.New(apperr.CodeInternalError, apperr.InternalMessage)
 	}
 	taxpayerID := request.TaxpayerId.String()

@@ -139,7 +139,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{})}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem())}
 	if records.taxpayers.tx != nil {
 		var err error
 		var reader aiassistusecase.DocumentReader

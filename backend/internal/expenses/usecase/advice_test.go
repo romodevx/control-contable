@@ -78,7 +78,7 @@ func TestAdviceFacts(t *testing.T) {
 	}
 }
 
-func TestValidateAdviceContext(t *testing.T) {
+func TestAdviceCategoriesValidatesContext(t *testing.T) {
 	for _, tt := range []struct {
 		name      string
 		regime    fiscal.RegimeCode
@@ -92,7 +92,7 @@ func TestValidateAdviceContext(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			h := newHarness(t)
-			err := h.uc.ValidateAdviceContext(t.Context(), usecase.AdviceContextInput{
+			_, err := h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{
 				UserID: userA, TaxpayerID: taxpayerA, Regime: tt.regime, PaidOn: date(t, tt.paidOn),
 			})
 			if tt.wantCode == "" {
@@ -106,4 +106,32 @@ func TestValidateAdviceContext(t *testing.T) {
 			require.Equal(t, tt.wantField, apiErr.Fields[0].Field)
 		})
 	}
+}
+
+func TestAdviceCategoriesReturnsRegimeRulesInCatalogOrder(t *testing.T) {
+	h := newHarness(t)
+	paidOn := date(t, "2026-09-12")
+	codes, err := h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{UserID: userA, TaxpayerID: taxpayerA, Regime: fiscal.RegimeBusiness, PaidOn: paidOn})
+	require.NoError(t, err)
+	want := []domain.CategoryCode{"software", "papeleria", "combustible", "restaurantes", "gastos_personales", "predial", "mantenimiento", "servicios_profesionales"}
+	require.Equal(t, want, codes)
+	require.Equal(t, []string{"ro"}, h.tx.modes)
+
+	h.taxpayers.byID[taxpayerA].regimes = append(h.taxpayers.byID[taxpayerA].regimes, hold{code: fiscal.RegimeRESICO, start: "2022-01"})
+	resico, err := h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{UserID: userA, TaxpayerID: taxpayerA, Regime: fiscal.RegimeRESICO, PaidOn: paidOn})
+	require.NoError(t, err)
+	require.Equal(t, want, resico)
+
+	rent, err := h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{UserID: userA, TaxpayerID: taxpayerA, Regime: fiscal.RegimeRent, PaidOn: paidOn})
+	require.NoError(t, err)
+	require.Equal(t, want, rent)
+
+	_, err = h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{UserID: userA, TaxpayerID: taxpayerA, Regime: fiscal.RegimeRESICO, PaidOn: date(t, "2020-01-01")})
+	var apiErr *apperr.Error
+	require.ErrorAs(t, err, &apiErr)
+	require.Equal(t, "out_of_range", apiErr.Fields[0].Code)
+
+	h.taxpayers.byID[taxpayerA].regimes = append(h.taxpayers.byID[taxpayerA].regimes, hold{code: "999", start: "2026-01"})
+	_, err = h.uc.AdviceCategories(t.Context(), usecase.AdviceContextInput{UserID: userA, TaxpayerID: taxpayerA, Regime: "999", PaidOn: paidOn})
+	require.ErrorIs(t, err, errCategoryStore)
 }

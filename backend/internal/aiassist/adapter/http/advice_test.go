@@ -19,6 +19,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
 )
 
@@ -31,7 +32,7 @@ func TestAdviceHandlerMapsAdviceAndQuota(t *testing.T) {
 	checker := &taxpayerCheckerStub{}
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
 	date := openapi_types.Date{Time: time.Date(2026, 12, 12, 0, 0, 0, 0, time.UTC)}
-	response, err := aiassisthttp.NewAdviceHandler(advisor, checker).GetDeductibilityAdvice(ctx, gen.GetDeductibilityAdviceRequestObject{
+	response, err := aiassisthttp.NewAdviceHandler(advisor, checker, clock.NewSystem()).GetDeductibilityAdvice(ctx, gen.GetDeductibilityAdviceRequestObject{
 		Params: gen.GetDeductibilityAdviceParams{IdempotencyKey: "key"},
 		Body:   &gen.DeductibilityAdviceRequest{RegimeCode: "612", Description: "Asesoría", AmountCents: 500, PaymentMethod: gen.PaymentMethodTransfer, HasCfdi: true, PaidOn: date},
 	})
@@ -48,7 +49,7 @@ func TestAdviceHandlerMapsAdviceAndQuota(t *testing.T) {
 }
 
 func TestAdviceHandlerRequiresPrincipal(t *testing.T) {
-	response, err := aiassisthttp.NewAdviceHandler(&advisorStub{}, &taxpayerCheckerStub{}).GetDeductibilityAdvice(context.Background(), gen.GetDeductibilityAdviceRequestObject{})
+	response, err := aiassisthttp.NewAdviceHandler(&advisorStub{}, &taxpayerCheckerStub{}, clock.NewSystem()).GetDeductibilityAdvice(context.Background(), gen.GetDeductibilityAdviceRequestObject{})
 	require.NoError(t, err)
 	unauthorized, ok := response.(gen.GetDeductibilityAdvice401JSONResponse)
 	require.True(t, ok)
@@ -59,7 +60,7 @@ func TestAdviceHandlerChecksTaxpayerOwnershipBeforeUseCase(t *testing.T) {
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
 	advisor := &advisorStub{}
 	checker := &taxpayerCheckerStub{err: apperr.New(apperr.CodeNotFound, "Not found.")}
-	_, err := aiassisthttp.NewAdviceHandler(advisor, checker).GetDeductibilityAdvice(ctx, adviceRequestObject())
+	_, err := aiassisthttp.NewAdviceHandler(advisor, checker, clock.NewSystem()).GetDeductibilityAdvice(ctx, adviceRequestObject())
 	require.ErrorIs(t, err, checker.err)
 	require.Empty(t, advisor.request.UserID)
 }
@@ -79,7 +80,7 @@ func TestAdviceHandlerMapsBilledFailuresWithRetryAfter(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
-			response, err := aiassisthttp.NewAdviceHandler(&advisorStub{err: tc.err}, &taxpayerCheckerStub{}).GetDeductibilityAdvice(ctx, adviceRequestObject())
+			response, err := aiassisthttp.NewAdviceHandler(&advisorStub{err: tc.err}, &taxpayerCheckerStub{}, clock.NewSystem()).GetDeductibilityAdvice(ctx, adviceRequestObject())
 			require.NoError(t, err)
 			recorder := httptest.NewRecorder()
 			require.NoError(t, response.(interface {
@@ -122,7 +123,7 @@ func TestAdviceResponsesMatchOpenAPI(t *testing.T) {
 			if tc.name == "flag OFF" {
 				handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { _ = httperr.Write(w, r, apperr.Mapper{}, tc.advisorErr) })
 			} else {
-				advice := aiassisthttp.NewAdviceHandler(&advisorStub{result: tc.result, err: tc.advisorErr}, &taxpayerCheckerStub{})
+				advice := aiassisthttp.NewAdviceHandler(&advisorStub{result: tc.result, err: tc.advisorErr}, &taxpayerCheckerStub{}, clock.NewSystem())
 				handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 					ctx := principal.With(r.Context(), principal.Principal{UserID: "user-1"})
 					response, err := advice.GetDeductibilityAdvice(ctx, adviceRequestObject())

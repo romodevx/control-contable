@@ -50,13 +50,29 @@ func (u *Expenses) AdviceFacts(ctx context.Context, in AdviceFactsInput) (Advice
 	return out, nil
 }
 
-// ValidateAdviceContext confirms taxpayer ownership, the dated parameter range
-// and that the selected regime was held on the requested date.
-func (u *Expenses) ValidateAdviceContext(ctx context.Context, in AdviceContextInput) error {
-	return present("validate expense advice context", u.deps.Tx.ReadOnly(ctx, in.UserID, func(ctx context.Context) error {
-		_, _, _, err := u.adviceContext(ctx, in)
-		return err
-	}))
+// AdviceCategories validates the dated taxpayer context and returns categories
+// with rules for the requested regime and person type, in catalog order.
+func (u *Expenses) AdviceCategories(ctx context.Context, in AdviceContextInput) ([]domain.CategoryCode, error) {
+	var codes []domain.CategoryCode
+	err := u.deps.Tx.ReadOnly(ctx, in.UserID, func(ctx context.Context) error {
+		profile, _, _, err := u.adviceContext(ctx, in)
+		if err != nil {
+			return err
+		}
+		entries, err := u.deps.Categories.Rules(ctx, in.Regime, profile.PersonType)
+		if err != nil {
+			return err
+		}
+		codes = make([]domain.CategoryCode, 0, len(entries))
+		for _, entry := range entries {
+			codes = append(codes, entry.Rule.Category)
+		}
+		return nil
+	})
+	if err != nil {
+		return nil, present("read expense advice categories", err)
+	}
+	return codes, nil
 }
 
 func (u *Expenses) adviceContext(ctx context.Context, in AdviceContextInput) (TaxpayerProfile, DatedParameters, RegimeHold, error) {

@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -19,6 +20,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
+	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
@@ -103,7 +105,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
 		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
-		Quota: quota, Classifier: classifier, Catalog: categoryCodeAdapter{reader: w.categories}, Model: w.config.ExtractModel,
+		Quota: quota, Classifier: classifier, Model: w.config.ExtractModel,
 		Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
 	if err != nil {
@@ -124,8 +126,16 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 
 type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }
 
-func (a adviceRulesAdapter) ValidateContext(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) error {
-	return a.expenses.ValidateAdviceContext(ctx, expensesusecase.AdviceContextInput{UserID: userID, TaxpayerID: taxpayerID, Regime: regime, PaidOn: paidOn})
+func (a adviceRulesAdapter) Context(ctx context.Context, userID, taxpayerID string, regime fiscal.RegimeCode, paidOn fiscal.Date) ([]string, error) {
+	codes, err := a.expenses.AdviceCategories(ctx, expensesusecase.AdviceContextInput{UserID: userID, TaxpayerID: taxpayerID, Regime: regime, PaidOn: paidOn})
+	if err != nil {
+		return nil, err
+	}
+	result := make([]string, len(codes))
+	for i, code := range codes {
+		result[i] = string(code)
+	}
+	return result, nil
 }
 
 func (a adviceRulesAdapter) Facts(ctx context.Context, input aiassistusecase.AdviceFactsInput) (domain.AdviceFacts, error) {
@@ -134,6 +144,14 @@ func (a adviceRulesAdapter) Facts(ctx context.Context, input aiassistusecase.Adv
 		TotalPaid: input.AmountCents, PaymentMethod: expensesdomain.PaymentMethod(input.PaymentMethod), HasCFDI: input.HasCFDI, PaidOn: input.PaidOn,
 	})
 	if err != nil {
+		var apiErr *apperr.Error
+		if errors.As(err, &apiErr) {
+			for _, field := range apiErr.Fields {
+				if field.Field == "category_code" && field.Code == "unknown_category" {
+					return domain.AdviceFacts{}, fmt.Errorf("%w: %w", aiassistusecase.ErrAdviceCategoryUnknown, err)
+				}
+			}
+		}
 		return domain.AdviceFacts{}, err
 	}
 	return domain.AdviceFacts{
