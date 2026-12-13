@@ -182,6 +182,18 @@ func TestAdvisorRequiresContextAndConsentBeforeProvider(t *testing.T) {
 		require.Empty(t, classifier.Calls)
 		require.Zero(t, base.idempotency.claims)
 	})
+	t.Run("no categories for the regime", func(t *testing.T) {
+		base := extractionDeps()
+		classifier := &aiassisttest.Classifier{}
+		service := newAdvisor(t, base, &adviceRulesFake{noCodes: true}, classifier)
+		got, err := service.Advise(context.Background(), adviceRequest(nil))
+		require.NoError(t, err)
+		require.Equal(t, domain.VerdictUncertain, got.Advice.Verdict)
+		require.Nil(t, got.SuggestedCategoryCode)
+		require.Empty(t, classifier.Calls)
+		require.Zero(t, base.idempotency.claims)
+		require.Empty(t, base.ledger.rows)
+	})
 	t.Run("consent missing", func(t *testing.T) {
 		base := extractionDeps()
 		base.Consent = consentFunc(func(context.Context, string) (string, bool, error) { return "v2", false, nil })
@@ -286,12 +298,16 @@ type adviceRulesFake struct {
 	checkFactsContext bool
 	factsContextErr   error
 	order             *[]string
+	noCodes           bool
 }
 
 func (f *adviceRulesFake) Context(context.Context, string, string, fiscal.RegimeCode, fiscal.Date) ([]string, error) {
 	f.events = append(f.events, "context")
 	if f.order != nil {
 		*f.order = append(*f.order, "context")
+	}
+	if f.noCodes {
+		return []string{}, f.validateErr
 	}
 	return []string{"services"}, f.validateErr
 }

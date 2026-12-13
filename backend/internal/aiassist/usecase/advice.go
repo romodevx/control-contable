@@ -98,6 +98,10 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	if err != nil {
 		return AdviceResult{}, err
 	}
+	if len(codes) == 0 {
+		// Nothing to classify into: never bill a call that can only fail.
+		return a.uncertainResult(ctx, request.UserID)
+	}
 	if err := a.requireConsent(ctx, request.UserID); err != nil {
 		return AdviceResult{}, err
 	}
@@ -140,20 +144,12 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	resultCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), postCallReadTimeout)
 	defer cancel()
 	if classification.CategoryCode == "" || !containsCode(codes, classification.CategoryCode) {
-		quota, quotaErr := a.adviceQuota(resultCtx, request.UserID)
-		if quotaErr != nil {
-			return AdviceResult{}, quotaErr
-		}
-		return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", Quota: quota}, nil
+		return a.uncertainResult(resultCtx, request.UserID)
 	}
 	facts, err := a.deps.Rules.Facts(resultCtx, adviceFactsInput(request, classification.CategoryCode))
 	if err != nil {
 		if errors.Is(err, ErrAdviceCategoryUnknown) {
-			quota, quotaErr := a.adviceQuota(resultCtx, request.UserID)
-			if quotaErr != nil {
-				return AdviceResult{}, quotaErr
-			}
-			return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", Quota: quota}, nil
+			return a.uncertainResult(resultCtx, request.UserID)
 		}
 		return AdviceResult{}, err
 	}
@@ -164,6 +160,14 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	}
 	category := classification.CategoryCode
 	return AdviceResult{Advice: domain.Advise(facts), Source: "rules_ai", SuggestedCategoryCode: &category, Quota: quota}, nil
+}
+
+func (a *Advisor) uncertainResult(ctx context.Context, userID string) (AdviceResult, error) {
+	quota, err := a.adviceQuota(ctx, userID)
+	if err != nil {
+		return AdviceResult{}, err
+	}
+	return AdviceResult{Advice: uncertainAdvice(), Source: "rules_ai", Quota: quota}, nil
 }
 
 func (a *Advisor) rulesOnly(ctx context.Context, request AdviceRequest) (AdviceResult, error) {
