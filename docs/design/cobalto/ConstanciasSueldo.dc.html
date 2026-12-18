@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Constancias de sueldos</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 16px 0 8px">
+    <a href="Anual.dc.html" aria-label="Regresar a Anual" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div>
+      <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.01em">Constancias de sueldos</h1>
+      <p style="margin:0;font-size:13px;color:#4B5675">2026 · si también trabajaste como empleada</p>
+    </div>
+  </header>
+
+  <section aria-label="Escanear constancia con IA" style="margin:10px 16px 0;background:#14267F;border-radius:22px;padding:16px;color:#FFFFFF">
+    <div style="display:flex;align-items:flex-start;gap:10px">
+      <p style="margin:0;flex:1;font-size:16px;line-height:1.35;font-weight:500">Toma foto de tu constancia (CFDI de retenciones) y copiamos los totales</p>
+      <span style="flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>IA
+      </span>
+    </div>
+    <div style="display:flex;gap:10px;margin-top:14px">
+      <button type="button" style="flex:1;height:48px;border-radius:24px;background:#FFFFFF;color:#14267F;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Tomar foto
+      </button>
+      <button type="button" style="flex:1;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.4);color:#FFFFFF;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7 9l5-5 5 5M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"></path></svg>Subir PDF o XML
+      </button>
+    </div>
+  </section>
+
+  <h2 style="margin:16px 20px 6px;font-size:14px;font-weight:600;color:#4B5675">Tus constancias</h2>
+  <article aria-labelledby="emp1" style="margin:0 16px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:14px 16px">
+    <div style="display:flex;align-items:flex-start;gap:12px">
+      <span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:12px;background:#EEF1FD;color:#2340C8;display:flex;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01"></path></svg></span>
+      <div style="flex:1">
+        <h3 id="emp1" style="margin:0;font-size:16px;font-weight:600">Agencia Norte</h3>
+        <p style="margin:2px 0 0;font-size:13px;color:#4B5675">Dejé de trabajar antes del 31 de diciembre</p>
+      </div>
+      <button type="button" aria-label="Editar Agencia Norte" style="flex:none;width:44px;height:44px;margin:-10px -12px 0 0;display:flex;align-items:center;justify-content:center;color:#4B5675"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg></button>
+    </div>
+    <dl style="margin:12px 0 0;display:grid;grid-template-columns:1fr auto;row-gap:6px;font-size:14px">
+      <dt style="color:#4B5675">Ingresos gravados (acumulables)</dt><dd style="margin:0;text-align:right;font-weight:600">$96,000.00</dd>
+      <dt style="color:#4B5675">Ingresos exentos</dt><dd style="margin:0;text-align:right;font-weight:600">$4,200.00</dd>
+      <dt style="color:#4B5675">ISR retenido</dt><dd style="margin:0;text-align:right;font-weight:700;color:#2340C8">$9,880.00</dd>
+    </dl>
+    <p style="margin:10px 0 0;padding-top:10px;border-top:1px solid #DCE1EE;font-size:13px;line-height:1.4;color:#4B5675">El ISR retenido se resta de tu impuesto anual. Sólo guardamos el nombre del empleador para que la reconozcas: no pedimos su RFC.</p>
+  </article>
+
+  <div style="margin:12px 16px 0;padding:10px 14px;border-radius:16px;background:#FFF6E0;display:flex;gap:10px;align-items:flex-start">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#8A5A00" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+    <p style="margin:0;font-size:13px;line-height:1.4;color:#5C3D00">No tienes el régimen de sueldos (605) en tus datos: agrégalo para que tu anual lo considere completo. <a href="Contribuyentes.dc.html" style="font-weight:600">Agregar régimen</a></p>
+  </div>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;background:#F3F5FB">
+    <a href="#" style="display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(35,64,200,.25)">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Agregar constancia
+    </a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

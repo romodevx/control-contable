@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Antes de usar la IA</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D;">
+
+  <div aria-hidden="true">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 20px">
+      <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px">Capturar gasto</p>
+      <span style="width:44px;height:44px;border-radius:50%;background:#FFFFFF;border:1px solid #DCE1EE"></span>
+    </div>
+    <div style="margin:12px 16px 0;background:#14267F;border-radius:22px;padding:16px;color:#FFFFFF">
+      <p style="margin:0;font-size:16px;line-height:1.35;font-weight:500">Toma foto o sube tu factura y llenamos el formulario</p>
+      <div style="display:flex;gap:10px;margin-top:14px"><span style="flex:1;height:48px;border-radius:24px;background:#FFFFFF"></span><span style="flex:1;height:48px;border-radius:24px;border:1px solid rgba(255,255,255,.4)"></span></div>
+    </div>
+    <div style="margin:16px 16px 0;height:300px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE"></div>
+  </div>
+
+  <div style="position:absolute;inset:0;background:rgba(15,26,61,.55)"></div>
+
+  <section role="dialog" aria-modal="true" aria-labelledby="t" aria-describedby="lead" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:28px 28px 0 0;padding:10px 24px 28px">
+    <span aria-hidden="true" style="display:block;width:40px;height:5px;border-radius:3px;background:#DCE1EE;margin:0 auto 16px"></span>
+    <div style="display:flex;align-items:center;gap:10px">
+      <span style="display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:13px;background:#14267F;color:#FFFFFF;font-size:12px;font-weight:600">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>IA
+      </span>
+      <span style="font-size:14px;font-weight:600;color:#4B5675">Opcional</span>
+    </div>
+    <h1 id="t" style="margin:10px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:28px;line-height:1.1;letter-spacing:-0.02em">Antes de usar la IA</h1>
+    <p id="lead" style="margin:8px 0 0;font-size:15px;line-height:1.45;color:#4B5675">Para leer comprobantes y responder “¿Es deducible?” necesitamos tu permiso, una sola vez.</p>
+
+    <ul style="list-style:none;margin:14px 0 0;padding:0">
+      <sc-for list="{{ points }}" as="p" hint-placeholder-count="4">
+        <li style="display:flex;gap:14px;padding:8px 0;border-bottom:{{ p.line }}">
+          <span aria-hidden="true" style="flex:none;width:36px;height:36px;border-radius:12px;background:#EEF1FD;color:#2340C8;display:flex;align-items:center;justify-content:center">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ p.icon }}"></path></svg>
+          </span>
+          <p style="margin:0;font-size:14px;line-height:1.45;color:#4B5675"><strong style="display:block;font-size:15px;font-weight:600;color:#0F1A3D">{{ p.title }}</strong>{{ p.body }}</p>
+        </li>
+      </sc-for>
+    </ul>
+
+    <a href="#" style="min-height:44px;display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#2340C8;text-decoration:none">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"></path></svg>
+      Leer aviso de privacidad
+    </a>
+
+    <a href="Capturar.dc.html" style="margin-top:8px;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(35,64,200,.25)">Aceptar y continuar</a>
+    <a href="Capturar.dc.html" style="margin-top:6px;display:flex;align-items:center;justify-content:center;min-height:44px;text-decoration:none;font-size:16px;font-weight:600;color:#2340C8">Ahora no</a>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const pts = [
+      ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h4', 'Qué enviamos', 'La foto o el archivo del comprobante, o la descripción del gasto que escribas.'],
+      ['M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z', 'A quién', 'A Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No lo usa para entrenar modelos y puede conservarlo un tiempo limitado según sus políticas.'],
+      ['M5 11V7a7 7 0 0 1 14 0v4M4 11h16v10H4zM12 15v2', 'Qué guardamos', 'No guardamos el documento en nuestros servidores, solo los datos que tú confirmes.'],
+      ['M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4', 'Tú decides', 'Siempre puedes capturar a mano. Apágalo cuando quieras en Ajustes. En la prueba tienes 10 escaneos y 10 consultas.']
+    ];
+    return {
+      points: pts.map(([icon, title, body], i) => ({ icon, title, body, line: i === pts.length - 1 ? '0' : '1px solid #DCE1EE' }))
+    };
+  }
+}
+</script>
+</body>
+</html>
