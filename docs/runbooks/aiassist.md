@@ -14,16 +14,21 @@ The estimate is about half the real decode cost: the largest accepted images all
 
 ## Metering alerts
 
-Create an alert on structured API logs where `event=ai_metering_failed` and severity is ERROR.
-This means the provider may have processed a billable request but the usage ledger did not
+Terraform creates the log alert "AI usage metering failed" (CRITICAL) on
+`jsonPayload.event="ai_metering_failed"` in the API's logs when `ai_enabled = true`
+(`infra/gcp/modules/app/monitoring.tf`; see [Enable AI](#enable-ai-in-an-environment)).
+It means the provider may have processed a billable request but the usage ledger did not
 record it. Investigate database health and RLS/transaction errors. Do not log or request
 document contents, extracted values, prompts or provider responses during diagnosis.
 
 ## Startup provider key alert
 
 In `staging` and `production`, a missing `ANTHROPIC_API_KEY` logs an ERROR with
-`event=ai_provider_key_missing` while `module_aiassist` is available to enable. Alert on this
-event and restore the secret before enabling the module. `dev` and local/test environments log
+`event=ai_provider_key_missing` while `module_aiassist` is available to enable. The log is
+emitted on every API start without a key, whether or not the flag is ON, so with
+`ai_enabled = false` (no key wired, the default) every cold start logs it: ignore it there.
+Terraform creates its alert only when `ai_enabled = true`, where a missing key is a real
+fault: add the secret version and roll a new revision before enabling the module. `dev` and local/test environments log
 WARN. Requests continue to return the existing 503 while the provider key is absent.
 
 ## Provider circuit breaker
@@ -37,14 +42,22 @@ through the Cloud Run service configuration and monitor `ai_provider_key_missing
 
 ## Rotate `ANTHROPIC_API_KEY` (Cloud Run)
 
-Store the key as a Secret Manager secret and grant the Cloud Run runtime service account
-`roles/secretmanager.secretAccessor` on that secret. Configure the Cloud Run revision to expose
-the secret as `ANTHROPIC_API_KEY` (pin a secret version for controlled rollout). Add a new
-Secret Manager version, deploy a revision referencing that version, verify startup has no
-`ai_provider_key_missing` event and that a consented advice request succeeds, then disable the
-old secret version after the revision is healthy. Never put the secret in deployment logs or
-command output. If the rollout fails, route traffic back to the previous revision and restore
-its secret version reference.
+Terraform declares the secret `cc-<env>-anthropic-api-key` (container only, never valued by
+Terraform), grants `roles/secretmanager.secretAccessor` to the API service account only (the
+worker never calls Anthropic), and, when `ai_enabled = true`, exposes it to the API as
+`ANTHROPIC_API_KEY` at version `latest`, resolved when an instance starts.
+
+1. Create the new key in the Anthropic Console (same workspace, same spend limit).
+2. Add it as a new version with the stdin command of [Enable AI](#enable-ai-in-an-environment)
+   step 2.
+3. Roll a new API revision: re-run the `deploy` workflow for the SHA already serving.
+4. Verify the new revision logged no `ai_provider_key_missing` and a consented advice
+   request on the test account succeeds.
+5. Disable the old version (`gcloud secrets versions disable <n> --secret cc-<env>-anthropic-api-key --project <project-id>`),
+   then revoke the old key in the Anthropic Console.
+
+Never put the key in deployment logs or command output. Rollback: re-enable the old version
+(`gcloud secrets versions enable <n> …`), disable the new one and roll a revision again.
 
 ## Daily cost ceilings
 
@@ -85,8 +98,10 @@ midnight. The shared global ceiling answers `503 upstream_unavailable`; logs inc
 document data. Rules-only advice and deterministic XML import do not use AI and are not
 subject to these cost ceilings.
 
-To raise either application cap, update the corresponding environment variable in the
-runtime secret/configuration store and restart or roll the API instances. Raising the
+To raise either application cap, set `ai_settings.user_daily_cost_cap_micro_usd` or
+`global_daily_cost_cap_micro_usd` in the environment's `terraform.tfvars`, plan and apply
+(owner approval), then roll a revision (Terraform's revision gets no traffic until the next
+deploy). Terraform refuses a global cap below the user cap. Raising the
 global cap requires owner review of the expected daily spend. The separate Anthropic
 Console monthly spend limit is still an owner action and must be set before enabling
 `module_aiassist` in a shared environment.
@@ -96,3 +111,64 @@ Console monthly spend limit is still an owner action and must be set before enab
 The Spanish first-scan notice is version `2026-12-v2`. It names Anthropic and possible limited
 provider retention. It still awaits lawyer review before production; do not enable the module
 in a shared environment before that review and the provider account/spend controls are complete.
+
+## Enable AI in an environment
+
+Staging first, then production. Every step that changes the environment needs the owner's
+yes. `module_aiassist` stays OFF throughout; it is turned on per account at the end.
+
+Preconditions: API memory at least 1 GiB (the Terraform default); for production, the lawyer
+review of the consent copy above is done.
+
+1. **Anthropic Console (owner).** Use a separate workspace and API key per environment. Set a
+   monthly spend limit on that workspace sized to the global cap (default $20/day, so at most
+   about $620/month; lower it for staging). Ask Anthropic for Zero Data Retention on the
+   account if it is available to it, and record the answer in the change log.
+2. **Add the key as a secret version.** Read it from stdin so it never appears on a command
+   line, in shell history, or on screen:
+
+   ```sh
+   P=<project-id>; E=cc-<env>
+   read -rs AK               # paste the key, press Enter; nothing is echoed or saved to history
+   printf '%s' "$AK" | gcloud secrets versions add "$E-anthropic-api-key" --data-file=- --project "$P"
+   unset AK
+   ```
+
+   `printf` is a shell builtin, so the key is not in the process list either. Check that a
+   version exists without printing it:
+   `gcloud secrets versions list "$E-anthropic-api-key" --project "$P"`.
+3. **Terraform (owner approval).** In `infra/gcp/envs/<env>/terraform.tfvars` set
+   `ai_enabled = true` and any `ai_settings` overrides (defaults equal the backend defaults),
+   then `terraform plan`. Expect only: the API service template gains `ANTHROPIC_API_KEY`
+   (secret reference) and the `AI_*` env, plus four alert policies. Apply.
+4. **Deploy.** Re-run the `deploy` workflow for the SHA already serving (staging: dispatch
+   from `dev` with that `image_tag`; production: from `main`, owner approval). The revision
+   Terraform created gets no traffic; the deploy rolls a smoked revision with the new
+   configuration. The startup logs must not contain `ai_provider_key_missing`.
+5. **Flag ON, test account first.** Module flags are environment-wide today: `cmd/flags`
+   only has `enable`/`disable <module_key>`, with no per-account targeting (follow-up in
+   `FOLLOW-UPS.md`). So:
+   - **Staging** is the test bed: `flags enable module_aiassist` (as `cc_owner`), then run one
+     scan and one advice request with an internal test account and check
+     `SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 1;` moved.
+   - **Production**, until per-account targeting exists: first apply a low
+     `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day) as the
+     blast-radius limit, enable the flag in a watched window, verify with the owner's own
+     test account, and raise the cap only after a clean day.
+6. **Watch.** Terraform creates these log-match alerts on the API's logs (owner email
+   channel when `alert_email` is set):
+
+   | Event (`jsonPayload.event`) | Severity | Meaning |
+   |---|---|---|
+   | `ai_global_cost_cap_reached` | CRITICAL | every AI call refused until local midnight |
+   | `ai_metering_failed` | CRITICAL | a billable call may be missing from the ledger |
+   | `ai_circuit_opened` | WARNING | consecutive provider failures; calls answer 503 |
+   | `ai_provider_key_missing` | ERROR | AI wired but the API started without a key |
+
+   Ad-hoc query in Cloud Logging:
+   `resource.type="cloud_run_revision" AND resource.labels.service_name="cc-<env>-api" AND jsonPayload.event=~"^ai_"`.
+
+**Turn it off.** Fastest: `module_aiassist` OFF (no AI call is made). To unwire the key, set
+`ai_enabled = false`, apply, and re-run the deploy; then disable the secret version.
+
+> **Key rotation:** Cloud Run reads the `latest` secret version when an instance starts. After adding a new version, roll a new revision and wait until every old instance is replaced before disabling the old version and revoking the old key in the Anthropic Console.

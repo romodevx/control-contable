@@ -65,3 +65,15 @@ variable "extra_services" {
   type        = list(string)
   default     = []
 }
+
+variable "ai_enabled" {
+  description = "Wire module_aiassist (ANTHROPIC_API_KEY secret env, AI_* env, AI alerts) into the API. True only after the key secret has a version (runbooks/aiassist.md, Enable AI)."
+  type        = bool
+  default     = false
+}
+
+variable "ai_settings" {
+  description = "Overrides of the AI_* settings; see variable ai_settings in modules/app for the attributes, defaults and validation."
+  type        = any
+  default     = {}
+}
