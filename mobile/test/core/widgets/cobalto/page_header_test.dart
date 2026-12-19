@@ -53,6 +53,30 @@ void main() {
     expect(taps, 1);
   });
 
+  testWidgets('at text ×2 the trailing action wraps instead of pushing the '
+      'header off the screen (RD-11.1)', (tester) async {
+    await pumpCobalto(
+      tester,
+      CobaltoPageHeader(
+        title: 'Cómo se calcula',
+        subtitle: 'marzo de 2026 · Régimen 612',
+        action: CobaltoHeaderAction.back,
+        onAction: () {},
+        trailing: TextButton(
+          onPressed: () {},
+          child: const Text('Tus datos fiscales'),
+        ),
+      ),
+      golden: cobaltoCase(textScale: 2),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(
+      tester.getTopRight(find.text('Tus datos fiscales')).dx,
+      lessThanOrEqualTo(tester.view.physicalSize.width),
+    );
+  });
+
   testWidgets('the title stays one heading with its subtitle apart', (
     tester,
   ) async {

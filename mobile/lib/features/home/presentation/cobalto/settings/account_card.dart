@@ -18,6 +18,8 @@ class SettingsAccountCard extends ConsumerWidget {
 
   Future<void> _open(BuildContext context, WidgetRef ref) async {
     await context.push<void>(AuthRoutes.profile);
+    // The hub may be gone by now (a flag flip, a tab teardown): its ref too.
+    if (!context.mounted) return;
     // Mi cuenta may have renamed the user.
     ref.invalidate(profileProvider);
   }

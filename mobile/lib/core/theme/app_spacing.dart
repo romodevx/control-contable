@@ -34,6 +34,11 @@ abstract final class AppSizes {
   /// Minimum touch target, both axes (house rule, stricter than WCAG 2.2).
   static const double minTarget = 44;
 
+  /// Minimum touch target of the Cobalto controls, both axes: Android's
+  /// 48 dp, which also meets iOS's 44 pt (RD-11.1). The old direction keeps
+  /// [minTarget] so its look does not move while the flag is OFF.
+  static const double cobaltoMinTarget = 48;
+
   /// Input and primary button height.
   static const double control = 52;
 }

@@ -18,7 +18,9 @@ saw*, never a tax figure (ADR-0002 §5).
 
 The entry is the **"Historial"** button in Home's app bar (`/historial`), shown only while
 `module_history` is effectively ON. It works on the dashboard Home and on the placeholder Home
-(dashboard OFF).
+(dashboard OFF). With the Cobalto look (`module_redesign_cobalto`) the year is the **Anual**
+tab of the bottom nav instead (bars plus the "Por mes" rows, same endpoint and figures;
+[PLAN-redesign-cobalto](../project-specs/PLAN-redesign-cobalto.md) RD-8).
 
 | Part | What the user sees |
 |---|---|

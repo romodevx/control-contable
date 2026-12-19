@@ -89,7 +89,7 @@ void main() {
     expect(taps, [CobaltoNavSlot.capturar]);
   });
 
-  testWidgets('every slot is at least 44×44, the central button included', (
+  testWidgets('every slot is at least 48×48, the central button included', (
     tester,
   ) async {
     await pumpNav(tester);
@@ -98,6 +98,7 @@ void main() {
       expectMinTarget(tester, find.bySemanticsLabel(label));
     }
     expectMinTarget(tester, find.byKey(const ValueKey('capture-button')));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });

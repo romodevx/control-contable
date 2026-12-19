@@ -274,7 +274,8 @@ continues in the [M4 walkthrough](expenses.md#try-it-locally) with the same `TAX
 ## Flag behaviour (`module_incomes`)
 
 - OFF (the default): all 8 operations, `defaults` and `withholding-preview` included, answer `404 not_found` with the
-  standard error envelope. The app shows no Ingresos tab and no "Registrar ingreso" on Home.
+  standard error envelope. The app shows no Ingresos tab and no "Registrar ingreso" on Home (with the Cobalto look:
+  no incomes in Movimientos and no "Ingreso" in the Capturar sheet).
 - **Prerequisite `module_taxpayers`** (`flags.Prerequisites`): with `module_taxpayers` OFF,
   incomes are hidden too, whatever their own flag says. `GET /v1/flags` omits the module and
   `make -C backend flags` lists it as `hidden` with `REQUIRES module_taxpayers`.
