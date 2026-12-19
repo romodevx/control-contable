@@ -6123,6 +6123,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'IVA {rate}'**
   String cobaltoDetailIva(String rate);
+
+  /// Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntar a la IA'**
+  String get cobaltoAdviceAsk;
 }
 
 class _AppLocalizationsDelegate

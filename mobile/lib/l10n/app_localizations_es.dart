@@ -3770,6 +3770,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String cobaltoDetailIva(String rate) {
     return 'IVA $rate';
   }
+
+  @override
+  String get cobaltoAdviceAsk => 'Preguntar a la IA';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
