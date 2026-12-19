@@ -46,9 +46,13 @@ scope.
 | Email reminders and 1/3/7 days-before settings | PLAN RD §7, Recordatorios | deferred | backend-sr |
 | Scan capture in deductions and salary statements | PLAN RD §7, NuevaDeduccion / ConstanciasSueldo | deferred | flutter |
 | Run the Cobalto goldens in CI (macOS job, or Linux-rendered goldens); today Linux CI skips them and only local macOS runs gate them | RD-0 code review, ADR-0018 implementation notes | open | devops-sr |
-| Movimientos placeholder: `IncomesScreen` and `ExpensesScreen` inside the tab bring their own `Scaffold`, so a double app bar and a "Registrar" FAB over Capturar; RD-4 replaces them with tab-native lists | RD-2 code review | open (RD-4) | flutter |
-| Migrate the callers of the `money_format.dart` re-export to `core/forms/money.dart`, then drop the re-export | RD-2 code review | open (RD-4) | flutter |
-| A Cobalto flag flip mid-session keeps only the top location, not the pushed stack under it (back from the reopened screen has no parent); reopen as home plus a push of the kept location | RD-2 code and QA reviews | open (RD-4) | flutter |
+| Movimientos placeholder: `IncomesScreen` and `ExpensesScreen` inside the tab bring their own `Scaffold`, so a double app bar and a "Registrar" FAB over Capturar; RD-4 replaces them with tab-native lists | RD-2 code review | done (RD-4.1: `MovementsScreen`, one merged list, no app bar or FAB of its own) | flutter |
+| Migrate the callers of the `money_format.dart` re-export to `core/forms/money.dart`, then drop the re-export | RD-2 code review | done (RD-4: callers import `core/forms/money.dart`; a test guards the file) | flutter |
+| A Cobalto flag flip mid-session keeps only the top location, not the pushed stack under it (back from the reopened screen has no parent); reopen as home plus a push of the kept location | RD-2 code and QA reviews | done (RD-4: the new router starts at home and pushes the kept location; back test in `cobalto_shell_test`) | flutter |
+| Movimientos search (artboard magnifier): no search endpoint or client index; not built in RD-4 | RD-4 | deferred | product-owner + backend-sr |
+| Movimientos has no regime filter (the old lists' chips); with several regimes held the tab lists them all, as the artboard does. Decide whether Cobalto needs one | RD-4 | open | product-owner |
+| Old income/expense list month card sums `PeriodTotals.amount_cents + iva_cents` on the client (no server total on PeriodTotals); add `total_cents` to PeriodTotals or retire the old lists with the flag | RD-4.4 code review | open | backend-sr + flutter |
+| Cobalto bottom navigation slots are 44 px tall (iOS target), below Android's 48 dp (found by RD-4's target check, scoped to the tab) | RD-4 | open | flutter |
 
 ## AI-assisted capture (AI-4)
 

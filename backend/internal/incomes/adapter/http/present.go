@@ -228,8 +228,13 @@ func toIncome(i usecase.Income, warnings []domain.Warning) (gen.Income, error) {
 	if err != nil {
 		return gen.Income{}, fmt.Errorf("incomes http: withholding of %s: %w", i.ID, err)
 	}
+	total, err := documentTotal(i.Amount, i.IVA)
+	if err != nil {
+		return gen.Income{}, fmt.Errorf("incomes http: document total of %s: %w", i.ID, err)
+	}
+	totalCents := gen.DocumentTotalCents(total)
 	return gen.Income{
-		Id: id, TaxpayerId: taxpayerID, RegimeCode: string(i.Regime), AmountCents: int64(i.Amount),
+		Id: id, TaxpayerId: taxpayerID, RegimeCode: string(i.Regime), AmountCents: int64(i.Amount), TotalCents: &totalCents,
 		CounterpartyKind: gen.CounterpartyKind(i.Counterparty), OperationKind: gen.OperationKind(i.Operation),
 		ResidentialRent: i.ResidentialRent, ViaPlatform: i.ViaPlatform, Withholding: withholding,
 		IvaRate: gen.IvaRate(i.IVARate), IvaCents: int64(i.IVA),
@@ -239,6 +244,12 @@ func toIncome(i usecase.Income, warnings []domain.Warning) (gen.Income, error) {
 		Description: nullableText(i.Description), Warnings: toWarnings(warnings),
 		CreatedAt: i.CreatedAt, UpdatedAt: i.UpdatedAt,
 	}, nil
+}
+
+// documentTotal is the CFDI total before either withholding; schema-bounded
+// amount and IVA fit in int64, and Add still guards corrupt stored values.
+func documentTotal(amount, iva money.Cents) (money.Cents, error) {
+	return amount.Add(iva)
 }
 
 // contractDate is nil (JSON null) for the zero Date.

@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'business_date.dart';
 import 'cfdi_uuid.dart';
 import 'deductible_source.dart';
+import 'document_total_cents.dart';
 import 'iva_rate.dart';
 import 'legend.dart';
 import 'non_negative_cents.dart';
@@ -33,6 +34,9 @@ abstract class Expense with _$Expense {
     @JsonKey(name: 'regime_code') required RegimeCode regimeCode,
     @JsonKey(name: 'category_code') required String categoryCode,
     @JsonKey(name: 'amount_cents') required PositiveCents amountCents,
+
+    /// Read-only document total: `amount_cents + iva_cents` before withholdings.
+    @JsonKey(name: 'total_cents') required DocumentTotalCents totalCents,
     @JsonKey(name: 'iva_rate') required IvaRate ivaRate,
     @JsonKey(name: 'iva_cents') required NonNegativeCents ivaCents,
     @JsonKey(name: 'payment_method') required PaymentMethod paymentMethod,

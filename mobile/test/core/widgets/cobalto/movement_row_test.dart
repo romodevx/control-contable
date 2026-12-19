@@ -2,6 +2,7 @@ import 'package:control_contable/core/theme/directions/cobalto.dart';
 import 'package:control_contable/core/widgets/cobalto/movement_row.dart';
 import 'package:control_contable/core/widgets/cobalto/section_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/golden_harness.dart';
@@ -80,7 +81,7 @@ void main() {
       matchesSemantics(
         label:
             'Ingreso. Honorarios diseño web. Grupo Altavista. '
-            r'Más $18,000.00. Con comprobante',
+            'Más 18,000 pesos. Con comprobante',
         isButton: true,
         hasTapAction: true,
       ),
@@ -88,11 +89,38 @@ void main() {
     expect(
       tester.getSemantics(find.byType(CobaltoMovementRow).last),
       matchesSemantics(
-        label: r'Gasto. Papelería Lumen. Papelería y oficina. Menos $1,450.00',
+        label: 'Gasto. Papelería Lumen. Papelería y oficina. Menos 1,450 pesos',
         isButton: true,
         hasTapAction: true,
       ),
     );
+    semantics.dispose();
+  });
+
+  testWidgets('a deletable row offers the delete as a named screen-reader '
+      'action', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var deleted = 0;
+    await pumpCobalto(
+      tester,
+      CobaltoMovementRow(
+        kind: MovementKind.expense,
+        title: 'Gasolina',
+        amountCents: 95001,
+        onOpen: () {},
+        deleteLabel: 'Eliminar gasto: Gasolina',
+        onDelete: () => deleted++,
+      ),
+    );
+
+    final node = tester.getSemantics(find.byType(CobaltoMovementRow));
+    final action = node.getSemanticsData().customSemanticsActionIds!.single;
+    node.owner!.performAction(node.id, SemanticsAction.customAction, action);
+    expect(
+      CustomSemanticsAction.getAction(action)!.label,
+      'Eliminar gasto: Gasolina',
+    );
+    expect(deleted, 1);
     semantics.dispose();
   });
 

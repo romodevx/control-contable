@@ -12,6 +12,8 @@ import 'package:control_contable/features/home/presentation/cobalto/settings_tab
 import 'package:control_contable/features/home/presentation/home_screen.dart';
 import 'package:control_contable/features/incomes/incomes_routes.dart';
 import 'package:control_contable/features/incomes/presentation/incomes_screen.dart';
+import 'package:control_contable/features/movements/presentation/movement_list.dart';
+import 'package:control_contable/features/movements/presentation/movements_screen.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -66,22 +68,20 @@ void main() {
       expect(find.byType(CobaltoBottomNav), findsOneWidget);
     });
 
-    testWidgets('Movimientos hosts the income and expense lists', (
+    testWidgets('Movimientos hosts the tab-native movements list', (
       tester,
     ) async {
       await harness.pump(tester);
       await harness.tapSlot(tester, 'Movimientos');
 
       expect(find.byType(MovementsTab), findsOneWidget);
-      expect(find.byType(IncomesScreen), findsOneWidget);
-
-      await tester.tap(find.widgetWithText(Tab, 'Gastos'));
-      await tester.pumpAndSettle();
-
-      expect(find.byType(ExpensesScreen), findsOneWidget);
+      expect(find.byType(MovementsScreen), findsOneWidget);
+      expect(find.byType(IncomesScreen), findsNothing);
+      expect(find.byType(ExpensesScreen), findsNothing);
+      expect(find.byType(FloatingActionButton), findsNothing);
     });
 
-    testWidgets('Movimientos shows only the lists whose module is on', (
+    testWidgets('Movimientos lists only the movements whose module is on', (
       tester,
     ) async {
       await harness.pump(
@@ -90,9 +90,12 @@ void main() {
       );
       await harness.tapSlot(tester, 'Movimientos');
 
-      expect(find.byType(ExpensesScreen), findsOneWidget);
-      expect(find.byType(IncomesScreen), findsNothing);
-      expect(find.byType(Tab), findsNothing);
+      final screen = tester.widget<MovementsScreen>(
+        find.byType(MovementsScreen),
+      );
+      expect(screen.showIncomes, isFalse);
+      expect(screen.showExpenses, isTrue);
+      expect(find.text('Todos'), findsNothing);
     });
 
     testWidgets('a tab keeps its state while another one is open', (
@@ -100,19 +103,18 @@ void main() {
     ) async {
       await harness.pump(tester);
       await harness.tapSlot(tester, 'Movimientos');
-      await tester.tap(find.widgetWithText(Tab, 'Gastos'));
+      await tester.tap(find.text('Gastos'));
       await tester.pumpAndSettle();
-      final tabs = find.descendant(
-        of: find.byType(MovementsTab),
-        matching: find.byType(DefaultTabController),
+      final view = find.descendant(
+        of: find.byType(MovementsScreen),
+        matching: find.byType(MovementList),
       );
-      final before = tester.state(tabs);
+      expect(tester.widget<MovementList>(view).filter, MovementFilter.expenses);
 
       await harness.tapSlot(tester, 'Ajustes');
       await harness.tapSlot(tester, 'Movimientos');
 
-      expect(tester.state(tabs), same(before));
-      expect(find.byType(ExpensesScreen), findsOneWidget);
+      expect(tester.widget<MovementList>(view).filter, MovementFilter.expenses);
     });
 
     testWidgets('Anual and Ajustes host their placeholders', (tester) async {
@@ -268,6 +270,25 @@ void main() {
       expect(harness.location, ExpensesRoutes.list);
       expect(find.byType(ExpensesScreen), findsOneWidget);
     });
+
+    for (final from in [true, false]) {
+      testWidgets('${from ? 'ON → OFF' : 'OFF → ON'} reopens a module screen '
+          'over Home, so back returns to Home', (tester) async {
+        await flip(tester, from: from, at: IncomesRoutes.list);
+
+        expect(harness.location, IncomesRoutes.list);
+        expect(harness.router.canPop(), isTrue);
+
+        await harness.pressBack(tester);
+
+        expect(harness.location, AppRoutes.home);
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          find.byType(CobaltoBottomNav),
+          from ? findsNothing : findsOneWidget,
+        );
+      });
+    }
 
     for (final from in [true, false]) {
       testWidgets('${from ? 'ON → OFF' : 'OFF → ON'} on a location the new '

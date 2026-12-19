@@ -4,6 +4,7 @@ import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 
 /// Which way a movement moves money.
 enum MovementKind {
@@ -38,9 +39,9 @@ const double _minHeight = 62;
 ///
 /// The kind is never told by color alone: the amount carries its sign
 /// (`+$18,000.00`, `−$1,450.00`), the icon points in or out, and screen
-/// readers hear the kind and the sign as words. [amountCents] is the
-/// server's figure, shown as is through [formatPesos]: nothing is computed.
-/// The whole row is one target that opens the record.
+/// readers hear the kind, the sign and the amount as words. [amountCents]
+/// is the server's figure, shown as is through [formatPesos]: nothing is
+/// computed. The whole row is one target that opens the record.
 class CobaltoMovementRow extends StatelessWidget {
   /// A row for one movement.
   const new({
@@ -50,8 +51,14 @@ class CobaltoMovementRow extends StatelessWidget {
     required this.onOpen,
     this.subtitle,
     this.hasReceipt = false,
+    this.deleteLabel,
+    this.onDelete,
     super.key,
-  }) : assert(amountCents >= 0, 'the kind carries the sign');
+  }) : assert(amountCents >= 0, 'the kind carries the sign'),
+       assert(
+         (deleteLabel == null) == (onDelete == null),
+         'a delete needs its spoken name',
+       );
 
   /// Income or expense.
   final MovementKind kind;
@@ -62,7 +69,8 @@ class CobaltoMovementRow extends StatelessWidget {
   /// Who paid, or the category ("Grupo Altavista").
   final String? subtitle;
 
-  /// The server amount the list shows, in centavos, unsigned.
+  /// The server figure the list shows (a record's document total,
+  /// `total_cents`), in centavos, unsigned.
   final int amountCents;
 
   /// Whether a receipt (CFDI, photo) is attached.
@@ -70,6 +78,15 @@ class CobaltoMovementRow extends StatelessWidget {
 
   /// Opens the record.
   final VoidCallback onOpen;
+
+  /// The delete's name for screen readers ("Eliminar gasto: Gasolina");
+  /// set with [onDelete].
+  final String? deleteLabel;
+
+  /// Deletes the record, when it can be deleted from where the row is
+  /// (offered to screen readers as a named action; a swipe is the
+  /// caller's).
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -88,10 +105,16 @@ class CobaltoMovementRow extends StatelessWidget {
     // With large text the words would break mid-word beside the amount.
     final stacked =
         MediaQuery.textScalerOf(context).scale(1) >= _stackedTextScale;
+    final deleteLabel = this.deleteLabel;
+    final onDelete = this.onDelete;
     return Semantics(
+      container: true,
       button: true,
       label: _spoken(l10n, isIncome: isIncome),
       onTap: onOpen,
+      customSemanticsActions: deleteLabel == null || onDelete == null
+          ? null
+          : {CustomSemanticsAction(label: deleteLabel): onDelete},
       excludeSemantics: true,
       child: InkWell(
         onTap: onOpen,
@@ -129,9 +152,10 @@ class CobaltoMovementRow extends StatelessWidget {
     );
   }
 
-  /// "Ingreso. Honorarios. Grupo Altavista. Más $18,000.00. Con comprobante"
+  /// "Ingreso. Honorarios. Grupo Altavista. Más 18,000 pesos. Con
+  /// comprobante": the amount in words ([spokenMoney]), never "$".
   String _spoken(AppLocalizations l10n, {required bool isIncome}) {
-    final pesos = formatPesos(amountCents);
+    final pesos = spokenMoney(amountCents);
     return [
       if (isIncome) l10n.cobaltoMovementIncome else l10n.cobaltoMovementExpense,
       title,

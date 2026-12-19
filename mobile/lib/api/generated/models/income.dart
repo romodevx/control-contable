@@ -7,6 +7,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 import 'business_date.dart';
 import 'cfdi_uuid.dart';
 import 'counterparty_kind.dart';
+import 'document_total_cents.dart';
 import 'iva_rate.dart';
 import 'non_negative_cents.dart';
 import 'operation_kind.dart';
@@ -38,6 +39,9 @@ abstract class Income with _$Income {
     @JsonKey(name: 'residential_rent') required bool residentialRent,
     @JsonKey(name: 'via_platform') required bool viaPlatform,
     @JsonKey(name: 'amount_cents') required PositiveCents amountCents,
+
+    /// Read-only document total: `amount_cents + iva_cents` before withholdings.
+    @JsonKey(name: 'total_cents') required DocumentTotalCents totalCents,
     @JsonKey(name: 'iva_rate') required IvaRate ivaRate,
     @JsonKey(name: 'iva_cents') required NonNegativeCents ivaCents,
 
