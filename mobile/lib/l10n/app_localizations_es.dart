@@ -3220,6 +3220,86 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get remindersSubjectToConfirmation => 'Fechas sujetas a confirmación.';
+
+  @override
+  String get cobaltoDayToday => 'Hoy';
+
+  @override
+  String get cobaltoDayYesterday => 'Ayer';
+
+  @override
+  String get cobaltoMovementIncome => 'Ingreso';
+
+  @override
+  String get cobaltoMovementExpense => 'Gasto';
+
+  @override
+  String cobaltoMovementIncomeAmount(String amount) {
+    return 'Más $amount';
+  }
+
+  @override
+  String cobaltoMovementExpenseAmount(String amount) {
+    return 'Menos $amount';
+  }
+
+  @override
+  String get cobaltoMovementReceipt => 'Con comprobante';
+
+  @override
+  String cobaltoStepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String cobaltoStepBack(int step) {
+    return 'Regresar al paso $step';
+  }
+
+  @override
+  String get cobaltoStepBackFirst => 'Regresar';
+
+  @override
+  String get cobaltoAiBadge => 'IA';
+
+  @override
+  String get cobaltoAiBadgeSpoken => 'Llenado con IA';
+
+  @override
+  String get cobaltoConfidenceHigh => 'Alta';
+
+  @override
+  String get cobaltoConfidenceMedium => 'Media';
+
+  @override
+  String get cobaltoConfidenceLow => 'Baja';
+
+  @override
+  String get cobaltoConfidenceHighSpoken => 'Confianza alta';
+
+  @override
+  String get cobaltoConfidenceMediumSpoken => 'Confianza media';
+
+  @override
+  String get cobaltoConfidenceLowSpoken => 'Confianza baja';
+
+  @override
+  String get cobaltoNavHome => 'Inicio';
+
+  @override
+  String get cobaltoNavMovements => 'Movimientos';
+
+  @override
+  String get cobaltoNavCapture => 'Capturar';
+
+  @override
+  String get cobaltoNavAnnual => 'Anual';
+
+  @override
+  String get cobaltoNavSettings => 'Ajustes';
+
+  @override
+  String get cobaltoNavLabel => 'Navegación principal';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
