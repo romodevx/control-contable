@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.22.0
+  version: 0.22.1
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -3946,7 +3946,7 @@ paths:
     post:
       tags: [Subscriptions]
       operationId: receiveRevenueCatWebhook
-      x-frozen: sha256:763685d24679f2d3296b000712bd11bf7005a4613cd6e18cfa7eb661df1f6b96
+      x-frozen: sha256:5799bd1a3ac4d3e92edf6177b7b889ba248c2f4a42decdbc278b213a38261925
       summary: RevenueCat webhook receiver (idempotent by event id)
       description: |
         Authenticated by the shared bearer secret configured in RevenueCat and the required
@@ -3964,8 +3964,13 @@ paths:
         - name: X-RevenueCat-Webhook-Signature
           in: header
           required: true
-          description: HMAC signature over the timestamp and raw request body.
-          schema: { type: string, minLength: 1, maxLength: 256, pattern: '^t=[0-9]+,v1=[0-9a-f]+(,v1=[0-9a-f]+)*$' }
+          description: |
+            HMAC-SHA256 signature over `<t>.<raw body>`: comma-separated pairs with exactly one
+            `t` (decimal Unix seconds) and one or more `v1` (64 lowercase hex characters), in any
+            order. The authenticator parses it before contract validation, so a missing, malformed,
+            stale or mismatched signature answers the same `401` as a bad bearer secret, never a
+            `400` that would tell which check failed.
+          schema: { type: string, minLength: 1, maxLength: 256 }
       requestBody:
         required: true
         content:
