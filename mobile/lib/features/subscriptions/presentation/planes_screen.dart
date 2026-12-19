@@ -84,8 +84,8 @@ class _PlanesScreenState extends ConsumerState<PlanesScreen> {
                       AsyncError(:final error) => _LoadFailure(error: error),
                       _ => const _Loading(),
                     },
-                    if (flow.step == PurchaseStep.pending)
-                      PurchasePendingNotice(flow: flow),
+                    if (PurchaseStepNotice.shows(flow))
+                      PurchaseStepNotice(flow: flow),
                     const _Perks(),
                     if (selected != null) _Terms(plan: selected),
                     const _LegalLinks(),

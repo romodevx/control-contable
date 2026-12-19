@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:control_contable/core/access/read_only_access.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/purchases/plan_offer.dart';
+import 'package:control_contable/features/subscriptions/application/purchase_controller.dart';
 import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -135,14 +137,167 @@ void main() {
     });
   });
 
-  testWidgets('a sync the server refuses is a failure, never access', (
-    tester,
-  ) async {
-    harness.server.syncErrors.add(const ApiUnexpected());
-    await harness.pump(tester);
+  group('sync (M7-5.3)', () {
+    testWidgets('after a sync: profile re-read, read-only forgotten', (
+      tester,
+    ) async {
+      harness.server.statusAfterSync = subscriptionStatus();
+      await harness.pump(tester);
+      harness.app.container
+          .read(readOnlyAccessProvider.notifier)
+          .markReadOnly();
+      final profileReads = harness.app.profile.calls.length;
 
-    await _tap(tester, 'Suscribirme');
+      await _tap(tester, 'Suscribirme');
 
-    expect(find.text('¡Listo! Tu plan está activo.'), findsNothing);
+      expect(harness.app.container.read(readOnlyAccessProvider), isFalse);
+      expect(harness.app.profile.calls.length, greaterThan(profileReads));
+    });
+
+    testWidgets('the server unreachable after a store charge: Reintentar '
+        'reuses the same Idempotency-Key', (tester) async {
+      harness.server
+        ..syncErrors.addAll([const ApiUnreachable(), const ApiUnexpected()])
+        ..statusAfterSync = subscriptionStatus();
+      await harness.pump(tester);
+
+      await _tap(tester, 'Suscribirme');
+      expect(find.text(_syncFailed), findsOneWidget);
+      expect(find.text('¡Listo! Tu plan está activo.'), findsNothing);
+
+      await _tap(tester, 'Reintentar');
+      expect(find.text(_syncFailed), findsOneWidget);
+      await _tap(tester, 'Reintentar');
+
+      expect(harness.server.syncKeys, hasLength(3));
+      expect(harness.server.syncKeys.toSet(), hasLength(1));
+      expect(find.text('¡Listo! Tu plan está activo.'), findsOneWidget);
+      expect(harness.store.calls.where((c) => c.startsWith('purchase')), [
+        'purchase:cc_pro_yearly',
+      ]);
+    });
+
+    testWidgets('each attempt gets its own Idempotency-Key', (tester) async {
+      await harness.pump(tester);
+
+      await _tap(tester, 'Restaurar compras');
+      // The result's snack bar sits over the actions until it times out.
+      await tester.pumpAndSettle(const Duration(seconds: 5));
+      await _tap(tester, 'Restaurar compras');
+
+      expect(harness.server.syncKeys, hasLength(2));
+      expect(harness.server.syncKeys.toSet(), hasLength(2));
+    });
+
+    testWidgets('a restore with no active plan says so and stays', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      await _tap(tester, 'Restaurar compras');
+
+      expect(
+        find.text(
+          'No encontramos una suscripción activa para restaurar en esta '
+          'cuenta de la tienda.',
+        ),
+        findsOneWidget,
+      );
+      expect(harness.location, SubscriptionsRoutes.plans);
+    });
+
+    testWidgets('a restored plan says so and closes', (tester) async {
+      harness.server.statusAfterSync = subscriptionStatus();
+      await harness.pump(tester);
+
+      await _tap(tester, 'Restaurar compras');
+
+      expect(find.text('Restauramos tu plan.'), findsOneWidget);
+      expect(harness.location, isNot(SubscriptionsRoutes.plans));
+    });
+
+    testWidgets('a charge the server does not show yet stays pending', (
+      tester,
+    ) async {
+      await harness.pump(tester);
+
+      await _tap(tester, 'Suscribirme');
+
+      expect(find.text(_pending), findsOneWidget);
+      expect(harness.server.syncKeys, hasLength(1));
+    });
+
+    testWidgets('pending: each resume syncs with a fresh key until active', (
+      tester,
+    ) async {
+      harness.store.purchaseOutcome = const PurchasePending();
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+
+      await _resume(tester);
+      expect(harness.server.syncKeys, hasLength(1));
+      expect(find.text(_pending), findsOneWidget);
+
+      harness.server.statusAfterSync = subscriptionStatus();
+      await _resume(tester);
+
+      expect(harness.server.syncKeys, hasLength(2));
+      expect(harness.server.syncKeys.toSet(), hasLength(2));
+      expect(find.text('¡Listo! Tu plan está activo.'), findsOneWidget);
+    });
+
+    testWidgets('signing out drops a pending purchase', (tester) async {
+      harness.store.purchaseOutcome = const PurchasePending();
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+
+      await harness.app.session.end();
+      await tester.pumpAndSettle();
+      await _resume(tester);
+
+      expect(
+        harness.app.container.read(purchaseControllerProvider).step,
+        PurchaseStep.idle,
+      );
+      expect(harness.server.syncKeys, isEmpty);
+    });
+
+    testWidgets('not pending: a resume syncs nothing', (tester) async {
+      await harness.pump(tester);
+
+      await _resume(tester);
+
+      expect(harness.server.syncKeys, isEmpty);
+    });
+
+    testWidgets('results are announced (VoiceOver gets no snack bar)', (
+      tester,
+    ) async {
+      harness.store.purchaseOutcome = const PurchaseCancelled();
+      await harness.pump(tester);
+      tester.takeAnnouncements();
+
+      await _tap(tester, 'Suscribirme');
+
+      expect(
+        tester.takeAnnouncements().map((a) => a.message),
+        contains('Compra cancelada. No se hizo ningún cargo.'),
+      );
+    });
   });
+}
+
+const String _syncFailed =
+    'La tienda confirmó tu compra, pero no pudimos activarla todavía. '
+    'Reintenta en un momento.';
+
+const String _pending =
+    'Tu compra está pendiente de aprobación en la tienda. Cuando la '
+    'confirme, activaremos tu plan.';
+
+Future<void> _resume(WidgetTester tester) async {
+  tester.binding
+    ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+    ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+  await tester.pumpAndSettle();
 }

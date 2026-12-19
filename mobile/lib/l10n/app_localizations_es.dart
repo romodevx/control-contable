@@ -4422,6 +4422,17 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plansBusy => 'Procesando';
+
+  @override
+  String get plansSyncFailed =>
+      'La tienda confirmó tu compra, pero no pudimos activarla todavía. Reintenta en un momento.';
+
+  @override
+  String get plansRestored => 'Restauramos tu plan.';
+
+  @override
+  String get plansNothingToRestore =>
+      'No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

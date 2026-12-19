@@ -5727,5 +5727,17 @@
   "plansBusy": "Procesando",
   "@plansBusy": {
     "description": "Accessible label of the progress shown in the Suscribirme button while the store or our server works."
+  },
+  "plansSyncFailed": "La tienda confirmó tu compra, pero no pudimos activarla todavía. Reintenta en un momento.",
+  "@plansSyncFailed": {
+    "description": "Planes notice: the store charged (or restored) but our server could not be reached or failed; Reintentar repeats the same sync."
+  },
+  "plansRestored": "Restauramos tu plan.",
+  "@plansRestored": {
+    "description": "Snack bar: a restore found an active plan and the server confirms it."
+  },
+  "plansNothingToRestore": "No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.",
+  "@plansNothingToRestore": {
+    "description": "Snack bar: a restore completed but the server shows no active plan for this account."
   }
 }

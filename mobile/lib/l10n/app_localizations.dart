@@ -7161,6 +7161,24 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Procesando'**
   String get plansBusy;
+
+  /// Planes notice: the store charged (or restored) but our server could not be reached or failed; Reintentar repeats the same sync.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda confirmó tu compra, pero no pudimos activarla todavía. Reintenta en un momento.'**
+  String get plansSyncFailed;
+
+  /// Snack bar: a restore found an active plan and the server confirms it.
+  ///
+  /// In es, this message translates to:
+  /// **'Restauramos tu plan.'**
+  String get plansRestored;
+
+  /// Snack bar: a restore completed but the server shows no active plan for this account.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.'**
+  String get plansNothingToRestore;
 }
 
 class _AppLocalizationsDelegate
