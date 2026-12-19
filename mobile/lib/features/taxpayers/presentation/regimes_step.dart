@@ -8,6 +8,8 @@ import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/captioned_picker.dart';
+import 'package:control_contable/core/widgets/cobalto/form_card.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/taxpayers/application/regime_catalog.dart';
@@ -30,6 +32,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// start in is asked first, above the list, so it is never missed: this
 /// month by default (the server's default), back to January 2026 for a
 /// user who starts using the app mid-year (M5-29 QA D2, #152 QA O1).
+/// With `module_redesign_cobalto` on (RD-10.2) the regime groups sit on one
+/// Cobalto card; the order, rules and legend are the same.
 class RegimesStep extends ConsumerWidget {
   /// The step of [flow].
   const new({required this.flow, super.key});
@@ -53,6 +57,7 @@ class RegimesStep extends ConsumerWidget {
       ),
       AsyncData(:final value) => _RegimesForm(
         flow: flow,
+        isCobalto: watchRedesign(ref),
         catalog: _offered(value),
         held: [
           for (final regime in value)
@@ -104,9 +109,15 @@ class _Status extends StatelessWidget {
 }
 
 class _RegimesForm extends StatefulWidget {
-  const new({required this.flow, required this.catalog, required this.held});
+  const new({
+    required this.flow,
+    required this.catalog,
+    required this.held,
+    required this.isCobalto,
+  });
 
   final RegimeWizard flow;
+  final bool isCobalto;
   final List<Regime> catalog;
   final List<Regime> held;
 
@@ -203,7 +214,15 @@ class _RegimesFormState extends State<_RegimesForm> {
             // the current-month default was sent unseen (#152 QA O1).
             _StartPeriodField(flow: _flow),
             const EstimateLegend(),
-            RegimeList(catalog: widget.catalog, selection: _selection),
+            if (widget.isCobalto)
+              CobaltoFormCard(
+                title: l10n.cobaltoRegimesCard,
+                children: [
+                  RegimeList(catalog: widget.catalog, selection: _selection),
+                ],
+              )
+            else
+              RegimeList(catalog: widget.catalog, selection: _selection),
           ],
         );
       },

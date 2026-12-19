@@ -1,5 +1,9 @@
 # MODULE-annual — Annual estimate (`module_annual`)
 
+> **Amendment (2026-12-18, ADR-0018):** Anual owns the 6–12 month trend chart moved from
+> Inicio. Monthly amounts are labelled “Estimado”; do not show “Pagado” or “Ya pagaste” until
+> a paid ISR+IVA ledger exists.
+
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-10-15 · MoSCoW: **Should** · Depends on: M2
 (taxpayers, regimes catalog, `TaxpayerProfileReader`), M5 (`Estimator`, `LedgerReader` aggregates,
 `taxpayer_tax_inputs`, params loader, `Ledger`/`Line`, rounding), P0 (access policy, rate limits)

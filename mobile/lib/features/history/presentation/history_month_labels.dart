@@ -3,6 +3,7 @@ import 'package:control_contable/api/generated/models/history_month.dart';
 import 'package:control_contable/api/generated/models/history_tax.dart';
 import 'package:control_contable/api/generated/models/history_tax_iva_outcome.dart';
 import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/records/record_month.dart';
 import 'package:control_contable/features/tax_engine/domain/money_format.dart';
 import 'package:control_contable/features/taxpayers/domain/periods.dart';

@@ -15,7 +15,7 @@ import (
 )
 
 const (
-	legalGroundingFlagVersion = 20261218120000
+	legalGroundingFlagVersion = 20261219180000
 	previousFlagVersion       = 20261218110000
 )
 

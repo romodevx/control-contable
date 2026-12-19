@@ -51,3 +51,6 @@ app.*.map.json
 # secrets; see README "Push notifications".
 **/google-services.json
 **/GoogleService-Info.plist
+
+# Golden-test failure artifacts (flutter test writes them next to failing goldens)
+**/test/**/failures/

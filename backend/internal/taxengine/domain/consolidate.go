@@ -48,8 +48,9 @@ type IVAContribution struct {
 // ConsolidatedIVA is the taxpayer's one monthly IVA result across its
 // regimes (LIVA 1, 5-D; MODULE-tax-engine §2.6), with its trace.
 type ConsolidatedIVA struct {
-	Result TaxResult
-	Lines  []Line
+	Result     TaxResult
+	Components IVAComponents
+	Lines      []Line
 	// Contributors counts the regimes with non-zero components.
 	Contributors int
 	CPATopics    []CPATopic
@@ -82,7 +83,7 @@ func ConsolidateIVA(contribs []IVAContribution, previousInFavor money.Cents) (Co
 	if err != nil {
 		return ConsolidatedIVA{}, fmt.Errorf("consolidate IVA: %w", err)
 	}
-	out := ConsolidatedIVA{Result: NewTaxResult(exact), Lines: lines, Contributors: contributors}
+	out := ConsolidatedIVA{Result: NewTaxResult(exact), Components: total, Lines: lines, Contributors: contributors}
 	if netting {
 		out.CPATopics = []CPATopic{TopicCrossRegimeIVANetting}
 	}

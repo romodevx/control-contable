@@ -11,6 +11,9 @@ import (
 type Totals struct {
 	// IVA is the consolidated monthly IVA (ConsolidateIVA).
 	IVA TaxResult
+	// IVAComponents are the aggregate components used to compute IVA,
+	// retained from ConsolidateIVA and never re-summed here.
+	IVAComponents IVAComponents
 	// ISR is the sum of the payable per-regime ISR: a regime's favor
 	// balance stays with that regime, never offset against another (OQ-T10).
 	ISR TaxResult

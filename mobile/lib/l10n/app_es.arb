@@ -32,6 +32,14 @@
   "@estimateLegend": {
     "description": "Mandatory legend under every estimate. Never hidden, never dismissible."
   },
+  "estimateLegendCpaNote": "Valídalo con tu contador antes de pagar.",
+  "@estimateLegendCpaNote": {
+    "description": "Optional line inside the Cobalto legend block, under an estimate: ask the user to validate the figure with their accountant."
+  },
+  "cobaltoHeroDetail": "Detalle",
+  "@cobaltoHeroDetail": {
+    "description": "Text button on the Cobalto hero card that opens the estimate detail."
+  },
   "notFoundTitle": "Página no encontrada",
   "@notFoundTitle": {
     "description": "Title of the screen shown for an unknown route."
@@ -4137,61 +4145,363 @@
   "@remindersSubjectToConfirmation": {
     "description": "OQ-R1 note under the list."
   },
+  "cobaltoDayToday": "Hoy",
+  "@cobaltoDayToday": {
+    "description": "Cobalto day header: the current day."
+  },
+  "cobaltoDayYesterday": "Ayer",
+  "@cobaltoDayYesterday": {
+    "description": "Cobalto day header: the day before today."
+  },
+  "cobaltoMovementIncome": "Ingreso",
+  "@cobaltoMovementIncome": {
+    "description": "Cobalto movement row, spoken kind of an income."
+  },
+  "cobaltoMovementExpense": "Gasto",
+  "@cobaltoMovementExpense": {
+    "description": "Cobalto movement row, spoken kind of an expense."
+  },
+  "cobaltoMovementIncomeSpoken": "Más {amount}",
+  "@cobaltoMovementIncomeSpoken": {
+    "description": "Cobalto movement row, spoken income amount (the sign as a word).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementExpenseSpoken": "Menos {amount}",
+  "@cobaltoMovementExpenseSpoken": {
+    "description": "Cobalto movement row, spoken expense amount (the sign as a word).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementReceipt": "Con comprobante",
+  "@cobaltoMovementReceipt": {
+    "description": "Cobalto movement row: the record has a receipt attached."
+  },
+  "cobaltoStepOf": "Paso {step} de {total}",
+  "@cobaltoStepOf": {
+    "description": "Cobalto step header progress.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoStepBack": "Regresar al paso {step}",
+  "@cobaltoStepBack": {
+    "description": "Cobalto step header back button.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoStepBackFirst": "Regresar",
+  "@cobaltoStepBackFirst": {
+    "description": "Cobalto step header back button on the first step (leaves the flow)."
+  },
+  "cobaltoAiBadge": "IA",
+  "@cobaltoAiBadge": {
+    "description": "Cobalto AI badge, visible text."
+  },
+  "cobaltoAiBadgeSpoken": "Llenado con IA",
+  "@cobaltoAiBadgeSpoken": {
+    "description": "Cobalto AI badge, what screen readers say."
+  },
+  "cobaltoConfidenceHigh": "Alta",
+  "@cobaltoConfidenceHigh": {
+    "description": "Cobalto confidence chip, high."
+  },
+  "cobaltoConfidenceMedium": "Media",
+  "@cobaltoConfidenceMedium": {
+    "description": "Cobalto confidence chip, medium."
+  },
+  "cobaltoConfidenceLow": "Baja",
+  "@cobaltoConfidenceLow": {
+    "description": "Cobalto confidence chip, low."
+  },
+  "cobaltoConfidenceHighSpoken": "Confianza alta",
+  "@cobaltoConfidenceHighSpoken": {
+    "description": "Cobalto confidence chip, high, spoken."
+  },
+  "cobaltoConfidenceMediumSpoken": "Confianza media",
+  "@cobaltoConfidenceMediumSpoken": {
+    "description": "Cobalto confidence chip, medium, spoken."
+  },
+  "cobaltoConfidenceLowSpoken": "Confianza baja",
+  "@cobaltoConfidenceLowSpoken": {
+    "description": "Cobalto confidence chip, low, spoken."
+  },
+  "cobaltoNavHome": "Inicio",
+  "@cobaltoNavHome": {
+    "description": "Cobalto bottom nav slot 1."
+  },
+  "cobaltoNavMovements": "Movimientos",
+  "@cobaltoNavMovements": {
+    "description": "Cobalto bottom nav slot 2."
+  },
+  "cobaltoNavCapture": "Capturar",
+  "@cobaltoNavCapture": {
+    "description": "Cobalto bottom nav slot 3, the central capture action."
+  },
+  "cobaltoNavAnnual": "Anual",
+  "@cobaltoNavAnnual": {
+    "description": "Cobalto bottom nav slot 4."
+  },
+  "cobaltoNavSettings": "Ajustes",
+  "@cobaltoNavSettings": {
+    "description": "Cobalto bottom nav slot 5."
+  },
+  "cobaltoNavLabel": "Navegación principal",
+  "@cobaltoNavLabel": {
+    "description": "Cobalto bottom nav, the landmark read by screen readers."
+  },
+  "cobaltoCaptureTitle": "¿Qué quieres capturar?",
+  "@cobaltoCaptureTitle": {
+    "description": "Cobalto Capturar action sheet title (RD-2.2)."
+  },
+  "cobaltoCaptureExpense": "Gasto",
+  "@cobaltoCaptureExpense": {
+    "description": "Capturar sheet option: opens the new-expense form."
+  },
+  "cobaltoCaptureExpenseHint": "Lo que pagaste para tu actividad",
+  "@cobaltoCaptureExpenseHint": {
+    "description": "Capturar sheet, under the Gasto option."
+  },
+  "cobaltoCaptureIncome": "Ingreso",
+  "@cobaltoCaptureIncome": {
+    "description": "Capturar sheet option: opens the new-income form."
+  },
+  "cobaltoCaptureIncomeHint": "Lo que cobraste por tu trabajo",
+  "@cobaltoCaptureIncomeHint": {
+    "description": "Capturar sheet, under the Ingreso option."
+  },
+  "cobaltoCaptureScan": "Escanear comprobante",
+  "@cobaltoCaptureScan": {
+    "description": "Capturar sheet option (module_aiassist): capture from an invoice photo, PDF or XML."
+  },
+  "cobaltoCaptureScanHint": "Toma foto o sube tu factura y llenamos el formulario",
+  "@cobaltoCaptureScanHint": {
+    "description": "Capturar sheet, under the scan option (Capturar artboard copy)."
+  },
+  "cobaltoMovementsEmpty": "Aún no hay movimientos que mostrar.",
+  "@cobaltoMovementsEmpty": {
+    "description": "Cobalto Movimientos tab when neither incomes nor expenses are available."
+  },
+  "cobaltoMovementsFilterLabel": "Filtrar movimientos",
+  "@cobaltoMovementsFilterLabel": {
+    "description": "Movimientos: spoken name of the Todos/Ingresos/Gastos filter (Movimientos artboard)."
+  },
+  "cobaltoMovementsFilterAll": "Todos",
+  "@cobaltoMovementsFilterAll": {
+    "description": "Movimientos filter: incomes and expenses together."
+  },
+  "cobaltoMovementsFilterIncomes": "Ingresos",
+  "@cobaltoMovementsFilterIncomes": {
+    "description": "Movimientos filter: incomes only."
+  },
+  "cobaltoMovementsFilterExpenses": "Gastos",
+  "@cobaltoMovementsFilterExpenses": {
+    "description": "Movimientos filter: expenses only."
+  },
+  "cobaltoMovementsCount": "{count, plural, =1{1 movimiento} other{{count} movimientos}}",
+  "@cobaltoMovementsCount": {
+    "description": "Movimientos summary: how many incomes and expenses the month has (server totals).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoMovementsSummaryAll": "{movements} · {incomes}",
+  "@cobaltoMovementsSummaryAll": {
+    "description": "Movimientos summary under Todos: the month's movement count, then its income count (artboard: \"6 movimientos · 3 ingresos\").",
+    "placeholders": {
+      "movements": {
+        "type": "String"
+      },
+      "incomes": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementsEmptyTitle": "Sin movimientos en {month}",
+  "@cobaltoMovementsEmptyTitle": {
+    "description": "Movimientos empty month title; month is \"octubre de 2026\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementsEmptyBody": "Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.",
+  "@cobaltoMovementsEmptyBody": {
+    "description": "Movimientos empty month body."
+  },
+  "cobaltoMovementsLoading": "Cargando movimientos…",
+  "@cobaltoMovementsLoading": {
+    "description": "Movimientos while the month loads."
+  },
+  "cobaltoMovementsLoadFailed": "No se pudieron cargar los movimientos.",
+  "@cobaltoMovementsLoadFailed": {
+    "description": "Movimientos when neither list could load."
+  },
+  "cobaltoAnnualEmpty": "Aún no hay información anual que mostrar.",
+  "@cobaltoAnnualEmpty": {
+    "description": "Cobalto Anual tab when neither History nor the annual estimate is available."
+  },
+  "cobaltoSettingsTaxpayer": "Contribuyente",
+  "@cobaltoSettingsTaxpayer": {
+    "description": "Cobalto Ajustes tab row: the active taxpayer's settings."
+  },
+  "cobaltoHomeHeroLabel": "A pagar este mes",
+  "@cobaltoHomeHeroLabel": {
+    "description": "Cobalto Inicio hero: the label over the server's total to pay this month."
+  },
+  "cobaltoHomeHeroIsr": "ISR",
+  "@cobaltoHomeHeroIsr": {
+    "description": "Cobalto Inicio hero chip: ISR payable."
+  },
+  "cobaltoHomeHeroIva": "IVA",
+  "@cobaltoHomeHeroIva": {
+    "description": "Cobalto Inicio hero chip: IVA payable."
+  },
+  "cobaltoHomeQuickIncome": "Agregar ingreso",
+  "@cobaltoHomeQuickIncome": {
+    "description": "Cobalto Inicio quick action: opens the new-income form."
+  },
+  "cobaltoHomeQuickExpense": "Agregar gasto",
+  "@cobaltoHomeQuickExpense": {
+    "description": "Cobalto Inicio quick action: opens the new-expense form (when scanning is not available)."
+  },
+  "cobaltoHomeEmptyTitle": "Aún no tienes movimientos este mes",
+  "@cobaltoHomeEmptyTitle": {
+    "description": "Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet."
+  },
+  "cobaltoHomeEmptyBody": "Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.",
+  "@cobaltoHomeEmptyBody": {
+    "description": "Cobalto Inicio empty state body, above the quick actions."
+  },
+  "cobaltoHomeInformationalTitle": "Sin impuesto estimado este mes",
+  "@cobaltoHomeInformationalTitle": {
+    "description": "Cobalto Inicio card when every regime is informational (no hero amount)."
+  },
   "aiScanAction": "Escanear factura",
-  "@aiScanAction": { "description": "Button and title to start invoice scanning." },
+  "@aiScanAction": {
+    "description": "Button and title to start invoice scanning."
+  },
   "aiScanQuota": "Escaneos: {used}/{limit}",
   "@aiScanQuota": {
     "description": "Current number of available invoice scans.",
-    "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } }
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
   },
   "aiScanTakePhoto": "Tomar foto",
-  "@aiScanTakePhoto": { "description": "Choose the camera as invoice source." },
+  "@aiScanTakePhoto": {
+    "description": "Choose the camera as invoice source."
+  },
   "aiScanChoosePhoto": "Elegir foto",
-  "@aiScanChoosePhoto": { "description": "Choose an existing photo as invoice source." },
+  "@aiScanChoosePhoto": {
+    "description": "Choose an existing photo as invoice source."
+  },
   "aiScanChooseFile": "Elegir PDF o XML",
-  "@aiScanChooseFile": { "description": "Choose an invoice PDF or XML file." },
+  "@aiScanChooseFile": {
+    "description": "Choose an invoice PDF or XML file."
+  },
   "aiScanPrivacyTitle": "Aviso de privacidad",
-  "@aiScanPrivacyTitle": { "description": "Title of the AI processing consent sheet." },
+  "@aiScanPrivacyTitle": {
+    "description": "Title of the AI processing consent sheet."
+  },
   "aiScanPrivacyBody": "Para leer tu documento lo enviamos a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado según sus políticas.",
-  "@aiScanPrivacyBody": { "description": "Explains how the document is processed." },
+  "@aiScanPrivacyBody": {
+    "description": "Explains how the document is processed."
+  },
   "aiScanReadPrivacy": "Leer aviso de privacidad",
-  "@aiScanReadPrivacy": { "description": "Opens the privacy notice." },
+  "@aiScanReadPrivacy": {
+    "description": "Opens the privacy notice."
+  },
   "aiScanAccept": "Aceptar y continuar",
-  "@aiScanAccept": { "description": "Accept AI processing and continue scanning." },
+  "@aiScanAccept": {
+    "description": "Accept AI processing and continue scanning."
+  },
   "aiScanCancel": "Cancelar",
-  "@aiScanCancel": { "description": "Cancel AI processing consent." },
+  "@aiScanCancel": {
+    "description": "Cancel AI processing consent."
+  },
   "aiScanProgress": "Leyendo factura…",
-  "@aiScanProgress": { "description": "Progress message and accessible label while reading an invoice." },
+  "@aiScanProgress": {
+    "description": "Progress message and accessible label while reading an invoice."
+  },
   "aiScanReviewPrompt": "Factura leída. Revisa los datos antes de guardar.",
-  "@aiScanReviewPrompt": { "description": "Prompts the user to review the extracted draft." },
+  "@aiScanReviewPrompt": {
+    "description": "Prompts the user to review the extracted draft."
+  },
   "aiScanOtherForm": "La factura parece corresponder al otro formulario.",
-  "@aiScanOtherForm": { "description": "Warns the invoice may be for the other record type." },
+  "@aiScanOtherForm": {
+    "description": "Warns the invoice may be for the other record type."
+  },
   "aiScanUseData": "Usar datos",
-  "@aiScanUseData": { "description": "Applies the extracted values to the editable form." },
+  "@aiScanUseData": {
+    "description": "Applies the extracted values to the editable form."
+  },
   "aiScanUpgrade": "Mejora tu plan",
-  "@aiScanUpgrade": { "description": "Opens the plan upgrade options after quota exhaustion." },
+  "@aiScanUpgrade": {
+    "description": "Opens the plan upgrade options after quota exhaustion."
+  },
   "aiScanRetry": "Reintentar",
-  "@aiScanRetry": { "description": "Retries the failed invoice scan." },
+  "@aiScanRetry": {
+    "description": "Retries the failed invoice scan."
+  },
   "aiScanManualEntry": "Capturar manualmente",
-  "@aiScanManualEntry": { "description": "Closes scanning so the user can enter the form manually." },
+  "@aiScanManualEntry": {
+    "description": "Closes scanning so the user can enter the form manually."
+  },
   "aiScanErrorPhotoTooLarge": "El archivo debe pesar 5 MB o menos",
-  "@aiScanErrorPhotoTooLarge": { "description": "The selected image or PDF exceeds the device limit." },
+  "@aiScanErrorPhotoTooLarge": {
+    "description": "The selected image or PDF exceeds the device limit."
+  },
   "aiScanErrorXmlTooLarge": "El archivo XML debe pesar 1 MB o menos",
-  "@aiScanErrorXmlTooLarge": { "description": "The selected XML exceeds the device limit." },
+  "@aiScanErrorXmlTooLarge": {
+    "description": "The selected XML exceeds the device limit."
+  },
   "aiScanErrorConsent": "No pudimos guardar tu consentimiento. Intenta de nuevo.",
-  "@aiScanErrorConsent": { "description": "Consent could not be recorded." },
+  "@aiScanErrorConsent": {
+    "description": "Consent could not be recorded."
+  },
   "aiScanErrorQuota": "No pudimos consultar tus escaneos disponibles. Intenta de nuevo.",
-  "@aiScanErrorQuota": { "description": "The scan quota request failed." },
+  "@aiScanErrorQuota": {
+    "description": "The scan quota request failed."
+  },
   "aiScanErrorConnection": "No pudimos conectar. Revisa tu conexión y reintenta.",
-  "@aiScanErrorConnection": { "description": "The scan service could not be reached." },
+  "@aiScanErrorConnection": {
+    "description": "The scan service could not be reached."
+  },
   "aiScanErrorUnreadable": "No pudimos leer el documento; intenta con mejor luz o captura manual",
-  "@aiScanErrorUnreadable": { "description": "The document could not be read." },
+  "@aiScanErrorUnreadable": {
+    "description": "The document could not be read."
+  },
   "aiScanErrorUnsupported": "No es un CFDI válido o el archivo no es compatible",
   "aiDraftReadFromInvoice": "Leído de la factura",
   "aiDraftReviewField": "Revisa este dato: {field}",
   "@aiDraftReviewField": {
     "placeholders": {
-      "field": {"type": "String"}
+      "field": {
+        "type": "String"
+      }
     }
   },
   "aiDraftFieldDate": "fecha",
@@ -4207,76 +4517,695 @@
   "aiDraftFieldCfdiUuid": "UUID del CFDI",
   "aiDraftFieldPaymentMethod": "forma de pago",
   "aiScanErrorAlreadyProcessed": "Este documento ya se procesó o se está procesando. Revisa tus movimientos antes de escanearlo de nuevo.",
-  "@aiScanErrorUnsupported": { "description": "The selected document is not a supported CFDI." },
+  "@aiScanErrorUnsupported": {
+    "description": "The selected document is not a supported CFDI."
+  },
   "aiScanErrorUploadTooLarge": "El archivo es demasiado grande",
-  "@aiScanErrorUploadTooLarge": { "description": "The uploaded document exceeds the service limit." },
+  "@aiScanErrorUploadTooLarge": {
+    "description": "The uploaded document exceeds the service limit."
+  },
   "aiScanErrorQuotaExhausted": "Agotaste tus escaneos disponibles.",
-  "@aiScanErrorQuotaExhausted": { "description": "The scan quota is exhausted." },
+  "@aiScanErrorQuotaExhausted": {
+    "description": "The scan quota is exhausted."
+  },
   "aiScanErrorQuotaUpgrade": "Agotaste tus escaneos disponibles. Mejora tu plan.",
-  "@aiScanErrorQuotaUpgrade": { "description": "The scan quota is exhausted and the user can upgrade." },
+  "@aiScanErrorQuotaUpgrade": {
+    "description": "The scan quota is exhausted and the user can upgrade."
+  },
   "aiScanErrorRateLimited": "Demasiados intentos, espera {seconds} segundos",
   "@aiScanErrorRateLimited": {
     "description": "The user is rate limited.",
-    "placeholders": { "seconds": { "type": "int" } }
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
   },
   "aiScanErrorServiceUnavailable": "El servicio no está disponible; puedes capturar manualmente",
-  "@aiScanErrorServiceUnavailable": { "description": "The scan service is temporarily unavailable." },
+  "@aiScanErrorServiceUnavailable": {
+    "description": "The scan service is temporarily unavailable."
+  },
   "aiScanErrorManualCapture": "No pudimos leer el documento; puedes capturarlo manualmente.",
-  "@aiScanErrorManualCapture": { "description": "Suggests manual entry after an unexpected scan error." },
+  "@aiScanErrorManualCapture": {
+    "description": "Suggests manual entry after an unexpected scan error."
+  },
   "aiAdviceAction": "¿Es deducible?",
-  "@aiAdviceAction": { "description": "Button and sheet title for deductibility advice." },
+  "@aiAdviceAction": {
+    "description": "Button and sheet title for deductibility advice."
+  },
   "aiAdviceProgress": "Revisando tu gasto…",
-  "@aiAdviceProgress": { "description": "Shown while deductibility advice loads." },
+  "@aiAdviceProgress": {
+    "description": "Shown while deductibility advice loads."
+  },
   "aiAdviceVerdictDeducible": "Deducible",
-  "@aiAdviceVerdictDeducible": { "description": "Verdict: the expense is deductible." },
+  "@aiAdviceVerdictDeducible": {
+    "description": "Verdict: the expense is deductible."
+  },
   "aiAdviceVerdictParcial": "Parcialmente deducible",
-  "@aiAdviceVerdictParcial": { "description": "Verdict: only part is deductible." },
+  "@aiAdviceVerdictParcial": {
+    "description": "Verdict: only part is deductible."
+  },
   "aiAdviceVerdictNoDeducible": "No deducible",
-  "@aiAdviceVerdictNoDeducible": { "description": "Verdict: not deductible." },
+  "@aiAdviceVerdictNoDeducible": {
+    "description": "Verdict: not deductible."
+  },
   "aiAdviceVerdictIncierto": "No estoy seguro",
-  "@aiAdviceVerdictIncierto": { "description": "Verdict: the advisor is not sure." },
+  "@aiAdviceVerdictIncierto": {
+    "description": "Verdict: the advisor is not sure."
+  },
   "aiAdviceConditions": "Condiciones",
-  "@aiAdviceConditions": { "description": "Header of the advice conditions list." },
+  "@aiAdviceConditions": {
+    "description": "Header of the advice conditions list."
+  },
   "aiAdviceMissingFacts": "Captura el monto y la fecha, y elige una categoría o escribe una descripción.",
-  "@aiAdviceMissingFacts": { "description": "Shown when the form lacks the facts advice needs." },
+  "@aiAdviceMissingFacts": {
+    "description": "Shown when the form lacks the facts advice needs."
+  },
   "aiAdvicePrivacyBody": "Para clasificar tu gasto enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.",
-  "@aiAdvicePrivacyBody": { "description": "AI notice before sending an expense description." },
+  "@aiAdvicePrivacyBody": {
+    "description": "AI notice before sending an expense description."
+  },
   "aiAdviceErrorAlreadyProcessed": "Esta consulta ya se procesó. Vuelve a preguntar.",
-  "@aiAdviceErrorAlreadyProcessed": { "description": "409 on advice." },
+  "@aiAdviceErrorAlreadyProcessed": {
+    "description": "409 on advice."
+  },
   "aiAdviceErrorQuotaExhausted": "Agotaste tus consultas con IA. Elige una categoría para consultar sin IA.",
-  "@aiAdviceErrorQuotaExhausted": { "description": "Advice quota exhausted." },
+  "@aiAdviceErrorQuotaExhausted": {
+    "description": "Advice quota exhausted."
+  },
   "aiAdviceErrorQuotaUpgrade": "Agotaste tus consultas con IA. Mejora tu plan o elige una categoría.",
-  "@aiAdviceErrorQuotaUpgrade": { "description": "Advice quota exhausted, upgrade possible." },
+  "@aiAdviceErrorQuotaUpgrade": {
+    "description": "Advice quota exhausted, upgrade possible."
+  },
   "aiAdviceErrorInvalid": "Revisa el régimen, la fecha y la categoría del gasto.",
-  "@aiAdviceErrorInvalid": { "description": "Advice request rejected by validation." },
+  "@aiAdviceErrorInvalid": {
+    "description": "Advice request rejected by validation."
+  },
   "aiAdviceErrorUnavailable": "El servicio no está disponible. Intenta más tarde.",
-  "@aiAdviceErrorUnavailable": { "description": "Advice provider unavailable." },
+  "@aiAdviceErrorUnavailable": {
+    "description": "Advice provider unavailable."
+  },
   "aiAdviceErrorUnexpected": "No pudimos consultar. Intenta de nuevo.",
-  "@aiAdviceErrorUnexpected": { "description": "Unexpected advice failure." },
+  "@aiAdviceErrorUnexpected": {
+    "description": "Unexpected advice failure."
+  },
   "aiAdviceClose": "Cerrar",
-  "@aiAdviceClose": { "description": "Closes the advice sheet." },
+  "@aiAdviceClose": {
+    "description": "Closes the advice sheet."
+  },
   "aiAdviceLegalBasis": "Fundamento: {basis}",
   "@aiAdviceLegalBasis": {
     "description": "Catalog legal basis of the advice.",
-    "placeholders": { "basis": { "type": "String" } }
+    "placeholders": {
+      "basis": {
+        "type": "String"
+      }
+    }
   },
   "aiAdviceQuota": "Consultas con IA: {used}/{limit}",
   "@aiAdviceQuota": {
     "description": "AI advice quota after a request.",
-    "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } }
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
   },
   "aiAdviceQuotaUsed": "Usaste {used} de {limit} consultas con IA.",
   "@aiAdviceQuotaUsed": {
     "description": "Advice quota used up, with counts.",
-    "placeholders": { "used": { "type": "int" }, "limit": { "type": "int" } }
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
   },
   "aiAdviceQuotaResets": "Se renuevan el {date}.",
   "@aiAdviceQuotaResets": {
     "description": "When the advice quota resets (Mexico City day).",
-    "placeholders": { "date": { "type": "String" } }
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
   },
   "aiAdviceQuotaChooseCategory": "Elige una categoría para consultar sin IA.",
-  "@aiAdviceQuotaChooseCategory": { "description": "Rules-only advice stays available without AI quota." },
+  "@aiAdviceQuotaChooseCategory": {
+    "description": "Rules-only advice stays available without AI quota."
+  },
   "aiAdviceQuotaUpgrade": "Mejora tu plan o elige una categoría para consultar sin IA.",
-  "@aiAdviceQuotaUpgrade": { "description": "Advice quota used up on a plan that can upgrade." }
+  "@aiAdviceQuotaUpgrade": {
+    "description": "Advice quota used up on a plan that can upgrade."
+  },
+  "cobaltoMonthIncome": "Ingresos cobrados (sin IVA)",
+  "@cobaltoMonthIncome": {
+    "description": "Cobalto Inicio \"Este mes\": income collected this month, before IVA."
+  },
+  "cobaltoMonthExpense": "Gastos pagados (sin IVA)",
+  "@cobaltoMonthExpense": {
+    "description": "Cobalto Inicio \"Este mes\": expenses paid this month, before IVA."
+  },
+  "cobaltoMonthIvaCharged": "IVA cobrado",
+  "@cobaltoMonthIvaCharged": {
+    "description": "Cobalto Inicio \"Este mes\": IVA charged and collected (server's totals.iva_components); never a rate."
+  },
+  "cobaltoMonthIvaCreditable": "IVA pagado (acreditable)",
+  "@cobaltoMonthIvaCreditable": {
+    "description": "Cobalto Inicio \"Este mes\": creditable IVA paid (server's totals.iva_components)."
+  },
+  "cobaltoIvaEquationTitle": "Cómo se calcula tu IVA del mes",
+  "@cobaltoIvaEquationTitle": {
+    "description": "Screen-reader name of the IVA equation group."
+  },
+  "cobaltoIvaEquationCharged": "IVA que cobraste",
+  "@cobaltoIvaEquationCharged": {
+    "description": "IVA equation: first line, IVA charged and collected."
+  },
+  "cobaltoIvaEquationCreditable": "IVA que pagaste en gastos",
+  "@cobaltoIvaEquationCreditable": {
+    "description": "IVA equation: minus the creditable IVA paid."
+  },
+  "cobaltoIvaEquationWithheld": "IVA que te retuvieron",
+  "@cobaltoIvaEquationWithheld": {
+    "description": "IVA equation: minus the IVA withheld from the taxpayer (shown when > 0)."
+  },
+  "cobaltoIvaEquationExcluded": "IVA ya pagado por retención definitiva",
+  "@cobaltoIvaEquationExcluded": {
+    "description": "IVA equation: minus the IVA already paid through a definitive withholding (625 platforms; shown when > 0)."
+  },
+  "cobaltoIvaEquationPayable": "IVA a pagar",
+  "@cobaltoIvaEquationPayable": {
+    "description": "IVA equation result: the server's totals.iva when payable or zero."
+  },
+  "cobaltoIvaEquationInFavor": "IVA a favor",
+  "@cobaltoIvaEquationInFavor": {
+    "description": "IVA equation result: the server's totals.iva when in favor (absolute amount)."
+  },
+  "cobaltoIvaEquationLess": "menos {line}",
+  "@cobaltoIvaEquationLess": {
+    "description": "Screen-reader phrase of a subtracted IVA equation line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoIvaEquationEquals": "igual a {line}",
+  "@cobaltoIvaEquationEquals": {
+    "description": "Screen-reader phrase of the IVA equation result line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoIvaEquationPayableNote": "Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.",
+  "@cobaltoIvaEquationPayableNote": {
+    "description": "IVA equation note: payable, only charged and creditable lines."
+  },
+  "cobaltoIvaEquationPayableWithheldNote": "Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.",
+  "@cobaltoIvaEquationPayableWithheldNote": {
+    "description": "IVA equation note: payable, with withheld or definitive lines."
+  },
+  "cobaltoIvaEquationInFavorNote": "Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.",
+  "@cobaltoIvaEquationInFavorNote": {
+    "description": "IVA equation note: in favor."
+  },
+  "cobaltoClose": "Cerrar",
+  "@cobaltoClose": {
+    "description": "Name of the close button of a Cobalto page."
+  },
+  "cobaltoBack": "Regresar",
+  "@cobaltoBack": {
+    "description": "Name of the back button of a Cobalto page."
+  },
+  "cobaltoIncomeFormTitle": "Agregar ingreso",
+  "@cobaltoIncomeFormTitle": {
+    "description": "Title of the Cobalto new-income page."
+  },
+  "cobaltoIncomeSave": "Guardar ingreso",
+  "@cobaltoIncomeSave": {
+    "description": "Primary button of the Cobalto new-income page."
+  },
+  "cobaltoIncomeDataSection": "Datos del ingreso",
+  "@cobaltoIncomeDataSection": {
+    "description": "Heading of the income facts card."
+  },
+  "cobaltoAmountsSection": "Montos",
+  "@cobaltoAmountsSection": {
+    "description": "Heading of the amounts card of a Cobalto form."
+  },
+  "cobaltoExpenseFormTitle": "Capturar gasto",
+  "@cobaltoExpenseFormTitle": {
+    "description": "Title of the Cobalto new-expense page."
+  },
+  "cobaltoExpenseSave": "Guardar gasto",
+  "@cobaltoExpenseSave": {
+    "description": "Primary button of the Cobalto new-expense page."
+  },
+  "cobaltoExpenseDataSection": "Datos del gasto",
+  "@cobaltoExpenseDataSection": {
+    "description": "Heading of the expense facts card."
+  },
+  "cobaltoDeductibleSection": "¿Es deducible?",
+  "@cobaltoDeductibleSection": {
+    "description": "Heading of the deductibility card (expense form and detail)."
+  },
+  "cobaltoExpenseDetailTitle": "Gasto",
+  "@cobaltoExpenseDetailTitle": {
+    "description": "Title of the expense detail page."
+  },
+  "cobaltoExpensePaid": "Pagaste",
+  "@cobaltoExpensePaid": {
+    "description": "Label of the expense detail hero amount (the server's total)."
+  },
+  "cobaltoDeductible": "Deducible",
+  "@cobaltoDeductible": {
+    "description": "Verdict chip of a deductible expense."
+  },
+  "cobaltoNotDeductible": "No deducible",
+  "@cobaltoNotDeductible": {
+    "description": "Verdict chip of a non-deductible expense."
+  },
+  "cobaltoDetailEdit": "Editar",
+  "@cobaltoDetailEdit": {
+    "description": "Edit button of a record detail."
+  },
+  "cobaltoDetailDelete": "Eliminar",
+  "@cobaltoDetailDelete": {
+    "description": "Delete button of a record detail."
+  },
+  "cobaltoDetailSubtotal": "Subtotal",
+  "@cobaltoDetailSubtotal": {
+    "description": "Detail row: the amount without IVA (server amount_cents)."
+  },
+  "cobaltoDetailIsrWithheld": "Retención de ISR",
+  "@cobaltoDetailIsrWithheld": {
+    "description": "Detail row: ISR withheld (server isr_withheld_cents)."
+  },
+  "cobaltoDetailIvaWithheld": "Retención de IVA",
+  "@cobaltoDetailIvaWithheld": {
+    "description": "Detail row: IVA withheld (server iva_withheld_cents)."
+  },
+  "cobaltoDetailTotal": "Total",
+  "@cobaltoDetailTotal": {
+    "description": "Detail row: the server's total_cents."
+  },
+  "cobaltoDetailCfdi": "Folio fiscal",
+  "@cobaltoDetailCfdi": {
+    "description": "Detail row: the CFDI UUID."
+  },
+  "cobaltoDetailNoCfdi": "Sin CFDI",
+  "@cobaltoDetailNoCfdi": {
+    "description": "Detail row value when the expense has no CFDI."
+  },
+  "cobaltoDetailWithCfdi": "Con CFDI",
+  "@cobaltoDetailWithCfdi": {
+    "description": "Detail row value when the expense has a CFDI without a folio."
+  },
+  "cobaltoDetailFacts": "Datos",
+  "@cobaltoDetailFacts": {
+    "description": "Heading of the facts card of a record detail."
+  },
+  "cobaltoDetailIva": "IVA {rate}",
+  "@cobaltoDetailIva": {
+    "description": "Detail row: the server iva_cents, with its rate (16 %, Exento).",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoEquationPlus": "más {line}",
+  "@cobaltoEquationPlus": {
+    "description": "Screen-reader phrase of an added equation line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoEstimateTitle": "Cómo se calcula",
+  "@cobaltoEstimateTitle": {
+    "description": "DetalleEstimado and breakdown header title (RD-7.1)."
+  },
+  "cobaltoEstimateIvaTitle": "IVA del mes",
+  "@cobaltoEstimateIvaTitle": {
+    "description": "DetalleEstimado: heading of the taxpayer-level IVA card (server totals.iva_components and totals.iva)."
+  },
+  "cobaltoEstimateIvaPeriod": "Solo {month}",
+  "@cobaltoEstimateIvaPeriod": {
+    "description": "DetalleEstimado: the IVA card's period caption (IVA is monthly).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoEstimateTotalLabel": "Total a pagar",
+  "@cobaltoEstimateTotalLabel": {
+    "description": "DetalleEstimado: hero label of the server's total_payable_rounded_cents."
+  },
+  "cobaltoEstimateBreakdown": "Ver cálculo paso a paso",
+  "@cobaltoEstimateBreakdown": {
+    "description": "DetalleEstimado: opens one regime's breakdown."
+  },
+  "cobaltoEstimateInputs": "Tus datos",
+  "@cobaltoEstimateInputs": {
+    "description": "Opens the regime's tax inputs (DatosDelMes)."
+  },
+  "cobaltoBreakdownSubtitle": "{month} · Régimen {code}",
+  "@cobaltoBreakdownSubtitle": {
+    "description": "Breakdown header subtitle.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoTaxInputsTitle": "Tus datos fiscales",
+  "@cobaltoTaxInputsTitle": {
+    "description": "DatosDelMes header title (inputs are per fiscal year)."
+  },
+  "cobaltoTaxInputsCard": "Datos que necesita tu estimado",
+  "@cobaltoTaxInputsCard": {
+    "description": "DatosDelMes: heading of the card of input fields."
+  },
+  "cobaltoTaxInputsSave": "Guardar y recalcular",
+  "@cobaltoTaxInputsSave": {
+    "description": "DatosDelMes primary action: saves the inputs; the estimate reads again."
+  },
+  "cobaltoOptionsIntro": "Con estas opciones calculamos bien tus impuestos.",
+  "@cobaltoOptionsIntro": {
+    "description": "OpcionesRegimen intro under the regime title."
+  },
+  "cobaltoOptionsCard": "Opciones",
+  "@cobaltoOptionsCard": {
+    "description": "OpcionesRegimen: heading of the card of option fields."
+  },
+  "cobaltoAdviceAsk": "Preguntar a la IA",
+  "@cobaltoAdviceAsk": {
+    "description": "Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'."
+  },
+  "cobaltoLoginTagline": "Tus impuestos del mes, claros y a tiempo.",
+  "@cobaltoLoginTagline": {
+    "description": "Cobalto Login: the brand's tagline under the app name."
+  },
+  "cobaltoLoginHeading": "Entra a tu cuenta",
+  "@cobaltoLoginHeading": {
+    "description": "Cobalto Login: heading over the email and password fields."
+  },
+  "cobaltoLoginEncrypted": "Tu información viaja cifrada",
+  "@cobaltoLoginEncrypted": {
+    "description": "Cobalto Login footer: the connection to the API is TLS-encrypted."
+  },
+  "cobaltoRegisterTitle": "Crea tu cuenta",
+  "@cobaltoRegisterTitle": {
+    "description": "Cobalto Registro header title."
+  },
+  "cobaltoRegisterCard": "Tus datos de acceso",
+  "@cobaltoRegisterCard": {
+    "description": "Cobalto Registro: heading of the card with name, email and password."
+  },
+  "cobaltoVerifyTitle": "Confirma tu correo",
+  "@cobaltoVerifyTitle": {
+    "description": "Cobalto VerificarCorreo header title."
+  },
+  "cobaltoOnboardingTitle": "Alta de contribuyente",
+  "@cobaltoOnboardingTitle": {
+    "description": "Cobalto onboarding header title (Alta artboard)."
+  },
+  "cobaltoPersonTypeHint": "¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.",
+  "@cobaltoPersonTypeHint": {
+    "description": "Cobalto Alta: hint under the two person type choices."
+  },
+  "cobaltoIdentityCard": "Datos del contribuyente",
+  "@cobaltoIdentityCard": {
+    "description": "Cobalto onboarding identity step: heading of the card with display name and RFC."
+  },
+  "cobaltoRegimesCard": "Regímenes ante el SAT",
+  "@cobaltoRegimesCard": {
+    "description": "Cobalto Regímenes: heading of the card with the regime list."
+  },
+  "cobaltoActivityTitle": "¿A qué te dedicas?",
+  "@cobaltoActivityTitle": {
+    "description": "Giro step title (RD-10.3, module_activity)."
+  },
+  "cobaltoActivityIntro": "Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.",
+  "@cobaltoActivityIntro": {
+    "description": "Giro step intro. No AI claim: the activity API is wired later (LG-2.5)."
+  },
+  "cobaltoActivityLabel": "Tu actividad",
+  "@cobaltoActivityLabel": {
+    "description": "Giro step: label of the free-text description field."
+  },
+  "cobaltoActivityHelp": "Por ejemplo: diseño gráfico para pequeños negocios, desde casa.",
+  "@cobaltoActivityHelp": {
+    "description": "Giro step: helper text of the description field."
+  },
+  "cobaltoActivityMatchesTitle": "Actividad identificada",
+  "@cobaltoActivityMatchesTitle": {
+    "description": "Giro step: heading of the area where matching SAT activities will be listed."
+  },
+  "cobaltoActivityMatchesPending": "Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.",
+  "@cobaltoActivityMatchesPending": {
+    "description": "Giro step: placeholder of the activity list until LG-2.5 wires the catalog."
+  },
+  "cobaltoActivitySkip": "Omitir por ahora",
+  "@cobaltoActivitySkip": {
+    "description": "Giro step: skips the step; nothing is saved."
+  },
+  "cobaltoAnnualTitle": "Anual {year}",
+  "@cobaltoAnnualTitle": {
+    "description": "Anual tab header (RD-8.1): the fiscal year shown.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualSubtitle": "ISR + IVA de cada mes",
+  "@cobaltoAnnualSubtitle": {
+    "description": "Anual tab header subtitle: the bars are each month's estimated ISR plus IVA."
+  },
+  "cobaltoAnnualChart": "Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.",
+  "@cobaltoAnnualChart": {
+    "description": "Anual: what a screen reader hears for the month bars (the bars themselves are skipped; the month list carries every figure)."
+  },
+  "cobaltoAnnualEstimated": "Estimado",
+  "@cobaltoAnnualEstimated": {
+    "description": "Anual bars legend and DetalleAnual hero badge: every figure is an estimate (no paid ledger yet, plan Q3)."
+  },
+  "cobaltoAnnualMonthDue": "Estimado · vence el {date}",
+  "@cobaltoAnnualMonthDue": {
+    "description": "Anual: under the highlighted month's amount.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "cobaltoAnnualMonthNoFigure": "Sin estimado",
+  "@cobaltoAnnualMonthNoFigure": {
+    "description": "Anual: the highlighted month has no figure (no regime or no records)."
+  },
+  "cobaltoAnnualYearTaxes": "Impuestos del año",
+  "@cobaltoAnnualYearTaxes": {
+    "description": "Anual: label of the year total (server sum of the monthly estimates)."
+  },
+  "cobaltoAnnualYearTaxesNote": "Suma de tus estimados mensuales. No es la declaración anual.",
+  "@cobaltoAnnualYearTaxesNote": {
+    "description": "Anual: under the year total; it is not the annual return."
+  },
+  "cobaltoAnnualMonths": "Por mes",
+  "@cobaltoAnnualMonths": {
+    "description": "Anual: heading of the list of months."
+  },
+  "cobaltoAnnualDeclarationBody": "La preparamos con tus movimientos de {year}.",
+  "@cobaltoAnnualDeclarationBody": {
+    "description": "Anual: the annual-return card body.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualDeclarationChip": "Se presenta en abril",
+  "@cobaltoAnnualDeclarationChip": {
+    "description": "Anual: chip on the annual-return card; the estimate opens any time (plan §6)."
+  },
+  "cobaltoAnnualDetailTitle": "Declaración anual {year}",
+  "@cobaltoAnnualDetailTitle": {
+    "description": "DetalleAnual header title and the annual breakdown header subtitle (RD-8.2).",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualLinesTitle": "Paso a paso",
+  "@cobaltoAnnualLinesTitle": {
+    "description": "Annual breakdown (Cobalto): heading of the card of computation steps."
+  },
+  "cobaltoFiledPaymentsTitle": "Pagos presentados",
+  "@cobaltoFiledPaymentsTitle": {
+    "description": "PagosPresentados header title (RD-8.3)."
+  },
+  "cobaltoFiledPaymentsSubtitle": "ISR mensual {year} · régimen {code}",
+  "@cobaltoFiledPaymentsSubtitle": {
+    "description": "PagosPresentados header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoDeductionsSubtitle": "{year} · bajan tu ISR anual",
+  "@cobaltoDeductionsSubtitle": {
+    "description": "DeduccionesPersonales header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoDeductionFormCard": "Datos de la deducción",
+  "@cobaltoDeductionFormCard": {
+    "description": "NuevaDeduccion: heading of the card of fields."
+  },
+  "cobaltoDeductionSave": "Guardar deducción",
+  "@cobaltoDeductionSave": {
+    "description": "NuevaDeduccion primary action."
+  },
+  "cobaltoSalarySubtitle": "{year} · si también recibiste sueldo",
+  "@cobaltoSalarySubtitle": {
+    "description": "ConstanciasSueldo header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoSalaryList": "Tus constancias",
+  "@cobaltoSalaryList": {
+    "description": "ConstanciasSueldo: heading above the list of constancias."
+  },
+  "cobaltoSettingsAccountLabel": "Mi cuenta: {name}, {email}",
+  "@cobaltoSettingsAccountLabel": {
+    "description": "Ajustes account card, read by screen readers: opens Mi cuenta.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoSettingsTaxpayers": "Contribuyentes",
+  "@cobaltoSettingsTaxpayers": {
+    "description": "Ajustes heading of the taxpayers card and the Contribuyentes page title."
+  },
+  "cobaltoSettingsActive": "Activo",
+  "@cobaltoSettingsActive": {
+    "description": "Ajustes: badge on the taxpayer the app is showing."
+  },
+  "cobaltoSettingsNoRegime": "Sin régimen vigente",
+  "@cobaltoSettingsNoRegime": {
+    "description": "Ajustes taxpayer row: the taxpayer holds no regime in effect."
+  },
+  "cobaltoSettingsArchived": "Archivado",
+  "@cobaltoSettingsArchived": {
+    "description": "Ajustes taxpayer row: the taxpayer is archived."
+  },
+  "cobaltoSettingsAccountSection": "Cuenta",
+  "@cobaltoSettingsAccountSection": {
+    "description": "Ajustes heading of the account card (plan, reminders, AI, privacy)."
+  },
+  "cobaltoSettingsPlan": "Plan",
+  "@cobaltoSettingsPlan": {
+    "description": "Ajustes row: the user's plan status, read-only (plans screen deferred to M7)."
+  },
+  "cobaltoPlanTrial": "Prueba gratuita",
+  "@cobaltoPlanTrial": {
+    "description": "Ajustes plan status: the free trial is running."
+  },
+  "cobaltoPlanPro": "Suscripción activa",
+  "@cobaltoPlanPro": {
+    "description": "Ajustes plan status: a store plan is active."
+  },
+  "cobaltoPlanComp": "Acceso otorgado",
+  "@cobaltoPlanComp": {
+    "description": "Ajustes plan status: access granted without a store plan."
+  },
+  "cobaltoPlanReadOnly": "Solo consulta: tu prueba terminó",
+  "@cobaltoPlanReadOnly": {
+    "description": "Ajustes plan status: trial over and no plan; reads only."
+  },
+  "cobaltoSettingsRemindersHint": "Avisos antes de tus fechas de pago",
+  "@cobaltoSettingsRemindersHint": {
+    "description": "Ajustes Recordatorios row subtitle; the settings open on their page."
+  },
+  "cobaltoSettingsAi": "Asistente con IA",
+  "@cobaltoSettingsAi": {
+    "description": "Ajustes row: the AI assistant usage, read-only."
+  },
+  "cobaltoSettingsAiQuota": "Usaste {used} de {limit} escaneos",
+  "@cobaltoSettingsAiQuota": {
+    "description": "Ajustes AI row: scans used of the current allowance.",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoSettingsPrivacy": "Aviso de privacidad",
+  "@cobaltoSettingsPrivacy": {
+    "description": "Ajustes row: opens the current privacy notice."
+  },
+  "cobaltoDiscardChangesTitle": "¿Descartar los cambios?",
+  "@cobaltoDiscardChangesTitle": {
+    "description": "Leaving a Cobalto settings page with unsaved changes: confirmation title."
+  },
+  "cobaltoProfileDataCard": "Tus datos",
+  "@cobaltoProfileDataCard": {
+    "description": "Mi cuenta (Cobalto): heading of the name and email card."
+  },
+  "cobaltoProfileSecurityCard": "Seguridad y datos",
+  "@cobaltoProfileSecurityCard": {
+    "description": "Mi cuenta (Cobalto): heading of the legal documents and account deletion card."
+  },
+  "cobaltoTaxpayerTabs": "Elige contribuyente",
+  "@cobaltoTaxpayerTabs": {
+    "description": "Contribuyentes (Cobalto): screen-reader name of the taxpayer tabs."
+  },
+  "cobaltoRemindersHow": "Cómo y cuándo te avisamos",
+  "@cobaltoRemindersHow": {
+    "description": "Recordatorios (Cobalto): heading of the reminder settings card."
+  },
+  "cobaltoPlanTrialDays": "{days, plural, =1{Prueba gratuita · queda 1 día} other{Prueba gratuita · quedan {days} días}}",
+  "@cobaltoPlanTrialDays": {
+    "description": "Ajustes plan status: the free trial runs, with the whole days left (server's trial_days_left).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  }
 }

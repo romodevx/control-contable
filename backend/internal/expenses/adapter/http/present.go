@@ -223,10 +223,15 @@ func toExpense(e usecase.Expense) (gen.Expense, error) {
 	if err != nil {
 		return gen.Expense{}, fmt.Errorf("expenses http: withholding of %s: %w", e.ID, err)
 	}
+	total, err := documentTotal(e.Amount, e.IVA)
+	if err != nil {
+		return gen.Expense{}, fmt.Errorf("expenses http: document total of %s: %w", e.ID, err)
+	}
+	totalCents := gen.DocumentTotalCents(total)
 	kind, regime, operation := supplierFields(e.Supplier)
 	return gen.Expense{
 		Id: id, TaxpayerId: taxpayerID, RegimeCode: string(e.Regime), CategoryCode: string(e.Category),
-		AmountCents: int64(e.Amount), IvaRate: gen.IvaRate(e.IVARate), IvaCents: int64(e.IVA),
+		AmountCents: int64(e.Amount), TotalCents: &totalCents, IvaRate: gen.IvaRate(e.IVARate), IvaCents: int64(e.IVA),
 		PaymentMethod: gen.PaymentMethod(e.PaymentMethod), PaidOn: openapi_types.Date{Time: paidOn}, HasCfdi: e.HasCFDI,
 		CfdiUuid:         nullableText(e.CFDIUUID.String()),
 		IsrWithheldCents: int64(e.Withholding.ISR), IvaWithheldCents: int64(e.Withholding.IVA),
@@ -236,6 +241,12 @@ func toExpense(e usecase.Expense) (gen.Expense, error) {
 		DeductibleSource: gen.DeductibleSource(e.Source), Warnings: toWarnings(e.Warnings),
 		Legend: gen.Legend(e.Legend), CreatedAt: e.CreatedAt, UpdatedAt: e.UpdatedAt,
 	}, nil
+}
+
+// documentTotal is the CFDI total before either withholding; schema-bounded
+// amount and IVA fit in int64, and Add still guards corrupt stored values.
+func documentTotal(amount, iva money.Cents) (money.Cents, error) {
+	return amount.Add(iva)
 }
 
 // nullableText is nil (JSON null) for "".

@@ -9,8 +9,10 @@ import 'package:control_contable/core/forms/form_scope.dart';
 import 'package:control_contable/core/forms/typed_fields.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/time/clock.dart';
 import 'package:control_contable/core/time/countdown.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/auth/application/delete_account.dart';
 import 'package:control_contable/features/auth/auth_routes.dart';
 import 'package:control_contable/features/auth/presentation/auth_copy.dart';
@@ -42,6 +44,11 @@ Future<void> showDeleteAccountDialog(BuildContext context) => showDialog<void>(
 /// `Retry-After` down; a tap during the wait sends nothing and announces
 /// how long is left.
 /// On success the session is gone and the goodbye screen shows.
+///
+/// With `module_redesign_cobalto` on it takes the Cobalto Perfil look
+/// (RD-9.2): rounded card, the destructive primary full width above
+/// *Cancelar*. The confirmation itself (password, busy state, waits) is
+/// the same.
 class DeleteAccountDialog extends ConsumerStatefulWidget {
   /// Creates the dialog.
   const new({super.key});
@@ -144,6 +151,11 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
     final l10n = AppLocalizations.of(context);
     final body = Theme.of(context).textTheme.bodyMedium;
     final notice = _notice;
+    final cobalto = watchRedesign(ref);
+    final cancel = TextButton(
+      onPressed: () => Navigator.of(context).maybePop(),
+      child: Text(l10n.formCancel),
+    );
     return ListenableBuilder(
       listenable: _form,
       builder: (context, child) =>
@@ -154,6 +166,13 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
         child: AlertDialog(
           title: Text(l10n.accountDeleteTitle),
           scrollable: true,
+          shape: cobalto
+              ? RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(
+                    context.tokens.radii.card,
+                  ),
+                )
+              : null,
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,13 +191,18 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
               ),
             ],
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              child: Text(l10n.formCancel),
-            ),
-            _ConfirmButton(form: _form, onPressed: _submit),
-          ],
+          actions: cobalto
+              ? [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: AppSpacing.xs,
+                    children: [
+                      _ConfirmButton(form: _form, onPressed: _submit),
+                      cancel,
+                    ],
+                  ),
+                ]
+              : [cancel, _ConfirmButton(form: _form, onPressed: _submit)],
         ),
       ),
     );

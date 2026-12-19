@@ -109,13 +109,7 @@ func TestStoreApplyPresetTurnsItsFlagsONAndTheRestOFF(t *testing.T) {
 
 	result, err = store.ApplyPreset(t.Context(), "demo_full")
 	require.NoError(t, err)
-	wantFull := make([]string, 0, len(seededKeys))
-	for _, key := range seededKeys {
-		if key != "module_activity" && key != "module_legalgrounding" {
-			wantFull = append(wantFull, key)
-		}
-	}
-	assert.Equal(t, wantFull, enabledKeys(result))
+	assert.Equal(t, demoFull, enabledKeys(result))
 }
 
 func TestStoreApplyPresetLeavesUnchangedRowsUntouched(t *testing.T) {

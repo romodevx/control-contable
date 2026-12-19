@@ -13,8 +13,141 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/money"
 	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
 	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	paramsdata "github.com/romodevx/control-contable/backend/internal/taxengine/params"
 	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
 )
+
+// estimateWithRealStrategies loads the published parameter catalog and wires
+// the production strategy registry through the use case's aggregate readers.
+func estimateWithRealStrategies(t *testing.T, f *estFixture, strategies ...domain.Strategy) *usecase.Estimator {
+	t.Helper()
+	catalog, err := paramsdata.Embedded()
+	require.NoError(t, err)
+	registry, err := domain.NewRegistry(strategies...)
+	require.NoError(t, err)
+	deps := f.deps(registry)
+	deps.Params = catalog
+	estimator, err := usecase.NewEstimator(deps)
+	require.NoError(t, err)
+	return estimator
+}
+
+// Real 612 estimates prove that the production strategy's IVA output reaches
+// taxpayer totals. Hand calculations in cents: persona-moral withholding is
+// 1,600 - 320 = 1,280; favor is 1,600 - 2,000 = -400; incomplete inputs still
+// yield 1,600 - 500 = 1,100; zero-rate and exempt cases each yield
+// 1,600 - 1,900 = -300.
+func TestEstimateMonthRealStrategyIVAComponents(t *testing.T) {
+	const (
+		charged  money.Cents = 1_600
+		credit   money.Cents = 500
+		withheld money.Cents = 320
+	)
+	cases := []struct {
+		name       string
+		sums       domain.MonthSums
+		incomplete bool
+		want       money.Cents
+		components domain.IVAComponents
+	}{
+		{
+			name: "IVA withheld by persona moral",
+			sums: domain.MonthSums{Income: domain.IncomeSums{
+				ByRate:      domain.IVAByRate{Rate16: domain.RateSums{Base: 10_000, IVA: charged}},
+				IVAWithheld: domain.Withheld{ByMoral: withheld},
+			}},
+			want:       charged - withheld,
+			components: domain.IVAComponents{ChargedCollected: charged, WithheldFromTaxpayer: withheld},
+		},
+		{
+			name: "saldo a favor",
+			sums: domain.MonthSums{Income: domain.IncomeSums{ByRate: domain.IVAByRate{
+				Rate16: domain.RateSums{Base: 10_000, IVA: charged},
+			}}, Expenses: domain.ExpenseSums{CreditableIVAPaid: 2_000}},
+			want:       -400,
+			components: domain.IVAComponents{ChargedCollected: charged, CreditablePaid: 2_000},
+		},
+		{
+			name:       "incomplete inputs still report IVA",
+			incomplete: true,
+			sums: domain.MonthSums{Income: domain.IncomeSums{ByRate: domain.IVAByRate{
+				Rate16: domain.RateSums{Base: 10_000, IVA: charged},
+			}}, Expenses: domain.ExpenseSums{CreditableIVAPaid: credit}},
+			want:       charged - credit,
+			components: domain.IVAComponents{ChargedCollected: charged, CreditablePaid: credit},
+		},
+		{
+			name: "zero-rate base does not erase taxable IVA",
+			sums: domain.MonthSums{Income: domain.IncomeSums{ByRate: domain.IVAByRate{
+				Rate16: domain.RateSums{Base: 10_000, IVA: charged}, Rate0Base: 12_500,
+			}}, Expenses: domain.ExpenseSums{CreditableIVAPaid: 1_900}},
+			want:       charged - 1_900,
+			components: domain.IVAComponents{ChargedCollected: charged, CreditablePaid: 1_900},
+		},
+		{
+			name: "exempt base does not erase taxable IVA",
+			sums: domain.MonthSums{Income: domain.IncomeSums{ByRate: domain.IVAByRate{
+				Rate16: domain.RateSums{Base: 10_000, IVA: charged}, ExemptBase: 22_500,
+			}}, Expenses: domain.ExpenseSums{CreditableIVAPaid: 1_900}},
+			want:       charged - 1_900,
+			components: domain.IVAComponents{ChargedCollected: charged, CreditablePaid: 1_900},
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			start := "2026-03"
+			if tc.incomplete {
+				start = "2026-01"
+			}
+			f := newEstFixture(fiscal.PersonFisica, estHold(fiscal.RegimeBusiness, start, domain.TreatmentFull))
+			f.ledger.incomes = []usecase.IncomeMonthSums{{Regime: fiscal.RegimeBusiness, Month: time.March, Sums: tc.sums.Income}}
+			f.ledger.expenses = []usecase.ExpenseMonthSums{{Regime: fiscal.RegimeBusiness, Month: time.March, Sums: tc.sums.Expenses}}
+			got, err := estimateWithRealStrategies(t, f, domain.NewStrategy612PF()).EstimateMonth(t.Context(), userA, taxpayerA, "2026-03")
+			require.NoError(t, err)
+			assert.Equal(t, tc.components, got.Totals.IVAComponents)
+			assert.Equal(t, tc.want, got.Totals.IVA.Amount)
+			assert.Equal(t, tc.want, got.Totals.IVAComponents.ChargedCollected-got.Totals.IVAComponents.DefinitiveExcluded-
+				got.Totals.IVAComponents.CreditablePaid-got.Totals.IVAComponents.WithheldFromTaxpayer)
+			if tc.incomplete {
+				require.Len(t, got.Regimes, 1)
+				assert.Equal(t, domain.StatusIncomplete, got.Regimes[0].Status)
+				assert.NotNil(t, got.Regimes[0].IVA)
+			}
+		})
+	}
+}
+
+func TestEstimateMonth625DefinitiveIVAWithholding(t *testing.T) {
+	options := domain.NewOptions(map[domain.OptionKey]domain.OptionValue{
+		"definitive_option": domain.BoolOption(true),
+		"activities":        domain.ListOption([]string{"goods_services"}),
+	})
+	hold := estHold(fiscal.RegimePlatforms, "2026-03", domain.TreatmentFull)
+	hold.Options = options
+	f := newEstFixture(fiscal.PersonFisica, hold)
+	inputs, err := domain.NewTaxInputs(domain.TaxInputValue{
+		Key: domain.InputPriorYearIncome, Kind: domain.InputMoney, Money: 0,
+	})
+	require.NoError(t, err)
+	f.inputs.values = map[fiscal.RegimeCode]domain.TaxInputs{fiscal.RegimePlatforms: inputs}
+	f.ledger.incomes = []usecase.IncomeMonthSums{{Regime: fiscal.RegimePlatforms, Month: time.March, Sums: domain.IncomeSums{
+		Cash:        10_000,
+		ByRate:      domain.IVAByRate{Rate16: domain.RateSums{Base: 10_000, IVA: 1_600}},
+		IVAWithheld: domain.Withheld{ByPlatform: 800},
+	}}}
+
+	got, err := estimateWithRealStrategies(t, f, domain.NewStrategy625PF()).EstimateMonth(t.Context(), userA, taxpayerA, "2026-03")
+	require.NoError(t, err)
+	// Hand calculation: charged IVA 1,600 less the 800 platform withholding
+	// and 800 definitive exclusion leaves zero due (1,600 - 800 - 800).
+	assert.Equal(t, domain.IVAComponents{
+		ChargedCollected: 1_600, WithheldFromTaxpayer: 800, DefinitiveExcluded: 800,
+	}, got.Totals.IVAComponents)
+	assert.Equal(t, money.Cents(0), got.Totals.IVA.Amount)
+	assert.Equal(t, got.Totals.IVA.Amount,
+		got.Totals.IVAComponents.ChargedCollected-got.Totals.IVAComponents.DefinitiveExcluded-
+			got.Totals.IVAComponents.CreditablePaid-got.Totals.IVAComponents.WithheldFromTaxpayer)
+}
 
 var (
 	est612 = estKey(fiscal.RegimeBusiness, fiscal.PersonFisica)
@@ -75,6 +208,10 @@ func TestEstimateMonthNetsIVAAcrossRegimes(t *testing.T) {
 			"each contributing regime carries the netting topic (contract TX-NET-01)")
 	}
 	assert.Equal(t, money.Cents(200_00), got.Totals.IVA.Amount)
+	assert.Equal(t, domain.IVAComponents{ChargedCollected: 8_000_00, CreditablePaid: 4_600_00, WithheldFromTaxpayer: 3_200_00}, got.Totals.IVAComponents)
+	assert.Equal(t, got.Totals.IVA.Amount,
+		got.Totals.IVAComponents.ChargedCollected-got.Totals.IVAComponents.DefinitiveExcluded-
+			got.Totals.IVAComponents.CreditablePaid-got.Totals.IVAComponents.WithheldFromTaxpayer)
 	assert.Equal(t, money.Cents(150_96), got.Totals.ISR.Amount)
 	assert.Equal(t, money.Cents(350_96), got.Totals.TotalPayable)
 	assert.Equal(t, 2, got.IVA.Contributors)

@@ -6,6 +6,8 @@ import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/router/app_router.dart';
 import 'package:control_contable/core/time/clock.dart';
+import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
+import 'package:control_contable/features/annual/data/annual_repository.dart';
 import 'package:control_contable/features/expenses/data/expenses_repository.dart';
 import 'package:control_contable/features/history/data/history_repository.dart';
 import 'package:control_contable/features/history/history_routes.dart';
@@ -18,6 +20,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
+import '../annual/pump_annual.dart' show FakeAnnualRepository;
+import '../annual/pump_annual_inputs.dart' show FakeAnnualInputsRepository;
 import '../expenses/expenses_fakes.dart';
 import '../incomes/incomes_fakes.dart';
 import '../tax_engine/pump_estimate.dart';
@@ -111,6 +115,9 @@ class HistoryHarness {
   /// The expenses server (behind "Ver gastos").
   final FakeExpensesRepository expenses = FakeExpensesRepository();
 
+  /// The annual estimate server (behind the Cobalto "Declaración anual").
+  final FakeAnnualRepository annual = FakeAnnualRepository();
+
   /// The running app's providers.
   late ProviderContainer container;
 
@@ -119,7 +126,8 @@ class HistoryHarness {
 
   /// Boots the app with [modules] enabled, the server holding [held] (one
   /// taxpayer with 612 by default) and answering [reply], then opens
-  /// [location] (History by default) on top of home.
+  /// [location] (History by default) on top of home, in the Cobalto look
+  /// when [redesign].
   Future<void> pump(
     WidgetTester tester, {
     Set<AppModule> modules = historyModules,
@@ -128,6 +136,7 @@ class HistoryHarness {
     String? location = HistoryRoutes.list,
     Brightness brightness = Brightness.light,
     bool settle = true,
+    bool redesign = false,
   }) async {
     if (reply != null) repository.fallback = reply;
     taxpayers.taxpayers.addAll(
@@ -139,7 +148,7 @@ class HistoryHarness {
     await pumpControlContableApp(
       tester,
       brightness: brightness,
-      enabledModules: modules,
+      enabledModules: {...modules, if (redesign) AppModule.redesignCobalto},
       settle: settle,
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(taxpayers),
@@ -147,6 +156,10 @@ class HistoryHarness {
         taxEngineRepositoryProvider.overrideWithValue(estimates),
         incomesRepositoryProvider.overrideWithValue(incomes),
         expensesRepositoryProvider.overrideWithValue(expenses),
+        annualRepositoryProvider.overrideWithValue(annual),
+        annualInputsRepositoryProvider.overrideWithValue(
+          FakeAnnualInputsRepository(),
+        ),
         clockProvider.overrideWithValue(() => now),
         activeTaxpayerStoreProvider.overrideWithValue(
           InMemoryActiveTaxpayerStore(),
@@ -172,6 +185,12 @@ class HistoryHarness {
       await tester.pump();
       await tester.pump();
     }
+  }
+
+  /// Goes to [location] (a Cobalto tab), replacing the stack.
+  Future<void> go(WidgetTester tester, String location) async {
+    container.read(appRouterProvider).go(location);
+    await tester.pumpAndSettle();
   }
 
   /// Pops the page on top.

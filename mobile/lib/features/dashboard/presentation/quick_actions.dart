@@ -52,18 +52,33 @@ class QuickActions extends StatelessWidget {
     );
   }
 
-  void _open(BuildContext context, String location) {
-    if (readOnly) {
-      final l10n = AppLocalizations.of(context);
-      unawaited(
-        showPaywallSheet(
-          context,
-          title: l10n.onboardingPaywallTitle,
-          body: l10n.paywallWriteBody,
-        ),
-      );
-      return;
-    }
-    unawaited(context.push<void>(location).whenComplete(onReturn));
+  void _open(BuildContext context, String location) => openQuickAction(
+    context,
+    location,
+    readOnly: readOnly,
+    onReturn: onReturn,
+  );
+}
+
+/// Opens the create page at [location] over Home and runs [onReturn] when
+/// the user comes back; a [readOnly] user gets the paywall instead (UX
+/// only: the server's `402` is the boundary).
+void openQuickAction(
+  BuildContext context,
+  String location, {
+  required bool readOnly,
+  required VoidCallback onReturn,
+}) {
+  if (readOnly) {
+    final l10n = AppLocalizations.of(context);
+    unawaited(
+      showPaywallSheet(
+        context,
+        title: l10n.onboardingPaywallTitle,
+        body: l10n.paywallWriteBody,
+      ),
+    );
+    return;
   }
+  unawaited(context.push<void>(location).whenComplete(onReturn));
 }

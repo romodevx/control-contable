@@ -7,6 +7,9 @@
 # DATABASE_URL secrets are separate because each workload logs in as its own role
 # (api: cc_app, worker: cc_worker, migrate: cc_owner).
 #
+# ANTHROPIC_API_KEY is the one secret that is not an encryption key and is optional: the
+# API starts without it (AI unavailable). It is excluded from `required_secret_ids`.
+#
 # Retired keys of a rotation (X_PREVIOUS_KEY, ADR-0012) are not declared: they exist only
 # while a rotation is in flight and are added per runbooks/key-rotation.md.
 
@@ -24,6 +27,16 @@ locals {
     "rfc-index-pepper"        = { env = "RFC_INDEX_PEPPER", consumers = ["api"] }
     "push-token-enc-key"      = { env = "PUSH_TOKEN_ENC_KEY", consumers = ["api", "worker"] }
     "push-token-index-pepper" = { env = "PUSH_TOKEN_INDEX_PEPPER", consumers = ["api", "worker"] }
+    # Anthropic provider key (module_aiassist). Only the API calls Anthropic: the worker
+    # loads no AI config (config.LoadWorker). The container and its accessor binding always
+    # exist so the owner can add a version before enabling; the env var is injected only
+    # when ai_enabled, because Cloud Run refuses a revision whose secret has no version.
+    "anthropic-api-key" = { env = "ANTHROPIC_API_KEY", consumers = ["api"] }
+  }
+
+  # Secrets referenced by a workload only when their feature is enabled.
+  gated_secrets = {
+    "anthropic-api-key" = var.ai_enabled
   }
 
   # One (secret, consumer) pair per accessor binding.
@@ -36,7 +49,8 @@ locals {
   # env var name -> secret id, per workload.
   secret_env = {
     for w in ["api", "worker", "migrate"] : w => {
-      for id, s in local.secrets : s.env => id if contains(s.consumers, w)
+      for id, s in local.secrets : s.env => id
+      if contains(s.consumers, w) && lookup(local.gated_secrets, id, true)
     }
   }
 }

@@ -20,6 +20,7 @@ class AppColors {
     required this.heroBg,
     required this.heroText,
     required this.heroMuted,
+    required this.heroTint,
     required this.iva,
     required this.isr,
     required this.withholdings,
@@ -29,6 +30,7 @@ class AppColors {
     required this.legendBg,
     required this.legendText,
     required this.error,
+    required this.captureRing,
   });
 
   /// Screen background.
@@ -69,6 +71,10 @@ class AppColors {
   /// Estimate card secondary text.
   final Color heroMuted;
 
+  /// A wash of [heroText] over [heroBg]: chips, dividers and badges on the
+  /// hero (12 % alpha, folded into the token).
+  final Color heroTint;
+
   /// IVA chart series.
   final Color iva;
 
@@ -97,6 +103,11 @@ class AppColors {
   /// Errors.
   final Color error;
 
+  /// Ring around the central Capturar button of the bottom navigation:
+  /// decorative only (the button it frames is the control), used nowhere
+  /// else.
+  final Color captureRing;
+
   /// Returns a copy with the given tokens replaced.
   AppColors copyWith({
     Color? bg,
@@ -111,6 +122,7 @@ class AppColors {
     Color? heroBg,
     Color? heroText,
     Color? heroMuted,
+    Color? heroTint,
     Color? iva,
     Color? isr,
     Color? withholdings,
@@ -120,6 +132,7 @@ class AppColors {
     Color? legendBg,
     Color? legendText,
     Color? error,
+    Color? captureRing,
   }) => AppColors(
     bg: bg ?? this.bg,
     surface: surface ?? this.surface,
@@ -133,6 +146,7 @@ class AppColors {
     heroBg: heroBg ?? this.heroBg,
     heroText: heroText ?? this.heroText,
     heroMuted: heroMuted ?? this.heroMuted,
+    heroTint: heroTint ?? this.heroTint,
     iva: iva ?? this.iva,
     isr: isr ?? this.isr,
     withholdings: withholdings ?? this.withholdings,
@@ -142,6 +156,7 @@ class AppColors {
     legendBg: legendBg ?? this.legendBg,
     legendText: legendText ?? this.legendText,
     error: error ?? this.error,
+    captureRing: captureRing ?? this.captureRing,
   );
 
   /// Linear interpolation between two palettes, token by token.
@@ -160,6 +175,7 @@ class AppColors {
       heroBg: mix(heroBg, other.heroBg),
       heroText: mix(heroText, other.heroText),
       heroMuted: mix(heroMuted, other.heroMuted),
+      heroTint: mix(heroTint, other.heroTint),
       iva: mix(iva, other.iva),
       isr: mix(isr, other.isr),
       withholdings: mix(withholdings, other.withholdings),
@@ -169,6 +185,7 @@ class AppColors {
       legendBg: mix(legendBg, other.legendBg),
       legendText: mix(legendText, other.legendText),
       error: mix(error, other.error),
+      captureRing: mix(captureRing, other.captureRing),
     );
   }
 }

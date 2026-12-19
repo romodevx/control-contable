@@ -14,6 +14,11 @@ _EstimateTotals _$EstimateTotalsFromJson(Map<String, dynamic> json) =>
           .toInt(),
       totalPayableRoundedCents: (json['total_payable_rounded_cents'] as num)
           .toInt(),
+      ivaComponents: json['iva_components'] == null
+          ? null
+          : TaxpayerIvaComponents.fromJson(
+              json['iva_components'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$EstimateTotalsToJson(_EstimateTotals instance) =>
@@ -22,4 +27,5 @@ Map<String, dynamic> _$EstimateTotalsToJson(_EstimateTotals instance) =>
       'isr': instance.isr,
       'withholdings_to_remit_cents': instance.withholdingsToRemitCents,
       'total_payable_rounded_cents': instance.totalPayableRoundedCents,
+      'iva_components': ?instance.ivaComponents,
     };
