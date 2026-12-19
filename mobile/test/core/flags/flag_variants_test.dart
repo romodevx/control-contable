@@ -21,6 +21,9 @@ void main() {
 
   group('testWidgetsFlagOnOff registers one widget test per state', () {
     final seen = <bool>[];
+    // Checked after the group, in any order the runner picks
+    // (--test-randomize-ordering-seed).
+    tearDownAll(() => expect(seen, unorderedEquals([true, false])));
     testWidgetsFlagOnOff('records the state', AppModule.redesignCobalto, (
       tester,
       variant,
@@ -28,7 +31,5 @@ void main() {
       seen.add(variant.isOn);
       expect(variant.enabled.contains(AppModule.redesignCobalto), variant.isOn);
     });
-
-    test('both ran', () => expect(seen, [true, false]));
   });
 }

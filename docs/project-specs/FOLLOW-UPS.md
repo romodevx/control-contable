@@ -45,6 +45,7 @@ scope.
 | AI on/off switch in Ajustes (requires consent-withdrawal endpoint) | PLAN RD §7, Ajustes | deferred | backend-sr |
 | Email reminders and 1/3/7 days-before settings | PLAN RD §7, Recordatorios | deferred | backend-sr |
 | Scan capture in deductions and salary statements | PLAN RD §7, NuevaDeduccion / ConstanciasSueldo | deferred | flutter |
+| Run the Cobalto goldens in CI (macOS job, or Linux-rendered goldens); today Linux CI skips them and only local macOS runs gate them | RD-0 code review, ADR-0018 implementation notes | open | devops-sr |
 
 ## Subscriptions (M7)
 

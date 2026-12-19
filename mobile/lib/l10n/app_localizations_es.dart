@@ -35,6 +35,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto es un aproximado. No todos los gastos aplican para tu giro comercial.';
 
   @override
+  String get estimateLegendCpaNote =>
+      'Valídalo con tu contador antes de pagar.';
+
+  @override
+  String get cobaltoHeroDetail => 'Detalle';
+
+  @override
   String get notFoundTitle => 'Página no encontrada';
 
   @override

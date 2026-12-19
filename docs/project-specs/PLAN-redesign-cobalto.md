@@ -283,6 +283,7 @@ sibling after each figure block". Q1 confirms the tint.
 | Legend regressions (moved or hidden) | M | H | Single widget + sibling assertion test per screen; code-review checklist item | tech-lead |
 | Two navigation models (flag ON/OFF) diverge | M | M | Shared paths; flag OFF regression suite in CI until cleanup | flutter |
 | Old-look flash before flags resolve | M | L | Theme waits for `RouterFlags.isResolved` (RD-0.3) | flutter |
+| Splash in the old look; mid-session flag flip | M | M | The boot splash renders in the old direction until flags resolve (accepted). A resume refresh can flip `module_redesign_cobalto` mid-session (a failed boot fetch answers OFF): the theme follows live, and **RD-2 must handle the flip** in the shell swap (keep the location, no crash) | flutter |
 | Text scaling 200% breaks hero/nav layouts | M | M | Goldens at 2.0 from RD-1; nav labels wrap/ellipsis rules | flutter |
 | Font download counts as third-party install | L | L | Ask owner once in RD-0.4; OFL licenses in `assets/fonts` | project-manager |
 | Scope creep from artboards (§7) | M | M | §7 is the cut list; anything new needs owner OK | product-owner |
