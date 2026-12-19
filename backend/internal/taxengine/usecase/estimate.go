@@ -409,6 +409,7 @@ func (uc *Estimator) compute(p domain.Period, sel taxparams.Selection, r ledgerR
 	if err != nil {
 		return TaxpayerEstimate{}, err
 	}
+	totals.IVAComponents = iva.Components
 	fingerprint, err := fingerprintOf(p, sel, years, r)
 	if err != nil {
 		return TaxpayerEstimate{}, err

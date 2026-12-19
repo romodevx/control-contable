@@ -6,11 +6,12 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'non_negative_cents.dart';
 import 'tax_result.dart';
+import 'taxpayer_iva_components.dart';
 
 part 'estimate_totals.freezed.dart';
 part 'estimate_totals.g.dart';
 
-/// Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any regime is `incomplete`). `total_payable_rounded_cents = isr.payable_rounded_cents + iva.payable_rounded_cents + withholdings_to_remit_cents`.
+/// Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any regime is `incomplete`). When present, `iva_components` is computed by the server from the same pre-rounded aggregate inputs as `iva` and reconciles by `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`. `total_payable_rounded_cents = isr.payable_rounded_cents + iva.payable_rounded_cents + withholdings_to_remit_cents`.
 @Freezed()
 abstract class EstimateTotals with _$EstimateTotals {
   const factory EstimateTotals({
@@ -25,6 +26,10 @@ abstract class EstimateTotals with _$EstimateTotals {
     required NonNegativeCents withholdingsToRemitCents,
     @JsonKey(name: 'total_payable_rounded_cents')
     required NonNegativeCents totalPayableRoundedCents,
+
+    /// Optional taxpayer-level components from the server. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+    @JsonKey(includeIfNull: false, name: 'iva_components')
+    TaxpayerIvaComponents? ivaComponents,
   }) = _EstimateTotals;
 
   factory EstimateTotals.fromJson(Map<String, Object?> json) =>
