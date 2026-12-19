@@ -170,3 +170,5 @@ review of the consent copy above is done.
 
 **Turn it off.** Fastest: `module_aiassist` OFF (no AI call is made). To unwire the key, set
 `ai_enabled = false`, apply, and re-run the deploy; then disable the secret version.
+
+> **Key rotation:** Cloud Run reads the `latest` secret version when an instance starts. After adding a new version, roll a new revision and wait until every old instance is replaced before disabling the old version and revoking the old key in the Anthropic Console.
