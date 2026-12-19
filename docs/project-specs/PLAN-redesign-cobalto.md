@@ -39,6 +39,13 @@ backend changes beyond the one additive contract field in §6; new tax logic; Su
   targets ≥ 44×44 (`AppSizes.minTarget`; the central Capturar button included), system text
   scaling up to 200% without clipping, semantics labels on every icon-only control, amounts
   read as one phrase ("siete mil seiscientos sesenta pesos con sesenta centavos").
+  - *Anual bars waiver (RD-8.1).* Twelve month slots cannot reach 48 dp wide on a 390–400 dp
+    phone (each bar target is ~28 × 150 dp). The bars are a convenience duplicate: they are
+    excluded from semantics (one labeled image, no tap action) and every month is also a row
+    of the "Por mes" list, which is the accessible path: each row's target is ≥ 48 dp tall and
+    the full list width. Asserted in `test/features/history/cobalto_anual_test.dart` (row size
+    and the chart's semantics), with Android/iOS/labeled tap-target and contrast guidelines at
+    text ×1.3 and ×2 on Anual and DetalleAnual.
 - **Typography.** Bricolage Grotesque (headings, amounts, tabular figures) + Instrument Sans
   (body), bundled as assets with their OFL licenses (same pattern as Public Sans today).
 - **Tokens, not hex.** Cobalto is a new `directions/cobalto.dart` (`AppTokens`), swapped through
