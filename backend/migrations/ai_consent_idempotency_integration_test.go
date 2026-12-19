@@ -145,6 +145,37 @@ func TestAIConsentWithdrawal_RLSAndColumnPrivileges(t *testing.T) {
 	}))
 }
 
+func TestAIConsentWithdrawalMigration_DownRefusesRepeatedHistory(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	app := db.Connect(t, pgtest.RoleApp)
+	seedUsers(t, app, userA)
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
+		for _, stmt := range []string{
+			`INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`,
+			`UPDATE ai_consents SET withdrawn_at = now() WHERE user_id = $1`,
+			`INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`,
+		} {
+			if _, err := tx.ExecContext(t.Context(), stmt, userA); err != nil {
+				return err
+			}
+		}
+		return nil
+	}))
+	p, err := migrations.NewProvider(owner)
+	require.NoError(t, err)
+	_, err = p.DownTo(t.Context(), aiConsentIdempotencyVersion)
+	require.ErrorContains(t, err, "roll forward instead")
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
+		var rows int
+		if err := tx.QueryRowContext(t.Context(), `SELECT count(*) FROM ai_consents`).Scan(&rows); err != nil {
+			return err
+		}
+		assert.Equal(t, 2, rows, "consent history is never deleted")
+		return nil
+	}))
+}
+
 func TestAIConsentWithdrawalMigration_DownUp(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	p, err := migrations.NewProvider(owner)
