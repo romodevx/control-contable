@@ -6,7 +6,7 @@ import 'package:control_contable/core/router/not_found_screen.dart';
 import 'package:control_contable/core/router/router_flags.dart';
 import 'package:control_contable/core/session/session.dart';
 import 'package:control_contable/features/home/home_routes.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -58,8 +58,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final features = ref.watch(featureModulesProvider);
   final session = ref.watch(sessionProvider);
   final cobalto = ref.watch(moduleEnabledProvider(AppModule.redesignCobalto));
+  final routes = <RouteBase>[
+    if (cobalto) ...cobaltoShellRoutes() else ...homeRoutes,
+    GoRoute(
+      path: AppRoutes.notFound,
+      builder: (context, state) => const NotFoundScreen(),
+    ),
+    GoRoute(
+      path: AppRoutes.splash,
+      builder: (context, state) => const BootSplashScreen(),
+    ),
+    for (final feature in features) ...feature.allRoutes,
+  ];
   final swap = ref.read(_shellSwapProvider);
-  final kept = swap.locationAfterFlip(isCobalto: cobalto);
+  final kept = swap.locationAfterFlip(isCobalto: cobalto, routes: routes);
   final flags = RouterFlags(
     timeout: flagsBootTimeout,
     initial: ref.read(flagsProvider).value,
@@ -81,18 +93,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     // A flip reopens the kept location, not the link the app launched with.
     overridePlatformDefaultLocation: kept != null,
     refreshListenable: Listenable.merge([flags, session]),
-    routes: [
-      if (cobalto) ...cobaltoShellRoutes() else ...homeRoutes,
-      GoRoute(
-        path: AppRoutes.notFound,
-        builder: (context, state) => const NotFoundScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.splash,
-        builder: (context, state) => const BootSplashScreen(),
-      ),
-      for (final feature in features) ...feature.allRoutes,
-    ],
+    routes: routes,
     redirect: (context, state) => guards.redirect(state),
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
@@ -119,17 +120,47 @@ class _ShellSwap {
   }
 
   /// The location to reopen when the router is rebuilt for [isCobalto]
-  /// after a flip; `null` (start at home, as always) for any other
-  /// rebuild. A shell tab has no place without the shell: home instead.
-  String? locationAfterFlip({required bool isCobalto}) {
+  /// (with [routes]) after a flip, see [reopenAfterFlip]; `null` (start at
+  /// home, as always) for any other rebuild.
+  String? locationAfterFlip({
+    required bool isCobalto,
+    required List<RouteBase> routes,
+  }) {
     final location = _location;
     final wasCobalto = _wasCobalto;
     _location = null;
     _wasCobalto = null;
     if (location == null || wasCobalto == null) return null;
     if (wasCobalto == isCobalto || location.path.isEmpty) return null;
-    if (!isCobalto && isCobaltoTabLocation(location)) return AppRoutes.home;
-    return location.toString();
+    return reopenAfterFlip(location, routes: routes);
+  }
+}
+
+/// Where the router built from [routes] reopens [left], the location the
+/// previous router (the other Cobalto mode) left the user on:
+/// - the splash stands for the location it keeps ([AppRoutes.splashFrom]);
+/// - a location [routes] cannot match (a shell tab without the shell, an
+///   unknown path) is home, never not found.
+///
+/// O(r) in the number of routes, once per flip.
+@visibleForTesting
+String reopenAfterFlip(Uri left, {required List<RouteBase> routes}) {
+  final target = left.path == AppRoutes.splash
+      ? Uri.parse(_keptLocation(left))
+      : left;
+  return _matches(routes, target) ? target.toString() : AppRoutes.home;
+}
+
+/// Whether some route in [routes] matches [location]'s path.
+bool _matches(List<RouteBase> routes, Uri location) {
+  final config = ValueNotifier(RoutingConfig(routes: routes));
+  try {
+    return !RouteConfiguration(
+      config,
+      navigatorKey: GlobalKey<NavigatorState>(),
+    ).findMatch(location).isError;
+  } finally {
+    config.dispose();
   }
 }
 

@@ -29,13 +29,6 @@ abstract final class CobaltoTabRoutes {
   static const settings = '/ajustes';
 }
 
-/// Whether [location] exists only inside the Cobalto shell (a tab root).
-bool isCobaltoTabLocation(Uri location) => const {
-  CobaltoTabRoutes.movements,
-  CobaltoTabRoutes.annual,
-  CobaltoTabRoutes.settings,
-}.contains(location.path);
-
 /// The branch root of each tab slot, in branch order (see
 /// [cobaltoBranchSlots]).
 GoRoute _tabRoot(CobaltoNavSlot slot) => switch (slot) {

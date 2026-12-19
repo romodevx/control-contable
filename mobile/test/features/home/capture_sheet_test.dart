@@ -98,6 +98,23 @@ void main() {
     expect(find.text('Ingreso'), findsNothing);
   });
 
+  testWidgets('the scan is hidden while expenses is off, even with aiassist', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      enabled: {
+        AppModule.redesignCobalto,
+        AppModule.incomes,
+        AppModule.aiAssist,
+      },
+    );
+
+    expect(find.text('Escanear comprobante'), findsNothing);
+    expect(find.text('Gasto'), findsNothing);
+    expect(find.text('Ingreso'), findsOneWidget);
+  });
+
   testWidgets('every option is a labeled button of at least 44×44', (
     tester,
   ) async {

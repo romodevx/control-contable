@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/features/auth/application/sign_out.dart';
 import 'package:control_contable/features/auth/auth_routes.dart';
+import 'package:control_contable/features/auth/presentation/sign_out_button.dart';
 import 'package:control_contable/features/reminders/reminders_routes.dart';
 import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
@@ -84,33 +84,17 @@ class _TaxpayerRow extends ConsumerWidget {
   }
 }
 
-/// *Cerrar sesión*, at once and reversible, like Home's `SignOutButton`:
-/// repeat taps while it runs are ignored.
-class _SignOutRow extends ConsumerStatefulWidget {
+/// *Cerrar sesión* as a row ([SignOutAction]), disabled while it runs.
+class _SignOutRow extends StatelessWidget {
   const new();
 
   @override
-  ConsumerState<_SignOutRow> createState() => _SignOutRowState();
-}
-
-class _SignOutRowState extends ConsumerState<_SignOutRow> {
-  bool _isSigningOut = false;
-
-  Future<void> _signOut() async {
-    if (_isSigningOut) return;
-    setState(() => _isSigningOut = true);
-    try {
-      await ref.read(signOutProvider).call();
-    } finally {
-      if (mounted) setState(() => _isSigningOut = false);
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    leading: const Icon(Icons.logout),
-    title: Text(AppLocalizations.of(context).authSignOut),
-    enabled: !_isSigningOut,
-    onTap: () => unawaited(_signOut()),
+  Widget build(BuildContext context) => SignOutAction(
+    builder: (context, {required isSigningOut, required signOut}) => ListTile(
+      leading: const Icon(Icons.logout),
+      title: Text(AppLocalizations.of(context).authSignOut),
+      enabled: !isSigningOut,
+      onTap: signOut,
+    ),
   );
 }
