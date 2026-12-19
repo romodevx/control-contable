@@ -4,6 +4,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -17,6 +18,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
 )
 
 func TestContract_getDeductibilityAdviceRulesAndAI(t *testing.T) {
@@ -127,19 +129,20 @@ func TestContract_getDeductibilityAdviceProviderUnavailable(t *testing.T) {
 
 func TestContract_aiDailyCostRefusalsMatchOpenAPI(t *testing.T) {
 	for _, tc := range []struct {
-		name       string
-		userCap    int64
-		globalCap  int64
-		wantStatus int
-		wantCode   string
+		name        string
+		userSpend   int64 // already spent today by the caller
+		othersSpend int64 // already spent today by another user
+		wantStatus  int
+		wantCode    string
 	}{
-		{name: "user cap is rate limited", userCap: 1, globalCap: 20_000_000, wantStatus: http.StatusTooManyRequests, wantCode: "rate_limited"},
-		{name: "global cap is provider unavailable", userCap: 500_000, globalCap: 1, wantStatus: http.StatusServiceUnavailable, wantCode: "upstream_unavailable"},
+		// Caps are the smallest the startup validation accepts: user = scan reservation, global = user.
+		{name: "user cap is rate limited", userSpend: minAICostCap, wantStatus: http.StatusTooManyRequests, wantCode: "rate_limited"},
+		{name: "global cap is provider unavailable", othersSpend: minAICostCap, wantStatus: http.StatusServiceUnavailable, wantCode: "upstream_unavailable"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			contract := contracttest.Load(t)
 			classifier := &adviceClassificationReader{result: usecase.Classification{CategoryCode: "servicios_profesionales", Confidence: .9}}
-			env := newContractEnv(t, pingOK{}, withAIReader(classifier), withAICostCaps(tc.userCap, tc.globalCap))
+			env := newContractEnv(t, pingOK{}, withAIReader(classifier), withAICostCaps(minAICostCap, minAICostCap))
 			env.apply(t, []string{"module_auth", "module_taxpayers", "module_incomes", "module_expenses", "module_aiassist"}, flagtest.Static{
 				"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": true,
 			})
@@ -152,6 +155,11 @@ func TestContract_aiDailyCostRefusalsMatchOpenAPI(t *testing.T) {
 			consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
 				env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
 			require.Equal(t, http.StatusNoContent, consent.Code)
+			seedAISpend(t, env, user.User.Id.String(), tc.userSpend)
+			if tc.othersSpend > 0 {
+				other := env.signUp(t, "cost-cap.other."+strings.ReplaceAll(tc.name, " ", "-")+"@example.mx", acceptableSample)
+				seedAISpend(t, env, other.User.Id.String(), tc.othersSpend)
+			}
 			body := `{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`
 			req := env.send(http.MethodPost, "/v1/taxpayers/"+taxpayer.Id.String()+"/deductibility-advice", body, user.Tokens.AccessToken)
 			req.Header.Set("Idempotency-Key", "daily-cost-cap")
@@ -169,6 +177,24 @@ func TestContract_aiDailyCostRefusalsMatchOpenAPI(t *testing.T) {
 			}
 		})
 	}
+}
+
+// minAICostCap is the scan reservation with the default prices, the smallest
+// user cap the startup validation accepts.
+const minAICostCap int64 = 273_252
+
+// seedAISpend records cost already spent today by userID, as that user, so the
+// ai_daily_spend rollup trigger counts it too.
+func seedAISpend(t *testing.T, env contractEnv, userID string, cost int64) {
+	t.Helper()
+	if cost == 0 {
+		return
+	}
+	require.NoError(t, pgtest.AsUser(t.Context(), env.app, userID, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(t.Context(), `INSERT INTO ai_usage (user_id, kind, model, input_tokens, output_tokens, cost_micro_usd, outcome)
+VALUES ($1, 'advise', 'claude-haiku-5-5', 1, 1, $2, 'ok')`, userID, cost)
+		return err
+	}))
 }
 
 type adviceClassificationReader struct {
