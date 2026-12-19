@@ -4916,6 +4916,74 @@
   "@cobaltoAdviceAsk": {
     "description": "Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'."
   },
+  "cobaltoLoginTagline": "Tus impuestos del mes, claros y a tiempo.",
+  "@cobaltoLoginTagline": {
+    "description": "Cobalto Login: the brand's tagline under the app name."
+  },
+  "cobaltoLoginHeading": "Entra a tu cuenta",
+  "@cobaltoLoginHeading": {
+    "description": "Cobalto Login: heading over the email and password fields."
+  },
+  "cobaltoLoginEncrypted": "Tu información viaja cifrada",
+  "@cobaltoLoginEncrypted": {
+    "description": "Cobalto Login footer: the connection to the API is TLS-encrypted."
+  },
+  "cobaltoRegisterTitle": "Crea tu cuenta",
+  "@cobaltoRegisterTitle": {
+    "description": "Cobalto Registro header title."
+  },
+  "cobaltoRegisterCard": "Tus datos de acceso",
+  "@cobaltoRegisterCard": {
+    "description": "Cobalto Registro: heading of the card with name, email and password."
+  },
+  "cobaltoVerifyTitle": "Confirma tu correo",
+  "@cobaltoVerifyTitle": {
+    "description": "Cobalto VerificarCorreo header title."
+  },
+  "cobaltoOnboardingTitle": "Alta de contribuyente",
+  "@cobaltoOnboardingTitle": {
+    "description": "Cobalto onboarding header title (Alta artboard)."
+  },
+  "cobaltoPersonTypeHint": "¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.",
+  "@cobaltoPersonTypeHint": {
+    "description": "Cobalto Alta: hint under the two person type choices."
+  },
+  "cobaltoIdentityCard": "Datos del contribuyente",
+  "@cobaltoIdentityCard": {
+    "description": "Cobalto onboarding identity step: heading of the card with display name and RFC."
+  },
+  "cobaltoRegimesCard": "Regímenes ante el SAT",
+  "@cobaltoRegimesCard": {
+    "description": "Cobalto Regímenes: heading of the card with the regime list."
+  },
+  "cobaltoActivityTitle": "¿A qué te dedicas?",
+  "@cobaltoActivityTitle": {
+    "description": "Giro step title (RD-10.3, module_activity)."
+  },
+  "cobaltoActivityIntro": "Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.",
+  "@cobaltoActivityIntro": {
+    "description": "Giro step intro. No AI claim: the activity API is wired later (LG-2.5)."
+  },
+  "cobaltoActivityLabel": "Tu actividad",
+  "@cobaltoActivityLabel": {
+    "description": "Giro step: label of the free-text description field."
+  },
+  "cobaltoActivityHelp": "Por ejemplo: diseño gráfico para pequeños negocios, desde casa.",
+  "@cobaltoActivityHelp": {
+    "description": "Giro step: helper text of the description field."
+  },
+  "cobaltoActivityMatchesTitle": "Actividad identificada",
+  "@cobaltoActivityMatchesTitle": {
+    "description": "Giro step: heading of the area where matching SAT activities will be listed."
+  },
+  "cobaltoActivityMatchesPending": "Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.",
+  "@cobaltoActivityMatchesPending": {
+    "description": "Giro step: placeholder of the activity list until LG-2.5 wires the catalog."
+  },
+  "cobaltoActivitySkip": "Omitir por ahora",
+  "@cobaltoActivitySkip": {
+    "description": "Giro step: skips the step; nothing is saved."
+  },
   "cobaltoAnnualTitle": "Anual {year}",
   "@cobaltoAnnualTitle": {
     "description": "Anual tab header (RD-8.1): the fiscal year shown.",
