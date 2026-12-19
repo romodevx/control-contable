@@ -1,0 +1,46 @@
+{
+  "code": "LISR",
+  "text": "Artículo 27. Las deducciones autorizadas deberán reunir los siguientes requisitos:\nI. Ser estrictamente indispensables para los fines de la actividad del contribuyente. a) Primer inciso. b) Segundo inciso.\nII. Que estén amparadas con un comprobante fiscal.\nPárrafo final. Lo dispuesto en este artículo será aplicable.\n",
+  "passages": [
+    {
+      "passage_key": "LISR:27",
+      "reference": "Artículo 27",
+      "ordinal": 1,
+      "text": "Artículo 27. Las deducciones autorizadas deberán reunir los siguientes requisitos:",
+      "normalized_text": "articulo 27. las deducciones autorizadas deberan reunir los siguientes requisitos:",
+      "content_sha256": "13550827b43f4fb7421782d8bd3859ca0687f3e62eac65a093a891ea4ea75c8a"
+    },
+    {
+      "passage_key": "LISR:27:I",
+      "reference": "Artículo 27 fracción I",
+      "ordinal": 2,
+      "text": "I. Ser estrictamente indispensables para los fines de la actividad del contribuyente.",
+      "normalized_text": "i. ser estrictamente indispensables para los fines de la actividad del contribuyente.",
+      "content_sha256": "1141e8dc22441c2151d0afd3707fa8fd318ca7c5b356f8b74a700df935d002b3"
+    },
+    {
+      "passage_key": "LISR:27:I:a",
+      "reference": "Artículo 27 fracción I inciso a",
+      "ordinal": 3,
+      "text": "a) Primer inciso.",
+      "normalized_text": "a) primer inciso.",
+      "content_sha256": "d779f2e4646bfd521b93790e3ed6d5fc63eca8fb4bbea180b6cea9ea8a022efd"
+    },
+    {
+      "passage_key": "LISR:27:I:b",
+      "reference": "Artículo 27 fracción I inciso b",
+      "ordinal": 4,
+      "text": "b) Segundo inciso.",
+      "normalized_text": "b) segundo inciso.",
+      "content_sha256": "2ae75666ce6aef751fd520aa0de11d3164ef8a6c387750c7c6ff29117c2843db"
+    },
+    {
+      "passage_key": "LISR:27:II",
+      "reference": "Artículo 27 fracción II",
+      "ordinal": 5,
+      "text": "II. Que estén amparadas con un comprobante fiscal.\nPárrafo final. Lo dispuesto en este artículo será aplicable.",
+      "normalized_text": "ii. que esten amparadas con un comprobante fiscal. parrafo final. lo dispuesto en este articulo sera aplicable.",
+      "content_sha256": "2ac2cb2ac79ff67fe03abd26b8cb11159ba59f7021a308491fbf120f653790f6"
+    }
+  ]
+}

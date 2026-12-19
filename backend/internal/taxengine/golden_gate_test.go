@@ -32,6 +32,8 @@ const (
 	baselineFile = "testdata/golden_baseline.yaml"
 	moduleRoot   = "../.." // backend/
 	writeScope   = "internal/taxengine/"
+	// legalCorpusGoldenScope is the one package outside taxengine allowed an opt-in golden update.
+	legalCorpusGoldenScope = "internal/legalcorpus/ingest/"
 )
 
 // gateStrategies are the strategies the gate runs: the composition root's
@@ -125,6 +127,12 @@ func TestGoldenSourcesAreTheResearchWorkedExamples(t *testing.T) {
 func TestGoldensAreNeverRewritten(t *testing.T) {
 	violations, err := golden.FindRewriters(os.DirFS(moduleRoot), writeScope)
 	require.NoError(t, err)
+	// The legal corpus split goldens have their own reviewed update contract
+	// (LEGALCORPUS_GOLDEN_UPDATE, refused under CI; MODULE-legalcorpus §9).
+	// Only that package is exempt; the rest of the module stays guarded.
+	violations = slices.DeleteFunc(violations, func(v golden.Violation) bool {
+		return strings.HasPrefix(v.File, legalCorpusGoldenScope)
+	})
 	assert.Empty(t, violations, "goldens are hand-authored from official examples; remove the rewrite path")
 
 	err = fs.WalkDir(os.DirFS("testdata"), goldenRoot, func(name string, d fs.DirEntry, err error) error {
