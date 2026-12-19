@@ -16,10 +16,10 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
 )
 
-const (
-	activitySuggestionPromptVersion = "activity-suggestion-v1"
-	maxActivitySuggestionCandidates = 30
-)
+// ActivitySuggestionPromptVersion identifies the activity-suggestion prompt contract.
+const ActivitySuggestionPromptVersion = "activity-suggestion-v1"
+
+const maxActivitySuggestionCandidates = 30
 
 // ErrInvalidActivitySuggestion marks an AI response with no usable catalog-backed result.
 var ErrInvalidActivitySuggestion = errors.New("aiassist: invalid activity suggestion")
@@ -168,7 +168,7 @@ func (s *ActivitySuggester) Suggest(ctx context.Context, request ActivitySuggest
 			defer cancel()
 		}
 		classifications, usage, callErr := s.deps.Classifier.SuggestActivities(callCtx, description, codes, s.deps.Model)
-		call := CallRecord{Usage: usage, PromptVersion: activitySuggestionPromptVersion, Outcome: aiDomain.OutcomeOK, CostMicroUSD: aiDomain.CostMicroUSD(usage, s.deps.Prices)}
+		call := CallRecord{Usage: usage, PromptVersion: ActivitySuggestionPromptVersion, Outcome: aiDomain.OutcomeOK, CostMicroUSD: aiDomain.CostMicroUSD(usage, s.deps.Prices)}
 		if callErr != nil {
 			call.Outcome = providerOutcome(callErr)
 			return ProviderResult{Outcome: call.Outcome, Calls: []CallRecord{call}}, mapAdviceProviderError(callErr, s.deps.Logger, request.RequestID)
@@ -186,7 +186,7 @@ func (s *ActivitySuggester) Suggest(ctx context.Context, request ActivitySuggest
 		return ActivitySuggestionResult{}, noActivityMatchError()
 	}
 	answered = true
-	s.deps.Logger.InfoContext(ctx, "AI activity suggestions completed", slog.String("event", "ai_activity_suggestions_completed"), slog.String("user_id", request.UserID), slog.Int("candidate_count", len(candidates)), slog.Int("suggestion_count", len(result.Suggestions)), slog.String("prompt_version", activitySuggestionPromptVersion), slog.String("request_id", request.RequestID))
+	s.deps.Logger.InfoContext(ctx, "AI activity suggestions completed", slog.String("event", "ai_activity_suggestions_completed"), slog.String("user_id", request.UserID), slog.Int("candidate_count", len(candidates)), slog.Int("suggestion_count", len(result.Suggestions)), slog.String("prompt_version", ActivitySuggestionPromptVersion), slog.String("request_id", request.RequestID))
 	return result, nil
 }
 

@@ -41,3 +41,5 @@ draft, marks its status as `error`, and records zero accuracy for every field in
   codes and descriptions.
 - Fonts are a single bitmap face; real invoices vary in layout, logos and tables. Treat results as a
   regression baseline, not a production accuracy estimate.
+
+The legal grounding modes (`-mode legal-advice|legal-activity|legal-giro|legal-retrieval`, two-flag `-live` guard) are documented in MODULE-aiassist.md §8.5.

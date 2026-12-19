@@ -32,8 +32,16 @@ flow for each later DOF modification that changes an in-force source.
    report with the corpus change. CPA labels must be `accepted` before an eval can gate; draft
    labels are reports only. Do not enable `module_legalgrounding` based on draft labels.
 
-   The `cmd/aieval` legal modes are not available yet in this branch. Do not mark this step
-   complete or use an eval gate until the runner is implemented and its report is attached.
+   From `backend/`, for each mode (no `-live` uses the deterministic fake; a live model run
+   needs the owner's approval, `-live` and `ANTHROPIC_API_KEY`):
+
+   ```sh
+   DATABASE_URL=<app-dsn> go run ./cmd/aieval -mode legal-retrieval -fiscal-year <year>
+   go run ./cmd/aieval -mode legal-advice -live    # likewise legal-activity, legal-giro
+   ```
+
+   Attach each JSON report. A non-zero exit means a live run on accepted labels missed a §8
+   threshold.
 5. After the CPA approves the diff and the accepted-label eval meets the PLAN §8 thresholds,
    record the signed digest and activate the version:
 

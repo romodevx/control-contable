@@ -416,15 +416,51 @@ The module flag remains OFF by default and this contract has not shipped.
 
 ## 8.5 Legal evaluation and local fake provider (LG-4)
 
-The planned `cmd/aieval` legal modes are `-mode legal-advice`, `-mode legal-activity`,
-`-mode legal-giro`, and `-mode legal-retrieval`; the existing extraction evaluation remains the
-default. Legal model modes will use the deterministic fake by default and report `dry_run: true`;
-a live provider call requires the explicit `-live` flag and `ANTHROPIC_API_KEY`. `-dry-run`
-remains the extraction preview and makes no provider calls. Retrieval needs `DATABASE_URL` only
-and searches the active corpus using PostgreSQL FTS. Legal reports include numerator/denominator,
-a 95% Wilson interval, model, prompt and corpus versions, estimated cost, p95 latency, and
-threshold result. Draft labels and dry runs are informational and cannot fail the command. Legal
-labels remain pending CPA review.
+`cmd/aieval` has four legal modes next to the default extraction evaluation, which keeps its
+original flags and output: `-mode legal-advice` (advice and out-of-scope sets), `-mode
+legal-activity`, `-mode legal-giro`, and `-mode legal-retrieval`. Golden sets are read from
+`-legal-dir` (default `internal/aiassist/eval/testdata/legal`).
+
+**Two-flag live guard.** The model modes (advice, activity, giro) call the real provider only
+with both `-live` and `ANTHROPIC_API_KEY`. `-live` without a key fails before any client is
+built. Without `-live`, or with `-dry-run`, they run against the deterministic `fakeai`
+provider, make no network calls, and report `dry_run: true`. A unit test proves no provider is
+constructed without `-live`. `-live` is rejected for extraction and retrieval.
+
+**What each mode measures (PLAN-ai-legal-grounding §8).** The model modes call the same
+`GroundedClassifier` and `ActivityClassifier` ports as the use cases, with a request-scoped
+candidate set built from the golden set: its categories and every citation key it names. They do
+not need a database.
+
+- `legal-advice` replays the grounded AI path. `ValidateGroundedClassification` drops
+  non-candidate citations; invalid output or confidence below 0.6 gives `incierto`; the activity
+  link can only downgrade the labelled rules verdict of the correct category. Reported metrics:
+  verdict accuracy (≥ 95%), category accuracy (≥ 90%), out-of-scope `incierto` (≥ 95%), and
+  forbidden citations (0).
+- `legal-activity` scores the activity link (≥ 85%; the CPA's `borderline` label is the model's
+  `unclear`) and related-on-unrelated errors (0).
+- `legal-giro` ranks suggestions the way the use case sanitizes them (candidate codes, first
+  occurrence wins, at most three). It reports top-1 (≥ 75%) and top-3 (≥ 90%).
+- The advice and activity modes also report p95 latency (≤ 5 s); giro reports p95 latency
+  (≤ 4 s). All three report mean cost (≤ $0.0006).
+- `legal-retrieval` needs only `DATABASE_URL` (the `cc_app` role) and no model; `-dry-run` is
+  rejected. For each case, it reads the active corpus for the case's `fiscal_year` in a
+  read-only transaction. A case without `fiscal_year` uses `-fiscal-year`, or the current year
+  when that flag is not set. It runs the PostgreSQL FTS search and reports micro-averaged
+  recall@8 (≥ 0.85). A fiscal year with no active corpus fails the run. Draft and retired
+  versions are never read. An integration test pins this behavior.
+
+**Report and exit code.** Each run prints one JSON report to stdout with these fields:
+
+- `mode`, `dry_run`, `live` and `label_status`;
+- the primary metric's `numerator` and `denominator`, with a 95% Wilson interval;
+- `model`, `prompt_version` and `corpus_version`;
+- `cost_usd`, `mean_cost_usd` and `latency_p95_ms`;
+- a `thresholds` list, with a pass/fail result for each §8 target.
+
+The command exits non-zero only when the run is live, the labels are `accepted`, and a threshold
+failed. A retrieval run reads a real database, so it counts as live. Draft labels and dry runs
+are informational and always exit 0. Legal labels remain draft until the CPA review at LG-4.4.
 
 The API supports `AI_PROVIDER=fake` for local testing and k6 only. `APP_ENV=dev` is required;
 startup rejects this value in staging and production. The default `AI_PROVIDER=anthropic` keeps
