@@ -6124,6 +6124,84 @@ abstract class AppLocalizations {
   /// **'IVA {rate}'**
   String cobaltoDetailIva(String rate);
 
+  /// Screen-reader phrase of an added equation line.
+  ///
+  /// In es, this message translates to:
+  /// **'más {line}'**
+  String cobaltoEquationPlus(String line);
+
+  /// DetalleEstimado and breakdown header title (RD-7.1).
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se calcula'**
+  String get cobaltoEstimateTitle;
+
+  /// DetalleEstimado: heading of the taxpayer-level IVA card (server totals.iva_components and totals.iva).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA del mes'**
+  String get cobaltoEstimateIvaTitle;
+
+  /// DetalleEstimado: the IVA card's period caption (IVA is monthly).
+  ///
+  /// In es, this message translates to:
+  /// **'Solo {month}'**
+  String cobaltoEstimateIvaPeriod(String month);
+
+  /// DetalleEstimado: hero label of the server's total_payable_rounded_cents.
+  ///
+  /// In es, this message translates to:
+  /// **'Total a pagar'**
+  String get cobaltoEstimateTotalLabel;
+
+  /// DetalleEstimado: opens one regime's breakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver cálculo paso a paso'**
+  String get cobaltoEstimateBreakdown;
+
+  /// Opens the regime's tax inputs (DatosDelMes).
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get cobaltoEstimateInputs;
+
+  /// Breakdown header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{month} · Régimen {code}'**
+  String cobaltoBreakdownSubtitle(String month, String code);
+
+  /// DatosDelMes header title (inputs are per fiscal year).
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos fiscales'**
+  String get cobaltoTaxInputsTitle;
+
+  /// DatosDelMes: heading of the card of input fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos que necesita tu estimado'**
+  String get cobaltoTaxInputsCard;
+
+  /// DatosDelMes primary action: saves the inputs; the estimate reads again.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y recalcular'**
+  String get cobaltoTaxInputsSave;
+
+  /// OpcionesRegimen intro under the regime title.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas opciones calculamos bien tus impuestos.'**
+  String get cobaltoOptionsIntro;
+
+  /// OpcionesRegimen: heading of the card of option fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones'**
+  String get cobaltoOptionsCard;
+
   /// Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'.
   ///
   /// In es, this message translates to:

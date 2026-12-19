@@ -1,7 +1,10 @@
 import 'package:control_contable/api/generated/models/regime.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/taxpayers/application/regime_catalog.dart';
 import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
@@ -13,6 +16,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// Edits the options of the regime [regimeCode] of [taxpayerId] (US-T3b),
 /// rendered from the catalog's `option_defs` and starting from the
 /// options the taxpayer holds.
+///
+/// With `module_redesign_cobalto` on it is Cobalto OpcionesRegimen
+/// (PLAN-redesign-cobalto RD-7.2): the same gates and form under a
+/// Cobalto header whose back control returns to the settings.
 class RegimeOptionsScreen extends ConsumerWidget {
   /// The options screen of one held regime.
   const new({required this.taxpayerId, required this.regimeCode, super.key});
@@ -34,11 +41,29 @@ class RegimeOptionsScreen extends ConsumerWidget {
     final held = taxpayer?.regimes
         .where((r) => r.regimeCode == regimeCode && r.endPeriod == null)
         .firstOrNull;
+    final body = taxpayer == null || held == null
+        ? _Status(LoadStatus(message: l10n.settingsNotFound))
+        : _CatalogGate(taxpayer: taxpayer, held: held);
+    if (!watchRedesign(ref)) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.onboardingOptionsTitle)),
+        body: body,
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.onboardingOptionsTitle)),
-      body: taxpayer == null || held == null
-          ? _Status(LoadStatus(message: l10n.settingsNotFound))
-          : _CatalogGate(taxpayer: taxpayer, held: held),
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            CobaltoPageHeader(
+              title: l10n.onboardingOptionsTitle,
+              action: CobaltoHeaderAction.back,
+              onAction: () => popOrGo(context),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      ),
     );
   }
 }

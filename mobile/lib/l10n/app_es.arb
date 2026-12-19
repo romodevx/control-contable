@@ -4842,6 +4842,76 @@
       }
     }
   },
+  "cobaltoEquationPlus": "más {line}",
+  "@cobaltoEquationPlus": {
+    "description": "Screen-reader phrase of an added equation line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoEstimateTitle": "Cómo se calcula",
+  "@cobaltoEstimateTitle": {
+    "description": "DetalleEstimado and breakdown header title (RD-7.1)."
+  },
+  "cobaltoEstimateIvaTitle": "IVA del mes",
+  "@cobaltoEstimateIvaTitle": {
+    "description": "DetalleEstimado: heading of the taxpayer-level IVA card (server totals.iva_components and totals.iva)."
+  },
+  "cobaltoEstimateIvaPeriod": "Solo {month}",
+  "@cobaltoEstimateIvaPeriod": {
+    "description": "DetalleEstimado: the IVA card's period caption (IVA is monthly).",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoEstimateTotalLabel": "Total a pagar",
+  "@cobaltoEstimateTotalLabel": {
+    "description": "DetalleEstimado: hero label of the server's total_payable_rounded_cents."
+  },
+  "cobaltoEstimateBreakdown": "Ver cálculo paso a paso",
+  "@cobaltoEstimateBreakdown": {
+    "description": "DetalleEstimado: opens one regime's breakdown."
+  },
+  "cobaltoEstimateInputs": "Tus datos",
+  "@cobaltoEstimateInputs": {
+    "description": "Opens the regime's tax inputs (DatosDelMes)."
+  },
+  "cobaltoBreakdownSubtitle": "{month} · Régimen {code}",
+  "@cobaltoBreakdownSubtitle": {
+    "description": "Breakdown header subtitle.",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoTaxInputsTitle": "Tus datos fiscales",
+  "@cobaltoTaxInputsTitle": {
+    "description": "DatosDelMes header title (inputs are per fiscal year)."
+  },
+  "cobaltoTaxInputsCard": "Datos que necesita tu estimado",
+  "@cobaltoTaxInputsCard": {
+    "description": "DatosDelMes: heading of the card of input fields."
+  },
+  "cobaltoTaxInputsSave": "Guardar y recalcular",
+  "@cobaltoTaxInputsSave": {
+    "description": "DatosDelMes primary action: saves the inputs; the estimate reads again."
+  },
+  "cobaltoOptionsIntro": "Con estas opciones calculamos bien tus impuestos.",
+  "@cobaltoOptionsIntro": {
+    "description": "OpcionesRegimen intro under the regime title."
+  },
+  "cobaltoOptionsCard": "Opciones",
+  "@cobaltoOptionsCard": {
+    "description": "OpcionesRegimen: heading of the card of option fields."
+  },
   "cobaltoAdviceAsk": "Preguntar a la IA",
   "@cobaltoAdviceAsk": {
     "description": "Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'."

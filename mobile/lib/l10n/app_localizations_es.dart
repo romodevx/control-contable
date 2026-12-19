@@ -3772,6 +3772,52 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String cobaltoEquationPlus(String line) {
+    return 'más $line';
+  }
+
+  @override
+  String get cobaltoEstimateTitle => 'Cómo se calcula';
+
+  @override
+  String get cobaltoEstimateIvaTitle => 'IVA del mes';
+
+  @override
+  String cobaltoEstimateIvaPeriod(String month) {
+    return 'Solo $month';
+  }
+
+  @override
+  String get cobaltoEstimateTotalLabel => 'Total a pagar';
+
+  @override
+  String get cobaltoEstimateBreakdown => 'Ver cálculo paso a paso';
+
+  @override
+  String get cobaltoEstimateInputs => 'Tus datos';
+
+  @override
+  String cobaltoBreakdownSubtitle(String month, String code) {
+    return '$month · Régimen $code';
+  }
+
+  @override
+  String get cobaltoTaxInputsTitle => 'Tus datos fiscales';
+
+  @override
+  String get cobaltoTaxInputsCard => 'Datos que necesita tu estimado';
+
+  @override
+  String get cobaltoTaxInputsSave => 'Guardar y recalcular';
+
+  @override
+  String get cobaltoOptionsIntro =>
+      'Con estas opciones calculamos bien tus impuestos.';
+
+  @override
+  String get cobaltoOptionsCard => 'Opciones';
+
+  @override
   String get cobaltoAdviceAsk => 'Preguntar a la IA';
 }
 
