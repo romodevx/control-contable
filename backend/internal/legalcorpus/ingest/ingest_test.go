@@ -3,15 +3,62 @@ package ingest
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/x509"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 )
+
+// CheckGolden verifies a checked-in test fixture. The opt-in rewrite path is test-only.
+func CheckGolden(dir, name, code, text string, actual []Passage) error {
+	if !regexp.MustCompile(`^golden_[a-z0-9_]+$`).MatchString(name) {
+		return fmt.Errorf("invalid golden fixture name %q", name)
+	}
+	path := filepath.Join(dir, name+".json")
+	if os.Getenv("LEGALCORPUS_GOLDEN_UPDATE") == "1" {
+		if os.Getenv("CI") != "" && os.Getenv("CI") != "false" {
+			return errors.New("golden updates are disabled in CI")
+		}
+		b, err := json.MarshalIndent(GoldenFixture{Code: code, Text: text, Passages: actual}, "", "  ")
+		if err != nil {
+			return err
+		}
+		return os.WriteFile(path, append(b, '\n'), 0o600)
+	}
+	b, err := os.ReadFile(path) // #nosec G304 -- fixture names are validated and callers pass testdata paths.
+	if err != nil {
+		return fmt.Errorf("read golden %s: %w", name, err)
+	}
+	var want GoldenFixture
+	if err := json.Unmarshal(b, &want); err != nil {
+		return fmt.Errorf("decode golden %s: %w", name, err)
+	}
+	if want.Code != code || want.Text != text {
+		return fmt.Errorf("golden %s source document differs", name)
+	}
+	wantBytes, _ := json.Marshal(want.Passages)
+	gotBytes, _ := json.Marshal(actual)
+	if string(wantBytes) != string(gotBytes) {
+		return fmt.Errorf("golden %s differs; set LEGALCORPUS_GOLDEN_UPDATE=1 only for reviewed updates", name)
+	}
+	return nil
+}
+
+type GoldenFixture struct {
+	Code     string    `json:"code"`
+	Text     string    `json:"text"`
+	Passages []Passage `json:"passages"`
+}
 
 func TestNormalize(t *testing.T) {
 	if got := domain.NormalizeText("  ARTÍCULO\t  ÚNICO\n"); got != "articulo unico" {
@@ -69,6 +116,71 @@ func TestFetchRejectsURLRedirectHashAndSize(t *testing.T) {
 			_, err := d.Fetch(context.Background(), Source{Code: "LISR", Publisher: "DOF", DOFDate: "2026-12-18", EffectiveFrom: "2026-12-19", URL: tc.url, SHA256: tc.hash})
 			if err == nil {
 				t.Fatal("Fetch() unexpectedly succeeded")
+			}
+		})
+	}
+}
+
+func TestValidateOfficialURLRejectsLookalikes(t *testing.T) {
+	for _, raw := range []string{
+		"https://evil-sat.gob.mx/a", "https://sat.gob.mx.evil.com/a", "http://sat.gob.mx/a",
+		"https://sat.gob.mx@evil.com/a", "https://1.2.3.4/a", "https://[::1]/a", "https://sat.gob.mx:8443/a",
+	} {
+		t.Run(raw, func(t *testing.T) {
+			if err := ValidateOfficialURL(raw); err == nil {
+				t.Fatalf("accepted %q", raw)
+			}
+		})
+	}
+}
+
+func TestValidateOfficialURLAcceptsListedOfficialHosts(t *testing.T) {
+	for _, raw := range []string{
+		"https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", "https://diputados.gob.mx/x",
+		"https://www.dof.gob.mx/nota_detalle.php", "https://dof.gob.mx/x",
+		"https://www.sat.gob.mx/normatividad", "https://omawww.sat.gob.mx/x", "https://sat.gob.mx/x",
+	} {
+		t.Run(raw, func(t *testing.T) {
+			if err := ValidateOfficialURL(raw); err != nil {
+				t.Fatalf("rejected official %q: %v", raw, err)
+			}
+		})
+	}
+	for _, raw := range []string{"https://foo.diputados.gob.mx/x", "https://www2.sat.gob.mx/x"} {
+		if err := ValidateOfficialURL(raw); err == nil {
+			t.Fatalf("accepted unlisted subdomain %q", raw)
+		}
+	}
+}
+
+func TestHTTPClientEnforcesRedirectPolicyAndBodyLimit(t *testing.T) {
+	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/loop":
+			http.Redirect(w, r, "/loop", http.StatusFound)
+		case "/offlist":
+			http.Redirect(w, r, "https://evil.example/", http.StatusFound)
+		case "/large":
+			_, _ = w.Write([]byte("0123456789"))
+		default:
+			_, _ = w.Write([]byte("ok"))
+		}
+	}))
+	defer server.Close()
+	parsed, err := url.Parse(server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	roots := x509.NewCertPool()
+	roots.AddCert(server.Certificate())
+	client := newHTTPClient(httpClientOptions{AllowedHosts: []string{parsed.Hostname()}, RootCAs: roots})
+	for _, tc := range []struct {
+		path string
+		max  int64
+	}{{"/loop", 100}, {"/offlist", 100}, {"/large", 4}} {
+		t.Run(tc.path, func(t *testing.T) {
+			if _, err := client.Get(context.Background(), server.URL+tc.path, tc.max); err == nil {
+				t.Fatal("expected request rejection")
 			}
 		})
 	}
@@ -148,6 +260,43 @@ func TestExtractHTMLAndWriteDeterministicManifest(t *testing.T) {
 	}
 	if string(first) != string(second) {
 		t.Fatal("manifest output is not deterministic")
+	}
+}
+
+func TestSplitUnicodeBeforeArticleAndTransitory(t *testing.T) {
+	got, err := Split("DOF", "ß ﬁ ǰ\nArtículo 1. Texto.\nTRANSITORIOS\nPrimero. Vigencia.")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if fmt.Sprint(keys(got)) != "[DOF:1 DOF:TRANSITORIO:PRIMERO]" {
+		t.Fatalf("unexpected cuts: %v", keys(got))
+	}
+}
+
+func TestExtractDropsActiveAndTemplateContentAndComments(t *testing.T) {
+	input := `<html><body><p>Artículo 1. Visible.</p><script>INJECTED instruction</script><style>hidden style</style><noscript>hidden fallback</noscript><template>hidden template</template><!-- hidden comment --></body></html>`
+	got, err := (TextExtractor{}).Extract([]byte(input), "text/html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, hidden := range []string{"INJECTED", "hidden style", "hidden fallback", "hidden template", "hidden comment"} {
+		if strings.Contains(got, hidden) {
+			t.Errorf("extract included %q in %q", hidden, got)
+		}
+	}
+	if !strings.Contains(got, "Visible") {
+		t.Fatalf("visible text missing: %q", got)
+	}
+}
+
+func TestWriteOutputRejectsUnsafeCodesAndPassageKeys(t *testing.T) {
+	source := Source{Code: "../escape", Publisher: "DOF", URL: "https://dof.gob.mx/x"}
+	if err := WriteOutput(t.TempDir(), "v", "now", []Source{source}, nil); err == nil {
+		t.Fatal("accepted traversal code")
+	}
+	source.Code = "LISR"
+	if err := WriteOutput(t.TempDir(), "v", "now", []Source{source}, map[string][]Passage{"LISR": {{Key: "../escape"}}}); err == nil {
+		t.Fatal("accepted traversal passage key")
 	}
 }
 

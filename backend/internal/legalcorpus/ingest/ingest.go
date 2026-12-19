@@ -5,6 +5,8 @@ package ingest
 import (
 	"context"
 	"crypto/sha256"
+	"crypto/tls"
+	"crypto/x509"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -107,16 +109,26 @@ func ValidateSource(source Source) error {
 	return ValidateOfficialURL(source.URL)
 }
 
-var allowedHosts = map[string]struct{}{"sat.gob.mx": {}, "omawww.sat.gob.mx": {}, "dof.gob.mx": {}, "diputados.gob.mx": {}}
+// allowedHosts are the exact official hosts (MODULE-legalcorpus: subdomains only
+// when listed). The www hosts are where the SAT, DOF and Diputados publish.
+var allowedHosts = map[string]struct{}{
+	"sat.gob.mx": {}, "www.sat.gob.mx": {}, "omawww.sat.gob.mx": {},
+	"dof.gob.mx": {}, "www.dof.gob.mx": {},
+	"diputados.gob.mx": {}, "www.diputados.gob.mx": {},
+}
 
 // ValidateOfficialURL accepts HTTPS URLs on the exact host allow-list.
 func ValidateOfficialURL(raw string) error {
+	return validateOfficialURL(raw, allowedHosts)
+}
+
+func validateOfficialURL(raw string, hosts map[string]struct{}) error {
 	u, err := url.Parse(raw)
 	if err != nil || u.Scheme != "https" || u.User != nil || u.Hostname() == "" {
 		return fmt.Errorf("official URL must be HTTPS: %q", raw)
 	}
 	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
-	if _, ok := allowedHosts[host]; !ok {
+	if _, ok := hosts[host]; !ok {
 		return fmt.Errorf("official host %q is not allow-listed", host)
 	}
 	if u.Port() != "" && u.Port() != "443" {
@@ -136,13 +148,14 @@ type Passage struct {
 }
 
 var (
-	articleRE = regexp.MustCompile(`(?im)^\s*(?:art[ií]culo|art\.)\s+([0-9]+(?:[oº°]\.)?(?:-[A-Z])?(?:\s+Bis|\s+Ter|\s+Qu[aá]ter)?)\s*`)
-	ruleRE    = regexp.MustCompile(`(?m)^\s*([0-9]+(?:\.[0-9]+){2,})\.?\s+`)
-	annexRE   = regexp.MustCompile(`(?im)^\s*ANEXO\s+([0-9]+)\b`)
-	romanRE   = regexp.MustCompile(`(?i)(?:^|\s)(I{1,3}|IV|V|VI{0,3}|IX|X)\.\s+`)
-	incisoRE  = regexp.MustCompile(`(?m)(?:^|\s)([a-z])\)\s+`)
-	transRE   = regexp.MustCompile(`(?im)^\s*(Primero|Segundo|Tercero|Cuarto|Quinto|Sexto|S[eé]ptimo|Octavo|Noveno|D[eé]cimo|[0-9]+)\s*\.\s*`)
-	tagRE     = regexp.MustCompile(`<[^>]*>`)
+	articleRE    = regexp.MustCompile(`(?im)^\s*(?:art[ií]culo|art\.)\s+([0-9]+(?:[oº°]\.)?(?:-[A-Z])?(?:\s+Bis|\s+Ter|\s+Qu[aá]ter)?)\s*`)
+	ruleRE       = regexp.MustCompile(`(?m)^\s*([0-9]+(?:\.[0-9]+){2,})\.?\s+`)
+	annexRE      = regexp.MustCompile(`(?im)^\s*ANEXO\s+([0-9]+)\b`)
+	romanRE      = regexp.MustCompile(`(?i)(?:^|\s)(I{1,3}|IV|V|VI{0,3}|IX|X)\.\s+`)
+	incisoRE     = regexp.MustCompile(`(?m)(?:^|\s)([a-z])\)\s+`)
+	transRE      = regexp.MustCompile(`(?im)^\s*(Primero|Segundo|Tercero|Cuarto|Quinto|Sexto|S[eé]ptimo|Octavo|Noveno|D[eé]cimo|[0-9]+)\s*\.\s*`)
+	tagRE        = regexp.MustCompile(`<[^>]*>`)
+	unsafeHTMLRE = regexp.MustCompile(`(?is)<!--.*?-->|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<noscript\b[^>]*>.*?</noscript\s*>|<template\b[^>]*>.*?</template\s*>`)
 )
 
 // Extractor converts an official source payload to text.
@@ -161,55 +174,13 @@ func (TextExtractor) Extract(raw []byte, contentType string) (string, error) {
 		return "", errors.New("PDF extraction requires an approved extractor")
 	}
 	if strings.Contains(strings.ToLower(contentType), "html") || strings.Contains(strings.ToLower(s[:min(len(s), 300)]), "<html") || strings.Contains(strings.ToLower(s[:min(len(s), 300)]), "<p") {
+		s = unsafeHTMLRE.ReplaceAllString(s, " ")
 		blockRE := regexp.MustCompile(`(?i)</(?:p|div|li|h[1-6]|tr|section|article)\s*>`)
 		s = blockRE.ReplaceAllString(s, "\n")
 		s = tagRE.ReplaceAllString(s, " ")
 		s = html.UnescapeString(s)
 	}
 	return strings.TrimSpace(s), nil
-}
-
-// GoldenFixture pins a complete synthetic source document and its expected passages.
-type GoldenFixture struct {
-	Code     string    `json:"code"`
-	Text     string    `json:"text"`
-	Passages []Passage `json:"passages"`
-}
-
-// CheckGolden verifies a checked-in reviewed fixture. Updating is explicit and requires
-// LEGALCORPUS_GOLDEN_UPDATE=1; ordinary test runs can never rewrite it.
-func CheckGolden(dir, name, code, text string, actual []Passage) error {
-	if !regexp.MustCompile(`^golden_[a-z0-9_]+$`).MatchString(name) {
-		return fmt.Errorf("invalid golden fixture name %q", name)
-	}
-	path := filepath.Join(dir, name+".json")
-	if os.Getenv("LEGALCORPUS_GOLDEN_UPDATE") == "1" {
-		if os.Getenv("CI") != "" && os.Getenv("CI") != "false" {
-			return errors.New("golden updates are disabled in CI")
-		}
-		b, err := json.MarshalIndent(GoldenFixture{Code: code, Text: text, Passages: actual}, "", "  ")
-		if err != nil {
-			return err
-		}
-		return os.WriteFile(path, append(b, '\n'), 0o600)
-	}
-	b, err := os.ReadFile(path) // #nosec G304 -- fixture names are validated, and callers use the package's testdata directory.
-	if err != nil {
-		return fmt.Errorf("read golden %s: %w", name, err)
-	}
-	var want GoldenFixture
-	if err := json.Unmarshal(b, &want); err != nil {
-		return fmt.Errorf("decode golden %s: %w", name, err)
-	}
-	if want.Code != code || want.Text != text {
-		return fmt.Errorf("golden %s source document differs", name)
-	}
-	wantBytes, _ := json.Marshal(want.Passages)
-	gotBytes, _ := json.Marshal(actual)
-	if string(wantBytes) != string(gotBytes) {
-		return fmt.Errorf("golden %s differs; set LEGALCORPUS_GOLDEN_UPDATE=1 only for reviewed updates", name)
-	}
-	return nil
 }
 
 // DocumentManifest records source metadata and derived corpus size for one document.
@@ -235,6 +206,20 @@ type Manifest struct {
 
 // WriteOutput writes a deterministic manifest and one JSONL passage file per source.
 func WriteOutput(dir, version, retrievedAt string, sources []Source, passages map[string][]Passage) error {
+	codePattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
+	keyPattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]*:[^[:space:]]+$`)
+	for _, source := range sources {
+		if !codePattern.MatchString(source.Code) {
+			return fmt.Errorf("invalid document code %q", source.Code)
+		}
+	}
+	for _, items := range passages {
+		for _, passage := range items {
+			if !keyPattern.MatchString(passage.Key) {
+				return fmt.Errorf("invalid passage key %q", passage.Key)
+			}
+		}
+	}
 	if err := os.MkdirAll(dir, 0o750); err != nil {
 		return err
 	}
@@ -270,7 +255,26 @@ func WriteOutput(dir, version, retrievedAt string, sources []Source, passages ma
 
 // HTTPClient is the production network adapter, with timeout, redirect validation and size bounds.
 // HTTPClient downloads official sources over TLS with redirect validation.
-type HTTPClient struct{ Timeout time.Duration }
+type HTTPClient struct {
+	Timeout      time.Duration
+	client       *http.Client
+	allowedHosts map[string]struct{}
+}
+
+type httpClientOptions struct {
+	AllowedHosts []string
+	RootCAs      *x509.CertPool
+}
+
+func newHTTPClient(options httpClientOptions) HTTPClient {
+	hosts := make(map[string]struct{}, len(options.AllowedHosts))
+	for _, host := range options.AllowedHosts {
+		hosts[strings.ToLower(host)] = struct{}{}
+	}
+	transport := http.DefaultTransport.(*http.Transport).Clone()
+	transport.TLSClientConfig = &tls.Config{RootCAs: options.RootCAs, MinVersion: tls.VersionTLS12}
+	return HTTPClient{client: &http.Client{Transport: transport}, allowedHosts: hosts}
+}
 
 // Get applies the timeout and body limit while validating every redirect hop.
 func (h HTTPClient) Get(ctx context.Context, raw string, maxBytes int64) (Response, error) {
@@ -279,18 +283,31 @@ func (h HTTPClient) Get(ctx context.Context, raw string, maxBytes int64) (Respon
 		timeout = 30 * time.Second
 	}
 	var hops []string
-	client := &http.Client{Timeout: timeout, CheckRedirect: func(req *http.Request, via []*http.Request) error {
-		if err := ValidateOfficialURL(req.URL.String()); err != nil {
+	client := h.client
+	if client == nil {
+		client = &http.Client{}
+	}
+	copyClient := *client
+	copyClient.Timeout = timeout
+	copyClient.CheckRedirect = func(req *http.Request, via []*http.Request) error {
+		if len(via) >= 5 {
+			return errors.New("too many redirects")
+		}
+		hosts := h.allowedHosts
+		if hosts == nil {
+			hosts = allowedHosts
+		}
+		if err := validateOfficialURL(req.URL.String(), hosts); err != nil {
 			return err
 		}
 		hops = append(hops, req.URL.String())
 		return nil
-	}}
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, raw, nil)
 	if err != nil {
 		return Response{}, err
 	}
-	resp, err := client.Do(req)
+	resp, err := copyClient.Do(req)
 	if err != nil {
 		return Response{}, err
 	}
@@ -316,13 +333,13 @@ func Split(code, text string) ([]Passage, error) {
 		return nil, fmt.Errorf("invalid document code %q", code)
 	}
 	text = strings.TrimSpace(text)
-	transitoryAt := strings.Index(strings.ToUpper(text), "TRANSITORIOS")
-	if transitoryAt > 0 && articleRE.MatchString(text[:transitoryAt]) {
-		articles, err := Split(code, text[:transitoryAt])
+	transitoryAt := regexp.MustCompile(`(?i)TRANSITORIOS`).FindStringIndex(text)
+	if transitoryAt != nil && transitoryAt[0] > 0 && articleRE.MatchString(text[:transitoryAt[0]]) {
+		articles, err := Split(code, text[:transitoryAt[0]])
 		if err != nil {
 			return nil, err
 		}
-		transitories, err := Split(code, text[transitoryAt:])
+		transitories, err := Split(code, text[transitoryAt[0]:])
 		if err != nil {
 			return nil, err
 		}
@@ -362,8 +379,9 @@ func Split(code, text string) ([]Passage, error) {
 			}
 			appendPart(passageKey, reference, text[m[1]:end])
 		}
-	case strings.Contains(strings.ToUpper(text), "TRANSITORIOS") && !articleRE.MatchString(text):
-		start := strings.Index(strings.ToUpper(text), "TRANSITORIOS") + len("TRANSITORIOS")
+	case regexp.MustCompile(`(?i)TRANSITORIOS`).MatchString(text) && !articleRE.MatchString(text):
+		marker := regexp.MustCompile(`(?i)TRANSITORIOS`).FindStringIndex(text)
+		start := marker[1]
 		section := text[start:]
 		matches := transRE.FindAllStringSubmatchIndex(section, -1)
 		for i, m := range matches {
