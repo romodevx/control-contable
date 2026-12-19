@@ -4,8 +4,13 @@ output "service_accounts" {
 }
 
 output "secret_ids" {
-  description = "Secret Manager ids to value with `gcloud secrets versions add` (runbook §4)."
-  value       = sort([for s in google_secret_manager_secret.this : s.secret_id])
+  description = "Secret Manager ids that must have a version before create_workloads (runbook §4). Excludes the optional, feature-gated ones (see ai_secret_id)."
+  value       = sort([for k, s in google_secret_manager_secret.this : s.secret_id if !contains(keys(local.gated_secrets), k)])
+}
+
+output "ai_secret_id" {
+  description = "Secret Manager id of ANTHROPIC_API_KEY. Valued by hand only when enabling AI (runbooks/aiassist.md)."
+  value       = google_secret_manager_secret.this["anthropic-api-key"].secret_id
 }
 
 output "api_service_name" {

@@ -22,5 +22,6 @@ db/
 
 Rules: provider pinned (`~> 8.12`, lock file committed for linux/darwin); no secret values,
 passwords or project ids in code: `terraform.tfvars` and `backend.hcl` are git-ignored
-(copy the `*.example` files); state in a versioned GCS bucket; CI checks `fmt` and
-`validate` only (`.github/workflows/infra.yml`), every `apply` is run by the owner.
+(copy the `*.example` files); state in a versioned GCS bucket; CI checks `fmt`,
+`validate` and the plan-only `terraform test` of `modules/app` (mocked provider, no
+credentials; `.github/workflows/infra.yml`), every `apply` is run by the owner.

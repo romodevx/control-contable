@@ -27,6 +27,15 @@ func TestGet_ReturnsALiveExpenseWithoutWarnings(t *testing.T) {
 	assert.Contains(t, h.tx.modes, "ro")
 }
 
+func TestCategoryCodesReturnsGlobalCatalogOrder(t *testing.T) {
+	h := newHarness(t)
+	codes, err := h.uc.CategoryCodes(ctxAs(t, userA), userA)
+	require.NoError(t, err)
+	require.NotEmpty(t, codes)
+	assert.Equal(t, "software", codes[0])
+	assert.Equal(t, "servicios_profesionales", codes[len(codes)-1])
+}
+
 func TestGet_NotFound(t *testing.T) {
 	h := seeded(t)
 	require.NoError(t, h.uc.Delete(t.Context(), userA, taxpayerA, expense1))

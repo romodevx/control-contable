@@ -13,10 +13,15 @@ class MoneySuggestions {
   void suggest(MoneyFieldController field, int? cents) {
     final suggestion = cents == null ? '' : formatCentavos(cents);
     final current = field.text.text;
-    final isUsers = current.isNotEmpty && current != (_suggested[field] ?? '');
-    if (isUsers) return;
+    if (isUsers(field)) return;
     _suggested[field] = suggestion;
     if (current != suggestion) field.text.text = suggestion;
+  }
+
+  /// Whether [field] holds a value the user wrote, not the suggestion.
+  bool isUsers(MoneyFieldController field) {
+    final current = field.text.text;
+    return current.isNotEmpty && current != (_suggested[field] ?? '');
   }
 
   /// Takes what [field] holds now as a suggestion: it keeps following.

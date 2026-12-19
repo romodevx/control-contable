@@ -60,6 +60,10 @@ module "app" {
   db_server_ca_cert   = module.database.server_ca_cert
   labels              = local.labels
 
+  ai_enabled                  = var.ai_enabled
+  ai_settings                 = var.ai_settings
+  alert_notification_channels = module.project.notification_channel_ids
+
   depends_on = [module.project]
 }
 

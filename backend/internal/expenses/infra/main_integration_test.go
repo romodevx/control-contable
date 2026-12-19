@@ -140,6 +140,15 @@ func newEnv(t *testing.T, options ...envOption) *env {
 	return e.wire(t, options...)
 }
 
+func TestCategoryCodesReadsGlobalCatalogInSortOrder(t *testing.T) {
+	e := newEnv(t)
+	codes, err := e.uc.CategoryCodes(t.Context(), userA)
+	require.NoError(t, err)
+	require.NotEmpty(t, codes)
+	require.Equal(t, "mercancia", codes[0])
+	require.Equal(t, "servicios_profesionales", codes[1])
+}
+
 // wire (re)builds the use cases; options override deps.
 func (e *env) wire(t *testing.T, options ...envOption) *env {
 	t.Helper()

@@ -9,3 +9,5 @@ github_repository_owner_id = "<numeric id: gh api repos/<owner>/<repo> -q .owner
 # fcm_project_id  = "<firebase-project-id>"   # empty disables push reminders
 # create_workloads       = true   # only after runbook §4 (every secret has a version)
 # db_bootstrap_public_ip = true   # only during runbook §3, then back to false
+# ai_enabled  = true   # only after runbooks/aiassist.md "Enable AI" steps 1-2 (key version added)
+# ai_settings = { global_daily_cost_cap_micro_usd = 5000000 }   # overrides; defaults = backend defaults

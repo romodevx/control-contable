@@ -68,6 +68,14 @@ func checkLimits(opts Options, declared map[string]bool, security map[string]ope
 			errs = append(errs, fmt.Errorf("limited operation %q is not in the contract", id))
 		}
 	}
+	for id, maxBody := range opts.OperationBodyLimits {
+		switch {
+		case !declared[id]:
+			errs = append(errs, fmt.Errorf("body-limited operation %q is not in the contract", id))
+		case maxBody < 1:
+			errs = append(errs, fmt.Errorf("body limit for operation %q must be positive", id))
+		}
+	}
 	for id := range opts.UserLimits {
 		switch {
 		case !declared[id]:

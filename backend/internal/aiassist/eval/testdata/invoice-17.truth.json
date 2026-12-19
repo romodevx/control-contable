@@ -1,0 +1,18 @@
+{
+  "id": "invoice-17",
+  "kind": "clean",
+  "fields": {
+    "cfdi_uuid": "2b2b074a-e8b9-4150-9f32-b4424aefc25b",
+    "isr_withheld_cents": 0,
+    "issued_on": "2026-01-23",
+    "issuer_name": "SERVICIOS FICTICIOS SA",
+    "issuer_rfc": "ABC010101AB1",
+    "iva_cents": 38861,
+    "iva_withheld_cents": 0,
+    "payment_method": "transfer",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": "XAXX010101000",
+    "subtotal_cents": 242883,
+    "total_cents": 281744
+  }
+}

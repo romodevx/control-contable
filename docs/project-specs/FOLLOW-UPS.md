@@ -47,6 +47,27 @@ scope.
 | Scan capture in deductions and salary statements | PLAN RD §7, NuevaDeduccion / ConstanciasSueldo | deferred | flutter |
 | Run the Cobalto goldens in CI (macOS job, or Linux-rendered goldens); today Linux CI skips them and only local macOS runs gate them | RD-0 code review, ADR-0018 implementation notes | open | devops-sr |
 
+## AI-assisted capture (AI-4)
+
+The enforceable per-user and global daily application USD ceilings are implemented and
+closed. The separate Anthropic Console monthly spend limit remains an owner action.
+
+| Item | Origin | Status | Owner agent |
+|---|---|---|---|
+| Set the Anthropic Console monthly spend limit before provider use in a shared environment | OQ-AI1 | blocked-on-owner | owner |
+| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | done (AI-4.1: DELETE endpoint, retained audit rows, RLS update scope) | backend-sr + product-owner |
+| Missing provider key startup ERROR, `ai_metering_failed` ERROR alert event, provider circuit breaker, and advice 400/401/503 OpenAPI coverage | AI-4.2 | done | backend-sr + qa-sr |
+| The billed daily cap counts only usage rows with tokens > 0; a call that timed out after the provider began billing is recorded with zero tokens. Review with the USD cost ceilings | AI-3 security gate I1 | open | backend-sr + security |
+| Rules-only advice (category chosen, no AI) spends the shared per-minute AI bucket, so fast category changes can 429 the next scan. Consider a separate bucket for rules-only requests | AI-3 security gate I2 / code review | open | backend-sr |
+| Shared circuit may be tripped by one user's 429s or timeouts at low traffic; count failures across at least two users or use a failure ratio | AI-4 security gate L1 | open | backend-sr + security |
+| In-flight requests can overshoot daily cost caps, and metering failures leave billed cost uncounted; alert on `ai_metering_failed` and `ai_global_cost_cap_reached` | AI-4 security gate L2 | open | backend-sr + devops-sr |
+| Trial accounts can exhaust the $20 global cap at about 40 accounts spending $0.50 each; consider a smaller trial cap or trial share | AI-4 security gate L3 (owner decision) | open | owner + product-owner |
+| Restrict `cc_app` INSERT on `ai_consents` to `(user_id, version)` and on `ai_usage` to omit `created_at` | AI-4 security gate I2/I3 | open | db-sr + security |
+| Align `seedAISpend` database `now()` with the application clock in cap integration tests | AI-4 QA LOW 4 | open | qa-sr |
+| Add Linux CI goldens; current goldens run only on macOS | AI-4 review RD | open | devops-sr + qa-sr |
+| Linux CI does not enforce the 52+ Cobalto golden cases; add Linux coverage so regressions are caught on the CI platform | REL-2 infra gate | open | devops-sr + qa-sr |
+| CPA review of the advisor's fixed reason/condition wording and its verdict mapping (AI-4.4) | PLAN AI-4.4 | blocked-on-owner | qa-sr + owner |
+
 ## Subscriptions (M7)
 
 | Item | Origin | Status | Owner agent |
@@ -95,6 +116,10 @@ distinctness) are done in FU2-3.
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Manual TalkBack pass (real Android device) and VoiceOver (iOS) for the dashboard, history and annual screens | PLAN M6 FU6, M8 QA §5, ANN QA §7 (OB6) | blocked-on-owner | qa-sr + owner |
+| AI scan sheet: Android back can close the state sheet mid-flow (upload continues without UI); add PopScope or a cancel action | AI-2.4 review (#236) | open | Claude (Flutter) |
+| AI scan prefill: forms have no RFC, counterpart name or withholding fields, so those draft values are shown for review but not persisted | AI-2.4 (#236) | open | product-owner + Claude (Flutter) |
+| AI scan prefill: highlight low-confidence values in amber on the form fields themselves (MODULE-aiassist §7); today only a review banner lists them | AI-2 QA gate F1 | open | Claude (Flutter) |
+| AI direction detection matches the user's RFCs across all taxpayers, not only the form's taxpayer; revisit if one subscription manages unrelated taxpayers | AI-2 QA gate F6 | open | product-owner |
 
 ## Release infrastructure (REL)
 
@@ -108,6 +133,10 @@ distinctness) are done in FU2-3.
 | Narrow the prod deployer's Artifact Registry writer role on the staging repo to a custom role that can only create tags and read images | REL-09 re-review N1 | open-unblocked | devops-sr + security |
 | Before the first production deploy: container scan evidence (I5 above) is a gate | REL-09 re-review | open-unblocked | devops-sr |
 | REL-1 code-gate minors, fix before the first production deploy: worker pool `instance_splits` in `ignore_changes`; probe/timeout/migrate sizing literals into variables; prod `disk_size_gb` parity; Docker build cache not exported to GHA; deploy plan diffs only `HEAD^1..HEAD` (a quick docs commit after a backend change skips the deploy); a failed attestation makes a re-run refuse the digest forever; a waiting prod approval blocks another dispatch; tag cleanup errors when `gcloud run deploy` itself failed; runbook gaps (run from repo root, `go` prerequisite, `host.docker.internal` on Linux, broken "3.4" reference, repository-id tfvars needed at §3.1, first prod deploy needs the first dev→main release); `cmd/flags` has no TLS guard | REL-1 code-reviewer gate | open-unblocked | devops-sr |
+| AI (REL-2): log `ai_provider_key_missing` at ERROR only when the key is absent *and* the environment intends AI (e.g. `module_aiassist` enabled, or an explicit `AI_PROVIDER_REQUIRED=true` that Terraform sets with `ai_enabled`); today every staging/prod cold start without a key logs an ERROR, which is noise while `ai_enabled = false` | REL-2 infra | open-unblocked | backend-sr + devops-sr |
+| AI (REL-2): per-account (or percentage) targeting for module flags, so `module_aiassist` can be turned on for a test account in production; today `cmd/flags` is environment-wide and the runbook uses a low global cost cap as the blast-radius limit | REL-2 infra | open-unblocked | backend-sr + architect |
+| AI (REL-2): expose the remaining `AI_*` settings through `ai_settings` only if they need per-environment tuning (timeouts, retries, monthly scan/advice limits, `AI_MAX_INFLIGHT_PER_USER`, `AI_MAX_CONCURRENT_DECODES`, `AI_CONSENT_VERSION`); they run on the backend defaults | REL-2 infra | open-unblocked | devops-sr |
+| AI (REL-2): log-based counter metrics + a dashboard for AI spend and refusals (429/503 by reason), if the log-match alerts are not enough once traffic exists | REL-2 infra | open-unblocked | devops-sr |
 
 ## Repository hygiene
 
