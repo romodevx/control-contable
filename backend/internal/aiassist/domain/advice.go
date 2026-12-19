@@ -2,6 +2,7 @@ package domain
 
 import (
 	"strconv"
+	"time"
 	"unicode/utf8"
 )
 
@@ -44,6 +45,31 @@ type Classification struct {
 // AdviceVerdict is the rules engine's user-facing verdict.
 type AdviceVerdict string
 
+// ActivityLink is the structured model's assessment of expense relevance.
+type ActivityLink string
+
+// GroundingCitation binds a model-selected passage to candidate text and its active DB row.
+type GroundingCitation struct {
+	ID          string
+	ContentHash string
+}
+
+// ValidFor accepts only a request candidate that still resolves to identical active content.
+func (c GroundingCitation) ValidFor(isCandidate, resolvesInActiveVersion bool, storedHash string) bool {
+	return c.ID != "" && c.ContentHash != "" && isCandidate && resolvesInActiveVersion && c.ContentHash == storedHash
+}
+
+const (
+	// ActivityRelated means the expense appears related to the taxpayer's activity.
+	ActivityRelated ActivityLink = "related"
+	// ActivityUnrelated means the expense appears unrelated to the taxpayer's activity.
+	ActivityUnrelated ActivityLink = "unrelated"
+	// ActivityUnclear means the model could not determine whether the expense is related.
+	ActivityUnclear ActivityLink = "unclear"
+	// ActivityNotEvaluated means no activity relationship was evaluated.
+	ActivityNotEvaluated ActivityLink = "not_evaluated"
+)
+
 const (
 	// VerdictDeductible means the expense meets the rules for deduction.
 	VerdictDeductible AdviceVerdict = "deducible"
@@ -54,6 +80,22 @@ const (
 	// VerdictUncertain means classification confidence is too low for advice.
 	VerdictUncertain AdviceVerdict = "incierto"
 )
+
+// ApplyActivityLink allows only a downgrade to uncertainty.
+func ApplyActivityLink(verdict AdviceVerdict, activityLink ActivityLink) AdviceVerdict {
+	if (verdict == VerdictDeductible || verdict == VerdictPartial) && (activityLink == ActivityUnrelated || activityLink == ActivityUnclear) {
+		return VerdictUncertain
+	}
+	return verdict
+}
+
+// WithoutBasis downgrades advice when no legal passage is available in force.
+func WithoutBasis(verdict AdviceVerdict, candidateCount int) AdviceVerdict {
+	if candidateCount == 0 && (verdict == VerdictDeductible || verdict == VerdictPartial) {
+		return VerdictUncertain
+	}
+	return verdict
+}
 
 // LowClassificationConfidence is the confidence below which a suggested
 // category cannot support specific tax advice.
@@ -89,11 +131,25 @@ const (
 // Advice is a fixed-template, rules-first deductibility result. Its text comes
 // only from these templates and catalog fields; model prose is never accepted.
 type Advice struct {
-	Verdict    AdviceVerdict
-	Reasons    []string
-	LegalBasis string
-	Conditions []string
-	Legend     string
+	Verdict       AdviceVerdict
+	Reasons       []string
+	LegalBasis    string
+	Conditions    []string
+	Legend        string
+	Citations     []LegalCitation
+	CorpusVersion *string
+	ActivityLink  *ActivityLink
+}
+
+// LegalCitation contains citation fields rendered from a verified database passage.
+type LegalCitation struct {
+	ID          string
+	Document    string
+	Reference   string
+	Excerpt     string
+	OfficialURL string
+	PublishedOn time.Time
+	Origin      string
 }
 
 // Advise evaluates catalog facts and applicable requirements without using

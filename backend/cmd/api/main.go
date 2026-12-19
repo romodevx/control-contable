@@ -174,6 +174,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	aiQuota, err := newAIQuotaModule(aiQuotaWiring{
 		env: cfg.Env, config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger, limits: auth.limits,
+		flags:     flagSvc,
 		taxpayers: records.taxpayers.queries, categories: records.expenses.expenses,
 		rules: adviceRulesAdapter{expenses: records.expenses.expenses},
 	})

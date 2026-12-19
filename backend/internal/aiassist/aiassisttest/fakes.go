@@ -56,6 +56,37 @@ type Classifier struct {
 	OnCall func(context.Context, string, []string, string) (usecase.Classification, domain.Usage, error)
 }
 
+// GroundedClassifier is a configurable, API-free grounded advice provider fake.
+type GroundedClassifier struct {
+	Result GroundedResponse
+	Usage  domain.Usage
+	Err    error
+	Calls  []GroundedCall
+}
+
+// GroundedResponse is one deterministic grounded model response.
+type GroundedResponse struct {
+	CategoryCode string
+	Confidence   float64
+	ActivityLink domain.ActivityLink
+	PassageIDs   []string
+}
+
+// GroundedCall captures untrusted inputs and request-scoped candidates.
+type GroundedCall struct {
+	Description string
+	Activity    string
+	Categories  []string
+	Passages    []usecase.GroundingPassage
+	Model       string
+}
+
+// ClassifyGrounded records its inputs and returns the configured response.
+func (f *GroundedClassifier) ClassifyGrounded(_ context.Context, description, activity string, categories []string, passages []usecase.GroundingPassage, model string) (usecase.GroundedClassification, domain.Usage, error) {
+	f.Calls = append(f.Calls, GroundedCall{Description: description, Activity: activity, Categories: append([]string(nil), categories...), Passages: append([]usecase.GroundingPassage(nil), passages...), Model: model})
+	return usecase.GroundedClassification{CategoryCode: f.Result.CategoryCode, Confidence: f.Result.Confidence, ActivityLink: f.Result.ActivityLink, PassageIDs: append([]string(nil), f.Result.PassageIDs...)}, f.Usage, f.Err
+}
+
 // ClassificationCall captures provider inputs for use-case assertions.
 type ClassificationCall struct {
 	Description string

@@ -42,6 +42,7 @@ type UsageRecord struct {
 	UserID        string
 	Kind          domain.Kind
 	PromptVersion string
+	CorpusVersion string
 	Usage         domain.Usage
 	CostMicroUSD  int64
 	Outcome       domain.Outcome
@@ -61,6 +62,7 @@ type ProviderResult struct {
 type CallRecord struct {
 	Usage         domain.Usage
 	PromptVersion string
+	CorpusVersion string
 	Outcome       domain.Outcome
 	CostMicroUSD  int64
 }
@@ -101,6 +103,54 @@ type Classification struct {
 // CategoryClassifier maps a description to one catalog key.
 type CategoryClassifier interface {
 	Classify(ctx context.Context, description string, catalogCodes []string, model string) (Classification, domain.Usage, error)
+}
+
+// GroundingPassage is a verified candidate passage shown to the grounded classifier.
+type GroundingPassage struct {
+	ID          string
+	Text        string
+	ContentHash string
+}
+
+// GroundedClassification is untrusted structured output constrained to candidates.
+type GroundedClassification struct {
+	CategoryCode string              `json:"category_code"`
+	Confidence   float64             `json:"confidence"`
+	ActivityLink domain.ActivityLink `json:"activity_link"`
+	PassageIDs   []string            `json:"passage_ids"`
+}
+
+// GroundedClassifier classifies while selecting only request-scoped passage IDs.
+type GroundedClassifier interface {
+	ClassifyGrounded(ctx context.Context, description, activityLabel string, catalogCodes []string, passages []GroundingPassage, model string) (GroundedClassification, domain.Usage, error)
+}
+
+// TaxpayerActivity reads the confirmed activity label used as untrusted prompt context.
+type TaxpayerActivity interface {
+	Activity(ctx context.Context, userID, taxpayerID string) (label string, code string, ok bool, err error)
+}
+
+// RuleLegalRefs resolves CPA-curated article keys in the active corpus year.
+type RuleLegalRefs interface {
+	Refs(ctx context.Context, category, regime string, fiscalYear int) ([]string, error)
+}
+
+// LegalPassage is a corpus passage with citation metadata read from storage.
+type LegalPassage struct {
+	ID, Text, ContentHash, Document, Reference, OfficialURL, Version string
+	PublishedOn                                                      time.Time
+}
+
+// PassageReader searches and resolves only active corpus passages.
+type PassageReader interface {
+	Search(ctx context.Context, query string, fiscalYear, limit int) ([]LegalPassage, error)
+	LookupByKey(ctx context.Context, fiscalYear int, passageKey string) (LegalPassage, bool, error)
+	ActiveVersion(ctx context.Context, fiscalYear int) (string, bool, error)
+}
+
+// GroundingFlag reports the effective state of module_legalgrounding.
+type GroundingFlag interface {
+	Enabled(ctx context.Context, module string) bool
 }
 
 // AdviceRules is the consumer port to expenses' taxpayer context and rules query.

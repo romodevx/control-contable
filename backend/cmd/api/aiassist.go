@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
@@ -20,11 +21,14 @@ import (
 	expensesdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	legalpostgres "github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgres"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
@@ -44,6 +48,7 @@ type aiQuotaWiring struct {
 	categories expensesusecase.CategoryCodeReader
 	reader     aiassistusecase.DocumentReader
 	rules      aiassistusecase.AdviceRules
+	flags      router.FlagGate
 }
 
 type aiQuotaModule struct {
@@ -72,6 +77,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		if _, ok := w.config.Prices[model]; !ok {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
+	}
+	if !strings.Contains(strings.ToLower(w.config.ExtractModel), "haiku") {
+		return aiQuotaModule{}, errors.New("AI_EXTRACT_MODEL must be a Haiku model for grounded deductibility advice")
 	}
 	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
 	if w.config.UserDailyCostCapMicroUSD < scanReservation {
@@ -138,9 +146,18 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		classifier = unavailableCategoryClassifier{}
 	}
 	classifier = aiassistusecase.CircuitCategoryClassifier{Provider: classifier, Breaker: breaker}
+	groundedClassifier, ok := reader.(aiassistusecase.GroundedClassifier)
+	if !ok {
+		groundedClassifier = unavailableGroundedClassifier{}
+	}
+	passages, err := legalpostgres.NewRepository(legaldomain.MaxSearchResults)
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
 	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
 		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
-		Quota: quota, Classifier: classifier, Model: w.config.ExtractModel,
+		Quota: quota, Classifier: classifier, GroundedClassifier: aiassistusecase.CircuitGroundedClassifier{Provider: groundedClassifier, Breaker: breaker}, GroundingFlag: w.flags,
+		Activity: taxpayerAdviceActivity{}, RuleRefs: adviceRuleRefs{repo: legalpostgres.NewRuleRefsRepository()}, Passages: advicePassages{repo: passages}, Model: w.config.ExtractModel,
 		Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
 	if err != nil {
@@ -179,6 +196,75 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 			"suggestEconomicActivities": w.limits.Bucket(activityPerMinute),
 		},
 	}, nil
+}
+
+type adviceRuleRefs struct {
+	repo legalpostgres.RuleRefsRepository
+}
+
+func (a adviceRuleRefs) Refs(ctx context.Context, category, regime string, year int) ([]string, error) {
+	return a.repo.Refs(ctx, category, regime, year)
+}
+
+type advicePassages struct{ repo legalpostgres.Repository }
+
+func (a advicePassages) Search(ctx context.Context, query string, year, limit int) ([]aiassistusecase.LegalPassage, error) {
+	found, err := a.repo.Search(ctx, query, legaldomain.SearchFilter{FiscalYear: year}, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]aiassistusecase.LegalPassage, 0, len(found))
+	for _, passage := range found {
+		mapped, err := adviceLegalPassage(passage)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, mapped)
+	}
+	return out, nil
+}
+
+func (a advicePassages) LookupByKey(ctx context.Context, year int, key string) (aiassistusecase.LegalPassage, bool, error) {
+	passage, found, err := a.repo.LookupByKey(ctx, year, key)
+	if err != nil || !found {
+		return aiassistusecase.LegalPassage{}, found, err
+	}
+	mapped, err := adviceLegalPassage(passage)
+	return mapped, found, err
+}
+
+func (a advicePassages) ActiveVersion(ctx context.Context, year int) (string, bool, error) {
+	return a.repo.ActiveVersion(ctx, year)
+}
+
+func adviceLegalPassage(passage legaldomain.Passage) (aiassistusecase.LegalPassage, error) {
+	publishedOn, err := time.Parse(time.DateOnly, passage.PublishedOn)
+	if err != nil {
+		return aiassistusecase.LegalPassage{}, fmt.Errorf("parse legal passage published date: %w", err)
+	}
+	return aiassistusecase.LegalPassage{ID: passage.PassageKey, Text: passage.Text, ContentHash: passage.ContentHash,
+		Document: passage.DocumentCode, Reference: passage.Reference, OfficialURL: passage.OfficialURL,
+		Version: passage.Version, PublishedOn: publishedOn}, nil
+}
+
+type taxpayerAdviceActivity struct{}
+
+func (taxpayerAdviceActivity) Activity(ctx context.Context, userID, taxpayerID string) (string, string, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", "", false, err
+	}
+	var row struct {
+		Label *string `gorm:"column:economic_activity_label"`
+		Code  *string `gorm:"column:economic_activity_code"`
+	}
+	if err := db.Raw(`SELECT economic_activity_label, economic_activity_code FROM taxpayers WHERE id=? AND user_id=?`, taxpayerID, userID).Scan(&row).Error; err != nil {
+		return "", "", false, fmt.Errorf("read taxpayer activity: %w", err)
+	}
+	if row.Label == nil || row.Code == nil {
+		return "", "", false, nil
+	}
+	return *row.Label, *row.Code, true, nil
 }
 
 // aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
@@ -231,6 +317,12 @@ type unavailableCategoryClassifier struct{}
 
 func (unavailableCategoryClassifier) Classify(context.Context, string, []string, string) (aiassistusecase.Classification, domain.Usage, error) {
 	return aiassistusecase.Classification{}, domain.Usage{}, domain.ErrUnavailable
+}
+
+type unavailableGroundedClassifier struct{}
+
+func (unavailableGroundedClassifier) ClassifyGrounded(context.Context, string, string, []string, []aiassistusecase.GroundingPassage, string) (aiassistusecase.GroundedClassification, domain.Usage, error) {
+	return aiassistusecase.GroundedClassification{}, domain.Usage{}, domain.ErrUnavailable
 }
 
 type unavailableActivityClassifier struct{}
