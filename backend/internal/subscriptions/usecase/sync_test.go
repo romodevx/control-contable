@@ -228,6 +228,7 @@ func TestSyncUser_NullExpiryIsStoredExpiredAndNeverGranted(t *testing.T) {
 	assert.Equal(t, domain.StateExpired, mirror.State)
 	require.NotNil(t, mirror.ExpiresAt, "a non-none row always has an expiry (CHECK)")
 	assert.True(t, mirror.ExpiresAt.Equal(t0))
+	assert.Contains(t, env.logs.String(), "subscription_null_expiry", "a store-configuration bug is an error log")
 }
 
 func TestNewSyncer_RequiresItsPorts(t *testing.T) {

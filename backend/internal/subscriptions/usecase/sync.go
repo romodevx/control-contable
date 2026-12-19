@@ -135,6 +135,11 @@ func (s *Syncer) apply(ctx context.Context, snapshot domain.Snapshot, purpose do
 	if decision.Outcome == domain.OutcomeConflictMultiUser {
 		s.logConflict(ctx, "pull", decision.Actions)
 	}
+	if decision.Plan.State != domain.StateNone && decision.Plan.ExpiresAt == nil {
+		// A lifetime product we do not sell: a store-configuration bug, never an
+		// open-ended grant (the domain stores it expired; ADR-0019 D2).
+		s.logger.ErrorContext(ctx, "subscription_null_expiry", slog.String("product_id", decision.Plan.ProductID))
+	}
 	for _, action := range revokesFirst(decision.Actions) {
 		change, err := s.write(ctx, action, snapshot.ReadAt, decision.Plan)
 		if errors.Is(err, ErrHolderConflict) && !opts.holderRetried {

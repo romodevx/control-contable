@@ -93,6 +93,9 @@ func (f *fakeSource) GetSnapshot(ctx context.Context, customerID string, purpose
 	if _, ok := inUnit(ctx); ok {
 		f.inTx = true
 	}
+	if err := ctx.Err(); err != nil {
+		return domain.Snapshot{}, err
+	}
 	id := domain.UserID(customerID)
 	f.calls = append(f.calls, id)
 	f.purposes = append(f.purposes, purpose)
