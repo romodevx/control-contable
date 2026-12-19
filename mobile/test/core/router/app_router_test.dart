@@ -247,8 +247,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('pantalla de ingresos'), findsOneWidget);
-      final uri = _routerOf(tester).routerDelegate.currentConfiguration.uri;
-      expect(uri.toString(), '$location?mes=2026-10');
+      // Reopened pushed over home (the shell), so back returns there.
+      final router = _routerOf(tester);
+      expect(router.state.uri.toString(), '$location?mes=2026-10');
+      expect(router.canPop(), isTrue);
     });
 
     testWidgets('a link held on the splash fails closed with Cobalto ON', (

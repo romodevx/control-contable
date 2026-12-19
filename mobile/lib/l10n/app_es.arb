@@ -4296,6 +4296,64 @@
   "@cobaltoMovementsEmpty": {
     "description": "Cobalto Movimientos tab when neither incomes nor expenses are available."
   },
+  "cobaltoMovementsFilterLabel": "Filtrar movimientos",
+  "@cobaltoMovementsFilterLabel": {
+    "description": "Movimientos: spoken name of the Todos/Ingresos/Gastos filter (Movimientos artboard)."
+  },
+  "cobaltoMovementsFilterAll": "Todos",
+  "@cobaltoMovementsFilterAll": {
+    "description": "Movimientos filter: incomes and expenses together."
+  },
+  "cobaltoMovementsFilterIncomes": "Ingresos",
+  "@cobaltoMovementsFilterIncomes": {
+    "description": "Movimientos filter: incomes only."
+  },
+  "cobaltoMovementsFilterExpenses": "Gastos",
+  "@cobaltoMovementsFilterExpenses": {
+    "description": "Movimientos filter: expenses only."
+  },
+  "cobaltoMovementsCount": "{count, plural, =1{1 movimiento} other{{count} movimientos}}",
+  "@cobaltoMovementsCount": {
+    "description": "Movimientos summary: how many incomes and expenses the month has (server totals).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoMovementsSummaryAll": "{movements} · {incomes}",
+  "@cobaltoMovementsSummaryAll": {
+    "description": "Movimientos summary under Todos: the month's movement count, then its income count (artboard: \"6 movimientos · 3 ingresos\").",
+    "placeholders": {
+      "movements": {
+        "type": "String"
+      },
+      "incomes": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementsEmptyTitle": "Sin movimientos en {month}",
+  "@cobaltoMovementsEmptyTitle": {
+    "description": "Movimientos empty month title; month is \"octubre de 2026\".",
+    "placeholders": {
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementsEmptyBody": "Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.",
+  "@cobaltoMovementsEmptyBody": {
+    "description": "Movimientos empty month body."
+  },
+  "cobaltoMovementsLoading": "Cargando movimientos…",
+  "@cobaltoMovementsLoading": {
+    "description": "Movimientos while the month loads."
+  },
+  "cobaltoMovementsLoadFailed": "No se pudieron cargar los movimientos.",
+  "@cobaltoMovementsLoadFailed": {
+    "description": "Movimientos when neither list could load."
+  },
   "cobaltoAnnualEmpty": "Aún no hay información anual que mostrar.",
   "@cobaltoAnnualEmpty": {
     "description": "Cobalto Anual tab when neither History nor the annual estimate is available."

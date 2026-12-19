@@ -21,8 +21,9 @@ class CobaltoSegment<T> {
 ///
 /// The selected segment is a raised surface pill with an outline and a
 /// heavier label, so the choice never rests on color alone; each segment
-/// is a ≥ 44 px button that screen readers hear as selected or not, in one
-/// group named [label]. Labels wrap under large text instead of clipping.
+/// is a ≥ 48 px button (Android's target, above iOS's 44) that screen
+/// readers hear as selected or not, in one group named [label]. Labels
+/// wrap under large text instead of clipping.
 class CobaltoSegmentedFilter<T> extends StatelessWidget {
   /// A filter over [segments] with [selected] chosen.
   const new({
@@ -166,7 +167,9 @@ class _Segment extends StatelessWidget {
         onTap: onTap,
         borderRadius: radius,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTarget),
+          constraints: const BoxConstraints(
+            minHeight: kMinInteractiveDimension,
+          ),
           child: isSelected
               ? DecoratedBox(
                   key: ValueKey('segment-outline-$index'),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/router/boot_splash_screen.dart';
@@ -42,8 +44,8 @@ abstract final class AppRoutes {
 /// (`cobaltoShellRoutes`); OFF, the plain [homeRoutes]. Every other route is
 /// the same in both, so links work either way. A flip (the first flags
 /// answer, or a resume refresh) builds the other router and reopens the
-/// location the user was on ([_ShellSwap]); the session lives outside the
-/// router and is untouched.
+/// location the user was on ([_ShellSwap]) pushed over home, so back
+/// returns home; the session lives outside the router and is untouched.
 ///
 /// A location owned by a module:
 /// - waits on [AppRoutes.splash] while the first flags answer is pending,
@@ -89,7 +91,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 
   final router = GoRouter(
-    initialLocation: kept ?? AppRoutes.home,
+    initialLocation: AppRoutes.home,
     // A flip reopens the kept location, not the link the app launched with.
     overridePlatformDefaultLocation: kept != null,
     refreshListenable: Listenable.merge([flags, session]),
@@ -97,7 +99,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => guards.redirect(state),
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
+  var disposed = false;
+  if (kept != null && kept != AppRoutes.home) {
+    // A flip reopens the kept screen pushed over home, once the new router
+    // has drawn home: back returns there instead of leaving the app.
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) {
+        if (!disposed) unawaited(router.push<void>(kept));
+      })
+      ..ensureVisualUpdate();
+  }
   ref.onDispose(() {
+    disposed = true;
     swap.leave(
       router.routerDelegate.currentConfiguration.uri,
       wasCobalto: cobalto,

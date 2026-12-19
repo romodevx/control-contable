@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:control_contable/features/tax_engine/domain/money_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -19,19 +21,10 @@ void main() {
     });
   });
 
-  group('spokenMoney', () {
-    test('reads pesos and centavos as words a screen reader says right', () {
-      expect(spokenMoney(228429), '2,284 pesos con 29 centavos');
-    });
+  test('re-exports nothing: spokenMoney comes from core/forms/money.dart', () {
+    final source = File('lib/features/tax_engine/domain/money_format.dart')
+        .readAsStringSync();
 
-    test('omits zero centavos and uses the singular', () {
-      expect(spokenMoney(100000), '1,000 pesos');
-      expect(spokenMoney(101), '1 peso con 1 centavo');
-      expect(spokenMoney(0), '0 pesos');
-    });
-
-    test('says "menos" for a negative amount', () {
-      expect(spokenMoney(-92400), 'menos 924 pesos');
-    });
+    expect(source, isNot(contains('export ')));
   });
 }
