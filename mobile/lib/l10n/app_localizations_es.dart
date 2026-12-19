@@ -3777,11 +3777,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String cobaltoEquationTimes(String line) {
-    return 'por $line';
-  }
-
-  @override
   String get cobaltoEstimateTitle => 'Cómo se calcula';
 
   @override

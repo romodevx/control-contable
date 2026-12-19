@@ -6,6 +6,7 @@ import 'package:control_contable/core/forms/field_error.dart';
 import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/cobalto/form_card.dart';
@@ -89,7 +90,7 @@ class _RegimeOptionsFormState extends ConsumerState<RegimeOptionsForm> {
             ),
           );
       showSettingsToast(messenger, l10n.optionsSaved);
-      if (mounted) context.pop();
+      if (mounted) popOrGo(context);
     } on ApiEntitlementRequired {
       if (mounted) unawaited(showPaywall(context));
     } on ApiValidationFailure catch (failure) {

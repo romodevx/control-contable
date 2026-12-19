@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:control_contable/core/router/back_navigation.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/cobalto/page_header.dart';
 import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
@@ -81,7 +82,8 @@ class BreakdownScreen extends ConsumerWidget {
               title: l10n.cobaltoEstimateTitle,
               subtitle: l10n.cobaltoBreakdownSubtitle(month, regime),
               action: CobaltoHeaderAction.back,
-              onAction: () => _back(context),
+              onAction: () =>
+                  popOrGo(context, fallback: TaxEngineRoutes.estimate),
               trailing: TextButton(
                 onPressed: () => unawaited(
                   context.push<void>(
@@ -100,15 +102,5 @@ class BreakdownScreen extends ConsumerWidget {
         ),
       ),
     );
-  }
-
-  /// Back to the estimate; the estimate itself when the breakdown is the
-  /// first page (a deep link).
-  static void _back(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.go(TaxEngineRoutes.estimate);
   }
 }

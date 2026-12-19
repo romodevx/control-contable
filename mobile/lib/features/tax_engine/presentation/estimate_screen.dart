@@ -1,5 +1,5 @@
 import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/app_router.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/time/clock.dart';
 import 'package:control_contable/core/widgets/cobalto/page_header.dart';
@@ -15,7 +15,6 @@ import 'package:control_contable/features/taxpayers/domain/periods.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// The active taxpayer's monthly estimate (M5-25): a month picker (the
 /// current month by default, or [initialPeriod]), then the estimate. Pull
@@ -83,23 +82,13 @@ class EstimateScreen extends ConsumerWidget {
             CobaltoPageHeader(
               title: l10n.cobaltoEstimateTitle,
               action: CobaltoHeaderAction.back,
-              onAction: () => _back(context),
+              onAction: () => popOrGo(context),
             ),
             Expanded(child: list),
           ],
         ),
       ),
     );
-  }
-
-  /// Back to where the estimate was opened from; Home when it is the
-  /// first page (a deep link).
-  static void _back(BuildContext context) {
-    if (context.canPop()) {
-      context.pop();
-      return;
-    }
-    context.go(AppRoutes.home);
   }
 
   Future<void> _refresh(WidgetRef ref, EstimateQuery? query) async {

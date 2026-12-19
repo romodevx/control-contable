@@ -161,7 +161,6 @@ enum EquationOperator {
   less,
 
   /// Times.
-  times,
 
   /// Equals: a result.
   equals,
@@ -209,14 +208,12 @@ class CobaltoEquationLine extends StatelessWidget {
       EquationOperator.none => phrase,
       EquationOperator.plus => l10n.cobaltoEquationPlus(phrase),
       EquationOperator.less => l10n.cobaltoIvaEquationLess(phrase),
-      EquationOperator.times => l10n.cobaltoEquationTimes(phrase),
       EquationOperator.equals => l10n.cobaltoIvaEquationEquals(phrase),
     };
     final glyph = switch (operator) {
       EquationOperator.none => '',
       EquationOperator.plus => '+',
       EquationOperator.less => minusSign,
-      EquationOperator.times => '×',
       EquationOperator.equals => '=',
     };
     final glyphStyle = (style ?? Theme.of(context).textTheme.bodyLarge)

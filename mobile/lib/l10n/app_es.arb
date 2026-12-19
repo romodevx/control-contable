@@ -4851,15 +4851,6 @@
       }
     }
   },
-  "cobaltoEquationTimes": "por {line}",
-  "@cobaltoEquationTimes": {
-    "description": "Screen-reader phrase of a multiplied equation line.",
-    "placeholders": {
-      "line": {
-        "type": "String"
-      }
-    }
-  },
   "cobaltoEstimateTitle": "Cómo se calcula",
   "@cobaltoEstimateTitle": {
     "description": "DetalleEstimado and breakdown header title (RD-7.1)."
