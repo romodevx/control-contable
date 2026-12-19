@@ -54,6 +54,10 @@ erDiagram
     regimes ||--o{ category_regime_rules : hints
     users ||--o| subscriptions : "RevenueCat state"
     taxpayers ||--o{ estimate_views : "viewed months"
+    corpus_versions ||--o{ corpus_documents : contains
+    corpus_documents ||--o{ corpus_passages : split_into
+    category_regime_rules ||--o{ rule_legal_refs : cites
+    corpus_passages ||--o{ rule_legal_refs : cited_by
     users ||--o{ devices : registers
     users ||--o| reminder_settings : configures
     users ||--o{ notification_log : receives
@@ -379,6 +383,40 @@ erDiagram
         timestamptz sent_at
         text error_class
     }
+    corpus_versions {
+        uuid id PK
+        smallint fiscal_year
+        text version
+        text status "draft|approved|active|retired"
+    }
+    corpus_documents {
+        uuid id PK
+        uuid corpus_version_id FK
+        text code
+        text publisher
+        date dof_date
+        date effective_from
+        text official_url "https"
+        text source_sha256 "pinned SHA-256"
+        timestamptz retrieved_at
+    }
+    corpus_passages {
+        uuid id PK
+        uuid document_id FK
+        text passage_key UK "per document"
+        text reference
+        integer ordinal
+        text text
+        text normalized_text
+        text content_sha256
+        tsvector search_vector "Spanish; GIN"
+    }
+    rule_legal_refs {
+        text regime_code PK,FK
+        text person_type PK,FK
+        text category_code PK,FK
+        uuid passage_id PK,FK
+    }
     holiday_years {
         smallint year PK
         date seeded_on
@@ -464,6 +502,7 @@ against `entitlements.ends_at`.
 | `cc_auth_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the auth definer functions; column grants + policies scoped to the email HMAC bound by the running function (`app.auth_email_hash`). Also owns `claim_push_token` (M9-02, the API-side definer): its `devices` policies match the caller's own rows (`app_user_id()`, EXECUTE granted to it) plus, while a claim runs, the rows holding the installation id / token HMAC the claim binds (`app.device_claim_id`, `app.device_claim_hmac`, cleared before return). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` (ownership transfer only) | Auth definer functions (M1-03), device claim (M9-02) |
 | `cc_worker_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the worker's cross-user definer functions (`withholding_backfill_users()`, WH-08; `purge_soft_deleted(integer)`, M9-08; `purge_ai_idempotency_keys(integer)`, AI-2.2c); one policy shows `users(id)` only; the M9-08 policies (SELECT + DELETE) match only rows past the purge cutoffs on `incomes`, `expenses`, `personal_deductions`, `refresh_tokens`, `email_verifications`, `email_verification_failures`; the AI-2.2c policies match `ai_idempotency_keys` older than 24 hours. `due_reminder_users(...)` (M9-02): SELECT-only policies (`*_due_reminders`) on enabled `reminder_settings`, `devices(user_id)`, live `taxpayers(user_id)` and the dedupe columns of `notification_log`. `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Worker definer functions |
 | `cc_reseal_definer` | **NOLOGIN, NOINHERIT, NOBYPASSRLS.** Owns only the key re-seal definer functions (ADR-0012, `20261209100000`): `reseal_pending_users`, `reseal_pending_taxpayers`, `reseal_pending_devices`, `key_usage()`, `key_reseal_cursor(text)`, `key_reseal_save_cursor(text, text)`, EXECUTE `cc_worker`. SELECT-only `*_key_reseal` policies `USING (true)` on `users`, `taxpayers`, `devices`, gated on the role itself; column grants: ids, `user_id`, key ids and hash versions (never a ciphertext, hash or name). Read-write via its policy on `key_reseal_progress` (RLS enabled and forced). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Key re-seal definer functions |
+| `cc_legal_loader` | **NOLOGIN, NOBYPASSRLS.** SELECT/INSERT/UPDATE/DELETE on `corpus_versions`, `corpus_documents`, `corpus_passages`, and `rule_legal_refs`; RLS policies on those public reference tables only. No privileges on user tables. `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Reviewed offline legal-corpus loads |
 
 `SECURITY DEFINER` functions (`SET search_path = pg_catalog, public, pg_temp`, every
 reference schema-qualified, narrow return types) are the only ways to read across users.

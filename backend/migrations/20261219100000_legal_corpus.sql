@@ -1,0 +1,145 @@
+-- LG-1.1: immutable, versioned public legal sources and CPA-curated references.
+-- Public catalog convention: ENABLE + FORCE RLS; cc_app reads, cc_legal_loader writes.
+-- cc_owner retains a migration-only policy because FORCE also applies to the table owner.
+
+-- +goose Up
+
+SET LOCAL lock_timeout = '5s';
+
+-- Bootstrap creates this NOLOGIN, NOBYPASSRLS role and gives only cc_owner SET membership.
+-- +goose StatementBegin
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_roles
+    WHERE rolname = 'cc_legal_loader' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+      AND NOT rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication
+  ) THEN
+    RAISE EXCEPTION 'role cc_legal_loader is missing or privileged'
+      USING HINT = 'Create it in infra/local/postgres/bootstrap/roles.sql with the least-privilege posture.';
+  END IF;
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_catalog.pg_auth_members
+    WHERE roleid = 'cc_legal_loader'::regrole AND member = 'cc_owner'::regrole
+      AND set_option AND NOT inherit_option
+  ) THEN
+    RAISE EXCEPTION 'cc_owner must be a member of cc_legal_loader WITH INHERIT FALSE, SET TRUE';
+  END IF;
+END
+$$;
+-- +goose StatementEnd
+
+CREATE TABLE corpus_versions (
+  id           uuid        PRIMARY KEY DEFAULT uuidv7(),
+  fiscal_year  smallint    NOT NULL,
+  version      text        NOT NULL,
+  status       text        NOT NULL DEFAULT 'draft',
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  updated_at   timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT corpus_versions_fiscal_year_range CHECK (fiscal_year BETWEEN 2000 AND 2200),
+  CONSTRAINT corpus_versions_version_format CHECK (version ~ '^[0-9]{4}\.[0-9]+$'),
+  CONSTRAINT corpus_versions_status_valid CHECK (status IN ('draft', 'approved', 'active', 'retired')),
+  CONSTRAINT corpus_versions_year_version_key UNIQUE (fiscal_year, version),
+  CONSTRAINT corpus_versions_id_year_key UNIQUE (id, fiscal_year)
+);
+COMMENT ON TABLE corpus_versions IS
+  'Immutable legal corpus release per fiscal year and DOF update (LG-1.1).';
+CREATE UNIQUE INDEX corpus_versions_one_active_per_year ON corpus_versions (fiscal_year) WHERE status = 'active';
+CREATE TRIGGER corpus_versions_set_updated_at BEFORE UPDATE ON corpus_versions
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+CREATE TABLE corpus_documents (
+  id                uuid        PRIMARY KEY DEFAULT uuidv7(),
+  corpus_version_id uuid        NOT NULL REFERENCES corpus_versions (id) ON DELETE RESTRICT,
+  code              text        NOT NULL,
+  publisher         text        NOT NULL,
+  dof_date          date        NOT NULL,
+  effective_from    date        NOT NULL,
+  official_url      text        NOT NULL,
+  source_sha256     text        NOT NULL,
+  retrieved_at      timestamptz NOT NULL,
+  created_at        timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT corpus_documents_code_format CHECK (code ~ '^[A-Z][A-Z0-9_]{0,31}$'),
+  CONSTRAINT corpus_documents_publisher_present CHECK (btrim(publisher) <> ''),
+  CONSTRAINT corpus_documents_url_https CHECK (official_url ~ '^https://[^[:space:]]+$'),
+  CONSTRAINT corpus_documents_sha256_format CHECK (source_sha256 ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT corpus_documents_version_code_key UNIQUE (corpus_version_id, code),
+  CONSTRAINT corpus_documents_id_version_key UNIQUE (id, corpus_version_id)
+);
+COMMENT ON TABLE corpus_documents IS
+  'Official source metadata and pinned source hash for a corpus release (LG-1.1).';
+
+CREATE TABLE corpus_passages (
+  id              uuid        PRIMARY KEY DEFAULT uuidv7(),
+  document_id     uuid        NOT NULL REFERENCES corpus_documents (id) ON DELETE RESTRICT,
+  passage_key     text        NOT NULL,
+  reference       text        NOT NULL,
+  ordinal         integer     NOT NULL,
+  text            text        NOT NULL,
+  normalized_text text        NOT NULL,
+  content_sha256  text        NOT NULL,
+  search_vector   tsvector GENERATED ALWAYS AS (to_tsvector('spanish'::regconfig, normalized_text)) STORED,
+  created_at      timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT corpus_passages_key_format CHECK (passage_key ~ '^[A-Z][A-Z0-9_]*:[^[:space:]]+$'),
+  CONSTRAINT corpus_passages_reference_present CHECK (btrim(reference) <> ''),
+  CONSTRAINT corpus_passages_ordinal_positive CHECK (ordinal > 0),
+  CONSTRAINT corpus_passages_text_present CHECK (btrim(text) <> '' AND btrim(normalized_text) <> ''),
+  CONSTRAINT corpus_passages_sha256_format CHECK (content_sha256 ~ '^[0-9a-f]{64}$'),
+  CONSTRAINT corpus_passages_document_key UNIQUE (document_id, passage_key),
+  CONSTRAINT corpus_passages_document_ordinal_key UNIQUE (document_id, ordinal),
+  CONSTRAINT corpus_passages_id_document_key UNIQUE (id, document_id)
+);
+COMMENT ON TABLE corpus_passages IS
+  'Stable article/fracción/inciso or RMF rule text with Spanish full-text index (LG-1.1).';
+CREATE INDEX corpus_passages_search_vector_gin ON corpus_passages USING gin (search_vector);
+
+CREATE TABLE rule_legal_refs (
+  regime_code  text        NOT NULL,
+  person_type  text        NOT NULL,
+  category_code text       NOT NULL,
+  passage_id   uuid        NOT NULL REFERENCES corpus_passages (id) ON DELETE RESTRICT,
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  PRIMARY KEY (regime_code, person_type, category_code, passage_id),
+  FOREIGN KEY (regime_code, person_type, category_code)
+    REFERENCES category_regime_rules (regime_code, person_type, category_code) ON DELETE RESTRICT
+);
+COMMENT ON TABLE rule_legal_refs IS
+  'CPA-reviewed mapping from a tax-engine catalog rule to a stable legal passage key (LG-1.1).';
+CREATE INDEX rule_legal_refs_passage_idx ON rule_legal_refs (passage_id);
+
+-- Global public data is protected by roles, with RLS as defense in depth. The loader has
+-- no grants or policies on user tables such as taxpayers or incomes.
+GRANT USAGE ON SCHEMA public TO cc_legal_loader;
+REVOKE ALL ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs FROM PUBLIC, cc_app, cc_worker, cc_webhook;
+GRANT SELECT ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO cc_legal_loader;
+
+ALTER TABLE corpus_versions ENABLE ROW LEVEL SECURITY;
+ALTER TABLE corpus_versions FORCE ROW LEVEL SECURITY;
+ALTER TABLE corpus_documents ENABLE ROW LEVEL SECURITY;
+ALTER TABLE corpus_documents FORCE ROW LEVEL SECURITY;
+ALTER TABLE corpus_passages ENABLE ROW LEVEL SECURITY;
+ALTER TABLE corpus_passages FORCE ROW LEVEL SECURITY;
+ALTER TABLE rule_legal_refs ENABLE ROW LEVEL SECURITY;
+ALTER TABLE rule_legal_refs FORCE ROW LEVEL SECURITY;
+
+CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO cc_app USING (true);
+CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO cc_app USING (true);
+CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO cc_app USING (true);
+CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO cc_app USING (true);
+CREATE POLICY corpus_versions_loader_write ON corpus_versions FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_documents_loader_write ON corpus_documents FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_passages_loader_write ON corpus_passages FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY rule_legal_refs_loader_write ON rule_legal_refs FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_versions_owner_migrate ON corpus_versions FOR ALL TO cc_owner USING (true) WITH CHECK (true);
+CREATE POLICY corpus_documents_owner_migrate ON corpus_documents FOR ALL TO cc_owner USING (true) WITH CHECK (true);
+CREATE POLICY corpus_passages_owner_migrate ON corpus_passages FOR ALL TO cc_owner USING (true) WITH CHECK (true);
+CREATE POLICY rule_legal_refs_owner_migrate ON rule_legal_refs FOR ALL TO cc_owner USING (true) WITH CHECK (true);
+
+-- +goose Down
+
+DROP TABLE rule_legal_refs;
+DROP TABLE corpus_passages;
+DROP TABLE corpus_documents;
+DROP TABLE corpus_versions;
+REVOKE USAGE ON SCHEMA public FROM cc_legal_loader;

@@ -87,9 +87,13 @@ only downgrade to `incierto`.
 
 ## 6. Data access and privacy
 
-Corpus, legal-document, passage, rule-reference and economic-activity catalog tables contain
-public reference data and have no RLS. The application database role is SELECT-only; a
-dedicated loader role writes them. Taxpayer activity stays in `taxpayers` under its existing
+Corpus tables (`corpus_versions`, `corpus_documents`, `corpus_passages`, and
+`rule_legal_refs`) and the economic-activity catalog contain public reference data and have
+no `user_id`. They follow the repository's catalog-table convention: ENABLE + FORCE RLS,
+explicit SELECT policies for `cc_app`, and write policies only for `cc_legal_loader` (with a
+migration-only `cc_owner` policy because FORCE also applies to the owner). `cc_app` is
+SELECT-only; the NOLOGIN loader can write corpus tables and has no grants on user tables.
+Taxpayer activity stays in `taxpayers` under its existing
 ENABLE + FORCE RLS and ownership checks. The raw free-text answer to “¿A qué te dedicas?” is
 sent to Haiku only after AI consent, held in memory for the request, and never stored or
 logged. Only the SAT code and a short user-confirmed label persist. The label is sent only on
