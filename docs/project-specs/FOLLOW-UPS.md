@@ -35,9 +35,12 @@ Done in AI-4.2: startup ERROR for a missing provider key, ERROR-level `ai_meteri
 alert event with a provider circuit breaker, and OpenAPI contract coverage for advice 400,
 401 and 503 responses.
 
+The enforceable per-user and global daily application USD ceilings are implemented and
+closed. The separate Anthropic Console monthly spend limit remains an owner action.
+
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
+| Set the Anthropic Console monthly spend limit before provider use in a shared environment | OQ-AI1 | blocked-on-owner | owner |
 | Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | done (AI-4.1: DELETE endpoint, retained audit rows, RLS update scope) | backend-sr + product-owner |
 | The billed daily cap counts only usage rows with tokens > 0; a call that timed out after the provider began billing is recorded with zero tokens. Review with the USD cost ceilings | AI-3 security gate I1 | open | backend-sr + security |
 | Rules-only advice (category chosen, no AI) spends the shared per-minute AI bucket, so fast category changes can 429 the next scan. Consider a separate bucket for rules-only requests | AI-3 security gate I2 / code review | open | backend-sr |

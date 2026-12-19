@@ -208,6 +208,89 @@ func TestQuotaServiceRunRejectsAtDailyBilledCallLimitBeforeProvider(t *testing.T
 	require.False(t, called)
 }
 
+func TestQuotaServiceRunEnforcesDailyCostCapsBeforeProvider(t *testing.T) {
+	now := time.Date(2026, 12, 12, 23, 30, 0, 0, clock.Location())
+	for _, tt := range []struct {
+		name       string
+		userSpend  int64
+		global     int64
+		kind       domain.Kind
+		wantGlobal bool
+		wantDenied bool
+	}{
+		{name: "under user and global caps allows", kind: domain.KindAdvice},
+		{name: "user cap refuses", kind: domain.KindAdvice, userSpend: 490_001, wantDenied: true},
+		{name: "global cap refuses", kind: domain.KindAdvice, global: 19_990_001, wantGlobal: true, wantDenied: true},
+		{name: "scan reserves primary and escalation attempts", kind: domain.KindScan, wantDenied: true},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ledger := &memoryLedger{userCost: tt.userSpend, globalCost: tt.global}
+			service := newCostQuotaService(t, ledger, clock.NewFixed(now))
+			called := false
+			_, err := service.Run(context.Background(), userID, tt.kind, "req", func(context.Context) (usecase.ProviderResult, error) {
+				called = true
+				return usecase.ProviderResult{Usage: domain.Usage{Model: "haiku"}, Outcome: domain.OutcomeOK, CostMicroUSD: 1}, nil
+			})
+			if tt.wantDenied {
+				require.Error(t, err)
+				require.False(t, called)
+				require.Empty(t, ledger.rows, "refused cost checks do not record successful usage")
+				if tt.wantGlobal {
+					require.ErrorIs(t, err, usecase.ErrGlobalCostCapReached)
+				} else {
+					var limited *usecase.ErrRateLimited
+					require.ErrorAs(t, err, &limited)
+					require.Equal(t, time.Minute*30, limited.RetryAfter)
+				}
+				return
+			}
+			require.NoError(t, err)
+			require.True(t, called)
+		})
+	}
+}
+
+func TestQuotaServiceDailyCostUsesMexicoCityDayBoundary(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		now        time.Time
+		spendAt    time.Time
+		spend      int64
+		wantDenied bool
+	}{
+		{name: "spend before local midnight counts", now: time.Date(2026, 12, 12, 23, 59, 0, 0, clock.Location()), spendAt: time.Date(2026, 12, 12, 23, 58, 0, 0, clock.Location()), spend: 490_001, wantDenied: true},
+		{name: "previous local day is excluded", now: time.Date(2026, 12, 13, 0, 1, 0, 0, clock.Location()), spendAt: time.Date(2026, 12, 12, 23, 58, 0, 0, clock.Location()), spend: 490_001},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			ledger := &memoryLedger{rows: []usecase.UsageRecord{{CostMicroUSD: tt.spend}}, times: []time.Time{tt.spendAt}}
+			service := newCostQuotaService(t, ledger, clock.NewFixed(tt.now))
+			called := false
+			_, err := service.Run(context.Background(), userID, domain.KindAdvice, "req", func(context.Context) (usecase.ProviderResult, error) {
+				called = true
+				return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+			})
+			if tt.wantDenied {
+				require.Error(t, err)
+				require.False(t, called)
+				return
+			}
+			require.NoError(t, err)
+			require.True(t, called)
+		})
+	}
+}
+
+func newCostQuotaService(t *testing.T, ledger *memoryLedger, clk clock.Clock) *usecase.QuotaService {
+	t.Helper()
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10,
+		TrialDailyCallLimit: 100, UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
+		ScanReservationMicroUSD: 600_000, AdviceReservationMicroUSD: 10_000,
+	}, clk, slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	return service
+}
+
 func TestQuotaServiceDailyBilledWindowUsesMexicoCityMidnight(t *testing.T) {
 	for _, tt := range []struct {
 		name       string
@@ -413,16 +496,18 @@ func (a accessStub) View(context.Context, string) (access.View, error) {
 }
 
 type memoryLedger struct {
-	mu        sync.Mutex
-	rows      []usecase.UsageRecord
-	times     []time.Time
-	insertErr error
-	countErr  error
-	lockErr   error
-	locksMu   sync.Mutex
-	locks     map[string]*sync.Mutex
-	lockCalls map[string]int
-	locked    map[string]bool
+	mu         sync.Mutex
+	rows       []usecase.UsageRecord
+	times      []time.Time
+	insertErr  error
+	countErr   error
+	lockErr    error
+	userCost   int64
+	globalCost int64
+	locksMu    sync.Mutex
+	locks      map[string]*sync.Mutex
+	lockCalls  map[string]int
+	locked     map[string]bool
 }
 
 func (l *memoryLedger) LockUser(_ context.Context, user string) error {
@@ -492,6 +577,28 @@ func (l *memoryLedger) CountBilledSince(_ context.Context, _ string, since time.
 		}
 	}
 	return count, nil
+}
+func (l *memoryLedger) CostSince(_ context.Context, _ string, since time.Time) (int64, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	total := l.userCost
+	for i, row := range l.rows {
+		if row.CostMicroUSD > 0 && (i >= len(l.times) || !l.times[i].Before(since)) {
+			total += row.CostMicroUSD
+		}
+	}
+	return total, nil
+}
+func (l *memoryLedger) GlobalCostOn(_ context.Context, day time.Time) (int64, error) {
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	total := l.globalCost
+	for i, row := range l.rows {
+		if row.CostMicroUSD > 0 && (i >= len(l.times) || !l.times[i].Before(day)) {
+			total += row.CostMicroUSD
+		}
+	}
+	return total, nil
 }
 func (l *memoryLedger) Insert(_ context.Context, row usecase.UsageRecord) error {
 	l.mu.Lock()

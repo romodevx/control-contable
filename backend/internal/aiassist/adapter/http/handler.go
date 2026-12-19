@@ -211,6 +211,8 @@ func extractionError(ctx context.Context, err error, now time.Time) gen.CreateDo
 		code, message, status = gen.ErrorCodeIdempotencyConflict, "This key was already used. Send a new key to scan again.", 409
 	case errors.Is(err, domain.ErrNotReadable):
 		code, message, status = gen.ErrorCodeNotReadable, "Could not read the document.", 422
+	case errors.Is(err, usecase.ErrGlobalCostCapReached):
+		code, message, status = gen.ErrorCodeUpstreamUnavailable, "Service temporarily unavailable.", 503
 	case errors.Is(err, usecase.ErrQuotaExhausted):
 		code, message, status, retry = gen.ErrorCodeQuotaExhausted, "AI quota exhausted.", 429, quotaRetryAfter(err, now)
 	case errors.As(err, &limited):

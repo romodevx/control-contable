@@ -203,7 +203,9 @@ func (quotaTestLedger) CountOK(context.Context, string, domain.Kind, *time.Time)
 func (quotaTestLedger) CountBilledSince(context.Context, string, time.Time) (int, error) {
 	return 0, nil
 }
-func (quotaTestLedger) Insert(context.Context, usecase.UsageRecord) error { return nil }
+func (quotaTestLedger) CostSince(context.Context, string, time.Time) (int64, error) { return 0, nil }
+func (quotaTestLedger) GlobalCostOn(context.Context, time.Time) (int64, error)      { return 0, nil }
+func (quotaTestLedger) Insert(context.Context, usecase.UsageRecord) error           { return nil }
 
 type quotaTestAccess struct{ level access.Level }
 

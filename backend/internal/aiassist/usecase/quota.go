@@ -19,6 +19,8 @@ var (
 	ErrQuotaExhausted = errors.New("aiassist: quota exhausted")
 	// ErrMissingQuotaDependency identifies invalid service wiring.
 	ErrMissingQuotaDependency = errors.New("aiassist: missing quota dependency")
+	// ErrGlobalCostCapReached identifies a global daily spend refusal.
+	ErrGlobalCostCapReached = errors.New("aiassist: global daily cost cap reached")
 )
 
 const recordTimeout = 5 * time.Second
@@ -185,18 +187,45 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		if used >= s.policy.Limit(level, kind) {
 			return apperr.Wrap(&QuotaExhaustedError{ResetsAt: resetsAt}, apperr.CodeQuotaExhausted, "AI quota exhausted.")
 		}
-		localNow := now.In(s.policy.Location)
-		dayStart := time.Date(localNow.Year(), localNow.Month(), localNow.Day(), 0, 0, 0, 0, s.policy.Location)
+		dayStart, nextDay := dailyWindow(now, s.policy.Location)
 		billed, err := s.ledger.CountBilledSince(ctx, userID, dayStart)
 		if err != nil {
 			return fmt.Errorf("aiassist: count billed calls: %w", err)
 		}
 		if billed >= s.policy.DailyCallLimit(level) {
-			nextDay := dayStart.AddDate(0, 0, 1)
 			return rateLimitError(nextDay.Sub(now), "The AI daily request limit has been reached.")
+		}
+		reservation := s.policy.AdviceReservationMicroUSD
+		if kind == domain.KindScan {
+			reservation = s.policy.ScanReservationMicroUSD
+		}
+		if reservation > 0 {
+			userSpend, err := s.ledger.CostSince(ctx, userID, dayStart)
+			if err != nil {
+				return fmt.Errorf("aiassist: sum user AI cost: %w", err)
+			}
+			if userSpend > s.policy.UserDailyCostCapMicroUSD-reservation {
+				return rateLimitError(nextDay.Sub(now), "The AI daily request limit has been reached.")
+			}
+			globalSpend, err := s.ledger.GlobalCostOn(ctx, dayStart)
+			if err != nil {
+				return fmt.Errorf("aiassist: sum global AI cost: %w", err)
+			}
+			if globalSpend > s.policy.GlobalDailyCostCapMicroUSD-reservation {
+				// The per-user limiter bounds outstanding reservations per active user per
+				// instance. Aggregate global overshoot scales with active users; there is no global lock.
+				s.logger.WarnContext(ctx, "AI global daily cost cap reached", slog.String("event", "ai_global_cost_cap_reached"), slog.String("severity", "ERROR"))
+				return apperr.Wrap(ErrGlobalCostCapReached, apperr.CodeUpstreamUnavailable, "The AI provider is temporarily unavailable.")
+			}
 		}
 		return nil
 	})
+}
+
+func dailyWindow(now time.Time, location *time.Location) (start, next time.Time) {
+	localNow := now.In(location)
+	start = time.Date(localNow.Year(), localNow.Month(), localNow.Day(), 0, 0, 0, 0, location)
+	return start, start.AddDate(0, 0, 1)
 }
 
 func rateLimitError(retryAfter time.Duration, message string) error {

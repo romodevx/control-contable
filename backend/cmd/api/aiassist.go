@@ -50,6 +50,15 @@ type aiQuotaModule struct {
 	userLimits        map[string]router.Limiter
 }
 
+// 100,000 tokens conservatively covers document vision/PDF input and advice context.
+// Output uses anthropicai.MaxOutputTokens; extraction also reserves the escalation attempt.
+const aiInputReservationTokens int64 = 100_000
+
+func aiassistCostReservation(extractModel, escalationModel string, prices domain.PriceTable) int64 {
+	return domain.CostReservationMicroUSD(extractModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens) +
+		domain.CostReservationMicroUSD(escalationModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens)
+}
+
 func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if w.tx == nil || w.clock == nil || w.logger == nil {
 		return aiQuotaModule{}, fmt.Errorf("%w: quota wiring", aiassistusecase.ErrMissingQuotaDependency)
@@ -77,6 +86,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		TrialScanLimit: w.config.TrialScanLimit, TrialAdviceLimit: w.config.TrialAdviceLimit,
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
 		TrialDailyCallLimit: w.config.TrialDailyCallLimit, PaidDailyCallLimit: w.config.PaidDailyCallLimit,
+		UserDailyCostCapMicroUSD: w.config.UserDailyCostCapMicroUSD, GlobalDailyCostCapMicroUSD: w.config.GlobalDailyCostCapMicroUSD,
+		ScanReservationMicroUSD:   aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices)),
+		AdviceReservationMicroUSD: domain.CostReservationMicroUSD(w.config.ExtractModel, aiPrices(w.config.Prices), aiInputReservationTokens, anthropicai.MaxOutputTokens),
 	}, w.clock, w.logger)
 	if err != nil {
 		return aiQuotaModule{}, err

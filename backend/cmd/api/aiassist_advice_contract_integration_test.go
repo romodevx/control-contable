@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -122,6 +123,52 @@ func TestContract_getDeductibilityAdviceProviderUnavailable(t *testing.T) {
 		`{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
 	req.Header.Set("Idempotency-Key", "provider-failure")
 	require.Equal(t, http.StatusServiceUnavailable, contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, req).Code)
+}
+
+func TestContract_aiDailyCostRefusalsMatchOpenAPI(t *testing.T) {
+	for _, tc := range []struct {
+		name       string
+		userCap    int64
+		globalCap  int64
+		wantStatus int
+		wantCode   string
+	}{
+		{name: "user cap is rate limited", userCap: 1, globalCap: 20_000_000, wantStatus: http.StatusTooManyRequests, wantCode: "rate_limited"},
+		{name: "global cap is provider unavailable", userCap: 500_000, globalCap: 1, wantStatus: http.StatusServiceUnavailable, wantCode: "upstream_unavailable"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			contract := contracttest.Load(t)
+			classifier := &adviceClassificationReader{result: usecase.Classification{CategoryCode: "servicios_profesionales", Confidence: .9}}
+			env := newContractEnv(t, pingOK{}, withAIReader(classifier), withAICostCaps(tc.userCap, tc.globalCap))
+			env.apply(t, []string{"module_auth", "module_taxpayers", "module_incomes", "module_expenses", "module_aiassist"}, flagtest.Static{
+				"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": true,
+			})
+			user := env.signUp(t, "cost-cap."+strings.ReplaceAll(tc.name, " ", "-")+"@example.mx", acceptableSample)
+			created := contract.ServeOp(t, contracttest.Op("createTaxpayer"), env.handler, env.send(http.MethodPost, "/v1/taxpayers",
+				createJSON("", "fisica", "GOMA800101AB6", "Contribuyente", `{"regime_code":"612","start_period":"2026-01"}`), user.Tokens.AccessToken))
+			require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
+			var taxpayer gen.Taxpayer
+			require.NoError(t, json.Unmarshal(created.Body.Bytes(), &taxpayer))
+			consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+				env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
+			require.Equal(t, http.StatusNoContent, consent.Code)
+			body := `{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`
+			req := env.send(http.MethodPost, "/v1/taxpayers/"+taxpayer.Id.String()+"/deductibility-advice", body, user.Tokens.AccessToken)
+			req.Header.Set("Idempotency-Key", "daily-cost-cap")
+			rec := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, req)
+			require.Equal(t, tc.wantStatus, rec.Code, rec.Body.String())
+			var problem gen.ErrorResponse
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &problem))
+			require.Equal(t, gen.ErrorCode(tc.wantCode), problem.Error.Code)
+			require.Zero(t, classifier.calls, "a refused call never reaches the provider")
+			if tc.wantStatus == http.StatusTooManyRequests {
+				require.NotEmpty(t, rec.Header().Get("Retry-After"))
+			} else {
+				require.Contains(t, env.logs.String(), `"event":"ai_global_cost_cap_reached"`)
+				require.Contains(t, env.logs.String(), `"severity":"ERROR"`)
+			}
+		})
+	}
 }
 
 type adviceClassificationReader struct {

@@ -176,6 +176,33 @@ func (Store) CountBilledSince(ctx context.Context, userID string, since time.Tim
 	return int(count), nil
 }
 
+// CostSince sums this user's metered integer micro-USD values from since onward.
+func (Store) CostSince(ctx context.Context, userID string, since time.Time) (int64, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ?", userID, since).
+		Select("COALESCE(SUM(cost_micro_usd), 0)").Scan(&total).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: sum user cost: %w", err)
+	}
+	return total, nil
+}
+
+// GlobalCostOn reads the global aggregate for one America/Mexico_City calendar day.
+func (Store) GlobalCostOn(ctx context.Context, day time.Time) (int64, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	if err := db.Raw("SELECT COALESCE((SELECT cost_micro_usd FROM ai_daily_spend WHERE day = ?), 0)", day.Format("2006-01-02")).Scan(&total).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: sum global cost: %w", err)
+	}
+	return total, nil
+}
+
 // Insert appends one metadata-only usage entry.
 func (Store) Insert(ctx context.Context, record usecase.UsageRecord) error {
 	db, err := pgdb.Conn(ctx)
