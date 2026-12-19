@@ -17,7 +17,7 @@ flow for each later DOF modification that changes an in-force source.
    ```sh
    cd backend
    go run ./cmd/corpusingest -config <reviewed-source-config> -out ../legalcorpus/<year>/<version>
-   DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
+   APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
    ```
 
 3. Ask the CPA to sign off on the source diff, rule-to-article map, activity hints, and all
@@ -30,20 +30,26 @@ only then activates in production. Every shared-environment load, approval, acti
 live model run needs the owner's approval first; ask before each step that names staging or
 production.
 
+Before the first load in a shared environment, the database must have the `cc_legal_loader`
+role, created before the LG migrations ([deploy-gcp §3.2](deploy-gcp.md#3-apply-order-per-environment-staging-first-then-prod)).
+In staging and production `corpusload` refuses `load`, `approve`, `activate` and `retire`
+without `-confirm-production`, and it prints the target host and database first: check that
+line before going on. The read-only `load -dry-run` and `verify-refs` need no flag.
+
 4. **Staging: load, verify and approve.** With the owner's approval, load the reviewed dataset
    into staging, verify every rule reference, and record the CPA-signed digest:
 
    ```sh
-   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
-   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
-   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
+   APP_ENV=staging DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -confirm-production
+   APP_ENV=staging DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+   APP_ENV=staging DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest> -confirm-production
    ```
 
 5. **Staging: activate.** With the owner's approval, activate the version in staging. This
    retires staging's previous active version for that year:
 
    ```sh
-   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload activate -version <year.version>
+   APP_ENV=staging DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload activate -version <year.version> -confirm-production
    ```
 
 6. **Staging: evaluate the active version.** From `backend/`, run the retrieval eval against
@@ -76,7 +82,8 @@ production.
 
 7. **Production: load, approve and activate.** Only after staging passes, and with the owner's
    approval, repeat the load, `verify-refs`, `approve` (same CPA reference and digest) and
-   `activate` against production with `<production-owner-dsn>`. Activation retires
+   `activate` against production with `APP_ENV=production`, `<production-owner-dsn>` and
+   `-confirm-production` on each write. Activation retires
    production's previous active version for that year; retired versions stay available for
    audit and are never reactivated. A production rollback loads the old content under a new
    version, repeats CPA review, and activates that replacement.

@@ -70,6 +70,21 @@ func aiassistCostReservation(extractModel, escalationModel string, prices domain
 		domain.CostReservationMicroUSD(escalationModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens)
 }
 
+// requireHaikuForRealProvider enforces the owner's Haiku-only rule for grounded
+// advice (MODULE-aiassist 2.4a) when the real Anthropic provider is configured:
+// AI_PROVIDER=anthropic and an API key. A fake or keyless setup never calls a
+// model, so the check is skipped and does not block the boot. The adapter
+// (anthropicai grounded advice) still fails closed per call.
+func requireHaikuForRealProvider(cfg config.AI) error {
+	if cfg.Provider != "anthropic" || cfg.APIKey.IsZero() {
+		return nil
+	}
+	if !strings.Contains(strings.ToLower(cfg.ExtractModel), "haiku") {
+		return errors.New("AI_EXTRACT_MODEL must be a Haiku model for grounded deductibility advice")
+	}
+	return nil
+}
+
 func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if w.tx == nil || w.clock == nil || w.logger == nil {
 		return aiQuotaModule{}, fmt.Errorf("%w: quota wiring", aiassistusecase.ErrMissingQuotaDependency)
@@ -79,8 +94,8 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
 	}
-	if !strings.Contains(strings.ToLower(w.config.ExtractModel), "haiku") {
-		return aiQuotaModule{}, errors.New("AI_EXTRACT_MODEL must be a Haiku model for grounded deductibility advice")
+	if err := requireHaikuForRealProvider(w.config); err != nil {
+		return aiQuotaModule{}, err
 	}
 	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
 	if w.config.UserDailyCostCapMicroUSD < scanReservation {

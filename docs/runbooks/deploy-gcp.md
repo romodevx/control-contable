@@ -160,9 +160,15 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
-**Existing environments: add the legal loader role before the LG-1.1 migration.** Environments
-bootstrapped before this role was added do not have it. Once per such environment, connect as
-the administrative bootstrap role (`postgres` on Cloud SQL) and run this idempotent step:
+**Every shared database (staging, then production) needs `cc_legal_loader` before the LG
+migrations.** Migration `20261219180100_legal_corpus.sql` raises if the role is missing, so the
+migrate job of the release that carries the LG epic fails on a database without it. A database
+bootstrapped with the current `infra/gcp/db/bootstrap-roles.sql` (step 4 above; the local twin is
+`infra/local/postgres/bootstrap/roles.sql`) already has it. Staging and production were
+bootstrapped before the role was added, so each needs this step once, before that release's
+`migrate up`. It is a schema change on a shared database: owner approval first. Connect as the
+administrative bootstrap role (`postgres` on Cloud SQL, through the proxy of steps 1–3 and 6–7)
+and run this idempotent step:
 
 ```sql
 DO $$
@@ -397,7 +403,7 @@ basis text, and sign off at LG-4.4. After loading a draft, check all references 
 version before approval:
 
 ```sh
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
 ```
 
 Before any database write, have the CPA review the dry-run key diff and sign off the changed
@@ -406,10 +412,18 @@ legal passages and the rule/article and activity-hint maps:
 ```sh
 cd backend
 # Dry-run first; it is read-only and prints the canonical content digest for the CPA to sign:
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
 # Load only after the CPA reviews and approves the diff:
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -confirm-production
 ```
+
+`corpusload` and `activityload` need `APP_ENV` (`dev`, `staging` or `production`) and, outside
+dev, an owner DSN with `sslmode=verify-ca` or `verify-full` (the `cmd/migrate` guard). In staging
+and production every write (`load`, `approve`, `activate`, `retire`) is refused unless it carries
+`-confirm-production`, and it prints `target: <host>:<port>/<database> (APP_ENV=...)` before
+writing: check that line names the database you meant. `load -dry-run`, `diff`, `verify` and
+`verify-refs` are read-only and need no flag. `rulerefs` only reads the catalog and writes the
+local seed file.
 
 The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
 transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
@@ -421,8 +435,8 @@ After the CPA has approved the reviewed diff, the owner records the CPA referenc
 the lifecycle using the owner-only connection:
 
 ```sh
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest> -confirm-production
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version> -confirm-production
 ```
 
 Approval refuses while the committed seed contains `confidence: low`. After the CPA has
@@ -434,7 +448,7 @@ Activation atomically retires the prior active release for that fiscal year. Use
 retire command only when retiring a release without an immediate replacement:
 
 ```sh
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload retire -version <previous-active-version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload retire -version <previous-active-version> -confirm-production
 ```
 
 To roll back, retire the faulty active release, load the previous content under a new version,
@@ -448,10 +462,21 @@ versions, rolling that migration back fails while recreating the old key; treat 
 after versioned refs have been loaded. Its Up was intended for environments where the earlier
 LG-1.5 table was still empty.
 
-The legal-corpus p95 performance test is environment-gated by
-`LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`, so CI may skip it. Run the documented
-20-VU protocol (one-minute warm-up plus five minutes) in the release environment and attach its
-result to the release PR.
+The legal-corpus p95 performance test (`TestSearch_p95AtTwentyVirtualUsers`, p95 ≤ 50 ms) is
+environment-gated by `LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`: CI skips it, so
+**run it manually at every release that changes the corpus schema, the search query or the corpus
+size**. Set both variables to the exact document and passage counts of the approved corpus version
+(from its `manifest.json` and passage JSONL), with Docker running:
+
+```sh
+cd backend
+LEGALCORPUS_PERF_DOCUMENTS=<documents> LEGALCORPUS_PERF_PASSAGES=<passages> \
+  go test -tags=integration -count=1 -timeout 15m -run '^TestSearch_p95AtTwentyVirtualUsers$' -v \
+  ./internal/legalcorpus/infra/postgres/
+```
+
+It seeds a synthetic corpus of that size, runs the 20-VU protocol (one-minute warm-up plus five
+minutes) and logs p50/p95/p99 with the seed manifest hash. Attach that log line to the release PR.
 
 ## Load and activate the economic-activity catalog
 
@@ -493,8 +518,8 @@ Review the diff against the active version, then load the dataset:
 
 ```sh
 cd backend
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload diff -dir ../activity-catalog/<year>/<version>
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload load -dir ../activity-catalog/<year>/<version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload diff -dir ../activity-catalog/<year>/<version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload load -dir ../activity-catalog/<year>/<version> -confirm-production
 ```
 
 The diff prints the canonical digest and added, removed and changed activity codes. Give that
@@ -503,9 +528,9 @@ catalog rows before recording approval. Activation retires the previous active v
 same transaction; retired versions are retained and never reactivated.
 
 ```sh
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload verify -version <year.version>
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload activate -version <year.version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload verify -version <year.version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest> -confirm-production
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload activate -version <year.version> -confirm-production
 ```
 
 Use `retire -version <version>` only when retiring without a replacement. A shared-environment

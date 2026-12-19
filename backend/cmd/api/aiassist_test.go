@@ -30,7 +30,6 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 		want       string
 	}{
 		{name: "unpriced extract", extract: "unpriced", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
-		{name: "non-Haiku extract", extract: "claude-sonnet-5-5", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 20_000_000, want: "AI_EXTRACT_MODEL must be a Haiku model"},
 		{name: "unpriced escalation", extract: "claude-haiku-5-5", escalation: "unpriced", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
 		{name: "user cap below scan reservation", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 273_251, globalCap: 20_000_000, want: "AI_USER_DAILY_COST_CAP_MICRO_USD"},
 		{name: "global cap below user cap", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 499_999, want: "AI_GLOBAL_DAILY_COST_CAP_MICRO_USD"},
@@ -40,6 +39,42 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 				UserDailyCostCapMicroUSD: tc.userCap, GlobalDailyCostCapMicroUSD: tc.globalCap, PerMinuteCallLimit: 6}
 			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)), logger: slog.Default()})
 			require.ErrorContains(t, err, tc.want)
+		})
+	}
+}
+
+// The Haiku-only rule guards the real provider: it fails closed when Anthropic
+// is configured (AI_PROVIDER=anthropic and a key) and is skipped otherwise, so a
+// fake or keyless setup never blocks the API's boot (LG epic review, minor 1).
+func TestNewAIQuotaModuleHaikuCheckOnlyWithTheRealProvider(t *testing.T) {
+	const sonnet = "claude-sonnet-5-5"
+	for _, tc := range []struct {
+		name      string
+		provider  string
+		apiKey    string
+		extract   string
+		wantHaiku bool
+	}{
+		{name: "anthropic with key, non-Haiku", provider: "anthropic", apiKey: "k", extract: sonnet, wantHaiku: true},
+		{name: "anthropic without key, non-Haiku", provider: "anthropic", extract: sonnet},
+		{name: "fake with key, non-Haiku", provider: "fake", apiKey: "k", extract: sonnet},
+		{name: "fake without key, non-Haiku", provider: "fake", extract: sonnet},
+		{name: "anthropic with key, Haiku", provider: "anthropic", apiKey: "k", extract: "claude-haiku-5-5"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := config.AI{Provider: tc.provider, APIKey: config.NewSecret(tc.apiKey), ExtractModel: tc.extract, EscalationModel: sonnet,
+				Prices: config.DefaultAIPrices(), UserDailyCostCapMicroUSD: 2_000_000, GlobalDailyCostCapMicroUSD: 20_000_000, PerMinuteCallLimit: 6}
+			// Without the extraction wiring the module stops at its first missing
+			// dependency, after the model checks: any error but the Haiku one means
+			// the check was skipped.
+			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)), logger: slog.Default()})
+			require.Error(t, err)
+			if tc.wantHaiku {
+				require.ErrorContains(t, err, "AI_EXTRACT_MODEL must be a Haiku model")
+				return
+			}
+			require.NotContains(t, err.Error(), "Haiku")
+			require.ErrorIs(t, err, aiassistusecase.ErrMissingExtractionDependency)
 		})
 	}
 }

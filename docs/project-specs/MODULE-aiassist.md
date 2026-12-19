@@ -127,8 +127,10 @@ See the [AI runbook](../runbooks/aiassist.md) for estimates and refusal response
 decodes process-wide and waits honor request cancellation. Across N application instances,
 the in-process per-user concurrency bound is N×this configured value.
 
-`AI_EXTRACT_MODEL` must name a Haiku model (default `claude-haiku-5-5`): the API refuses to
-start otherwise, because grounded deductibility advice (LG-3, ADR-0017) runs on it and its
+`AI_EXTRACT_MODEL` must name a Haiku model (default `claude-haiku-5-5`) when the real provider
+is configured (`AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` set): the API refuses to start
+otherwise. With `AI_PROVIDER=fake` or no key no model is called, so the check is skipped; the
+grounded-advice adapter still refuses a non-Haiku model per call. The rule exists because grounded deductibility advice (LG-3, ADR-0017) runs on it and its
 cost model assumes Haiku (owner decision: Haiku only). Both models also need an `AI_PRICES`
 entry.
 

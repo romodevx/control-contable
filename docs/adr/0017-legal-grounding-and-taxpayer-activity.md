@@ -4,7 +4,7 @@
 |---|---|
 | Status | **Accepted** |
 | Date | 2026-12-18 |
-| Related | [PLAN-ai-legal-grounding.md](../project-specs/PLAN-ai-legal-grounding.md), ADR-0015 (LLM provider) and ADR-0016 (AI metering), both on `epic/AI-ai-assisted-capture`; [ADR-0004](0004-domain-unicode-normalization.md), [ADR-0011](0011-access-and-authorization.md), [MODULE-expenses](../project-specs/MODULE-expenses.md) §2.2, design `docs/design/cobalto/Giro.dc.html`, `Capturar.dc.html`, `Ajustes.dc.html` |
+| Related | [PLAN-ai-legal-grounding.md](../project-specs/PLAN-ai-legal-grounding.md), [ADR-0015](0015-llm-provider-and-integration.md) (LLM provider) and [ADR-0016](0016-ai-metering-and-quotas.md) (AI metering); [ADR-0004](0004-domain-unicode-normalization.md), [ADR-0011](0011-access-and-authorization.md), [MODULE-expenses](../project-specs/MODULE-expenses.md) §2.2, design `docs/design/cobalto/Giro.dc.html`, `Capturar.dc.html`, `Ajustes.dc.html` |
 | Owner | architect |
 
 ## Context
@@ -25,7 +25,7 @@ then had at least five *resoluciones de modificaciones* during 2026, and the SAT
 index shows a reform published in the DOF on 2026-11-13. The text in force therefore changes
 during the year, not only on January 1.
 
-What exists today, on the AI epic branch and not yet on `dev`:
+What existed before this ADR (the AI epic, merged to `dev`):
 
 - The deductibility verdict comes from a deterministic, CPA-pending rules catalog: per regime,
   category codes and a `legal_basis` string.
@@ -319,8 +319,8 @@ public text.
 **Privacy.** No new processor and no new data category sent to Anthropic beyond what the AI
 consent covers. The aviso still needs a line for the stored activity code and label.
 
-**Dependencies.** Everything that calls the model depends on the AI epic merging to `dev`.
-The corpus, the catalog, the activity columns and the manual picker do not.
+**Dependencies.** Everything that calls the model builds on the AI epic (`module_aiassist`),
+which is on `dev`. The corpus, the catalog, the activity columns and the manual picker do not.
 
 **Reversibility.** The module is behind the flags `module_legalgrounding` and
 `module_activity`. Turning the flags OFF falls back to the current advisor. The schema change
