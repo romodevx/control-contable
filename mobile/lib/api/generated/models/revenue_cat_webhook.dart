@@ -9,7 +9,7 @@ import 'event.dart';
 part 'revenue_cat_webhook.freezed.dart';
 part 'revenue_cat_webhook.g.dart';
 
-/// Subset we rely on; unknown fields are accepted and stored raw.
+/// Allowlisted webhook subset; unknown fields are accepted but never stored.
 @Freezed()
 abstract class RevenueCatWebhook with _$RevenueCatWebhook {
   const factory RevenueCatWebhook({

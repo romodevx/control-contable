@@ -4,8 +4,9 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+/// Append-only; clients map an unknown value to yearly-safe display copy.
 @JsonEnum()
-enum SubscriptionPlanPeriod {
+enum SubscriptionPeriod {
   @JsonValue('weekly')
   weekly('weekly'),
   @JsonValue('monthly')
@@ -16,9 +17,9 @@ enum SubscriptionPlanPeriod {
   /// Default value for all unparsed values, allows backward compatibility when adding new values on the backend.
   $unknown(null);
 
-  const SubscriptionPlanPeriod(this.json);
+  const SubscriptionPeriod(this.json);
 
-  factory SubscriptionPlanPeriod.fromJson(String json) =>
+  factory SubscriptionPeriod.fromJson(String json) =>
       values.firstWhere((e) => e.json == json, orElse: () => $unknown);
 
   final String? json;
@@ -27,6 +28,6 @@ enum SubscriptionPlanPeriod {
   String toString() => json?.toString() ?? super.toString();
 
   /// Returns all defined enum values excluding the $unknown value.
-  static List<SubscriptionPlanPeriod> get $valuesDefined =>
+  static List<SubscriptionPeriod> get $valuesDefined =>
       values.where((value) => value != $unknown).toList();
 }

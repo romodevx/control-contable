@@ -173,6 +173,68 @@ variable "ai_enabled" {
   default     = false
 }
 
+variable "subscriptions_enabled" {
+  description = "Wire RevenueCat and the cc_webhook database secret into API and worker. False until every secret has a version and the M7 launch gates permit it."
+  type        = bool
+  default     = false
+}
+
+variable "subscriptions_settings" {
+  description = "Non-secret RevenueCat settings shared by API and worker. Used only when subscriptions_enabled."
+  type = object({
+    mode                  = optional(string, "live")
+    project_id            = optional(string, "")
+    accepted_environments = optional(list(string), [])
+    product_periods       = optional(map(string), {})
+    entitlement_id        = optional(string, "pro")
+    sandbox_allowed_users = optional(list(string), [])
+  })
+  default = {}
+
+  validation {
+    condition     = contains(["live", "fake"], var.subscriptions_settings.mode)
+    error_message = "subscriptions_settings.mode must be live or fake."
+  }
+
+  validation {
+    condition     = !var.subscriptions_enabled || var.subscriptions_settings.mode == "live"
+    error_message = "The shared Cloud Run module cannot use RevenueCat fake mode; fake is dev-only."
+  }
+
+  validation {
+    condition = alltrue([
+      for environment in var.subscriptions_settings.accepted_environments :
+      contains(["SANDBOX", "PRODUCTION"], environment)
+    ]) && length(distinct(var.subscriptions_settings.accepted_environments)) == length(var.subscriptions_settings.accepted_environments)
+    error_message = "subscriptions_settings.accepted_environments may contain unique SANDBOX and PRODUCTION values only."
+  }
+
+  validation {
+    condition = !var.subscriptions_enabled || toset(var.subscriptions_settings.accepted_environments) == (
+      var.app_env == "production" ? toset(["SANDBOX", "PRODUCTION"]) : toset(["SANDBOX"])
+    )
+    error_message = "staging accepts SANDBOX only; production accepts SANDBOX and PRODUCTION."
+  }
+
+  validation {
+    condition = alltrue([
+      for period in values(var.subscriptions_settings.product_periods) :
+      contains(["weekly", "monthly", "yearly"], period)
+    ])
+    error_message = "subscriptions_settings.product_periods values must be weekly, monthly or yearly."
+  }
+
+  validation {
+    condition = !var.subscriptions_enabled || (
+      trimspace(var.subscriptions_settings.project_id) != "" &&
+      trimspace(var.subscriptions_settings.entitlement_id) != "" &&
+      length(var.subscriptions_settings.product_periods) > 0 &&
+      alltrue([for product in keys(var.subscriptions_settings.product_periods) : trimspace(product) != "" && length(product) <= 100])
+    )
+    error_message = "Enabled subscriptions need a project id, entitlement id and product-period map with product ids up to 100 characters."
+  }
+}
+
 variable "ai_settings" {
   description = "AI_* settings of the API, used only when ai_enabled. Defaults equal the backend defaults (backend/internal/platform/config/ai.go). prices = null keeps the backend's built-in price table; otherwise micro-USD per million tokens per model, and it must price both models."
   type = object({

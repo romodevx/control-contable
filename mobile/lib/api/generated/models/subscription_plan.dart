@@ -4,26 +4,32 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
-import 'subscription_plan_period.dart';
-import 'subscription_plan_store.dart';
+import 'subscription_period.dart';
+import 'subscription_state.dart';
+import 'subscription_store.dart';
 
 part 'subscription_plan.freezed.dart';
 part 'subscription_plan.g.dart';
 
-/// Active store plan. A named component (not inline in `SubscriptionStatus.plan`):.
-/// inline objects inside `oneOf` make the Dart generator name their enums after the.
-/// bare property, and `period` overwrote the `Period` component (ADR-0003).
+/// RevenueCat plan state, including ended plans so the app can explain why access ended.
+/// A named component avoids inline enum name collisions in the Dart generator (ADR-0003).
 ///
 @Freezed()
 abstract class SubscriptionPlan with _$SubscriptionPlan {
   const factory SubscriptionPlan({
     @JsonKey(name: 'product_id') required String productId,
-    required SubscriptionPlanPeriod period,
-    required SubscriptionPlanStore store,
+    @JsonKey(includeIfNull: true) required SubscriptionPeriod? period,
+    required SubscriptionStore store,
+    required SubscriptionState state,
+
+    /// Access end instant, including store grace.
     @JsonKey(name: 'expires_at') required DateTime expiresAt,
     @JsonKey(name: 'will_renew') required bool willRenew,
-    @JsonKey(includeIfNull: false, name: 'management_url')
-    String? managementUrl,
+    @JsonKey(includeIfNull: true, name: 'management_url')
+    required String? managementUrl,
+
+    /// True for a sandbox / App Review purchase.
+    required bool sandbox,
   }) = _SubscriptionPlan;
 
   factory SubscriptionPlan.fromJson(Map<String, Object?> json) =>

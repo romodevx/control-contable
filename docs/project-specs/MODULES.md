@@ -113,7 +113,7 @@ can run in parallel with M5/M6.
   `pro` into `entitlements`. Products: weekly, monthly, yearly → entitlement `pro`.
 - **Endpoints**: `GET /v1/subscription`, `POST /v1/subscription/sync`,
   `POST /v1/webhooks/revenuecat` (no user JWT; bearer secret; dedicated DB role).
-- **Tables**: `subscriptions` (RLS), `revenuecat_events` (service-only; unique `event_id`, raw payload, processed_at).
+- **Tables**: `subscriptions` (RLS), `revenuecat_events` (service-only; unique `event_id`, allowlisted projection + body SHA-256, no raw payload, `processed_at`).
 - **When OFF**: the trial rules in P0 still apply and nobody can buy. Demos use comp entitlements.
 - **Contract follow-up from M2 (PR #58)**: the app cannot know a user is read-only before a
   write: `GET /v1/me` (frozen) carries no access and `GET /v1/subscription` is gated by this
@@ -132,6 +132,11 @@ can run in parallel with M5/M6.
   `verifyEmail` and `updateMe` never read the access policy (the architect's objection to a
   field on `User`), and no extra round trip or new route is needed. The backend computes it
   with the dashboard's code (`access.Summary.View`).
+- **Contract 0.22.0** reshapes the old, never-frozen `/v1/subscription`, `/sync` and RevenueCat
+  webhook placeholders in place before implementation: `SubscriptionStatus` now includes the
+  frozen `AccessSummary`, nullable plan and `synced_at`; plan state and webhook fields follow
+  PLAN-subscriptions §3. Sync requires `Idempotency-Key`; webhook auth requires bearer + HMAC
+  and is not user auth. All three operations are frozen at 0.22.0.
 
 ### M8 — History (`module_history`)
 - **Scope**: monthly summaries for a fiscal year; open any month's breakdown (reuses M5); a "changed since last viewed" marker.

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.21.0
+  version: 0.22.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -3858,33 +3858,85 @@ paths:
     get:
       tags: [Subscriptions]
       operationId: getSubscription
+      x-frozen: sha256:020d8aedbeeb1864f4fb48f012de1472a46ac9fb96e5b12198df833ff5d5a271
       summary: Access status (trial, pro, comp, read-only) and plan
       x-module: module_subscriptions
+      x-prerequisites: []
+      security:
+        - bearerAuth: []
+      description: >-
+        Returns the caller's server-computed AccessSummary and the latest RevenueCat plan
+        status. Per-user budget `subscription_reads` is 600 per hour; exhaustion answers
+        `429 rate_limited` with `Retry-After`.
       responses:
         '200':
-          description: Status.
+          description: Current access and subscription status.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SubscriptionStatus' }
+              example:
+                access: { access: pro, trial_ends_at: null, trial_days_left: null, incomes_remaining: null, expenses_remaining: null }
+                plan:
+                  product_id: cc_pro_monthly
+                  period: monthly
+                  store: app_store
+                  state: active
+                  expires_at: '2026-11-13T16:00:00Z'
+                  will_renew: true
+                  management_url: 'https://apps.apple.com/account/subscriptions'
+                  sandbox: false
+                synced_at: '2026-10-13T16:00:00Z'
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
   /v1/subscription/sync:
     post:
       tags: [Subscriptions]
       operationId: syncSubscription
+      x-frozen: sha256:bde2a8855dc4c94c2f85acafd165dd100158a13373f3fb1d3b79566568c9fdd6
       summary: Pull current state from RevenueCat (post-purchase / restore)
       x-module: module_subscriptions
+      x-prerequisites: []
+      description: >-
+        Pulls the current RevenueCat customer for the authenticated user. The body is not
+        accepted; any body answers `400 validation_failed`. `Idempotency-Key` is required
+        (1–128 characters) and a repeat within 24 hours returns the stored status without
+        another RevenueCat read. A new key triggers a new read. This operation converges to
+        RevenueCat state and never answers `409`. Per-user budget `subscription_syncs` is 30
+        per hour, in addition to the shared RevenueCat sync budget; either exhausted budget
+        answers `429 rate_limited` with `Retry-After`.
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Client-generated key reused for retries of this sync within 24 hours.
+          schema: { type: string, minLength: 1, maxLength: 128 }
       responses:
         '200':
-          description: Refreshed status.
+          description: Current access and subscription status after the RevenueCat read.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/SubscriptionStatus' }
+              example:
+                access: { access: pro, trial_ends_at: null, trial_days_left: null, incomes_remaining: null, expenses_remaining: null }
+                plan:
+                  product_id: cc_pro_monthly
+                  period: monthly
+                  store: app_store
+                  state: active
+                  expires_at: '2026-11-13T16:00:00Z'
+                  will_renew: true
+                  management_url: 'https://apps.apple.com/account/subscriptions'
+                  sandbox: false
+                synced_at: '2026-10-13T16:00:00Z'
+        '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
@@ -3894,14 +3946,26 @@ paths:
     post:
       tags: [Subscriptions]
       operationId: receiveRevenueCatWebhook
+      x-frozen: sha256:763685d24679f2d3296b000712bd11bf7005a4613cd6e18cfa7eb661df1f6b96
       summary: RevenueCat webhook receiver (idempotent by event id)
       description: |
-        Authenticated by the shared secret configured in RevenueCat, sent as
-        `Authorization: Bearer <secret>`. Duplicate `event.id` returns 200 with no effect.
-        State is re-fetched from RevenueCat, so out-of-order delivery is safe.
+        Authenticated by the shared bearer secret configured in RevenueCat and the required
+        `X-RevenueCat-Webhook-Signature` HMAC header (`t=<unix>,v1=<hex>`, at most 256
+        characters). The HMAC is checked in every environment except development. The request
+        body is limited to 64 KiB; it is a signal to re-read current RevenueCat state and is
+        never trusted to grant access. Duplicate event ids are accepted with no effect, and
+        out-of-order delivery converges to the latest RevenueCat read. Edge rate limit is 300
+        requests per minute per client. This endpoint has no user authentication or principal.
       x-module: module_subscriptions
+      x-prerequisites: []
       security:
         - revenueCatWebhookSecret: []
+      parameters:
+        - name: X-RevenueCat-Webhook-Signature
+          in: header
+          required: true
+          description: HMAC signature over the timestamp and raw request body.
+          schema: { type: string, minLength: 1, maxLength: 256, pattern: '^t=[0-9]+,v1=[0-9a-f]+(,v1=[0-9a-f]+)*$' }
       requestBody:
         required: true
         content:
@@ -3909,14 +3973,28 @@ paths:
             schema: { $ref: '#/components/schemas/RevenueCatWebhook' }
       responses:
         '200':
-          description: Accepted (processed or duplicate).
+          description: Accepted, skipped, processed, superseded or duplicate; no response body.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
         '404': { $ref: '#/components/responses/NotFound' }
+        '413':
+          description: Webhook body exceeds 64 KiB.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: payload_too_large, message: Request body is too large., request_id: req_01J9Z6Q4X8 } }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
-        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+        '503':
+          description: The database is unavailable; RevenueCat should retry the delivery.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: upstream_unavailable, message: Service temporarily unavailable., request_id: req_01J9Z6Q4X8 } }
 
   # ---------------------------------------------------------------- M8 History
   # Frozen at M8-01 (docs/project-specs/MODULE-history.md §9, OQ-H1..OQ-H7 DECIDED).
@@ -5812,7 +5890,9 @@ components:
     revenueCatWebhookSecret:
       type: http
       scheme: bearer
-      description: Shared secret configured in the RevenueCat dashboard as the Authorization header value.
+      description: >-
+        Shared secret configured in the RevenueCat dashboard as the Authorization header
+        value. The webhook authenticator also verifies the required HMAC signature header.
 
   parameters:
     TaxpayerId:
@@ -9497,61 +9577,107 @@ components:
 
     # ------------------------------------------------------------ subscriptions
     SubscriptionPlan:
+      x-frozen: sha256:6691d21679c038ca56cf91af967aefc3c02ff71f18ce02526c400795d99774b7
       type: object
       description: |
-        Active store plan. A named component (not inline in `SubscriptionStatus.plan`):
-        inline objects inside `oneOf` make the Dart generator name their enums after the
-        bare property, and `period` overwrote the `Period` component (ADR-0003).
-      required: [product_id, period, store, expires_at, will_renew]
+        RevenueCat plan state, including ended plans so the app can explain why access ended.
+        A named component avoids inline enum name collisions in the Dart generator (ADR-0003).
+      required: [product_id, period, store, state, expires_at, will_renew, management_url, sandbox]
       properties:
-        product_id: { type: string }
-        period: { type: string, enum: [weekly, monthly, yearly] }
-        store: { type: string, enum: [app_store, play_store] }
-        expires_at: { type: string, format: date-time }
+        product_id: { type: string, minLength: 1, maxLength: 100 }
+        period:
+          oneOf:
+            - $ref: '#/components/schemas/SubscriptionPeriod'
+            - type: 'null'
+        store: { $ref: '#/components/schemas/SubscriptionStore' }
+        state: { $ref: '#/components/schemas/SubscriptionState' }
+        expires_at: { type: string, format: date-time, description: 'Access end instant, including store grace.' }
         will_renew: { type: boolean }
-        management_url: { type: [string, 'null'], format: uri }
+        management_url: { type: [string, 'null'], format: uri, maxLength: 2048 }
+        sandbox: { type: boolean, description: True for a sandbox / App Review purchase. }
       examples:
         - product_id: cc_pro_monthly
           period: monthly
           store: app_store
+          state: active
           expires_at: '2026-11-13T16:00:00Z'
           will_renew: true
           management_url: 'https://apps.apple.com/account/subscriptions'
+          sandbox: false
+    SubscriptionPeriod:
+      type: string
+      enum: [weekly, monthly, yearly]
+      description: Append-only; clients map an unknown value to yearly-safe display copy.
+    SubscriptionStore:
+      type: string
+      enum: [app_store, play_store]
+      description: Append-only; clients may display a generic store label for an unknown value.
+    SubscriptionState:
+      type: string
+      enum: [active, grace_period, billing_retry, paused, expired]
+      description: >-
+        active and grace_period grant pro until expires_at; billing_retry, paused and expired
+        do not. Append-only; clients map unknown values to expired.
     SubscriptionStatus:
+      x-frozen: sha256:1dc0cb61e6cadff2a408b2780fb8890c01851914525d696411d1b6de102ccf07
       type: object
-      required: [access]
+      required: [access, plan, synced_at]
       properties:
         access: { $ref: '#/components/schemas/AccessSummary' }
         plan:
           oneOf:
             - $ref: '#/components/schemas/SubscriptionPlan'
             - type: 'null'
+        synced_at:
+          type: [string, 'null']
+          format: date-time
+          description: Instant of the RevenueCat read this status reflects; null before any read.
       examples:
         - access: { access: trial, trial_ends_at: '2026-10-20T16:00:00Z', trial_days_left: 3, incomes_remaining: 3, expenses_remaining: 5 }
           plan: null
+          synced_at: null
     RevenueCatWebhook:
+      x-frozen: sha256:345fb75b991e2b0b7099b8596749d65b7c7dded97e7042688fc9eb1cb2af6a4e
       type: object
       required: [api_version, event]
-      description: Subset we rely on; unknown fields are accepted and stored raw.
+      description: Allowlisted webhook subset; unknown fields are accepted but never stored.
       properties:
-        api_version: { type: string, examples: ['1.0'] }
+        api_version: { type: string, minLength: 1, maxLength: 32, examples: ['1.0'] }
         event:
           type: object
           required: [id, type, app_user_id, event_timestamp_ms]
           additionalProperties: true
           properties:
-            id: { type: string }
-            type: { type: string, examples: [INITIAL_PURCHASE, RENEWAL, CANCELLATION, EXPIRATION, TRANSFER, TEST] }
-            app_user_id: { type: string }
-            original_app_user_id: { type: string }
-            product_id: { type: string }
+            id: { type: string, minLength: 1, maxLength: 128 }
+            type: { type: string, minLength: 1, maxLength: 64, examples: [INITIAL_PURCHASE, RENEWAL, CANCELLATION, EXPIRATION, TRANSFER, TEST] }
+            app_user_id: { type: string, minLength: 1, maxLength: 200 }
+            original_app_user_id: { type: [string, 'null'], minLength: 1, maxLength: 200 }
+            aliases:
+              type: [array, 'null']
+              maxItems: 50
+              items: { type: string, minLength: 1, maxLength: 200 }
+            transferred_from:
+              type: [array, 'null']
+              maxItems: 50
+              items: { type: string, minLength: 1, maxLength: 200 }
+            transferred_to:
+              type: [array, 'null']
+              maxItems: 50
+              items: { type: string, minLength: 1, maxLength: 200 }
+            product_id: { type: [string, 'null'], maxLength: 100 }
             entitlement_ids:
               type: [array, 'null']
-              items: { type: string }
+              maxItems: 50
+              items: { type: string, minLength: 1, maxLength: 100 }
             environment: { type: string, enum: [SANDBOX, PRODUCTION] }
-            store: { type: string }
+            store: { type: [string, 'null'], maxLength: 64 }
+            period_type: { type: [string, 'null'], maxLength: 64 }
+            cancel_reason: { type: [string, 'null'], maxLength: 64 }
+            expiration_reason: { type: [string, 'null'], maxLength: 64 }
             event_timestamp_ms: { type: integer, format: int64 }
             expiration_at_ms: { type: [integer, 'null'], format: int64 }
+            purchased_at_ms: { type: [integer, 'null'], format: int64 }
+            grace_period_expiration_at_ms: { type: [integer, 'null'], format: int64 }
       examples:
         - api_version: '1.0'
           event:

@@ -14,7 +14,11 @@ part 'subscription_status.g.dart';
 abstract class SubscriptionStatus with _$SubscriptionStatus {
   const factory SubscriptionStatus({
     required AccessSummary access,
-    @JsonKey(includeIfNull: false) SubscriptionPlan? plan,
+    @JsonKey(includeIfNull: true) required SubscriptionPlan? plan,
+
+    /// Instant of the RevenueCat read this status reflects; null before any read.
+    @JsonKey(includeIfNull: true, name: 'synced_at')
+    required DateTime? syncedAt,
   }) = _SubscriptionStatus;
 
   factory SubscriptionStatus.fromJson(Map<String, Object?> json) =>

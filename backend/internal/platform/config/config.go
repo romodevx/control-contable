@@ -94,6 +94,8 @@ type Config struct {
 	RequestTimeout time.Duration
 	// AI contains validated provider, price, and quota settings.
 	AI AI
+	// Subscriptions contains validated RevenueCat configuration; it remains disabled when unset.
+	Subscriptions Subscriptions
 }
 
 // Load reads and validates the configuration. The error joins every problem
@@ -133,6 +135,9 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 		}
 	}
 	if cfg.AI, err = LoadAI(ctx, lookup, secrets); err != nil {
+		errs = append(errs, err)
+	}
+	if cfg.Subscriptions, err = LoadSubscriptions(ctx, lookup, secrets); err != nil {
 		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
