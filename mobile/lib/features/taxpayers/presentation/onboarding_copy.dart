@@ -65,6 +65,7 @@ String describeNotice(OnboardingNotice notice, AppLocalizations l10n) =>
       OnboardingNotice.regimeRejected => l10n.onboardingRegimeRejected,
       OnboardingNotice.startPeriodRejected =>
         l10n.onboardingStartPeriodRejected,
+      OnboardingNotice.activityRejected => l10n.activityRejected,
       OnboardingNotice.unexpected => l10n.onboardingErrorUnexpected,
     };
 

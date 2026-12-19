@@ -1,5 +1,6 @@
 import 'package:control_contable/api/generated/clients/tax_engine_client.dart';
 import 'package:control_contable/api/generated/clients/taxpayers_client.dart';
+import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
 import 'package:control_contable/api/generated/models/person_type.dart';
 import 'package:control_contable/api/generated/models/regime.dart';
 import 'package:control_contable/api/generated/models/tax_input_value.dart';
@@ -41,6 +42,13 @@ abstract interface class TaxpayersRepository {
   Future<Taxpayer> rename({
     required String taxpayerId,
     required String displayName,
+  });
+
+  /// Sets the taxpayer's SAT activity, or clears it when [activity] is
+  /// `null` (`PATCH /v1/taxpayers/{id}` with `economic_activity`, LG-2.5).
+  Future<Taxpayer> updateActivity({
+    required String taxpayerId,
+    required EconomicActivitySelection? activity,
   });
 
   /// Archives a taxpayer (`POST …/archive`; allowed while read-only).
@@ -141,6 +149,19 @@ class ApiTaxpayersRepository implements TaxpayersRepository {
   );
 
   @override
+  Future<Taxpayer> updateActivity({
+    required String taxpayerId,
+    required EconomicActivitySelection? activity,
+  }) => guardApi(
+    () => _taxpayers.updateTaxpayer(
+      taxpayerId: taxpayerId,
+      body: activity == null
+          ? const _ClearEconomicActivity()
+          : TaxpayerUpdate(economicActivity: activity),
+    ),
+  );
+
+  @override
   Future<Taxpayer> archive(String taxpayerId) =>
       guardApi(() => _taxpayers.archiveTaxpayer(taxpayerId: taxpayerId));
 
@@ -212,6 +233,31 @@ class ApiTaxpayersRepository implements TaxpayersRepository {
       body: TaxInputsUpdate(values: values),
     ),
   );
+}
+
+/// The `PATCH` body `{"economic_activity": null}` that clears the activity.
+///
+/// The generated [TaxpayerUpdate] drops null fields (`includeIfNull:
+/// false`), so it cannot say "clear": this body serializes the explicit
+/// null the contract asks for and is otherwise an empty update.
+final class _ClearEconomicActivity implements TaxpayerUpdate {
+  const new();
+
+  @override
+  String? get displayName => null;
+
+  @override
+  String? get rfc => null;
+
+  @override
+  EconomicActivitySelection? get economicActivity => null;
+
+  @override
+  Map<String, dynamic> toJson() => const {'economic_activity': null};
+
+  @override
+  Never get copyWith =>
+      throw UnsupportedError('The clear-activity body is fixed.');
 }
 
 /// The taxpayer operations. Tests override it with a fake.
