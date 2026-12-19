@@ -5163,6 +5163,150 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Fechas sujetas a confirmación.'**
   String get remindersSubjectToConfirmation;
+
+  /// Cobalto day header: the current day.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get cobaltoDayToday;
+
+  /// Cobalto day header: the day before today.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get cobaltoDayYesterday;
+
+  /// Cobalto movement row, spoken kind of an income.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get cobaltoMovementIncome;
+
+  /// Cobalto movement row, spoken kind of an expense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoMovementExpense;
+
+  /// Cobalto movement row, spoken income amount (the sign as a word).
+  ///
+  /// In es, this message translates to:
+  /// **'Más {amount}'**
+  String cobaltoMovementIncomeAmount(String amount);
+
+  /// Cobalto movement row, spoken expense amount (the sign as a word).
+  ///
+  /// In es, this message translates to:
+  /// **'Menos {amount}'**
+  String cobaltoMovementExpenseAmount(String amount);
+
+  /// Cobalto movement row: the record has a receipt attached.
+  ///
+  /// In es, this message translates to:
+  /// **'Con comprobante'**
+  String get cobaltoMovementReceipt;
+
+  /// Cobalto step header progress.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {step} de {total}'**
+  String cobaltoStepOf(int step, int total);
+
+  /// Cobalto step header back button.
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar al paso {step}'**
+  String cobaltoStepBack(int step);
+
+  /// Cobalto step header back button on the first step (leaves the flow).
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar'**
+  String get cobaltoStepBackFirst;
+
+  /// Cobalto AI badge, visible text.
+  ///
+  /// In es, this message translates to:
+  /// **'IA'**
+  String get cobaltoAiBadge;
+
+  /// Cobalto AI badge, what screen readers say.
+  ///
+  /// In es, this message translates to:
+  /// **'Llenado con IA'**
+  String get cobaltoAiBadgeSpoken;
+
+  /// Cobalto confidence chip, high.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta'**
+  String get cobaltoConfidenceHigh;
+
+  /// Cobalto confidence chip, medium.
+  ///
+  /// In es, this message translates to:
+  /// **'Media'**
+  String get cobaltoConfidenceMedium;
+
+  /// Cobalto confidence chip, low.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja'**
+  String get cobaltoConfidenceLow;
+
+  /// Cobalto confidence chip, high, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza alta'**
+  String get cobaltoConfidenceHighSpoken;
+
+  /// Cobalto confidence chip, medium, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza media'**
+  String get cobaltoConfidenceMediumSpoken;
+
+  /// Cobalto confidence chip, low, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza baja'**
+  String get cobaltoConfidenceLowSpoken;
+
+  /// Cobalto bottom nav slot 1.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get cobaltoNavHome;
+
+  /// Cobalto bottom nav slot 2.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get cobaltoNavMovements;
+
+  /// Cobalto bottom nav slot 3, the central capture action.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar'**
+  String get cobaltoNavCapture;
+
+  /// Cobalto bottom nav slot 4.
+  ///
+  /// In es, this message translates to:
+  /// **'Anual'**
+  String get cobaltoNavAnnual;
+
+  /// Cobalto bottom nav slot 5.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get cobaltoNavSettings;
+
+  /// Cobalto bottom nav, the landmark read by screen readers.
+  ///
+  /// In es, this message translates to:
+  /// **'Navegación principal'**
+  String get cobaltoNavLabel;
 }
 
 class _AppLocalizationsDelegate
