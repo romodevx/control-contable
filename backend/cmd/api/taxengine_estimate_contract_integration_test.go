@@ -180,6 +180,24 @@ func TestContract_estimates(t *testing.T) {
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"), "S-4")
 			assertEngineVersion(t, rec.Body.Bytes())
+			var response struct {
+				Totals struct {
+					IVA struct {
+						AmountCents int64 `json:"amount_cents"`
+					} `json:"iva"`
+					IVAComponents struct {
+						ChargedCollectedCents     int64 `json:"charged_collected_cents"`
+						CreditablePaidCents       int64 `json:"creditable_paid_cents"`
+						WithheldFromTaxpayerCents int64 `json:"withheld_from_taxpayer_cents"`
+						DefinitiveExcludedCents   int64 `json:"definitive_excluded_cents"`
+					} `json:"iva_components"`
+				} `json:"totals"`
+			}
+			require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &response))
+			components := response.Totals.IVAComponents
+			assert.Equal(t, response.Totals.IVA.AmountCents,
+				components.ChargedCollectedCents-components.DefinitiveExcludedCents-
+					components.CreditablePaidCents-components.WithheldFromTaxpayerCents)
 			got := withoutIdentity(t, rec.Body.String())
 			want := withoutIdentity(t, exampleOf(t, "getTaxpayerEstimate", "crossRegimeIva"))
 			for field, value := range want {

@@ -56,6 +56,7 @@ Ports M3 provides:
 | `amount_cents` | int64 centavos | yes | **≥ 1**, subtotal **before IVA**, MXN. Upper bound `NonNegativeCents.maximum` |
 | `iva_rate` | `rate_16 \| rate_8 \| rate_0 \| exempt` | yes | Valid on the IVA date (§2.5) |
 | `iva_cents` | int64 centavos | yes | §2.5 consistency |
+| `total_cents` | int64 centavos | response only | Read-only document total: `amount_cents + iva_cents`, before withholdings |
 | `counterparty_type` | `persona_fisica \| persona_moral \| publico_general \| plataforma` | **yes (contract change)** | Decides which withholdings may exist (§2.6) |
 | `isr_withheld_cents` | int64 centavos | no, default 0 | §2.6 |
 | `iva_withheld_cents` | int64 centavos | no, default 0 | §2.6 |
@@ -64,6 +65,10 @@ Ports M3 provides:
 | `platform_activity` | `transport_delivery \| lodging \| goods_services` | 625 only (**new**) | Must be one of the taxpayer's 625 `activities`; defaults to it when there is exactly one; forbidden for other regimes |
 | `cfdi_uuid` | string | no (**new**) | CFDI folio fiscal: 8-4-4-4-12 hex, normalized to upper case. Duplicates are a warning (§2.8) |
 | `description` | string ≤ 200 | no | Trimmed, NFC; empty → `null`. May hold a client's name: never logged |
+
+The read-only response field `total_cents` is `amount_cents + iva_cents`, the document total
+before ISR and IVA withholdings. Income records carry no additional tax component. It is computed
+from stored integer cents; it is not persisted.
 
 - **Currency**: MXN only; there is no currency field. Foreign-currency income is converted by the
   user (out of scope, §7).

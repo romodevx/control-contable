@@ -29,6 +29,7 @@ class HistoryMonthTile extends StatefulWidget {
     required this.month,
     required this.onOpen,
     required this.onOpenRecords,
+    this.isDivided = true,
     super.key,
   });
 
@@ -40,6 +41,10 @@ class HistoryMonthTile extends StatefulWidget {
 
   /// Opens a record list location of the month.
   final ValueChanged<String> onOpenRecords;
+
+  /// Whether a hairline closes the row (the last row of a Cobalto card
+  /// has none: the card's edge closes it).
+  final bool isDivided;
 
   @override
   State<HistoryMonthTile> createState() => _HistoryMonthTileState();
@@ -76,7 +81,9 @@ class _HistoryMonthTileState extends State<HistoryMonthTile> {
     final viewed = labels.viewed;
     return DecoratedBox(
       decoration: BoxDecoration(
-        border: Border(bottom: BorderSide(color: colors.border)),
+        border: widget.isDivided
+            ? Border(bottom: BorderSide(color: colors.border))
+            : null,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

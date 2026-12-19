@@ -5,10 +5,14 @@ import 'package:control_contable/core/forms/field_error.dart';
 import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/forms/form_scope.dart';
+import 'package:control_contable/core/forms/unsaved_changes.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+
+/// Most of the row an edit action takes before its label wraps.
+const double _maxActionShare = 2 / 3;
 
 /// Saves the typed value; answers the field's error, or `null` when saved.
 typedef InlineSave = Future<FieldError?> Function(String value);
@@ -16,7 +20,8 @@ typedef InlineSave = Future<FieldError?> Function(String value);
 /// One value edited in place (house rule: 1–4 fields → an inline row, no
 /// dialog). Shows [label], [display] and an [editLabel] button; editing
 /// swaps them for the field, *Guardar* (never disabled; busy while saving)
-/// and *Cancelar* (also Esc). Enter saves.
+/// and *Cancelar* (also Esc). Enter saves. While open, the field joins the
+/// page's [UnsavedChangesScope], when there is one.
 class InlineTextEditor extends StatefulWidget {
   /// An editor of one text value.
   const new({
@@ -67,6 +72,14 @@ class InlineTextEditor extends StatefulWidget {
 class _InlineTextEditorState extends State<InlineTextEditor> {
   AppFormController? _form;
   AppFieldController? _field;
+  UnsavedChanges? _changes;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Kept for dispose, when the scope can no longer be looked up.
+    _changes = UnsavedChangesScope.maybeOf(context);
+  }
 
   void _open() {
     if (widget.canOpen?.call() == false) return;
@@ -77,6 +90,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
       validator: widget.validator,
       canonicalize: widget.canonicalize,
     );
+    _changes?.track(form);
     setState(() {
       _form = form;
       _field = field;
@@ -88,6 +102,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
 
   void _close() {
     final form = _form;
+    if (form != null) _changes?.untrack(form);
     setState(() {
       _form = null;
       _field = null;
@@ -107,6 +122,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
 
   @override
   void dispose() {
+    if (_form case final form?) _changes?.untrack(form);
     _form?.dispose();
     super.dispose();
   }
@@ -151,18 +167,28 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
     );
   }
 
-  Widget _closedRow(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(widget.label, style: Theme.of(context).textTheme.bodySmall),
-            widget.display,
-          ],
+  /// The value and its edit action side by side; at large text scales the
+  /// action takes at most [_maxActionShare] of the row and its label wraps
+  /// (RD-11.1), so neither overflows.
+  Widget _closedRow(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) => Row(
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(widget.label, style: Theme.of(context).textTheme.bodySmall),
+              widget.display,
+            ],
+          ),
         ),
-      ),
-      TextButton(onPressed: _open, child: Text(widget.editLabel)),
-    ],
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            maxWidth: constraints.maxWidth * _maxActionShare,
+          ),
+          child: TextButton(onPressed: _open, child: Text(widget.editLabel)),
+        ),
+      ],
+    ),
   );
 }

@@ -74,12 +74,14 @@ class RemindersHarness {
     Set<AppModule> modules = remindersModules,
     String? location = RemindersRoutes.settings,
     bool signedIn = false,
+    Brightness brightness = Brightness.light,
   }) async {
     if (signedIn) tokens.token = 'refresh-stored';
     // One taxpayer, so Home never opens the onboarding over the test.
     taxpayers.taxpayers.add(taxpayer(regimes: [heldRegime('612')]));
     await pumpControlContableApp(
       tester,
+      brightness: brightness,
       enabledModules: modules,
       refreshTokens: tokens,
       overrides: [

@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_category.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/fiscal/regimes_held.dart';
 import 'package:control_contable/core/records/record_empty_state.dart';
 import 'package:control_contable/core/records/record_list.dart';
 import 'package:control_contable/core/records/record_month.dart';
@@ -13,9 +11,9 @@ import 'package:control_contable/core/records/record_totals_card.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/expenses/application/expense_categories.dart';
 import 'package:control_contable/features/expenses/application/expense_list.dart';
 import 'package:control_contable/features/expenses/expenses_routes.dart';
+import 'package:control_contable/features/expenses/presentation/expense_category_names.dart';
 import 'package:control_contable/features/expenses/presentation/expense_delete_action.dart';
 import 'package:control_contable/features/expenses/presentation/expenses_screen.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -73,7 +71,12 @@ class ExpenseListView extends ConsumerWidget {
         state: value,
         taxpayer: taxpayer,
         query: query,
-        categoryNames: _categoryNames(ref),
+        categoryNames: watchExpenseCategoryNames(
+          ref,
+          taxpayer: taxpayer,
+          period: month.period,
+          regime: query.regime,
+        ),
       ),
       AsyncError() => Padding(
         padding: const EdgeInsets.all(AppSpacing.gutter),
@@ -86,26 +89,6 @@ class ExpenseListView extends ConsumerWidget {
         padding: const EdgeInsets.all(AppSpacing.gutter),
         child: LoadStatus(message: l10n.expensesLoading, busy: true),
       ),
-    };
-  }
-
-  /// Category names by code (they are the same for every regime); empty
-  /// while the catalog loads or when it cannot, and rows show the code.
-  Map<String, String> _categoryNames(WidgetRef ref) {
-    final regime =
-        query.regime ??
-        regimesHeldIn(taxpayer, month.period).firstOrNull?.regimeCode;
-    if (regime == null) return const {};
-    final catalog = ref.watch(
-      expenseCatalogProvider((
-        taxpayerId: taxpayer.id,
-        regime: regime,
-        on: null,
-      )),
-    );
-    return {
-      for (final category in catalog.value?.items ?? const <ExpenseCategory>[])
-        category.code: category.name,
     };
   }
 }
@@ -208,7 +191,7 @@ class _Loaded extends ConsumerWidget {
       date: MaterialLocalizations.of(context)
           .formatShortMonthDay(parseBusinessDate(expense.paidOn)),
       title: title,
-      amountCents: expense.amountCents + expense.ivaCents,
+      amountCents: expense.totalCents,
       tag: regime?.name ?? expense.regimeCode,
       badge: expense.deductible ? null : l10n.expensesNotDeductible,
       deleteTooltip: l10n.expensesDeleteTooltip(title),

@@ -5,6 +5,10 @@ import 'package:control_contable/core/forms/app_text_field.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/forms/typed_fields.dart';
 import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
+import 'package:control_contable/core/widgets/cobalto/form_card.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/auth/application/legal_documents.dart';
 import 'package:control_contable/features/auth/application/pending_sign_up.dart';
 import 'package:control_contable/features/auth/auth_routes.dart';
@@ -21,6 +25,11 @@ import 'package:go_router/go_router.dart';
 /// consents, on its own screen (≤ 4 fields; ui-forms-and-modals.md). On
 /// the server's generic 202 it opens the code screen; the answer is the
 /// same whether or not the address already has an account.
+///
+/// With `module_redesign_cobalto` on it is the Cobalto Registro artboard
+/// (RD-10.1): a Cobalto header whose back control returns to the login,
+/// the three fields on one card, then the very same [ConsentsSection]
+/// (same texts, document versions and required checks).
 class RegisterScreen extends ConsumerStatefulWidget {
   /// Creates the screen.
   const new({super.key});
@@ -85,42 +94,71 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
     if (mounted) setState(() => _notice = message);
   }
 
+  List<Widget> _credentialFields(AppLocalizations l10n) => [
+    AppTextField(
+      field: fields.name,
+      keyboardType: TextInputType.name,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.name],
+    ),
+    AppTextField(
+      field: fields.email,
+      keyboardType: TextInputType.emailAddress,
+      textInputAction: TextInputAction.next,
+      autofillHints: const [AutofillHints.email],
+    ),
+    AppPasswordField(
+      field: fields.password,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.newPassword],
+      helperText: l10n.authPasswordHelp,
+    ),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final notice = _notice;
+    final isCobalto = watchRedesign(ref);
+    final form = AutofillGroup(
+      child: AppForm(
+        controller: fields.form,
+        onSave: _register,
+        primaryLabel: l10n.authRegisterSubmit,
+        children: [
+          Text(
+            l10n.authRegisterIntro,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+          if (notice != null) FormNotice(message: notice),
+          if (isCobalto)
+            CobaltoFormCard(
+              title: l10n.cobaltoRegisterCard,
+              children: _credentialFields(l10n),
+            )
+          else
+            ..._credentialFields(l10n),
+          ConsentsSection(privacy: fields.privacy, terms: fields.terms),
+        ],
+      ),
+    );
+    if (!isCobalto) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.authRegisterTitle)),
+        body: form,
+      );
+    }
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.authRegisterTitle)),
-      body: AutofillGroup(
-        child: AppForm(
-          controller: fields.form,
-          onSave: _register,
-          primaryLabel: l10n.authRegisterSubmit,
+      body: SafeArea(
+        bottom: false,
+        child: Column(
           children: [
-            Text(
-              l10n.authRegisterIntro,
-              style: Theme.of(context).textTheme.bodyMedium,
+            CobaltoPageHeader(
+              title: l10n.cobaltoRegisterTitle,
+              action: CobaltoHeaderAction.back,
+              onAction: () => popOrGo(context, fallback: AuthRoutes.login),
             ),
-            if (notice != null) FormNotice(message: notice),
-            AppTextField(
-              field: fields.name,
-              keyboardType: TextInputType.name,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.name],
-            ),
-            AppTextField(
-              field: fields.email,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              autofillHints: const [AutofillHints.email],
-            ),
-            AppPasswordField(
-              field: fields.password,
-              textInputAction: TextInputAction.done,
-              autofillHints: const [AutofillHints.newPassword],
-              helperText: l10n.authPasswordHelp,
-            ),
-            ConsentsSection(privacy: fields.privacy, terms: fields.terms),
+            Expanded(child: form),
           ],
         ),
       ),

@@ -29,6 +29,7 @@ const Map<String, Object?> _income = {
   'amount_cents': 1000000,
   'iva_rate': 'rate_16',
   'iva_cents': 160000,
+  'total_cents': 1160000,
   'isr_withheld_cents': 100000,
   'iva_withheld_cents': 106667,
   'withholding': {
@@ -275,6 +276,7 @@ void main() {
 
     expect(adapter.requests.single.method, 'GET');
     expect(found.description, 'Diseño de logotipo');
+    expect(found.totalCents, 1160000, reason: "the server's document total");
   });
 
   test('an update of a deleted income is a 404', () async {

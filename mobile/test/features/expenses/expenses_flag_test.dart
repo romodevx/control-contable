@@ -30,6 +30,7 @@ void main() {
     ExpensesRoutes.list,
     ExpensesRoutes.create,
     ExpensesRoutes.editOf(_id),
+    ExpensesRoutes.detailOf(_id),
   ];
 
   // M4-11: the router gates the whole slice by `module_expenses`, so every
@@ -44,6 +45,7 @@ void main() {
         ExpensesRoutes.list,
         ExpensesRoutes.create,
         '${ExpensesRoutes.list}/:expenseId/editar',
+        '${ExpensesRoutes.list}/:expenseId',
       ]),
     );
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.19.0
+  version: 0.21.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -1466,7 +1466,7 @@ paths:
     post:
       tags: [Incomes]
       operationId: createIncome
-      x-frozen: sha256:ddcae53419b203e8788a85bc27d3f096c5e8ee3a18ab452d6e7ae12219c52c66
+      x-frozen: sha256:1c49cfd5e74546a5ea3fe1fad3cb15b2009efdb977fc843c40b3ee9c1322d9c6
       summary: Record an income (idempotent client id; trial cap enforced)
       description: >-
         Records an income of the active taxpayer. Amounts are MXN centavos (`int64`), the
@@ -1610,6 +1610,7 @@ paths:
                     residential_rent: false
                     via_platform: false
                     amount_cents: 10000000
+                    total_cents: 11600000
                     iva_rate: rate_16
                     iva_cents: 1600000
                     isr_withheld_cents: 125000
@@ -1650,6 +1651,7 @@ paths:
                     residential_rent: false
                     via_platform: false
                     amount_cents: 3000000
+                    total_cents: 3480000
                     iva_rate: rate_16
                     iva_cents: 480000
                     isr_withheld_cents: 300000
@@ -1692,6 +1694,7 @@ paths:
                     residential_rent: false
                     via_platform: false
                     amount_cents: 1000000
+                    total_cents: 1160000
                     iva_rate: rate_16
                     iva_cents: 160000
                     isr_withheld_cents: 100000
@@ -1732,6 +1735,7 @@ paths:
                     residential_rent: false
                     via_platform: false
                     amount_cents: 500000
+                    total_cents: 580000
                     iva_rate: rate_16
                     iva_cents: 80000
                     isr_withheld_cents: 50000
@@ -2365,7 +2369,7 @@ paths:
     post:
       tags: [Expenses]
       operationId: createExpense
-      x-frozen: sha256:814dabe619b5b2b86a6f22fd89418ec282de29fde53341d0b0124734d86e5ab9
+      x-frozen: sha256:a72fe5784d7315be7fb5891e5f5105b0c5f7a5559485a478965bd8903ea08d15
       summary: Record an expense (idempotent client id; trial cap enforced)
       description: >-
         Records an expense of the active taxpayer. Idempotency, order of checks, regime
@@ -2486,6 +2490,7 @@ paths:
                     regime_code: '601'
                     category_code: servicios_profesionales
                     amount_cents: 4000000
+                    total_cents: 4640000
                     iva_rate: rate_16
                     iva_cents: 640000
                     payment_method: transfer
@@ -2531,6 +2536,7 @@ paths:
                     regime_code: '612'
                     category_code: software
                     amount_cents: 50000
+                    total_cents: 58000
                     iva_rate: rate_16
                     iva_cents: 8000
                     payment_method: card_debit
@@ -2574,6 +2580,7 @@ paths:
                     regime_code: '612'
                     category_code: papeleria
                     amount_cents: 200000
+                    total_cents: 232000
                     iva_rate: rate_16
                     iva_cents: 32000
                     payment_method: cash
@@ -3008,7 +3015,7 @@ paths:
     get:
       tags: [TaxEngine]
       operationId: getTaxpayerEstimate
-      x-frozen: sha256:0bef646e31e50ae467f1c16217213a46bdc9ec5957b15e3530b31bc611481b6f
+      x-frozen: sha256:f839d8735b0e5758d3eb9bfc78ace43eef7bcb06d490e152242e4170999b8967
       summary: Monthly IVA + provisional ISR estimate of one month, per regime and total
       description: >-
         Informational estimate for the taxpayer and `period`, derived from the current
@@ -3204,6 +3211,7 @@ paths:
                         parameter_set: { fiscal_year: 2026, version: 1 }
                     totals:
                       iva: { amount_cents: 20000, payable_rounded_cents: 20000, outcome: payable }
+                      iva_components: { charged_collected_cents: 800000, creditable_paid_cents: 460000, withheld_from_taxpayer_cents: 320000, definitive_excluded_cents: 0 }
                       isr: { amount_cents: 15096, payable_rounded_cents: 15096, outcome: payable }
                       withholdings_to_remit_cents: 0
                       total_payable_rounded_cents: 35096
@@ -7755,6 +7763,16 @@ components:
       maximum: 99999999999999
       description: Amount in MXN centavos (>= 1). Same upper bound as `NonNegativeCents`.
       examples: [1000000]
+    DocumentTotalCents:
+      x-frozen: sha256:4ff66e38a7b5a4eedb3e40e8b173861ceed409307ff763b270c8857ea6c6b66a
+      type: integer
+      format: int64
+      minimum: 1
+      maximum: 116000000000099
+      description: >-
+        A record document total in MXN centavos. The maximum is the largest permitted subtotal
+        plus rounded 16% IVA and the 100-cent IVA tolerance (`PositiveCents.maximum` × 1.16 + 100).
+      examples: [1160000]
     BusinessDate:
       x-frozen: sha256:1c0f561d9984643950d0d6b56092f089122f0811fd40d38bf979c0835d7b6075
       type: string
@@ -8141,7 +8159,7 @@ components:
       examples:
         - description: Diseño de logotipo y manual de marca
     Income:
-      x-frozen: sha256:4948b51bb5edc40d17a57a134b4298648a4e85e918c88e76c8ae2298e11b88a9
+      x-frozen: sha256:f9bfdb8c07b82ac02fee867cc12077c0b90cad81ad45ba9ec09d64ab327b77aa
       description: >-
         `withholding` is the derived withholding (read-only, ADR-0008). **0.12.0 (WH-11,
         ADR-0008 amendment):** `counterparty_type` is removed; `counterparty_kind`,
@@ -8163,6 +8181,7 @@ components:
         - residential_rent
         - via_platform
         - amount_cents
+        - total_cents
         - iva_rate
         - iva_cents
         - isr_withheld_cents
@@ -8190,6 +8209,10 @@ components:
         residential_rent: { type: boolean }
         via_platform: { type: boolean }
         amount_cents: { $ref: '#/components/schemas/PositiveCents' }
+        total_cents:
+          readOnly: true
+          $ref: '#/components/schemas/DocumentTotalCents'
+          description: 'Read-only document total: `amount_cents + iva_cents` before withholdings.'
         iva_rate: { $ref: '#/components/schemas/IvaRate' }
         iva_cents: { $ref: '#/components/schemas/NonNegativeCents' }
         isr_withheld_cents:
@@ -8244,6 +8267,7 @@ components:
           residential_rent: false
           via_platform: false
           amount_cents: 1000000
+          total_cents: 1160000
           iva_rate: rate_16
           iva_cents: 160000
           isr_withheld_cents: 100000
@@ -8274,7 +8298,7 @@ components:
           created_at: '2026-09-10T17:00:00Z'
           updated_at: '2026-09-10T17:00:00Z'
     IncomePage:
-      x-frozen: sha256:4aaf354ed8021b20f3289a418f9ba4226672b6249c561aa1c8936f5f57922ea8
+      x-frozen: sha256:4ffc2a11a2e169f8f085084f01532736e75c8b7a0bca9c3632264f60bd9377e2
       type: object
       required: [items, next_cursor, totals]
       properties:
@@ -8295,6 +8319,7 @@ components:
               residential_rent: false
               via_platform: false
               amount_cents: 4500000
+              total_cents: 5220000
               iva_rate: rate_16
               iva_cents: 720000
               isr_withheld_cents: 0
@@ -8480,7 +8505,7 @@ components:
       examples:
         - deductible: true
     Expense:
-      x-frozen: sha256:e1bf9c7017482945f29517117bead5df6882b2439caf8df59ab5dcfb42d61525
+      x-frozen: sha256:66a752fe5474b4321bec07bdf742cd185cb3f9c5b443e535c0107f69982f85dc
       description: >-
         `withholding` is the derived withholding (read-only, ADR-0008): all zero with
         `withholder: none` for a persona física taxpayer. **0.12.0 (WH-12, ADR-0008
@@ -8496,6 +8521,7 @@ components:
         - regime_code
         - category_code
         - amount_cents
+        - total_cents
         - iva_rate
         - iva_cents
         - payment_method
@@ -8522,6 +8548,10 @@ components:
         regime_code: { $ref: '#/components/schemas/RegimeCode' }
         category_code: { type: string }
         amount_cents: { $ref: '#/components/schemas/PositiveCents' }
+        total_cents:
+          readOnly: true
+          $ref: '#/components/schemas/DocumentTotalCents'
+          description: 'Read-only document total: `amount_cents + iva_cents` before withholdings.'
         iva_rate: { $ref: '#/components/schemas/IvaRate' }
         iva_cents: { $ref: '#/components/schemas/NonNegativeCents' }
         payment_method: { $ref: '#/components/schemas/PaymentMethod' }
@@ -8584,6 +8614,7 @@ components:
           regime_code: '612'
           category_code: software
           amount_cents: 50000
+          total_cents: 58000
           iva_rate: rate_16
           iva_cents: 8000
           payment_method: card_debit
@@ -8620,7 +8651,7 @@ components:
           created_at: '2026-09-12T18:30:00Z'
           updated_at: '2026-09-12T18:30:00Z'
     ExpensePage:
-      x-frozen: sha256:594d2bda082953b47f70c4c362f4833bcb790df37da2645fce401e34fc20eb72
+      x-frozen: sha256:89235a826c1c33bfb2dc1b804dc3c8d62536504bf771bb76af9bcd0ad599028d
       type: object
       required: [items, next_cursor, totals, legend]
       properties:
@@ -8639,6 +8670,7 @@ components:
               regime_code: '612'
               category_code: software
               amount_cents: 50000
+              total_cents: 58000
               iva_rate: rate_16
               iva_cents: 8000
               payment_method: card_debit
@@ -8955,18 +8987,53 @@ components:
           creditable_paid_cents: 160000
           withheld_from_taxpayer_cents: 106667
           definitive_excluded_cents: 0
+    TaxpayerIvaComponents:
+      x-frozen: sha256:f969e649db814cc3a7fdee5d873f7f6a5a24e2c5de98741b94020e391482617d
+      type: object
+      description: >-
+        Server-computed monthly IVA components consolidated across all of this taxpayer's
+        regimes from the same inputs used for `totals.iva`; the client must not sum regimes.
+        They reconcile to `totals.iva.amount_cents` as charged_collected_cents minus
+        definitive_excluded_cents minus creditable_paid_cents minus
+        withheld_from_taxpayer_cents. A positive result is payable and a negative result is
+        a saldo a favor. All values are integer centavos (LIVA 1, 1-B and 5-D).
+      required: [charged_collected_cents, creditable_paid_cents, withheld_from_taxpayer_cents, definitive_excluded_cents]
+      properties:
+        charged_collected_cents: { $ref: '#/components/schemas/NonNegativeCents' }
+        creditable_paid_cents: { $ref: '#/components/schemas/NonNegativeCents' }
+        withheld_from_taxpayer_cents: { $ref: '#/components/schemas/NonNegativeCents' }
+        definitive_excluded_cents:
+          $ref: '#/components/schemas/NonNegativeCents'
+          description: IVA already definitive via withholding (625 under LIVA 18-M ⚠️); 0 otherwise.
+      examples:
+        - charged_collected_cents: 800000
+          creditable_paid_cents: 460000
+          withheld_from_taxpayer_cents: 320000
+          definitive_excluded_cents: 0
     EstimateTotals:
-      x-frozen: sha256:5710f62fed35e508cd3a28a9ee6735381297280fc55731764e96d5f1508eee92
+      x-frozen: sha256:86e9ecbfb1cdfd314addfeb32bf8b42ed47ad8b236ae519fbd0ac15c212bc9ef
       type: object
       required: [iva, isr, withholdings_to_remit_cents, total_payable_rounded_cents]
       description: >-
         Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any
-        regime is `incomplete`). `total_payable_rounded_cents = isr.payable_rounded_cents +
-        iva.payable_rounded_cents + withholdings_to_remit_cents`.
+        regime is `incomplete`). This server always sends `iva_components`, with all-zero
+        components when nothing contributes; clients must tolerate its absence for compatibility.
+        The field is computed by the server
+        from the same pre-rounded aggregate inputs as `iva` and reconciles by
+        `iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
+        creditable_paid_cents - withheld_from_taxpayer_cents`. `total_payable_rounded_cents =
+        isr.payable_rounded_cents + iva.payable_rounded_cents + withholdings_to_remit_cents`.
       properties:
         iva:
           $ref: '#/components/schemas/TaxResult'
           description: Monthly IVA consolidated across the taxpayer's regimes.
+        iva_components:
+          $ref: '#/components/schemas/TaxpayerIvaComponents'
+          description: >-
+            Optional for compatibility; this server always sends taxpayer-level components,
+            including all zeros when nothing contributes. They reconcile exactly to
+            `iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
+            creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
         isr:
           $ref: '#/components/schemas/TaxResult'
           description: Sum of the payable per-regime provisional ISR; favor balances stay per regime (OQ-T10).
@@ -8976,6 +9043,7 @@ components:
         total_payable_rounded_cents: { $ref: '#/components/schemas/NonNegativeCents' }
       examples:
         - iva: { amount_cents: 213333, payable_rounded_cents: 213333, outcome: payable }
+          iva_components: { charged_collected_cents: 800000, creditable_paid_cents: 460000, withheld_from_taxpayer_cents: 126667, definitive_excluded_cents: 0 }
           isr: { amount_cents: 15096, payable_rounded_cents: 15096, outcome: payable }
           withholdings_to_remit_cents: 0
           total_payable_rounded_cents: 228429

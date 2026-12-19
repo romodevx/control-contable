@@ -126,7 +126,9 @@ func estimateNet(t *testing.T) usecase.TaxpayerEstimate {
 		Regimes:     []usecase.RegimeResult{regime606, regime612Net()},
 		IVA:         domain.ConsolidatedIVA{Result: iva},
 		Totals: domain.Totals{
-			IVA: iva, ISR: *taxResult(15096), TotalPayable: 35096,
+			IVA: iva, ISR: *taxResult(15096),
+			IVAComponents: domain.IVAComponents{ChargedCollected: 800000, CreditablePaid: 460000, WithheldFromTaxpayer: 320000},
+			TotalPayable:  35096,
 		},
 		ParameterSet:       taxparams.SetID{FiscalYear: 2026, Version: 1},
 		RecordsFingerprint: "5e2a8c1f4b7d0e3a6c9f2b5e8d1a4c7f0b3e6a9d2c5f8b1e4a7d0c3f6b9e2a5d",
@@ -152,6 +154,21 @@ func TestGetTaxpayerEstimate_isTheContractExample(t *testing.T) {
 	assert.Equal(t, 200, rec.Code)
 	assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 	assert.JSONEq(t, contractExample(t, "getTaxpayerEstimate", "crossRegimeIva"), rec.Body.String())
+	var body struct {
+		Totals struct {
+			IVAComponents struct {
+				ChargedCollectedCents     int64 `json:"charged_collected_cents"`
+				CreditablePaidCents       int64 `json:"creditable_paid_cents"`
+				WithheldFromTaxpayerCents int64 `json:"withheld_from_taxpayer_cents"`
+				DefinitiveExcludedCents   int64 `json:"definitive_excluded_cents"`
+			} `json:"iva_components"`
+		} `json:"totals"`
+	}
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body))
+	assert.Equal(t, int64(800000), body.Totals.IVAComponents.ChargedCollectedCents)
+	assert.Equal(t, int64(460000), body.Totals.IVAComponents.CreditablePaidCents)
+	assert.Equal(t, int64(320000), body.Totals.IVAComponents.WithheldFromTaxpayerCents)
+	assert.Zero(t, body.Totals.IVAComponents.DefinitiveExcludedCents)
 	assert.Equal(t, []string{"estimate|" + callerID + "|" + taxpayerID + "|2026-03"}, uc.calls)
 }
 

@@ -247,7 +247,7 @@ func TestLegalCorpusMigration_DownToPreviousAndUp(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	p, err := migrations.NewProvider(owner)
 	require.NoError(t, err)
-	_, err = p.DownTo(t.Context(), 20261218120000)
+	_, err = p.DownTo(t.Context(), 20261219180000)
 	require.NoError(t, err)
 	for _, table := range legalCorpusTables {
 		var exists bool

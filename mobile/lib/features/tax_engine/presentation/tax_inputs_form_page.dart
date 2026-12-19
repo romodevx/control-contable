@@ -7,6 +7,9 @@ import 'package:control_contable/core/forms/app_form.dart';
 import 'package:control_contable/core/forms/form_leave_guard.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/time/clock.dart';
+import 'package:control_contable/core/widgets/cobalto/form_card.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/tax_engine/application/tax_inputs.dart';
 import 'package:control_contable/features/tax_engine/application/tax_inputs_form_model.dart';
 import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
@@ -29,6 +32,12 @@ const double _focusAlignment = 0.2;
 /// estimate found missing; saves every value at once (PUT, idempotent),
 /// then goes back to a refreshed estimate. A read-only account sees its
 /// values; saving shows the paywall and keeps what was typed.
+///
+/// With `module_redesign_cobalto` on it is Cobalto DatosDelMes
+/// (PLAN-redesign-cobalto RD-7.2): the same model, saving and states
+/// under a Cobalto header (its back control is the guarded leave) with
+/// the fields on one card. The flag is read here so both looks share one
+/// state.
 class TaxInputsFormPage extends ConsumerStatefulWidget {
   /// The form for [query] over the stored [inputs], opened at [focusKey].
   const new({
@@ -149,31 +158,81 @@ class _TaxInputsFormPageState extends ConsumerState<TaxInputsFormPage> {
     super.dispose();
   }
 
+  /// The fields, in the order of the definitions.
+  List<Widget> _fields() => [
+    for (final entry in _model.entries)
+      ?taxInputField(
+        context,
+        entry,
+        query: widget.query,
+        openGroup: _openGroup,
+        onToggleGroup: _toggleGroup,
+      ),
+  ];
+
   @override
   Widget build(BuildContext context) => FormLeaveGuard(
     onLeave: _requestLeave,
-    child: Scaffold(
-      appBar: AppBar(title: Text(_l10n.taxInputsTitle)),
-      body: ListenableBuilder(
-        listenable: _model.form,
-        builder: (context, _) => AppForm(
-          controller: _model.form,
-          onSave: _save,
-          onCancel: () => unawaited(_requestLeave()),
-          children: [
-            TaxInputsHeader(inputs: widget.inputs),
-            if (_notice case final notice?) FormNotice(message: notice),
-            for (final entry in _model.entries)
-              ?taxInputField(
-                context,
-                entry,
-                query: widget.query,
-                openGroup: _openGroup,
-                onToggleGroup: _toggleGroup,
-              ),
-          ],
-        ),
+    child: watchRedesign(ref) ? _cobalto(context) : _legacy(),
+  );
+
+  Widget _legacy() => Scaffold(
+    appBar: AppBar(title: Text(_l10n.taxInputsTitle)),
+    body: ListenableBuilder(
+      listenable: _model.form,
+      builder: (context, _) => AppForm(
+        controller: _model.form,
+        onSave: _save,
+        onCancel: () => unawaited(_requestLeave()),
+        children: [
+          TaxInputsHeader(inputs: widget.inputs),
+          if (_notice case final notice?) FormNotice(message: notice),
+          ..._fields(),
+        ],
       ),
     ),
   );
+
+  /// DatosDelMes: the regime and year in the header, why the data
+  /// matters, then the fields on one card over "Guardar y recalcular".
+  Widget _cobalto(BuildContext context) {
+    final inputs = widget.inputs;
+    final text = Theme.of(context).textTheme;
+    return Scaffold(
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            CobaltoPageHeader(
+              title: _l10n.cobaltoTaxInputsTitle,
+              subtitle: _l10n.taxInputsSubtitle(
+                inputs.regimeCode,
+                '${inputs.fiscalYear}',
+              ),
+              action: CobaltoHeaderAction.back,
+              onAction: () => unawaited(_requestLeave()),
+            ),
+            Expanded(
+              child: ListenableBuilder(
+                listenable: _model.form,
+                builder: (context, _) => AppForm(
+                  controller: _model.form,
+                  onSave: _save,
+                  primaryLabel: _l10n.cobaltoTaxInputsSave,
+                  children: [
+                    Text(_l10n.taxInputsIntro, style: text.bodyMedium),
+                    if (_notice case final notice?) FormNotice(message: notice),
+                    CobaltoFormCard(
+                      title: _l10n.cobaltoTaxInputsCard,
+                      children: _fields(),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

@@ -269,12 +269,41 @@ Widgets never hard-code a color, radius or face; they read `context.tokens` (`Ap
 
 - `core/theme/directions/confianza_sobria.dart`: direction **A · Confianza sobria**
   ([DIRECTIONS.md](../docs/design/DIRECTIONS.md)), light and dark.
-- `designDirectionProvider` picks the active direction. To change the look, add
-  `directions/<name>.dart` and return it there. No widget changes.
+- `core/theme/directions/cobalto.dart`: direction **B · Cobalto**
+  ([ADR-0018](../docs/adr/0018-cobalto-design-direction.md),
+  [PLAN-redesign-cobalto](../docs/project-specs/PLAN-redesign-cobalto.md)), light and dark.
+- `designDirectionProvider` picks the active direction from `module_redesign_cobalto`: ON →
+  Cobalto, OFF → Confianza sobria (the theme waits on the flags, so the old look never
+  flashes into the new one). To add a look, add `directions/<name>.dart` and return it there.
 - `test/core/theme/theme_tokens_test.dart` asserts every documented contrast pair passes AA,
   so a new direction cannot ship a failing pair.
-- Fonts (Public Sans, Source Serif 4; SIL OFL 1.1, latin subset) are bundled in
-  `assets/fonts/`: no runtime font fetching.
+- Fonts (Public Sans, Source Serif 4, Bricolage Grotesque, Instrument Sans; SIL OFL 1.1,
+  latin subset) are bundled in `assets/fonts/`: no runtime font fetching.
+
+## Cobalto redesign (`module_redesign_cobalto`, RD-0..RD-11)
+
+A client-only flag (no API operation behind it) that switches the whole app to the Cobalto
+look. It is in the `demo_core` and `demo_monetization` presets (not `demo_full`). Behavior,
+validations and server figures are the same in both looks; only the five owner decisions
+of the plan (§1) change what the user sees.
+
+- **Shell** (`features/home/presentation/cobalto/`): a `StatefulShellRoute` with the bottom
+  nav Inicio · Movimientos · Capturar (central sheet) · Anual · Ajustes. Flag OFF keeps the old
+  router; both share route paths, so deep links work either way, and a flag flip on resume
+  reopens the current location.
+- **Screens**: each restyled screen picks its Cobalto widget with `watchRedesign(ref)`
+  (`core/widgets/cobalto/redesign_switch.dart`); application and data layers are shared.
+  Shared pieces live in `core/widgets/cobalto/` (hero card, section card, movement row,
+  segmented filter, page and step headers, bottom nav, initials avatar, …).
+- **Accessibility** (RD-11.1): Cobalto controls aim at 48 dp (`AppSizes.cobaltoMinTarget`;
+  the old look keeps 44). Every Cobalto screen is checked at text ×2 in light and dark against
+  the Android, iOS and labeled tap-target guidelines and text contrast
+  (`test/features/cobalto_a11y_sweep_test.dart`, helper `test/helpers/cobalto_a11y.dart`).
+  The screen reader pass is manual: [docs/qa/cobalto-a11y-checklist.md](../docs/qa/cobalto-a11y-checklist.md).
+- **Goldens**: every Cobalto screen has goldens at 390×844, text ×1 and ×2, light and dark, in
+  the `goldens/` folder next to its test (macOS only for now; see FOLLOW-UPS). They double as
+  the screenshots for review.
+- **Rollback**: turn the flag OFF; no release needed.
 
 ## Reminders and push notifications (`module_reminders`, M9-09 / M9-10)
 

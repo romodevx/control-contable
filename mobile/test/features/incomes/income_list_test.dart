@@ -86,6 +86,17 @@ void main() {
       expect(rent.dy, lessThan(logo.dy));
     });
 
+    testWidgets('a row shows the total_cents the server sends as is', (
+      tester,
+    ) async {
+      // A total that is not amount + IVA (10,000 + 1,600 by default)
+      // proves the client adds nothing.
+      harness.incomes.incomes.add(income(totalCents: 1234500));
+      await harness.pump(tester);
+
+      expect(find.text(r'$12,345.00'), findsOneWidget);
+    });
+
     testWidgets('moves between months; the current month is the last one', (
       tester,
     ) async {

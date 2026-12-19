@@ -3,6 +3,8 @@ import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/warning.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/time/clock.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/taxpayers/application/add_regime_flow.dart';
 import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
@@ -21,7 +23,9 @@ import 'package:go_router/go_router.dart';
 /// Adds a regime to the taxpayer [taxpayerId] (wizard steps 3–4 of the
 /// onboarding, one regime). Back goes one step at a time; once added it
 /// returns to the settings and says so (a CPA-review warning stays until
-/// dismissed).
+/// dismissed). With `module_redesign_cobalto` on, the steps sit under a
+/// [CobaltoPageHeader] instead of the old app bar (RD-11.1), matching the
+/// Cobalto step header and cards they draw.
 class AddRegimeScreen extends ConsumerWidget {
   /// The screen for [taxpayerId].
   const new({required this.taxpayerId, super.key});
@@ -131,37 +135,54 @@ class _AddRegimeState extends ConsumerState<_AddRegime> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final steps = ListenableBuilder(
+      listenable: _flow,
+      builder: (context, _) => KeyedSubtree(
+        key: ValueKey(_flow.step),
+        child: switch (_flow.step) {
+          AddRegimeStep.regimes => RegimesStep(flow: _flow),
+          AddRegimeStep.options => RegimeOptionsStep(flow: _flow),
+          AddRegimeStep.readOnly => ReadOnlyNotice(
+            onLeave: _leave,
+            body: l10n.paywallWriteBody,
+            actionLabel: l10n.paywallClose,
+          ),
+          AddRegimeStep.done => const SizedBox.shrink(),
+        },
+      ),
+    );
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _back();
       },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.addRegimeTitle),
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back),
-            tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-            onPressed: _back,
-          ),
-        ),
-        body: ListenableBuilder(
-          listenable: _flow,
-          builder: (context, _) => KeyedSubtree(
-            key: ValueKey(_flow.step),
-            child: switch (_flow.step) {
-              AddRegimeStep.regimes => RegimesStep(flow: _flow),
-              AddRegimeStep.options => RegimeOptionsStep(flow: _flow),
-              AddRegimeStep.readOnly => ReadOnlyNotice(
-                onLeave: _leave,
-                body: l10n.paywallWriteBody,
-                actionLabel: l10n.paywallClose,
+      child: watchRedesign(ref)
+          ? Scaffold(
+              body: SafeArea(
+                bottom: false,
+                child: Column(
+                  children: [
+                    CobaltoPageHeader(
+                      title: l10n.addRegimeTitle,
+                      action: CobaltoHeaderAction.back,
+                      onAction: _back,
+                    ),
+                    Expanded(child: steps),
+                  ],
+                ),
               ),
-              AddRegimeStep.done => const SizedBox.shrink(),
-            },
-          ),
-        ),
-      ),
+            )
+          : Scaffold(
+              appBar: AppBar(
+                title: Text(l10n.addRegimeTitle),
+                leading: IconButton(
+                  icon: const Icon(Icons.arrow_back),
+                  tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                  onPressed: _back,
+                ),
+              ),
+              body: steps,
+            ),
     );
   }
 }

@@ -62,10 +62,11 @@ type disclaimerJSON struct {
 }
 
 type totalsJSON struct {
-	IVA                      taxResultJSON `json:"iva"`
-	ISR                      taxResultJSON `json:"isr"`
-	WithholdingsToRemitCents int64         `json:"withholdings_to_remit_cents"`
-	TotalPayableRoundedCents int64         `json:"total_payable_rounded_cents"`
+	IVA                      taxResultJSON     `json:"iva"`
+	IVAComponents            ivaComponentsJSON `json:"iva_components"`
+	ISR                      taxResultJSON     `json:"isr"`
+	WithholdingsToRemitCents int64             `json:"withholdings_to_remit_cents"`
+	TotalPayableRoundedCents int64             `json:"total_payable_rounded_cents"`
 }
 
 // EstimateBody is contract TaxpayerEstimate as a response sends it: the
@@ -132,7 +133,7 @@ func toEstimate(e usecase.TaxpayerEstimate) EstimateBody {
 		Disclaimers: toDisclaimers(e.Disclaimers, disclaimerFacts{personType: e.PersonType, periodYear: e.Period.Year(), paramsYear: e.ParameterSet.FiscalYear}),
 		Regimes:     regimes,
 		Totals: totalsJSON{
-			IVA: toTaxResult(e.Totals.IVA), ISR: toTaxResult(e.Totals.ISR),
+			IVA: toTaxResult(e.Totals.IVA), IVAComponents: toIVAComponents(e.Totals.IVAComponents), ISR: toTaxResult(e.Totals.ISR),
 			WithholdingsToRemitCents: int64(e.Totals.WithholdingsToRemit), TotalPayableRoundedCents: int64(e.Totals.TotalPayable),
 		},
 		ParameterSet:       set,
@@ -183,14 +184,19 @@ func toRegime(r usecase.RegimeResult, p domain.Period, set parameterSetJSON) reg
 		out.ISR = &isr
 	}
 	if r.IVA != nil {
-		out.IVAComponents = &ivaComponentsJSON{
-			ChargedCollectedCents:     int64(r.IVA.ChargedCollected),
-			CreditablePaidCents:       int64(r.IVA.CreditablePaid),
-			WithheldFromTaxpayerCents: int64(r.IVA.WithheldFromTaxpayer),
-			DefinitiveExcludedCents:   int64(r.IVA.DefinitiveExcluded),
-		}
+		components := toIVAComponents(*r.IVA)
+		out.IVAComponents = &components
 	}
 	return out
+}
+
+func toIVAComponents(c domain.IVAComponents) ivaComponentsJSON {
+	return ivaComponentsJSON{
+		ChargedCollectedCents:     int64(c.ChargedCollected),
+		CreditablePaidCents:       int64(c.CreditablePaid),
+		WithheldFromTaxpayerCents: int64(c.WithheldFromTaxpayer),
+		DefinitiveExcludedCents:   int64(c.DefinitiveExcluded),
+	}
 }
 
 // regimeName is the catalog's name; a regime the catalog read missed shows

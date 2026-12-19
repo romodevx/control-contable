@@ -179,7 +179,9 @@ Run it before `migrate up`. The migration checks the role's least-privilege attr
 membership and will stop if an existing role does not have the expected posture.
 
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
-`terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply. This
+`terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
+`secret_ids` leaves out the optional `anthropic-api-key` (`terraform output ai_secret_id`):
+the workloads start without it, and it is valued only when enabling AI (§10). This
 creates the API service, worker pool and migrate job with Google's placeholder `hello` image;
 CD replaces it on the first deploy and Terraform ignores the image afterwards.
 
@@ -203,6 +205,7 @@ done
 | `api-database-url` / `worker-database-url` / `migrate-database-url` | `DATABASE_URL` / `DATABASE_URL` / `MIGRATE_DATABASE_URL` | api / worker / migrate (§3.2) |
 | `auth-email-pepper`, `auth-code-key`, `auth-access-token-key`, `rfc-index-pepper` | same name, upper case | api |
 | `auth-email-key`, `auth-outbox-key`, `rfc-enc-key`, `push-token-enc-key`, `push-token-index-pepper` | same name, upper case | api and worker |
+| `anthropic-api-key` (optional, not random: an Anthropic Console key) | `ANTHROPIC_API_KEY`, injected only when `ai_enabled = true` | api (§10) |
 
 **Offline escrow (REL-09 F4), before the first deploy writes data.** If an encryption key
 is lost, every row it sealed is lost with it, and backups do not help. The secrets are
@@ -237,8 +240,7 @@ redeploy, before the old CA expires.
 
 Not declared, because no code reads them yet: an email provider key (OB2: the worker still
 uses the log sender, so **staging and prod cannot deliver sign-up codes** until a provider
-is chosen and wired), `ANTHROPIC_API_KEY` (no AI code in the backend yet), and
-`FCM_CREDENTIALS_JSON` (push uses the worker's own identity instead: set `fcm_project_id`
+is chosen and wired) and `FCM_CREDENTIALS_JSON` (push uses the worker's own identity instead: set `fcm_project_id`
 and Terraform grants it `roles/firebasecloudmessaging.admin` on that project; see
 [reminders §2](reminders.md)).
 
@@ -310,7 +312,7 @@ was serving before it.
 - **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
   `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
   migrations are a no-op.
-- **Migration `20261219150000_ai_activity_suggestions` Down** deletes every `ai_usage` and
+- **Migration `20261219180600_ai_activity_suggestions` Down** deletes every `ai_usage` and
   `ai_idempotency_keys` row of kind `activity` before narrowing the kind constraints. That
   loses the activity-suggestion metering history and frees that day's billed-call caps by
   the deleted calls. Prefer rolling the API back (above) and leaving the schema expanded.
@@ -363,7 +365,7 @@ the GCP pricing calculator before the first apply; the budgets of §1 alert on d
 | Cloud SQL storage + backups + PITR logs | ~$3 | ~$8 |
 | Cloud Run API | ~$0–2 (scales to zero) | ~$20 (1 warm idle instance + traffic) |
 | Cloud Run worker pool, 1 vCPU / 512 MiB always on | ~$55 | ~$55 |
-| Secret Manager (12 secrets), Artifact Registry, logging, network | ~$2 | ~$2 |
+| Secret Manager (13 secrets; the AI key has no version until §10), Artifact Registry, logging, network | ~$2 | ~$2 |
 | **Total** | **~$70/month** (~$15 with `worker_instances = 0`) | **~$145/month** (~$205 with REGIONAL) |
 
 The always-on worker is the largest line. Cheaper options, both owner decisions: pause the
@@ -440,7 +442,7 @@ repeat CPA review and approval, then activate that version. The database lifecyc
 forward-only; the version that was active before the faulty release is now `retired` and cannot
 be reactivated. This preserves the audit trail while restoring the reviewed legal content.
 
-The Down migration for `20261219110000_versioned_rule_legal_refs.sql` can restore its old
+The Down migration for `20261219180200_versioned_rule_legal_refs.sql` can restore its old
 primary key only when no passage key is shared across corpus versions. If a ref exists in two
 versions, rolling that migration back fails while recreating the old key; treat it as one-way
 after versioned refs have been loaded. Its Up was intended for environments where the earlier
@@ -512,3 +514,37 @@ load remains an owner-approved deploy step.
 If a catalog was approved but never activated and should be replaced, retire it first, then load
 the corrected dataset under a new version. Approved catalogs cannot return to draft, and catalog
 versions are never reused; retirement preserves the approval record and history.
+
+The AI wiring (§10) adds nothing while `ai_enabled = false`: a secret with no version and no
+alert policy cost nothing. Enabled, it adds one secret version (~$0.06/month) and four
+log-match alert policies (cents at most); the real cost is the Anthropic bill, bounded by the
+app's global daily cap and the Anthropic Console spend limit.
+
+## 10. Enable AI (`module_aiassist`) in an environment
+
+Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KEY` nor any
+`AI_*` variable (it runs on the backend defaults with AI unavailable), and no AI alert
+exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
+revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
+at ERROR on every start in staging and prod; ignore it while AI is off. When `ai_enabled = true`,
+the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
+
+Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),
+staging first, owner's yes on every environment change:
+
+1. Anthropic Console: per-environment workspace and key, monthly **spend limit** set, Zero
+   Data Retention requested if available.
+2. Add the key version from stdin (`read -rs` + `printf | gcloud secrets versions add
+   cc-<env>-anthropic-api-key --data-file=-`), never on the command line.
+3. `ai_enabled = true` (+ `ai_settings` overrides) in `terraform.tfvars`; for production,
+   include a low `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day)
+   in this same apply, before the deploy. Plan shows only the API env/secret and four alert
+   policies; apply (owner approval).
+4. Re-run `deploy` for the serving SHA (Terraform's revision gets no traffic); startup logs
+   show no `ai_provider_key_missing`.
+5. `module_aiassist` ON in staging with a test account; production starts behind the low
+   global cost cap applied in step 3 (flags are environment-wide).
+6. Watch the alerts `ai_global_cost_cap_reached`, `ai_metering_failed`, `ai_circuit_opened`,
+   `ai_provider_key_missing` (`infra/gcp/modules/app/monitoring.tf`).
+
+Rollback: flag OFF (instant); then `ai_enabled = false`, apply, redeploy, disable the version.

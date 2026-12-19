@@ -25,6 +25,8 @@ void main() {
       'module_activity',
       'module_legalgrounding',
       'module_annual',
+      'module_redesign_cobalto',
+      'module_activity',
     ]);
   });
 

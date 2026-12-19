@@ -35,6 +35,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Esto es un aproximado. No todos los gastos aplican para tu giro comercial.';
 
   @override
+  String get estimateLegendCpaNote =>
+      'Valídalo con tu contador antes de pagar.';
+
+  @override
+  String get cobaltoHeroDetail => 'Detalle';
+
+  @override
   String get notFoundTitle => 'Página no encontrada';
 
   @override
@@ -3215,6 +3222,186 @@ class AppLocalizationsEs extends AppLocalizations {
   String get remindersSubjectToConfirmation => 'Fechas sujetas a confirmación.';
 
   @override
+  String get cobaltoDayToday => 'Hoy';
+
+  @override
+  String get cobaltoDayYesterday => 'Ayer';
+
+  @override
+  String get cobaltoMovementIncome => 'Ingreso';
+
+  @override
+  String get cobaltoMovementExpense => 'Gasto';
+
+  @override
+  String cobaltoMovementIncomeSpoken(String amount) {
+    return 'Más $amount';
+  }
+
+  @override
+  String cobaltoMovementExpenseSpoken(String amount) {
+    return 'Menos $amount';
+  }
+
+  @override
+  String get cobaltoMovementReceipt => 'Con comprobante';
+
+  @override
+  String cobaltoStepOf(int step, int total) {
+    return 'Paso $step de $total';
+  }
+
+  @override
+  String cobaltoStepBack(int step) {
+    return 'Regresar al paso $step';
+  }
+
+  @override
+  String get cobaltoStepBackFirst => 'Regresar';
+
+  @override
+  String get cobaltoAiBadge => 'IA';
+
+  @override
+  String get cobaltoAiBadgeSpoken => 'Llenado con IA';
+
+  @override
+  String get cobaltoConfidenceHigh => 'Alta';
+
+  @override
+  String get cobaltoConfidenceMedium => 'Media';
+
+  @override
+  String get cobaltoConfidenceLow => 'Baja';
+
+  @override
+  String get cobaltoConfidenceHighSpoken => 'Confianza alta';
+
+  @override
+  String get cobaltoConfidenceMediumSpoken => 'Confianza media';
+
+  @override
+  String get cobaltoConfidenceLowSpoken => 'Confianza baja';
+
+  @override
+  String get cobaltoNavHome => 'Inicio';
+
+  @override
+  String get cobaltoNavMovements => 'Movimientos';
+
+  @override
+  String get cobaltoNavCapture => 'Capturar';
+
+  @override
+  String get cobaltoNavAnnual => 'Anual';
+
+  @override
+  String get cobaltoNavSettings => 'Ajustes';
+
+  @override
+  String get cobaltoNavLabel => 'Navegación principal';
+
+  @override
+  String get cobaltoCaptureTitle => '¿Qué quieres capturar?';
+
+  @override
+  String get cobaltoCaptureExpense => 'Gasto';
+
+  @override
+  String get cobaltoCaptureExpenseHint => 'Lo que pagaste para tu actividad';
+
+  @override
+  String get cobaltoCaptureIncome => 'Ingreso';
+
+  @override
+  String get cobaltoCaptureIncomeHint => 'Lo que cobraste por tu trabajo';
+
+  @override
+  String get cobaltoCaptureScan => 'Escanear comprobante';
+
+  @override
+  String get cobaltoCaptureScanHint =>
+      'Toma foto o sube tu factura y llenamos el formulario';
+
+  @override
+  String get cobaltoMovementsEmpty => 'Aún no hay movimientos que mostrar.';
+
+  @override
+  String get cobaltoMovementsFilterLabel => 'Filtrar movimientos';
+
+  @override
+  String get cobaltoMovementsFilterAll => 'Todos';
+
+  @override
+  String get cobaltoMovementsFilterIncomes => 'Ingresos';
+
+  @override
+  String get cobaltoMovementsFilterExpenses => 'Gastos';
+
+  @override
+  String cobaltoMovementsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos',
+      one: '1 movimiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cobaltoMovementsSummaryAll(String movements, String incomes) {
+    return '$movements · $incomes';
+  }
+
+  @override
+  String cobaltoMovementsEmptyTitle(String month) {
+    return 'Sin movimientos en $month';
+  }
+
+  @override
+  String get cobaltoMovementsEmptyBody =>
+      'Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.';
+
+  @override
+  String get cobaltoMovementsLoading => 'Cargando movimientos…';
+
+  @override
+  String get cobaltoMovementsLoadFailed =>
+      'No se pudieron cargar los movimientos.';
+
+  @override
+  String get cobaltoAnnualEmpty => 'Aún no hay información anual que mostrar.';
+
+  @override
+  String get cobaltoSettingsTaxpayer => 'Contribuyente';
+
+  @override
+  String get cobaltoHomeHeroLabel => 'A pagar este mes';
+
+  @override
+  String get cobaltoHomeHeroIsr => 'ISR';
+
+  @override
+  String get cobaltoHomeHeroIva => 'IVA';
+
+  @override
+  String get cobaltoHomeQuickIncome => 'Agregar ingreso';
+
+  @override
+  String get cobaltoHomeQuickExpense => 'Agregar gasto';
+
+  @override
+  String get cobaltoHomeEmptyTitle => 'Aún no tienes movimientos este mes';
+
+  @override
+  String get cobaltoHomeEmptyBody =>
+      'Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.';
+
+  @override
+  String get cobaltoHomeInformationalTitle => 'Sin impuesto estimado este mes';
+
+  @override
   String get aiScanAction => 'Escanear factura';
 
   @override
@@ -3450,6 +3637,398 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiAdviceQuotaUpgrade =>
       'Mejora tu plan o elige una categoría para consultar sin IA.';
+
+  @override
+  String get cobaltoMonthIncome => 'Ingresos cobrados (sin IVA)';
+
+  @override
+  String get cobaltoMonthExpense => 'Gastos pagados (sin IVA)';
+
+  @override
+  String get cobaltoMonthIvaCharged => 'IVA cobrado';
+
+  @override
+  String get cobaltoMonthIvaCreditable => 'IVA pagado (acreditable)';
+
+  @override
+  String get cobaltoIvaEquationTitle => 'Cómo se calcula tu IVA del mes';
+
+  @override
+  String get cobaltoIvaEquationCharged => 'IVA que cobraste';
+
+  @override
+  String get cobaltoIvaEquationCreditable => 'IVA que pagaste en gastos';
+
+  @override
+  String get cobaltoIvaEquationWithheld => 'IVA que te retuvieron';
+
+  @override
+  String get cobaltoIvaEquationExcluded =>
+      'IVA ya pagado por retención definitiva';
+
+  @override
+  String get cobaltoIvaEquationPayable => 'IVA a pagar';
+
+  @override
+  String get cobaltoIvaEquationInFavor => 'IVA a favor';
+
+  @override
+  String cobaltoIvaEquationLess(String line) {
+    return 'menos $line';
+  }
+
+  @override
+  String cobaltoIvaEquationEquals(String line) {
+    return 'igual a $line';
+  }
+
+  @override
+  String get cobaltoIvaEquationPayableNote =>
+      'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.';
+
+  @override
+  String get cobaltoIvaEquationPayableWithheldNote =>
+      'Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.';
+
+  @override
+  String get cobaltoIvaEquationInFavorNote =>
+      'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.';
+
+  @override
+  String get cobaltoClose => 'Cerrar';
+
+  @override
+  String get cobaltoBack => 'Regresar';
+
+  @override
+  String get cobaltoIncomeFormTitle => 'Agregar ingreso';
+
+  @override
+  String get cobaltoIncomeSave => 'Guardar ingreso';
+
+  @override
+  String get cobaltoIncomeDataSection => 'Datos del ingreso';
+
+  @override
+  String get cobaltoAmountsSection => 'Montos';
+
+  @override
+  String get cobaltoExpenseFormTitle => 'Capturar gasto';
+
+  @override
+  String get cobaltoExpenseSave => 'Guardar gasto';
+
+  @override
+  String get cobaltoExpenseDataSection => 'Datos del gasto';
+
+  @override
+  String get cobaltoDeductibleSection => '¿Es deducible?';
+
+  @override
+  String get cobaltoExpenseDetailTitle => 'Gasto';
+
+  @override
+  String get cobaltoExpensePaid => 'Pagaste';
+
+  @override
+  String get cobaltoDeductible => 'Deducible';
+
+  @override
+  String get cobaltoNotDeductible => 'No deducible';
+
+  @override
+  String get cobaltoDetailEdit => 'Editar';
+
+  @override
+  String get cobaltoDetailDelete => 'Eliminar';
+
+  @override
+  String get cobaltoDetailSubtotal => 'Subtotal';
+
+  @override
+  String get cobaltoDetailIsrWithheld => 'Retención de ISR';
+
+  @override
+  String get cobaltoDetailIvaWithheld => 'Retención de IVA';
+
+  @override
+  String get cobaltoDetailTotal => 'Total';
+
+  @override
+  String get cobaltoDetailCfdi => 'Folio fiscal';
+
+  @override
+  String get cobaltoDetailNoCfdi => 'Sin CFDI';
+
+  @override
+  String get cobaltoDetailWithCfdi => 'Con CFDI';
+
+  @override
+  String get cobaltoDetailFacts => 'Datos';
+
+  @override
+  String cobaltoDetailIva(String rate) {
+    return 'IVA $rate';
+  }
+
+  @override
+  String cobaltoEquationPlus(String line) {
+    return 'más $line';
+  }
+
+  @override
+  String get cobaltoEstimateTitle => 'Cómo se calcula';
+
+  @override
+  String get cobaltoEstimateIvaTitle => 'IVA del mes';
+
+  @override
+  String cobaltoEstimateIvaPeriod(String month) {
+    return 'Solo $month';
+  }
+
+  @override
+  String get cobaltoEstimateTotalLabel => 'Total a pagar';
+
+  @override
+  String get cobaltoEstimateBreakdown => 'Ver cálculo paso a paso';
+
+  @override
+  String get cobaltoEstimateInputs => 'Tus datos';
+
+  @override
+  String cobaltoBreakdownSubtitle(String month, String code) {
+    return '$month · Régimen $code';
+  }
+
+  @override
+  String get cobaltoTaxInputsTitle => 'Tus datos fiscales';
+
+  @override
+  String get cobaltoTaxInputsCard => 'Datos que necesita tu estimado';
+
+  @override
+  String get cobaltoTaxInputsSave => 'Guardar y recalcular';
+
+  @override
+  String get cobaltoOptionsIntro =>
+      'Con estas opciones calculamos bien tus impuestos.';
+
+  @override
+  String get cobaltoOptionsCard => 'Opciones';
+
+  @override
+  String get cobaltoAdviceAsk => 'Preguntar a la IA';
+
+  @override
+  String get cobaltoLoginTagline => 'Tus impuestos del mes, claros y a tiempo.';
+
+  @override
+  String get cobaltoLoginHeading => 'Entra a tu cuenta';
+
+  @override
+  String get cobaltoLoginEncrypted => 'Tu información viaja cifrada';
+
+  @override
+  String get cobaltoRegisterTitle => 'Crea tu cuenta';
+
+  @override
+  String get cobaltoRegisterCard => 'Tus datos de acceso';
+
+  @override
+  String get cobaltoVerifyTitle => 'Confirma tu correo';
+
+  @override
+  String get cobaltoOnboardingTitle => 'Alta de contribuyente';
+
+  @override
+  String get cobaltoPersonTypeHint =>
+      '¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.';
+
+  @override
+  String get cobaltoIdentityCard => 'Datos del contribuyente';
+
+  @override
+  String get cobaltoRegimesCard => 'Regímenes ante el SAT';
+
+  @override
+  String get cobaltoActivityTitle => '¿A qué te dedicas?';
+
+  @override
+  String get cobaltoActivityIntro =>
+      'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.';
+
+  @override
+  String get cobaltoActivityLabel => 'Tu actividad';
+
+  @override
+  String get cobaltoActivityHelp =>
+      'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.';
+
+  @override
+  String get cobaltoActivityMatchesTitle => 'Actividad identificada';
+
+  @override
+  String get cobaltoActivityMatchesPending =>
+      'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.';
+
+  @override
+  String get cobaltoActivitySkip => 'Omitir por ahora';
+
+  @override
+  String cobaltoAnnualTitle(String year) {
+    return 'Anual $year';
+  }
+
+  @override
+  String get cobaltoAnnualSubtitle => 'ISR + IVA de cada mes';
+
+  @override
+  String get cobaltoAnnualChart =>
+      'Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.';
+
+  @override
+  String get cobaltoAnnualEstimated => 'Estimado';
+
+  @override
+  String cobaltoAnnualMonthDue(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Estimado · vence el $dateString';
+  }
+
+  @override
+  String get cobaltoAnnualMonthNoFigure => 'Sin estimado';
+
+  @override
+  String get cobaltoAnnualYearTaxes => 'Impuestos del año';
+
+  @override
+  String get cobaltoAnnualYearTaxesNote =>
+      'Suma de tus estimados mensuales. No es la declaración anual.';
+
+  @override
+  String get cobaltoAnnualMonths => 'Por mes';
+
+  @override
+  String cobaltoAnnualDeclarationBody(String year) {
+    return 'La preparamos con tus movimientos de $year.';
+  }
+
+  @override
+  String get cobaltoAnnualDeclarationChip => 'Se presenta en abril';
+
+  @override
+  String cobaltoAnnualDetailTitle(String year) {
+    return 'Declaración anual $year';
+  }
+
+  @override
+  String get cobaltoAnnualLinesTitle => 'Paso a paso';
+
+  @override
+  String get cobaltoFiledPaymentsTitle => 'Pagos presentados';
+
+  @override
+  String cobaltoFiledPaymentsSubtitle(String year, String code) {
+    return 'ISR mensual $year · régimen $code';
+  }
+
+  @override
+  String cobaltoDeductionsSubtitle(String year) {
+    return '$year · bajan tu ISR anual';
+  }
+
+  @override
+  String get cobaltoDeductionFormCard => 'Datos de la deducción';
+
+  @override
+  String get cobaltoDeductionSave => 'Guardar deducción';
+
+  @override
+  String cobaltoSalarySubtitle(String year) {
+    return '$year · si también recibiste sueldo';
+  }
+
+  @override
+  String get cobaltoSalaryList => 'Tus constancias';
+
+  @override
+  String cobaltoSettingsAccountLabel(String name, String email) {
+    return 'Mi cuenta: $name, $email';
+  }
+
+  @override
+  String get cobaltoSettingsTaxpayers => 'Contribuyentes';
+
+  @override
+  String get cobaltoSettingsActive => 'Activo';
+
+  @override
+  String get cobaltoSettingsNoRegime => 'Sin régimen vigente';
+
+  @override
+  String get cobaltoSettingsArchived => 'Archivado';
+
+  @override
+  String get cobaltoSettingsAccountSection => 'Cuenta';
+
+  @override
+  String get cobaltoSettingsPlan => 'Plan';
+
+  @override
+  String get cobaltoPlanTrial => 'Prueba gratuita';
+
+  @override
+  String get cobaltoPlanPro => 'Suscripción activa';
+
+  @override
+  String get cobaltoPlanComp => 'Acceso otorgado';
+
+  @override
+  String get cobaltoPlanReadOnly => 'Solo consulta: tu prueba terminó';
+
+  @override
+  String get cobaltoSettingsRemindersHint =>
+      'Avisos antes de tus fechas de pago';
+
+  @override
+  String get cobaltoSettingsAi => 'Asistente con IA';
+
+  @override
+  String cobaltoSettingsAiQuota(int used, int limit) {
+    return 'Usaste $used de $limit escaneos';
+  }
+
+  @override
+  String get cobaltoSettingsPrivacy => 'Aviso de privacidad';
+
+  @override
+  String get cobaltoDiscardChangesTitle => '¿Descartar los cambios?';
+
+  @override
+  String get cobaltoProfileDataCard => 'Tus datos';
+
+  @override
+  String get cobaltoProfileSecurityCard => 'Seguridad y datos';
+
+  @override
+  String get cobaltoTaxpayerTabs => 'Elige contribuyente';
+
+  @override
+  String get cobaltoRemindersHow => 'Cómo y cuándo te avisamos';
+
+  @override
+  String cobaltoPlanTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Prueba gratuita · quedan $days días',
+      one: 'Prueba gratuita · queda 1 día',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
