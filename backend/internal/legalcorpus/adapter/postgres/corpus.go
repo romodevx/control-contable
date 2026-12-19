@@ -6,8 +6,11 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
+	"time"
 
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 	"github.com/romodevx/control-contable/backend/migrations"
@@ -25,6 +28,10 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 	if err != nil {
 		return fmt.Errorf("parse corpus fiscal year: %w", err)
 	}
+	digest, err := loader.ContentDigest(data)
+	if err != nil {
+		return fmt.Errorf("compute corpus content digest: %w", err)
+	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
 		return fmt.Errorf("begin corpus load: %w", err)
@@ -34,7 +41,8 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 		return fmt.Errorf("set corpus loader role: %w", err)
 	}
 	var id, status string
-	err = tx.QueryRowContext(ctx, "SELECT id,status FROM corpus_versions WHERE fiscal_year=$1 AND version=$2 FOR UPDATE", year, data.Manifest.Version).Scan(&id, &status)
+	var storedDigest sql.NullString
+	err = tx.QueryRowContext(ctx, "SELECT id,status,content_digest FROM corpus_versions WHERE fiscal_year=$1 AND version=$2 FOR UPDATE", year, data.Manifest.Version).Scan(&id, &status, &storedDigest)
 	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return fmt.Errorf("find corpus version: %w", err)
 	}
@@ -42,7 +50,7 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 		if status != "draft" {
 			return fmt.Errorf("corpus version %s is %s", data.Manifest.Version, status)
 		}
-		match, err := rowsMatch(ctx, tx, id, data)
+		match, err := rowsMatch(ctx, tx, id, data, digest, storedDigest)
 		if err != nil {
 			return fmt.Errorf("compare existing corpus rows: %w", err)
 		}
@@ -54,7 +62,7 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 		}
 		return fmt.Errorf("draft corpus version %s already contains different content", data.Manifest.Version)
 	}
-	if err := tx.QueryRowContext(ctx, "INSERT INTO corpus_versions (fiscal_year,version) VALUES ($1,$2) RETURNING id", year, data.Manifest.Version).Scan(&id); err != nil {
+	if err := tx.QueryRowContext(ctx, "INSERT INTO corpus_versions (fiscal_year,version,content_digest) VALUES ($1,$2,$3) RETURNING id", year, data.Manifest.Version, digest).Scan(&id); err != nil {
 		return fmt.Errorf("create draft corpus version: %w", err)
 	}
 	for _, doc := range data.Manifest.Documents {
@@ -101,7 +109,10 @@ func replaceRuleRefs(ctx context.Context, tx *sql.Tx, versionID string, entries 
 	return nil
 }
 
-func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset) (bool, error) {
+func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset, digest string, storedDigest sql.NullString) (bool, error) {
+	if !storedDigest.Valid || storedDigest.String != digest {
+		return false, nil
+	}
 	var docs, passages int
 	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM corpus_documents WHERE corpus_version_id=$1", id).Scan(&docs); err != nil {
 		return false, fmt.Errorf("count corpus documents: %w", err)
@@ -161,6 +172,29 @@ func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset) 
 // LifecycleOptions contains explicit options for an owner-only lifecycle step.
 type LifecycleOptions struct {
 	AllowLowConfidence bool
+	ContentDigest      string
+}
+
+var cpaReferencePattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._:/# -]{0,199}$`)
+
+var (
+	errCPAReferenceInvalid         = errors.New("CPA reference must be 1-200 printable safe characters")
+	errContentDigestInvalid        = errors.New("expected content digest must be 64 lowercase hexadecimal characters")
+	errContentDigestMismatch       = errors.New("expected content digest does not match stored corpus content digest")
+	errStoredContentDigestMismatch = errors.New("stored corpus content digest does not match database rows")
+	errZeroRuleRefs                = errors.New("cannot approve corpus version with zero rule refs")
+	errUnresolvedRuleRefs          = errors.New("cannot approve corpus version with unresolved rule refs")
+	errLowConfidenceRuleRefs       = errors.New("cannot approve while rule refs contain low-confidence entries")
+	errInvalidLifecycleState       = errors.New("invalid corpus lifecycle state")
+	errUnknownLifecycleAction      = errors.New("unknown corpus lifecycle action")
+)
+
+// ValidateCPAReference checks the printable, bounded identifier supplied for CPA approval.
+func ValidateCPAReference(reference string) error {
+	if !cpaReferencePattern.MatchString(strings.TrimSpace(reference)) {
+		return errCPAReferenceInvalid
+	}
+	return nil
 }
 
 // Lifecycle executes an owner-only approval, activation, or retirement step.
@@ -183,32 +217,50 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 	}
 	switch action {
 	case "approve":
+		cpaReference = strings.TrimSpace(cpaReference)
+		if err := ValidateCPAReference(cpaReference); err != nil {
+			return err
+		}
+		if len(options.ContentDigest) != 64 || strings.Trim(options.ContentDigest, "0123456789abcdef") != "" {
+			return errContentDigestInvalid
+		}
+		var storedDigest sql.NullString
+		if err := tx.QueryRowContext(ctx, "SELECT content_digest FROM corpus_versions WHERE id=$1", id).Scan(&storedDigest); err != nil {
+			return fmt.Errorf("read stored corpus content digest: %w", err)
+		}
+		if !storedDigest.Valid || storedDigest.String != options.ContentDigest {
+			return errContentDigestMismatch
+		}
+		actualDigest, err := digestVersionRows(ctx, tx, id)
+		if err != nil {
+			return fmt.Errorf("recompute corpus content digest: %w", err)
+		}
+		if actualDigest != storedDigest.String {
+			return errStoredContentDigestMismatch
+		}
 		entries, err := readRuleRefs(ctx, tx, id)
 		if err != nil {
 			return err
 		}
 		if countRuleRefs(entries) == 0 {
-			return errors.New("cannot approve corpus version with zero rule refs")
+			return errZeroRuleRefs
 		}
 		unresolved, err := unresolvedRefs(ctx, tx, id, entries)
 		if err != nil {
 			return err
 		}
 		if len(unresolved) > 0 {
-			return fmt.Errorf("cannot approve corpus version with unresolved rule refs: %s", strings.Join(unresolved, ", "))
+			return fmt.Errorf("%w: %s", errUnresolvedRuleRefs, strings.Join(unresolved, ", "))
 		}
 		lowConfidence, err := hasLowConfidenceRefs(ctx, tx, id)
 		if err != nil {
 			return err
 		}
 		if lowConfidence && !options.AllowLowConfidence {
-			return errors.New("cannot approve while rule refs contain low-confidence entries; pass -allow-low-confidence after CPA review")
-		}
-		if strings.TrimSpace(cpaReference) == "" {
-			return errors.New("CPA reference is required")
+			return fmt.Errorf("%w; pass -allow-low-confidence after CPA review", errLowConfidenceRuleRefs)
 		}
 		if status != "draft" {
-			return fmt.Errorf("cannot approve corpus version in %s status", status)
+			return fmt.Errorf("%w: cannot approve corpus version in %s status", errInvalidLifecycleState, status)
 		}
 		var approvalNote any
 		if lowConfidence && options.AllowLowConfidence {
@@ -219,7 +271,7 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 		}
 	case "activate":
 		if status != "approved" {
-			return fmt.Errorf("cannot activate corpus version in %s status", status)
+			return fmt.Errorf("%w: cannot activate corpus version in %s status", errInvalidLifecycleState, status)
 		}
 		var activeID string
 		err = tx.QueryRowContext(ctx, "SELECT id FROM corpus_versions WHERE fiscal_year=$1 AND status='active' FOR UPDATE", year).Scan(&activeID)
@@ -234,11 +286,11 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 		_, err = tx.ExecContext(ctx, "UPDATE corpus_versions SET status='active' WHERE id=$1", id)
 	case "retire":
 		if status != "active" {
-			return fmt.Errorf("cannot retire corpus version in %s status", status)
+			return fmt.Errorf("%w: cannot retire corpus version in %s status", errInvalidLifecycleState, status)
 		}
 		_, err = tx.ExecContext(ctx, "UPDATE corpus_versions SET status='retired' WHERE id=$1", id)
 	default:
-		return fmt.Errorf("unknown lifecycle action %q", action)
+		return fmt.Errorf("%w %q", errUnknownLifecycleAction, action)
 	}
 	if err != nil {
 		return fmt.Errorf("%s corpus version: %w", action, err)
@@ -247,6 +299,78 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 		return fmt.Errorf("commit corpus lifecycle: %w", err)
 	}
 	return nil
+}
+
+func digestVersionRows(ctx context.Context, q queryer, versionID string) (string, error) {
+	var manifestDocuments []ingest.DocumentManifest
+	docRows, err := q.QueryContext(ctx, `SELECT code,publisher,dof_date::text,effective_from::text,official_url,source_sha256,retrieved_at
+		FROM corpus_documents WHERE corpus_version_id=$1 ORDER BY code`, versionID)
+	if err != nil {
+		return "", fmt.Errorf("query digest documents: %w", err)
+	}
+	for docRows.Next() {
+		var doc ingest.DocumentManifest
+		var retrievedAt time.Time
+		if err := docRows.Scan(&doc.Code, &doc.Publisher, &doc.DOFDate, &doc.EffectiveFrom, &doc.OfficialURL, &doc.SHA256, &retrievedAt); err != nil {
+			docRows.Close()
+			return "", fmt.Errorf("scan digest document: %w", err)
+		}
+		doc.RetrievedAt = retrievedAt.UTC().Format(time.RFC3339Nano)
+		manifestDocuments = append(manifestDocuments, doc)
+	}
+	if err := docRows.Err(); err != nil {
+		docRows.Close()
+		return "", fmt.Errorf("iterate digest documents: %w", err)
+	}
+	if err := docRows.Close(); err != nil {
+		return "", fmt.Errorf("close digest documents: %w", err)
+	}
+	passageRows, err := q.QueryContext(ctx, `SELECT d.code,p.passage_key,p.reference,p.ordinal,p.text,p.normalized_text,p.content_sha256
+		FROM corpus_passages p JOIN corpus_documents d ON d.id=p.document_id
+		WHERE d.corpus_version_id=$1 ORDER BY d.code,p.ordinal,p.passage_key`, versionID)
+	if err != nil {
+		return "", fmt.Errorf("query digest passages: %w", err)
+	}
+	var passages []loader.Passage
+	for passageRows.Next() {
+		var passage loader.Passage
+		if err := passageRows.Scan(&passage.DocumentCode, &passage.Key, &passage.Reference, &passage.Ordinal, &passage.Text, &passage.NormalizedText, &passage.SHA256); err != nil {
+			passageRows.Close()
+			return "", fmt.Errorf("scan digest passage: %w", err)
+		}
+		passages = append(passages, passage)
+	}
+	if err := passageRows.Err(); err != nil {
+		passageRows.Close()
+		return "", fmt.Errorf("iterate digest passages: %w", err)
+	}
+	if err := passageRows.Close(); err != nil {
+		return "", fmt.Errorf("close digest passages: %w", err)
+	}
+	refRows, err := q.QueryContext(ctx, `SELECT regime_code,person_type,category_code,passage_key,confidence
+		FROM rule_legal_refs WHERE corpus_version_id=$1 ORDER BY regime_code,person_type,category_code,passage_key`, versionID)
+	if err != nil {
+		return "", fmt.Errorf("query digest refs: %w", err)
+	}
+	var entries []refs.Entry
+	for refRows.Next() {
+		var entry refs.Entry
+		var key string
+		if err := refRows.Scan(&entry.RegimeCode, &entry.PersonType, &entry.Category, &key, &entry.Confidence); err != nil {
+			refRows.Close()
+			return "", fmt.Errorf("scan digest ref: %w", err)
+		}
+		entry.Keys = []string{key}
+		entries = append(entries, entry)
+	}
+	if err := refRows.Err(); err != nil {
+		refRows.Close()
+		return "", fmt.Errorf("iterate digest refs: %w", err)
+	}
+	if err := refRows.Close(); err != nil {
+		return "", fmt.Errorf("close digest refs: %w", err)
+	}
+	return loader.CanonicalRowsDigest(manifestDocuments, passages, entries)
 }
 
 // CompareActive computes stable passage-key changes against the active version.

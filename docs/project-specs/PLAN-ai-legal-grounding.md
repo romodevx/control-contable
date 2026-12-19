@@ -107,7 +107,7 @@ Advice (AI path) ──▶ rules catalog ──▶ curated rule_legal_refs ─�
 - **New module `legalcorpus`** (hexagonal):
   - domain: the corpus version lifecycle, passage keys and the citation value object;
   - port `PassageSearch`;
-  - infra: the Postgres FTS repository and the ingest CLI `cmd/legalcorpus`.
+  - infra: the Postgres FTS repository and CLIs `cmd/corpusingest`, `cmd/corpusload`, and `cmd/rulerefs`.
 - **Changes to existing modules:**
   - `taxpayers` gains the activity value object;
   - `aiassist` gains a grounded classifier prompt (`prompt_version` bumped) and the activity
@@ -146,9 +146,9 @@ cannot write.
 
 | Table | Content |
 |---|---|
-| `legal_corpus_versions` | `version` PK, `fiscal_year`, `status` (`draft\|approved\|active\|retired`), `manifest_sha256`, `approved_at`, `approved_by` (CPA reference, not PII). Partial unique index: one `active` version per fiscal year. |
-| `corpus_documents` | `(version, code)` PK, `title`, `publisher` (DOF/Diputados/SAT), `dof_date`, `effective_from`, `source_url`, `sha256`, `retrieved_at` |
-| `corpus_passages` | `(version, passage_key)` PK, `document_code`, `reference`, `text`, `text_norm`, `tsv tsvector GENERATED … to_tsvector('spanish', text_norm) STORED`, `sha256`, `ordinal`. GIN index on `tsv`. |
+| `corpus_versions` | `id` UUID PK, `fiscal_year`, `version`, `status` (`draft\|approved\|active\|retired`), `content_digest`, `approved_at`, `approved_by`, `approval_note`. Partial unique index: one `active` version per fiscal year. |
+| `corpus_documents` | `id` UUID PK, `corpus_version_id` FK, `code`, `publisher`, `dof_date`, `effective_from`, `official_url`, `source_sha256`, `retrieved_at` |
+| `corpus_passages` | `id` UUID PK, `document_id` FK, `passage_key`, `reference`, `text`, `normalized_text`, `search_vector tsvector GENERATED … to_tsvector('spanish', normalized_text) STORED`, `content_sha256`, `ordinal`. GIN index on `search_vector`. |
 | `rule_legal_refs` | `(corpus_version_id, regime_code, person_type, category_code, passage_key)`, with persisted confidence; the key has no passage-row FK and resolves within its owning corpus version |
 | `economic_activities` | `(catalog_version, code)` PK, `group_name`, `subgroup_name`, `description`, `includes`, `tsv` + GIN index |
 | `activity_category_hints` | `(catalog_version, group_name, category_code)`, CPA-reviewed |
@@ -165,7 +165,12 @@ cannot write.
 **`ai_usage`** (from the AI epic). Adds nullable `corpus_version` and `prompt_version`, and the
 `kind` value `activity`. Its RLS is unchanged.
 
-**Corpus load.** The corpus is loaded by `legalcorpus load --manifest backend/legalcorpus/<year>/<version>.jsonl`.
+**Corpus load.** Ingest with `go run ./cmd/corpusingest ...`; load with
+`go run ./cmd/corpusload load -dir <dataset-dir>`. The loader verifies each source snapshot by
+re-running extraction and splitting, then requires exact ordered passage equality. Dry-run
+prints the canonical content digest for the CPA to sign. Approval uses
+`go run ./cmd/corpusload approve -version <year.version> -cpa-reference <reference>
+-content-digest <hex>`.
 
 - The load is idempotent and checks the hashes.
 - It runs locally and in CI, and per environment as a deploy step, which needs owner approval

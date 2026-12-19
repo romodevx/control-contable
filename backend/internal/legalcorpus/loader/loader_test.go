@@ -22,6 +22,11 @@ func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
 		{"official url", "not allow-listed", func(d *Dataset) { d.Manifest.Documents[0].OfficialURL = "https://sat.gob.mx.evil.example/x" }},
 		{"passage count", "passage count mismatch", func(d *Dataset) { d.Manifest.Documents[0].PassageCount++ }},
 		{"passage key prefix", "invalid passage metadata", func(d *Dataset) { d.Passages[0].Key = "CFF:1" }},
+		{"rehashed passage tampering", "do not match source-derived passage", func(d *Dataset) {
+			d.Passages[0].Text = "Artículo 1: Texto alterado y vuelto a firmar."
+			d.Passages[0].NormalizedText = "articulo 1: texto alterado y vuelto a firmar."
+			d.Passages[0].SHA256 = hash(d.Passages[0].Text)
+		}},
 		{"tampered source bytes", "document source sha256 mismatch", func(d *Dataset) { d.Sources["LISR"] = []byte("tampered official source") }},
 	}
 	for _, tt := range tests {
@@ -42,6 +47,32 @@ func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
 func TestValidateDatasetAcceptsValidDataset(t *testing.T) {
 	if err := ValidateDataset(fixtureDataset()); err != nil {
 		t.Fatalf("ValidateDataset(): %v", err)
+	}
+}
+
+func TestContentDigestIsCanonicalAndBindsDocumentsPassagesAndRefs(t *testing.T) {
+	dataset := fixtureDataset()
+	dataset.RuleRefs = []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:1"}, Confidence: refs.Confidence}}
+	first, err := ContentDigest(dataset)
+	if err != nil {
+		t.Fatal(err)
+	}
+	reordered := cloneDataset(dataset)
+	reordered.RuleRefs[0].Keys = []string{"LISR:1"}
+	second, err := ContentDigest(reordered)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first != second {
+		t.Fatalf("canonical digest changed for equivalent content: %s != %s", first, second)
+	}
+	reordered.Passages[0].Text += " extra"
+	third, err := ContentDigest(reordered)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first == third {
+		t.Fatal("digest did not change after passage content changed")
 	}
 }
 
@@ -73,8 +104,8 @@ func TestCompareRuleRefsReportsAddedAndRemovedKeys(t *testing.T) {
 }
 
 func fixtureDataset() Dataset {
-	body := []byte("official source")
 	text := "Artículo 1: Deducción válida."
+	body := []byte(text)
 	return Dataset{
 		Sources: map[string][]byte{"LISR": body},
 		Manifest: ingest.Manifest{Version: "2027.0", Documents: []ingest.DocumentManifest{{

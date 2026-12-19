@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"reflect"
 	"regexp"
 	"sort"
 	"strings"
@@ -14,11 +15,11 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
+	legalsources "github.com/romodevx/control-contable/backend/internal/legalcorpus/sources"
 )
 
 var (
-	versionPattern      = regexp.MustCompile(`^[0-9]{4}\.[0-9]+$`)
-	documentCodePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
+	versionPattern = regexp.MustCompile(`^[0-9]{4}\.[0-9]+$`)
 )
 
 // Passage associates an ingest passage with its source document code.
@@ -54,17 +55,18 @@ func ValidateDataset(d Dataset) error {
 		return fmt.Errorf("invalid catalog rule refs: %w", err)
 	}
 	docs := make(map[string]ingest.DocumentManifest, len(d.Manifest.Documents))
+	derived := make([]Passage, 0, len(d.Passages))
 	counts := map[string]int{}
 	keys := map[string]bool{}
 	for _, doc := range d.Manifest.Documents {
-		if err := ValidateDocumentCode(doc.Code); err != nil {
+		if err := legalsources.ValidateDocumentCode(doc.Code); err != nil {
 			return err
 		}
 		if _, ok := docs[doc.Code]; ok {
 			return fmt.Errorf("duplicate document %s", doc.Code)
 		}
-		source := ingest.Source{Code: doc.Code, Publisher: doc.Publisher, URL: doc.OfficialURL, SHA256: doc.SHA256, DOFDate: doc.DOFDate, EffectiveFrom: doc.EffectiveFrom}
-		if err := ingest.ValidateSource(source); err != nil {
+		source := legalsources.Document{Code: doc.Code, Publisher: doc.Publisher, URL: doc.OfficialURL, SHA256: doc.SHA256, DOFDate: doc.DOFDate, EffectiveFrom: doc.EffectiveFrom}
+		if err := legalsources.ValidateDocument(source); err != nil {
 			return fmt.Errorf("document %s: %w", doc.Code, err)
 		}
 		sourceBytes, ok := d.Sources[doc.Code]
@@ -75,6 +77,17 @@ func ValidateDataset(d Dataset) error {
 		if hex.EncodeToString(sourceHash[:]) != doc.SHA256 {
 			return fmt.Errorf("document source sha256 mismatch for %s", doc.Code)
 		}
+		text, err := (ingest.TextExtractor{}).Extract(sourceBytes, "")
+		if err != nil {
+			return fmt.Errorf("extract source snapshot for %s: %w", doc.Code, err)
+		}
+		sourcePassages, err := ingest.Split(doc.Code, text)
+		if err != nil {
+			return fmt.Errorf("split source snapshot for %s: %w", doc.Code, err)
+		}
+		for _, passage := range sourcePassages {
+			derived = append(derived, Passage{DocumentCode: doc.Code, Passage: passage})
+		}
 		if _, err := time.Parse(time.RFC3339Nano, doc.RetrievedAt); err != nil {
 			return fmt.Errorf("document %s has invalid retrieved_at: %w", doc.Code, err)
 		}
@@ -83,6 +96,9 @@ func ValidateDataset(d Dataset) error {
 	for _, p := range d.Passages {
 		if _, ok := docs[p.DocumentCode]; !ok {
 			return fmt.Errorf("passage references unknown document %s", p.DocumentCode)
+		}
+		if err := legalsources.ValidatePassageKey(p.Key); err != nil {
+			return fmt.Errorf("passage %s: %w", p.Key, err)
 		}
 		keyPrefix := p.DocumentCode + ":"
 		invalidMetadata := strings.TrimSpace(p.Text) == "" || p.Ordinal < 1 || strings.TrimSpace(p.Key) == "" || strings.TrimSpace(p.Reference) == ""
@@ -107,15 +123,27 @@ func ValidateDataset(d Dataset) error {
 			return fmt.Errorf("passage count mismatch for %s", code)
 		}
 	}
+	if !samePassages(derived, d.Passages) {
+		return errors.New("passages do not match source-derived passage content and order")
+	}
 	return nil
+}
+
+func samePassages(derived, supplied []Passage) bool {
+	if len(derived) != len(supplied) {
+		return false
+	}
+	for i := range derived {
+		if !reflect.DeepEqual(derived[i], supplied[i]) {
+			return false
+		}
+	}
+	return true
 }
 
 // ValidateDocumentCode checks the safe uppercase identifier used in dataset filenames.
 func ValidateDocumentCode(code string) error {
-	if !documentCodePattern.MatchString(code) {
-		return fmt.Errorf("invalid document code %q", code)
-	}
-	return nil
+	return legalsources.ValidateDocumentCode(code)
 }
 
 // ParseFiscalYear extracts the four digit fiscal year from a validated version string.

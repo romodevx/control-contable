@@ -15,7 +15,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -24,6 +23,7 @@ import (
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	legalsources "github.com/romodevx/control-contable/backend/internal/legalcorpus/sources"
 )
 
 // Source is the reviewed, pinned metadata for one official document.
@@ -89,63 +89,18 @@ func (d Downloader) Fetch(ctx context.Context, source Source) ([]byte, error) {
 
 // ValidateSource enforces the database-compatible document metadata contract.
 func ValidateSource(source Source) error {
-	if !AllowedDocumentCode(source.Code) {
-		return fmt.Errorf("invalid document code %q", source.Code)
-	}
-	if strings.TrimSpace(source.Publisher) == "" {
-		return errors.New("publisher is required")
-	}
-	if _, err := time.Parse("2006-01-02", source.DOFDate); err != nil {
-		return fmt.Errorf("invalid DOF date %q", source.DOFDate)
-	}
-	if _, err := time.Parse("2006-01-02", source.EffectiveFrom); err != nil {
-		return fmt.Errorf("invalid effective date %q", source.EffectiveFrom)
-	}
-	if len(source.SHA256) != 64 {
-		return errors.New("pinned sha256 must contain 64 lowercase hexadecimal characters")
-	}
-	if _, err := hex.DecodeString(source.SHA256); err != nil || strings.ToLower(source.SHA256) != source.SHA256 {
-		return errors.New("pinned sha256 must contain 64 lowercase hexadecimal characters")
-	}
-	return ValidateOfficialURL(source.URL)
+	return legalsources.ValidateDocument(legalsources.Document{Code: source.Code, Publisher: source.Publisher, URL: source.URL,
+		SHA256: source.SHA256, DOFDate: source.DOFDate, EffectiveFrom: source.EffectiveFrom})
 }
 
 // AllowedDocumentCode reports whether a code belongs to the initial official corpus source set.
 func AllowedDocumentCode(code string) bool {
-	switch code {
-	case "LISR", "LIVA", "CFF", "RLISR", "RLIVA", "RCFF", "RMF", "RMF_ANEXO_3", "RMF_ANEXO_7":
-		return true
-	default:
-		return false
-	}
-}
-
-// allowedHosts are the exact official hosts (MODULE-legalcorpus: subdomains only
-// when listed). The www hosts are where the SAT, DOF and Diputados publish.
-var allowedHosts = map[string]struct{}{
-	"sat.gob.mx": {}, "www.sat.gob.mx": {}, "omawww.sat.gob.mx": {},
-	"dof.gob.mx": {}, "www.dof.gob.mx": {},
-	"diputados.gob.mx": {}, "www.diputados.gob.mx": {},
+	return legalsources.AllowedDocumentCode(code)
 }
 
 // ValidateOfficialURL accepts HTTPS URLs on the exact host allow-list.
 func ValidateOfficialURL(raw string) error {
-	return validateOfficialURL(raw, allowedHosts)
-}
-
-func validateOfficialURL(raw string, hosts map[string]struct{}) error {
-	u, err := url.Parse(raw)
-	if err != nil || u.Scheme != "https" || u.User != nil || u.Hostname() == "" {
-		return fmt.Errorf("official URL must be HTTPS: %q", raw)
-	}
-	host := strings.ToLower(strings.TrimSuffix(u.Hostname(), "."))
-	if _, ok := hosts[host]; !ok {
-		return fmt.Errorf("official host %q is not allow-listed", host)
-	}
-	if u.Port() != "" && u.Port() != "443" {
-		return fmt.Errorf("official URL uses unapproved port %q", u.Port())
-	}
-	return nil
+	return legalsources.ValidateOfficialURL(raw)
 }
 
 // Passage is one stable, normalized legal citation unit.
@@ -159,14 +114,17 @@ type Passage struct {
 }
 
 var (
-	articleRE    = regexp.MustCompile(`(?im)^\s*(?:art[ií]culo|art\.)\s+([0-9]+(?:[oº°]\.)?(?:-[A-Z])?(?:\s+Bis|\s+Ter|\s+Qu[aá]ter)?)\s*`)
-	ruleRE       = regexp.MustCompile(`(?m)^\s*([0-9]+(?:\.[0-9]+){2,})\.?\s+`)
-	annexRE      = regexp.MustCompile(`(?im)^\s*ANEXO\s+([0-9]+)\b`)
-	romanRE      = regexp.MustCompile(`(?i)(?:^|\s)(I{1,3}|IV|V|VI{0,3}|IX|X)\.\s+`)
-	incisoRE     = regexp.MustCompile(`(?m)(?:^|\s)([a-z])\)\s+`)
-	transRE      = regexp.MustCompile(`(?im)^\s*(Primero|Segundo|Tercero|Cuarto|Quinto|Sexto|S[eé]ptimo|Octavo|Noveno|D[eé]cimo|[0-9]+)\s*\.\s*`)
-	tagRE        = regexp.MustCompile(`<[^>]*>`)
-	unsafeHTMLRE = regexp.MustCompile(`(?is)<!--.*?-->|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<noscript\b[^>]*>.*?</noscript\s*>|<template\b[^>]*>.*?</template\s*>`)
+	articleRE       = regexp.MustCompile(`(?im)^\s*(?:art[ií]culo|art\.)\s+([0-9]+(?:[oº°]\.)?(?:-[A-Z])?(?:\s+Bis|\s+Ter|\s+Qu[aá]ter)?)\s*`)
+	articleSuffixRE = regexp.MustCompile(`(?i)\s+(bis|ter|qu[aá]ter)$`)
+	ruleRE          = regexp.MustCompile(`(?m)^\s*([0-9]+(?:\.[0-9]+){2,})\.?\s+`)
+	annexRE         = regexp.MustCompile(`(?im)^\s*ANEXO\s+([0-9]+)\b`)
+	romanRE         = regexp.MustCompile(`(?i)(?:^|\s)(I{1,3}|IV|V|VI{0,3}|IX|X)\.\s+`)
+	incisoRE        = regexp.MustCompile(`(?m)(?:^|\s)([a-z])\)\s+`)
+	transRE         = regexp.MustCompile(`(?im)^\s*(Primero|Segundo|Tercero|Cuarto|Quinto|Sexto|S[eé]ptimo|Octavo|Noveno|D[eé]cimo|[0-9]+)\s*\.\s*`)
+	tagRE           = regexp.MustCompile(`<[^>]*>`)
+	unsafeHTMLRE    = regexp.MustCompile(`(?is)<!--.*?-->|<script\b[^>]*>.*?</script\s*>|<style\b[^>]*>.*?</style\s*>|<noscript\b[^>]*>.*?</noscript\s*>|<template\b[^>]*>.*?</template\s*>`)
+	blockHTMLRE     = regexp.MustCompile(`(?i)</(?:p|div|li|h[1-6]|tr|section|article)\s*>`)
+	transitoryRE    = regexp.MustCompile(`(?i)TRANSITORIOS`)
 )
 
 // Extractor converts an official source payload to text.
@@ -186,8 +144,7 @@ func (TextExtractor) Extract(raw []byte, contentType string) (string, error) {
 	}
 	if strings.Contains(strings.ToLower(contentType), "html") || strings.Contains(strings.ToLower(s[:min(len(s), 300)]), "<html") || strings.Contains(strings.ToLower(s[:min(len(s), 300)]), "<p") {
 		s = unsafeHTMLRE.ReplaceAllString(s, " ")
-		blockRE := regexp.MustCompile(`(?i)</(?:p|div|li|h[1-6]|tr|section|article)\s*>`)
-		s = blockRE.ReplaceAllString(s, "\n")
+		s = blockHTMLRE.ReplaceAllString(s, "\n")
 		s = tagRE.ReplaceAllString(s, " ")
 		s = html.UnescapeString(s)
 	}
@@ -223,17 +180,15 @@ func WriteOutput(dir, version, retrievedAt string, sources []Source, passages ma
 // WriteOutputWithSources also retains the exact pinned source bytes so the
 // database loader can independently verify each manifest source hash.
 func WriteOutputWithSources(dir, version, retrievedAt string, sources []Source, passages map[string][]Passage, sourceBodies map[string][]byte) error {
-	codePattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
-	keyPattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]*:[^[:space:]]+$`)
 	for _, source := range sources {
-		if !codePattern.MatchString(source.Code) {
-			return fmt.Errorf("invalid document code %q", source.Code)
+		if err := legalsources.ValidateDocumentCode(source.Code); err != nil {
+			return err
 		}
 	}
 	for _, items := range passages {
 		for _, passage := range items {
-			if !keyPattern.MatchString(passage.Key) {
-				return fmt.Errorf("invalid passage key %q", passage.Key)
+			if err := legalsources.ValidatePassageKey(passage.Key); err != nil {
+				return err
 			}
 		}
 	}
@@ -330,9 +285,9 @@ func (h HTTPClient) Get(ctx context.Context, raw string, maxBytes int64) (Respon
 		}
 		hosts := h.allowedHosts
 		if hosts == nil {
-			hosts = allowedHosts
+			hosts = legalsources.OfficialHosts()
 		}
-		if err := validateOfficialURL(req.URL.String(), hosts); err != nil {
+		if err := legalsources.ValidateOfficialURLWithHosts(req.URL.String(), hosts); err != nil {
 			return err
 		}
 		hops = append(hops, req.URL.String())
@@ -364,11 +319,11 @@ func (h HTTPClient) Get(ctx context.Context, raw string, maxBytes int64) (Respon
 // remain separately keyed. Paragraphs without a Roman heading stay with their article.
 func Split(code, text string) ([]Passage, error) {
 	code = strings.ToUpper(strings.TrimSpace(code))
-	if !regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`).MatchString(code) {
-		return nil, fmt.Errorf("invalid document code %q", code)
+	if err := legalsources.ValidateDocumentCode(code); err != nil {
+		return nil, err
 	}
 	text = strings.TrimSpace(text)
-	transitoryAt := regexp.MustCompile(`(?i)TRANSITORIOS`).FindStringIndex(text)
+	transitoryAt := transitoryRE.FindStringIndex(text)
 	if transitoryAt != nil && transitoryAt[0] > 0 && articleRE.MatchString(text[:transitoryAt[0]]) {
 		articles, err := Split(code, text[:transitoryAt[0]])
 		if err != nil {
@@ -414,8 +369,8 @@ func Split(code, text string) ([]Passage, error) {
 			}
 			appendPart(passageKey, reference, text[m[1]:end])
 		}
-	case regexp.MustCompile(`(?i)TRANSITORIOS`).MatchString(text) && !articleRE.MatchString(text):
-		marker := regexp.MustCompile(`(?i)TRANSITORIOS`).FindStringIndex(text)
+	case transitoryRE.MatchString(text) && !articleRE.MatchString(text):
+		marker := transitoryRE.FindStringIndex(text)
 		start := marker[1]
 		section := text[start:]
 		matches := transRE.FindAllStringSubmatchIndex(section, -1)
@@ -435,7 +390,7 @@ func Split(code, text string) ([]Passage, error) {
 				end = articles[ai+1][0]
 			}
 			article := strings.TrimSpace(text[a[2]:a[3]])
-			article = regexp.MustCompile(`(?i)\s+(bis|ter|qu[aá]ter)$`).ReplaceAllString(article, "-$1")
+			article = articleSuffixRE.ReplaceAllString(article, "-$1")
 			article = strings.ReplaceAll(article, " ", "-")
 			body := text[a[0]:end]
 			base := code + ":" + article
@@ -475,8 +430,9 @@ func Split(code, text string) ([]Passage, error) {
 		if norm == "" {
 			continue
 		}
-		sum := sha256.Sum256([]byte(norm))
-		passages = append(passages, Passage{Key: p.key, Reference: p.ref, Ordinal: len(passages) + 1, Text: strings.TrimSpace(p.text), NormalizedText: norm, SHA256: hex.EncodeToString(sum[:])})
+		passageText := strings.TrimSpace(p.text)
+		sum := sha256.Sum256([]byte(passageText))
+		passages = append(passages, Passage{Key: p.key, Reference: p.ref, Ordinal: len(passages) + 1, Text: passageText, NormalizedText: norm, SHA256: hex.EncodeToString(sum[:])})
 	}
 	if len(passages) == 0 {
 		return nil, errors.New("no legal sections found")

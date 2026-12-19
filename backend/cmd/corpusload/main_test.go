@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
@@ -17,6 +18,18 @@ func TestPrintDiff(t *testing.T) {
 	want := "added (1):\nLISR:2\nremoved (1):\nLISR:3\nchanged (1):\nLISR:1\nrule refs added (1):\n612/fisica/papeleria/LISR:103\nrule refs removed (0):\n"
 	if output.String() != want {
 		t.Fatalf("printDiff() = %q, want %q", output.String(), want)
+	}
+}
+
+func TestPrintDryRunIncludesCanonicalDigest(t *testing.T) {
+	var output bytes.Buffer
+	digest := strings.Repeat("a", 64)
+	err := printDryRun(&output, digest, loader.Diff{Added: []string{"LISR:1"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(output.String(), "content digest: "+digest+"\n") {
+		t.Fatalf("dry-run output = %q, missing digest", output.String())
 	}
 }
 
@@ -75,5 +88,22 @@ func TestVerifyRefsRejectsFlagsThatDoNotApply(t *testing.T) {
 		if err == nil {
 			t.Errorf("run(%v) error = nil, want invalid flag error", args)
 		}
+	}
+}
+
+func TestApproveRequiresValidCPAReferenceAndContentDigestBeforeDatabaseAccess(t *testing.T) {
+	lookupCalled := false
+	lookup := func(string) (string, bool) { lookupCalled = true; return "", false }
+	for _, args := range [][]string{
+		{"approve", "-version", "2027.0", "-cpa-reference", "CPA-1"},
+		{"approve", "-version", "2027.0", "-cpa-reference", "bad\nref", "-content-digest", strings.Repeat("a", 64)},
+		{"approve", "-version", "2027.0", "-cpa-reference", "CPA-1", "-content-digest", strings.Repeat("g", 64)},
+	} {
+		if err := run(t.Context(), args, lookup, &bytes.Buffer{}); err == nil {
+			t.Errorf("run(%v) error = nil, want CLI validation error", args)
+		}
+	}
+	if lookupCalled {
+		t.Fatal("invalid approve args accessed DATABASE_URL_OWNER")
 	}
 }

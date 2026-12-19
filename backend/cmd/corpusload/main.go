@@ -37,6 +37,7 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	dir := fs.String("dir", "", "directory containing manifest.json, source snapshots and passage JSONL")
 	version := fs.String("version", "", "corpus version YYYY.N")
 	cpa := fs.String("cpa-reference", "", "CPA approval reference")
+	contentDigest := fs.String("content-digest", "", "canonical content digest signed by the CPA")
 	dry := fs.Bool("dry-run", false, "print passage diff against active version without writing")
 	allowLowConfidence := fs.Bool("allow-low-confidence", false, "allow CPA approval of low-confidence rule refs")
 	if err := fs.Parse(args[1:]); err != nil {
@@ -47,6 +48,17 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	}
 	if *allowLowConfidence && cmd != "approve" {
 		return errors.New("-allow-low-confidence is supported only for approve")
+	}
+	if *contentDigest != "" && cmd != "approve" {
+		return errors.New("-content-digest is supported only for approve")
+	}
+	if cmd == "approve" {
+		if err := postgres.ValidateCPAReference(*cpa); err != nil {
+			return err
+		}
+		if len(*contentDigest) != 64 || strings.Trim(*contentDigest, "0123456789abcdef") != "" {
+			return errors.New("-content-digest is required and must be 64 lowercase hexadecimal characters")
+		}
 	}
 	if *dry && cmd != "load" {
 		return errors.New("-dry-run is supported only for load")
@@ -84,7 +96,11 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 			if err != nil {
 				return err
 			}
-			return printDiff(out, diff)
+			digest, err := loader.ContentDigest(data)
+			if err != nil {
+				return fmt.Errorf("compute corpus content digest: %w", err)
+			}
+			return printDryRun(out, digest, diff)
 		}
 		return postgres.Load(ctx, db, data)
 	}
@@ -98,7 +114,14 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 			return err
 		}
 	}
-	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa, postgres.LifecycleOptions{AllowLowConfidence: *allowLowConfidence})
+	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa, postgres.LifecycleOptions{AllowLowConfidence: *allowLowConfidence, ContentDigest: *contentDigest})
+}
+
+func printDryRun(out io.Writer, digest string, diff loader.Diff) error {
+	if _, err := fmt.Fprintf(out, "content digest: %s\n", digest); err != nil {
+		return err
+	}
+	return printDiff(out, diff)
 }
 
 func printDiff(out io.Writer, d loader.Diff) error {

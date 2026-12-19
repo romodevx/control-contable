@@ -8,7 +8,7 @@
       "ordinal": 1,
       "text": "Artículo 1o.-A. Están obligados a efectuar la retención del impuesto:",
       "normalized_text": "articulo 1o.-a. estan obligados a efectuar la retencion del impuesto:",
-      "content_sha256": "2aff2081c6373512c8faae43bae9d70ce24c3c4ee0d21f3b5eb9772d6827c8d9"
+      "content_sha256": "4297974bd8f060694f8d571e6d9bd9c01ed12037cb955bb442431d1bfaaf38e1"
     },
     {
       "passage_key": "LIVA:1o.-A:I",
@@ -16,7 +16,7 @@
       "ordinal": 2,
       "text": "I. Las instituciones de crédito que adquieran bienes.",
       "normalized_text": "i. las instituciones de credito que adquieran bienes.",
-      "content_sha256": "ff1e19c30969e8d5a42fe5802a21a532d3daca111dd2a361878e9157be1b5d02"
+      "content_sha256": "bddcca960b05754cac7ddd4c4a2395b3650e443423a511cf82e680b0696edf3a"
     },
     {
       "passage_key": "LIVA:1o.-A:II",
@@ -24,7 +24,7 @@
       "ordinal": 3,
       "text": "II. Las personas morales que reciban servicios.",
       "normalized_text": "ii. las personas morales que reciban servicios.",
-      "content_sha256": "ca2284537b81762c9ddaac163bde3d861a242fc24e10e02ac310a4405ab2be3a"
+      "content_sha256": "a8e3e3d54e51df810ae6fc6b15773b5074a68fb5128ad3596b08f0b1241cb49e"
     }
   ]
 }
