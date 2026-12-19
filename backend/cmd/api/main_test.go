@@ -339,6 +339,12 @@ func TestFlagGate_throughTheRealRouter(t *testing.T) {
 	})
 }
 
+func TestEconomicActivitiesRouteIsHiddenWhenModuleActivityIsOff(t *testing.T) {
+	req, rec := get(newFlaggedHandler(t, testConfig(), pingOK{}, flagtest.Static{"module_auth": true}), "/v1/economic-activities")
+	flagtest.AssertHidden(t, rec)
+	conforms(t, req, rec)
+}
+
 // P0-29 FU2: an operation of an enabled module that is not built yet answers
 // exactly like a hidden module: no panic, no 500, nothing about its schema.
 func TestNotBuilt_isHiddenEvenWithItsModuleOn(t *testing.T) {

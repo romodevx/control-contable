@@ -55,6 +55,40 @@ func TestCreate_PersonaFisicaWithTwoRegimesAndDefaultedOptions(t *testing.T) {
 	}, tp.Regimes[1].Options)
 }
 
+func TestCreate_EconomicActivityUsesActiveCatalogAndServerClock(t *testing.T) {
+	h := newHarness(t)
+	in := fisicaInput()
+	in.EconomicActivity = &usecase.EconomicActivityInput{Code: "621", Label: "  Diseño web  "}
+
+	got, err := h.taxpayers.Create(t.Context(), userA, in)
+
+	require.NoError(t, err)
+	require.NotNil(t, got.Taxpayer.EconomicActivity)
+	assert.Equal(t, "621", got.Taxpayer.EconomicActivity.Code)
+	assert.Equal(t, "Diseño web", got.Taxpayer.EconomicActivity.Label)
+	assert.Equal(t, "manual", got.Taxpayer.EconomicActivity.Source)
+	assert.Equal(t, today.UTC(), got.Taxpayer.EconomicActivity.ConfirmedAt)
+}
+
+func TestCreate_RejectsUnknownEconomicActivity(t *testing.T) {
+	h := newHarness(t)
+	in := fisicaInput()
+	in.EconomicActivity = &usecase.EconomicActivityInput{Code: "999999", Label: "Otro"}
+	_, err := h.taxpayers.Create(t.Context(), userA, in)
+	requireAppErr(t, err, apperr.CodeBusinessRuleViolation, usecase.ErrUnknownActivity, [2]string{"economic_activity.code", "unknown_or_retired_activity"})
+	assert.Empty(t, h.store.rows, "invalid activity writes no taxpayer")
+}
+
+func TestCreate_InvalidEconomicActivityCodeIsReportedOnCodeField(t *testing.T) {
+	h := newHarness(t)
+	in := fisicaInput()
+	in.EconomicActivity = &usecase.EconomicActivityInput{Code: "not-a-code", Label: "Otro"}
+
+	_, err := h.taxpayers.Create(t.Context(), userA, in)
+
+	requireAppErr(t, err, apperr.CodeValidationFailed, nil, [2]string{"economic_activity.code", "invalid"})
+}
+
 func TestCreate_GeneratesTheRowIDBeforeSealingTheRFC(t *testing.T) {
 	h := newHarness(t)
 

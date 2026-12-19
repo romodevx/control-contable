@@ -53,11 +53,6 @@ func (notBuilt) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCatW
 	return nil, errNotBuilt
 }
 
-// LG activity catalog and suggestions are implemented in LG-2.3 and LG-2.4.
-func (notBuilt) ListEconomicActivities(context.Context, gen.ListEconomicActivitiesRequestObject) (gen.ListEconomicActivitiesResponseObject, error) {
-	return nil, errNotBuilt
-}
-
 func (notBuilt) SuggestEconomicActivities(context.Context, gen.SuggestEconomicActivitiesRequestObject) (gen.SuggestEconomicActivitiesResponseObject, error) {
 	return nil, errNotBuilt
 }

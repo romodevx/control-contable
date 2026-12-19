@@ -37,7 +37,7 @@ func newBackfiller(pool *sql.DB, now clock.Clock) (*backfiller, error) {
 	if err != nil {
 		return nil, fmt.Errorf("rate catalog: %w", err)
 	}
-	store := tpinfra.NewStore()
+	store := tpinfra.NewProfileStore()
 	queries := taxpayers.NewQueries(taxpayers.Deps{Tx: units, Taxpayers: store, Regimes: store})
 	return &backfiller{
 		units: units,

@@ -35,13 +35,20 @@ func TestUserLimits_coverEveryWriteOfTheModule(t *testing.T) {
 	}
 
 	require.Len(t, writes, 8)
-	assert.ElementsMatch(t, writes, keys(taxpayershttp.UserLimits))
+	limitedWrites := append([]string(nil), keys(taxpayershttp.UserLimits)...)
+	assert.ElementsMatch(t, append(writes, "listEconomicActivities"), limitedWrites)
 	for _, id := range reads {
-		assert.NotContains(t, taxpayershttp.UserLimits, id, "reads spend no write budget")
+		if id != "listEconomicActivities" {
+			assert.NotContains(t, taxpayershttp.UserLimits, id, "unmetered reads stay outside user limits")
+		}
 	}
 	want := ratelimit.PerWindow("taxpayer_writes", 30, time.Hour)
 	for id, policy := range taxpayershttp.UserLimits {
-		assert.Equal(t, want, policy, "%s shares the one write budget", id)
+		if id == "listEconomicActivities" {
+			assert.Equal(t, ratelimit.PerWindow("activity_reads", 120, time.Minute), policy)
+		} else {
+			assert.Equal(t, want, policy, "%s shares the one write budget", id)
+		}
 		require.NoError(t, policy.Validate())
 	}
 }

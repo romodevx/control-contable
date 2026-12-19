@@ -52,40 +52,44 @@ var (
 	// ErrConfirmRequired: a delete without confirm=true (400).
 	ErrConfirmRequired = errors.New("taxpayers: confirmation required")
 	// ErrInvalidID: a client or path id that is not a UUID.
-	ErrInvalidID = errors.New("taxpayers: invalid id")
+	ErrInvalidID             = errors.New("taxpayers: invalid id")
+	ErrUnknownActivity       = errors.New("taxpayers: unknown or retired activity")
+	ErrInvalidActivityCursor = errors.New("taxpayers: invalid activity cursor")
 )
 
 // FieldError.code values of the taxpayers module (MODULE-taxpayers §4).
 const (
-	DetailRFCLengthMismatch     = "rfc_length_mismatch"
-	DetailRFCFormat             = "rfc_format"
-	DetailRFCDate               = "rfc_date"
-	DetailRFCGeneric            = "rfc_generic"
-	DetailNotForPersonType      = "not_for_person_type"
-	DetailDuplicate             = "duplicate"
-	DetailUnknownOption         = "unknown_option"
-	DetailInvalidOption         = "invalid_option"
-	DetailRequired              = "required"
-	DetailOutOfRange            = "out_of_range"
-	DetailInvalid               = "invalid"
-	DetailInvisibleCharacters   = usertext.DetailInvisibleCharacters
-	DetailConfirmRequired       = "confirm_required"
-	DetailIncompatible          = "incompatible"
-	DetailTaxpayerArchived      = "taxpayer_archived"
-	DetailLastActiveRegime      = "last_active_regime"
-	DetailRecordsAfterEndPeriod = "records_after_end_period"
-	DetailRegimeNotActive       = "regime_not_active"
-	fieldTaxpayerID             = "taxpayerId"
-	fieldRegimeCodePath         = "regimeCode"
-	fieldRFC                    = "rfc"
-	fieldDisplayName            = "display_name"
-	fieldPersonType             = "person_type"
-	fieldConfirm                = "confirm"
-	fieldEndPeriod              = "end_period"
-	fieldStartPeriod            = "start_period"
-	fieldRegimeCode             = "regime_code"
-	fieldOptions                = "options"
-	fieldID                     = "id"
-	fieldPeriod                 = "period"
-	fieldRegimesPrefix          = "regimes"
+	DetailRFCLengthMismatch        = "rfc_length_mismatch"
+	DetailRFCFormat                = "rfc_format"
+	DetailRFCDate                  = "rfc_date"
+	DetailRFCGeneric               = "rfc_generic"
+	DetailNotForPersonType         = "not_for_person_type"
+	DetailDuplicate                = "duplicate"
+	DetailUnknownOption            = "unknown_option"
+	DetailInvalidOption            = "invalid_option"
+	DetailRequired                 = "required"
+	DetailOutOfRange               = "out_of_range"
+	DetailInvalid                  = "invalid"
+	DetailInvisibleCharacters      = usertext.DetailInvisibleCharacters
+	DetailConfirmRequired          = "confirm_required"
+	DetailIncompatible             = "incompatible"
+	DetailTaxpayerArchived         = "taxpayer_archived"
+	DetailLastActiveRegime         = "last_active_regime"
+	DetailRecordsAfterEndPeriod    = "records_after_end_period"
+	DetailRegimeNotActive          = "regime_not_active"
+	DetailUnknownOrRetiredActivity = "unknown_or_retired_activity"
+	fieldTaxpayerID                = "taxpayerId"
+	fieldRegimeCodePath            = "regimeCode"
+	fieldRFC                       = "rfc"
+	fieldDisplayName               = "display_name"
+	fieldPersonType                = "person_type"
+	fieldConfirm                   = "confirm"
+	fieldEndPeriod                 = "end_period"
+	fieldStartPeriod               = "start_period"
+	fieldRegimeCode                = "regime_code"
+	fieldOptions                   = "options"
+	fieldID                        = "id"
+	fieldPeriod                    = "period"
+	fieldRegimesPrefix             = "regimes"
+	fieldEconomicActivity          = "economic_activity"
 )

@@ -1,11 +1,15 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
 	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
+	activitypostgres "github.com/romodevx/control-contable/backend/internal/activitycatalog/adapter/postgres"
+	activitydomain "github.com/romodevx/control-contable/backend/internal/activitycatalog/domain"
 	expinfra "github.com/romodevx/control-contable/backend/internal/expenses/infra"
 	incomesinfra "github.com/romodevx/control-contable/backend/internal/incomes/infra"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
@@ -27,6 +31,7 @@ import (
 type taxpayersWiring struct {
 	env    config.Environment
 	keys   config.Taxpayers
+	flags  router.FlagGate
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	limits *ratelimitpg.Store
 	clock  clock.Clock // nil is the system clock
@@ -53,14 +58,39 @@ func newTaxpayersModule(w taxpayersWiring) (taxpayersModule, error) {
 	if err != nil {
 		return taxpayersModule{}, err
 	}
+	activitySearch, err := activitypostgres.NewRepository(100)
+	if err != nil {
+		return taxpayersModule{}, err
+	}
+	handler := taxpayershttp.NewHandler(taxpayershttp.UseCases{
+		Taxpayers: usecase.NewTaxpayers(deps), Regimes: usecase.NewRegimes(deps), Catalog: usecase.NewCatalog(deps), Activities: usecase.NewActivityCatalog(deps, activityPageAdapter{search: activitySearch}),
+	})
+	handler.SetActivityFlag(w.flags)
 	return taxpayersModule{
-		handler: taxpayershttp.NewHandler(taxpayershttp.UseCases{
-			Taxpayers: usecase.NewTaxpayers(deps), Regimes: usecase.NewRegimes(deps), Catalog: usecase.NewCatalog(deps),
-		}),
+		handler:    handler,
 		userLimits: bucketsOf(w.limits, taxpayershttp.UserLimits),
 		tx:         deps.Tx,
 		queries:    usecase.NewQueries(deps),
 	}, nil
+}
+
+type activityPageAdapter struct {
+	search activitydomain.PaginatedActivitySearch
+}
+
+func (a activityPageAdapter) SearchPage(ctx context.Context, query, cursor string, limit int) (usecase.EconomicActivityCatalogPage, error) {
+	page, err := a.search.SearchPage(ctx, query, cursor, limit)
+	if errors.Is(err, activitydomain.ErrInvalidCursor) {
+		return usecase.EconomicActivityCatalogPage{}, usecase.ErrInvalidActivityCursor
+	}
+	if err != nil {
+		return usecase.EconomicActivityCatalogPage{}, err
+	}
+	out := usecase.EconomicActivityCatalogPage{NextCursor: page.NextCursor, Items: make([]usecase.EconomicActivityCatalogItem, 0, len(page.Items))}
+	for _, item := range page.Items {
+		out.Items = append(out.Items, usecase.EconomicActivityCatalogItem{Code: item.Code, Description: item.Description, Group: item.Group, Subgroup: item.Subgroup})
+	}
+	return out, nil
 }
 
 // newTaxpayersDeps builds the taxpayers ports over the shared cc_app unit
@@ -80,7 +110,7 @@ func newTaxpayersDeps(w taxpayersWiring) (usecase.Deps, error) {
 		// Access stays on the system clock: trial windows are measured against the
 		// database's created_at, so a pinned test day would end every trial.
 		Access:    access.NewPolicy(txm, accessgorm.NewStore(), accessgorm.NewStore(), clock.NewSystem()),
-		Taxpayers: store, Regimes: store, Catalog: catalog, Directory: catalog,
+		Taxpayers: store, Activities: store, Regimes: store, Catalog: catalog, Directory: catalog,
 		Records: regimeRecords{expenses: expinfra.NewStore(), incomes: incomesinfra.NewStore()},
 		RFC:     vault, Clock: orSystem(w.clock), Logger: w.logger,
 	}, nil

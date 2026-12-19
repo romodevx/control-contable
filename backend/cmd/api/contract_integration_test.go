@@ -160,7 +160,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 		keys: testAuthKeys(), outbox: testOutboxKeys(), pool: app, tx: appTx, logger: logger, now: time.Now, argon2: fastArgon2,
 	})
 	require.NoError(t, err)
-	wiring.env, wiring.keys, wiring.tx, wiring.auth, wiring.logger = config.EnvDev, testTaxpayerKeys(), appTx, auth, logger
+	wiring.env, wiring.keys, wiring.tx, wiring.auth, wiring.logger, wiring.flags = config.EnvDev, testTaxpayerKeys(), appTx, auth, logger, svc
 	records, err := newRecordModules(wiring.recordWiring)
 	require.NoError(t, err)
 	holidays, err := loadHolidaySnapshots(t.Context(), appTx)

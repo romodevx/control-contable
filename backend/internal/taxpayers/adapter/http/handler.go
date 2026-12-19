@@ -2,8 +2,11 @@ package taxpayershttp
 
 import (
 	"context"
+	"errors"
+	"fmt"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
 	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
 	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
@@ -41,11 +44,17 @@ type CatalogLister interface {
 	List(ctx context.Context, userID, personType string) ([]usecase.CatalogEntry, error)
 }
 
+// ActivityPageLister is the taxpayer handler's catalog query port.
+type ActivityPageLister interface {
+	List(ctx context.Context, userID, query, cursor string, limit int) (usecase.EconomicActivityCatalogPage, error)
+}
+
 // UseCases are the use cases Handler serves. All are required.
 type UseCases struct {
-	Taxpayers TaxpayerManager
-	Regimes   RegimeManager
-	Catalog   CatalogLister
+	Taxpayers  TaxpayerManager
+	Regimes    RegimeManager
+	Catalog    CatalogLister
+	Activities ActivityPageLister
 }
 
 // Handler implements the module_taxpayers operations of
@@ -56,14 +65,30 @@ type UseCases struct {
 // are client-ready *apperr.Error values and are returned as is; the router
 // writes the envelope (an infrastructure failure becomes the generic 500).
 type Handler struct {
-	taxpayers TaxpayerManager
-	regimes   RegimeManager
-	catalog   CatalogLister
+	taxpayers    TaxpayerManager
+	regimes      RegimeManager
+	catalog      CatalogLister
+	activities   ActivityPageLister
+	activityFlag interface {
+		Enabled(context.Context, string) bool
+	}
 }
 
 // NewHandler returns the handler over the use cases.
 func NewHandler(uc UseCases) *Handler {
-	return &Handler{taxpayers: uc.Taxpayers, regimes: uc.Regimes, catalog: uc.Catalog}
+	return &Handler{taxpayers: uc.Taxpayers, regimes: uc.Regimes, catalog: uc.Catalog, activities: uc.Activities}
+}
+
+// SetActivityFlag wires the field-level module_activity gate. The router still
+// gates the catalog route itself; taxpayer activity is gated per field here.
+func (h *Handler) SetActivityFlag(flags interface {
+	Enabled(context.Context, string) bool
+}) {
+	h.activityFlag = flags
+}
+
+func (h *Handler) activityEnabled(ctx context.Context) bool {
+	return h.activityFlag != nil && h.activityFlag.Enabled(ctx, "module_activity")
 }
 
 // ListRegimes implements gen.StrictServerInterface (GET /v1/regimes).
@@ -79,6 +104,40 @@ func (h *Handler) ListRegimes(ctx context.Context, req gen.ListRegimesRequestObj
 	return gen.ListRegimes200JSONResponse{Body: toRegimeList(entries)}, nil
 }
 
+// ListEconomicActivities implements GET /v1/economic-activities.
+func (h *Handler) ListEconomicActivities(ctx context.Context, req gen.ListEconomicActivitiesRequestObject) (gen.ListEconomicActivitiesResponseObject, error) {
+	userID, ok := caller(ctx)
+	if !ok {
+		return gen.ListEconomicActivities401JSONResponse{UnauthorizedJSONResponse: unauthorized(ctx)}, nil
+	}
+	query, cursor, limit := "", "", 50
+	if req.Params.Q != nil {
+		query = *req.Params.Q
+	}
+	if req.Params.Cursor != nil {
+		cursor = *req.Params.Cursor
+	}
+	if req.Params.Limit != nil {
+		limit = *req.Params.Limit
+	}
+	page, err := h.activities.List(ctx, userID, query, cursor, limit)
+	if err != nil {
+		if errors.Is(err, usecase.ErrInvalidActivityCursor) {
+			return nil, apperr.New(apperr.CodeValidationFailed, msgInvalidInput).WithFields(apperr.FieldError{Field: "cursor", Code: "format", Message: "Use a cursor returned by this search."})
+		}
+		return nil, fmt.Errorf("list economic activities: %w", err)
+	}
+	items := make([]gen.EconomicActivity, 0, len(page.Items))
+	for _, item := range page.Items {
+		items = append(items, gen.EconomicActivity{Code: item.Code, Description: item.Description, Group: item.Group, Subgroup: item.Subgroup})
+	}
+	var next *string
+	if page.NextCursor != "" {
+		next = &page.NextCursor
+	}
+	return gen.ListEconomicActivities200JSONResponse{Body: gen.EconomicActivityPage{Items: items, NextCursor: next}}, nil
+}
+
 // ListTaxpayers implements gen.StrictServerInterface (GET /v1/taxpayers).
 func (h *Handler) ListTaxpayers(ctx context.Context, req gen.ListTaxpayersRequestObject) (gen.ListTaxpayersResponseObject, error) {
 	userID, ok := caller(ctx)
@@ -92,7 +151,7 @@ func (h *Handler) ListTaxpayers(ctx context.Context, req gen.ListTaxpayersReques
 	}
 	items := make([]gen.Taxpayer, 0, len(list))
 	for _, t := range list {
-		item, err := toTaxpayer(t)
+		item, err := h.toTaxpayer(ctx, t)
 		if err != nil {
 			return nil, err
 		}
@@ -111,6 +170,9 @@ func (h *Handler) CreateTaxpayer(ctx context.Context, req gen.CreateTaxpayerRequ
 	if !ok {
 		return gen.CreateTaxpayer401JSONResponse{UnauthorizedJSONResponse: unauthorized(ctx)}, nil
 	}
+	if req.Body != nil && req.Body.EconomicActivity != nil && !h.activityEnabled(ctx) {
+		return nil, activityModuleDisabled()
+	}
 	in, err := toCreateInput(req.Body)
 	if err != nil {
 		return nil, err
@@ -119,7 +181,7 @@ func (h *Handler) CreateTaxpayer(ctx context.Context, req gen.CreateTaxpayerRequ
 	if err != nil {
 		return nil, toAppError(err)
 	}
-	body, err := toTaxpayer(result.Taxpayer)
+	body, err := h.toTaxpayer(ctx, result.Taxpayer)
 	if err != nil {
 		return nil, err
 	}
@@ -140,7 +202,7 @@ func (h *Handler) GetTaxpayer(ctx context.Context, req gen.GetTaxpayerRequestObj
 	if err != nil {
 		return nil, toAppError(err)
 	}
-	body, err := toTaxpayer(t)
+	body, err := h.toTaxpayer(ctx, t)
 	if err != nil {
 		return nil, err
 	}
@@ -157,12 +219,23 @@ func (h *Handler) UpdateTaxpayer(ctx context.Context, req gen.UpdateTaxpayerRequ
 	var in usecase.UpdateInput
 	if req.Body != nil {
 		in = usecase.UpdateInput{DisplayName: req.Body.DisplayName, RFC: req.Body.Rfc}
+		if req.Body.EconomicActivity.IsSpecified() {
+			if !h.activityEnabled(ctx) {
+				return nil, activityModuleDisabled()
+			}
+			if req.Body.EconomicActivity.IsNull() {
+				in.ClearEconomicActivity = true
+			} else {
+				activity := req.Body.EconomicActivity.MustGet()
+				in.EconomicActivity = &usecase.EconomicActivityInput{Code: activity.Code, Label: activity.Label}
+			}
+		}
 	}
 	t, err := h.taxpayers.Update(ctx, userID, req.TaxpayerId.String(), in)
 	if err != nil {
 		return nil, toAppError(err)
 	}
-	body, err := toTaxpayer(t)
+	body, err := h.toTaxpayer(ctx, t)
 	if err != nil {
 		return nil, err
 	}
@@ -193,7 +266,7 @@ func (h *Handler) ArchiveTaxpayer(ctx context.Context, req gen.ArchiveTaxpayerRe
 	if err != nil {
 		return nil, toAppError(err)
 	}
-	body, err := toTaxpayer(t)
+	body, err := h.toTaxpayer(ctx, t)
 	if err != nil {
 		return nil, err
 	}
@@ -211,7 +284,7 @@ func (h *Handler) UnarchiveTaxpayer(ctx context.Context, req gen.UnarchiveTaxpay
 	if err != nil {
 		return nil, toAppError(err)
 	}
-	body, err := toTaxpayer(t)
+	body, err := h.toTaxpayer(ctx, t)
 	if err != nil {
 		return nil, err
 	}
@@ -281,6 +354,20 @@ func caller(ctx context.Context) (string, bool) {
 }
 
 func confirmed(confirm *bool) bool { return confirm != nil && *confirm }
+
+func activityModuleDisabled() error {
+	return apperr.New(apperr.CodeValidationFailed, msgInvalidInput).WithFields(apperr.FieldError{
+		Field: "economic_activity", Code: "module_disabled", Message: "This feature is currently unavailable.",
+	})
+}
+
+func (h *Handler) toTaxpayer(ctx context.Context, taxpayer usecase.Taxpayer) (gen.Taxpayer, error) {
+	body, err := toTaxpayer(taxpayer)
+	if !h.activityEnabled(ctx) {
+		body.EconomicActivity = nil
+	}
+	return body, err
+}
 
 // unauthorized is the contract's Unauthorized response: the generic 401
 // with the bearer challenge.

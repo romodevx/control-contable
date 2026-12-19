@@ -204,9 +204,27 @@ func (s *memStore) Insert(ctx context.Context, t usecase.NewTaxpayer) error {
 	s.created = s.created.Add(time.Second)
 	s.rows[t.ID] = &storedRow{userID: t.UserID, rfc: t.RFC, t: usecase.StoredTaxpayer{
 		ID: t.ID, PersonType: t.PersonType, DisplayName: t.DisplayName.String(),
-		RFCMasked: t.RFC.Masked, CreatedAt: s.created,
+		RFCMasked: t.RFC.Masked, CreatedAt: s.created, EconomicActivity: t.EconomicActivity,
 	}}
 	return nil
+}
+
+func (s *memStore) SetEconomicActivity(ctx context.Context, id string, activity *usecase.StoredEconomicActivity) error {
+	row, ok := s.own(ctx, id)
+	if !ok {
+		return usecase.ErrTaxpayerNotFound
+	}
+	row.t.EconomicActivity = activity
+	return nil
+}
+
+type fakeActivityCatalog struct{}
+
+func (fakeActivityCatalog) ActiveActivity(_ context.Context, code string) (string, string, bool, error) {
+	if code != "621" {
+		return "", "", false, nil
+	}
+	return "00000000-0000-7000-8000-000000000621", "Servicios profesionales y técnicos", true, nil
 }
 
 func (s *memStore) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.StoredTaxpayer, error) {
@@ -483,7 +501,7 @@ func newHarness(t *testing.T) *harness {
 	h.rfc = &fakeProtector{log: &h.order}
 	next := 0
 	deps := usecase.Deps{
-		Tx: h.tx, Access: h.access, Taxpayers: h.store, Regimes: h.store, Catalog: h.catalog,
+		Tx: h.tx, Access: h.access, Taxpayers: h.store, Activities: fakeActivityCatalog{}, Regimes: h.store, Catalog: h.catalog,
 		Records: h.records, RFC: h.rfc, Clock: clock.NewFixed(today),
 		NewID: func() (string, error) {
 			next++
