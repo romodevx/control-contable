@@ -37,5 +37,9 @@ const _$WarningCodeEnumMap = {
   WarningCode.deductionRequiresRemittance: 'deduction_requires_remittance',
   WarningCode.cashNotDeductible: 'cash_not_deductible',
   WarningCode.salaryRegimeNotHeld: 'salary_regime_not_held',
+  WarningCode.totalsMismatch: 'totals_mismatch',
+  WarningCode.notMyRfc: 'not_my_rfc',
+  WarningCode.lowConfidence: 'low_confidence',
+  WarningCode.dateInFuture: 'date_in_future',
   WarningCode.$unknown: r'$unknown',
 };

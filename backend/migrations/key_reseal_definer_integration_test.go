@@ -287,13 +287,17 @@ func TestResealDefiner_HandSetUpdatedAtNeverSurvives(t *testing.T) {
 	}
 }
 
+// resealDefinerRoleVersion is the migration that precedes key_reseal_progress; rolling back to it
+// keeps these tests independent of migrations added later.
+const resealDefinerRoleVersion = 20261209100000
+
 // Rollback path: Down puts the functions back under cc_worker_definer (old gate), Up re-applies.
 func TestResealDefiner_DownAndUpAgain(t *testing.T) {
 	f := seedResealFixture(t)
 	provider, err := migrations.NewProvider(f.owner)
 	require.NoError(t, err)
 
-	_, err = provider.Down(t.Context()) // progress migration
+	_, err = provider.DownTo(t.Context(), resealDefinerRoleVersion) // progress and every later migration
 	require.NoError(t, err)
 	_, err = provider.Down(t.Context()) // definer-role migration
 	require.NoError(t, err)
@@ -351,7 +355,7 @@ FROM unnest(ARRAY['cc_app', 'cc_worker']) AS role_name`))
 	_, err = app.ExecContext(t.Context(), "SELECT key_reseal_cursor('users.email_encrypted')")
 	assert.Error(t, err, "cc_app cannot execute progress functions")
 
-	_, err = provider.Down(t.Context())
+	_, err = provider.DownTo(t.Context(), resealDefinerRoleVersion)
 	require.NoError(t, err)
 	assert.Empty(t, queryStrings(t, owner, "SELECT tablename FROM pg_tables WHERE tablename='key_reseal_progress'"))
 	_, err = provider.Up(t.Context())

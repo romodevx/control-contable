@@ -64,6 +64,8 @@ type SealedRFC struct {
 // id, so it never decrypts on another row or for another user.
 type RFCProtector interface {
 	Seal(rfc domain.RFC, binding RowBinding) (SealedRFC, error)
+	// Index computes the same per-user blind index used by Seal.
+	Index(userID string, rfc domain.RFC) []byte
 }
 
 // NewTaxpayer is the row Create inserts.
@@ -94,6 +96,8 @@ func (t StoredTaxpayer) Archived() bool { return !t.ArchivedAt.IsZero() }
 // only the context user's rows exist). A row of another user is
 // ErrTaxpayerNotFound, never a distinct error.
 type TaxpayerStore interface {
+	// ExistsRFCHash checks for a matching index visible through the current RLS transaction.
+	ExistsRFCHash(ctx context.Context, userID string, hash []byte) (bool, error)
 	// CountForCreate locks the context user (FOR NO KEY UPDATE) and counts
 	// their taxpayers, archived included: the cap check of Create (OD-2).
 	CountForCreate(ctx context.Context) (int, error)

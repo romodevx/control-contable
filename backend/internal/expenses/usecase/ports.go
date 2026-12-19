@@ -193,6 +193,8 @@ type CategoryEntry struct {
 
 // CategoryCatalog reads the global category catalog.
 type CategoryCatalog interface {
+	// Codes returns every global category key in catalog sort order.
+	Codes(ctx context.Context) ([]string, error)
 	// Rule returns category's rule for the regime and person type, or
 	// ErrCategoryNotFound.
 	Rule(ctx context.Context, regime fiscal.RegimeCode, person fiscal.PersonType, category domain.CategoryCode) (CategoryEntry, error)

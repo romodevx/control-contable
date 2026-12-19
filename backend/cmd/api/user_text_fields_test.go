@@ -19,6 +19,7 @@ import (
 var notUserText = map[string]string{ //nolint:gosec // G101: contract field names, not credentials
 	"createExpense:category_code":                         "catalog code, checked against the catalog",
 	"updateExpense:category_code":                         "catalog code, checked against the catalog",
+	"getDeductibilityAdvice:category_code":                "catalog code, checked against the catalog",
 	"createTaxpayer:rfc":                                  "own grammar, checked by the RFC rules",
 	"updateTaxpayer:rfc":                                  "own grammar, checked by the RFC rules",
 	"login:password":                                      "never displayed",
@@ -27,6 +28,7 @@ var notUserText = map[string]string{ //nolint:gosec // G101: contract field name
 	"logout:refresh_token":                                "opaque token, compared by hash",
 	"refreshSession:refresh_token":                        "opaque token, compared by hash",
 	"register:accepted_documents[].version":               "checked against the published versions",
+	"acceptAiConsent:version":                             "checked against the configured current notice version",
 	"receiveRevenueCatWebhook:api_version":                "server-to-server, never displayed",
 	"receiveRevenueCatWebhook:event.app_user_id":          "server-to-server, never displayed",
 	"receiveRevenueCatWebhook:event.original_app_user_id": "server-to-server, never displayed",

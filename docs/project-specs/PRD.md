@@ -69,7 +69,9 @@ practice-management software (see NG7).
 
 ### Non-goals (v1)
 - NG1. **Not tax advice** and not a substitute for an accountant. Nothing is filed or submitted to SAT.
-- NG2. No CFDI issuance, no CFDI/XML download or import, no SAT portal connection (e.firma / CIEC).
+- NG2. No CFDI issuance, no SAT portal connection (e.firma / CIEC), and no CFDI download
+  from SAT. Importing a CFDI XML or invoice PDF/photo the user already has is in scope via
+  [module_aiassist](MODULE-aiassist.md).
 - NG3. No annual declaration, no DIOT, no payroll, no electronic accounting (*contabilidad electrónica*), no IEPS.
 - NG4. No web app. No Stripe or Mercado Pago (IAP only, via RevenueCat).
 - NG5. No bank sync or Open Finance.

@@ -1,0 +1,18 @@
+{
+  "id": "invoice-10",
+  "kind": "pdf",
+  "fields": {
+    "cfdi_uuid": "bc76cb69-c767-4b0e-bdfb-0ca16215a115",
+    "isr_withheld_cents": 0,
+    "issued_on": "2026-01-05",
+    "issuer_name": "PROVEEDOR DEMO SA DE CV",
+    "issuer_rfc": "GOMA800101AB6",
+    "iva_cents": 90838,
+    "iva_withheld_cents": 0,
+    "payment_method": "card_credit",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": "XAXX010101000",
+    "subtotal_cents": 567742,
+    "total_cents": 658580
+  }
+}

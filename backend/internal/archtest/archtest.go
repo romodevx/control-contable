@@ -73,6 +73,9 @@ var domainPlatformAllowlist = []string{"money", "usertext"}
 // platform packages stay stdlib-only.
 var domainExternalAllowlist = []string{"golang.org/x/text/unicode/norm"}
 
+// kernelExternalAllowlist lists pure algorithms used by the shared fiscal kernel.
+var kernelExternalAllowlist = []string{"golang.org/x/text/unicode/norm"}
+
 // usecaseExternalAllowlist lists, exactly, the packages from outside this
 // module a use case may import: pure standard-library packages and the
 // reviewed third-party ones. It is an allowlist, not a framework denylist: a
@@ -281,12 +284,13 @@ func checkDomainImport(from, to location, imported string) Rule {
 	return RuleDomainImports
 }
 
-// checkKernelImport holds the shared kernel to the domain's rule without the
-// external allowlist: the standard library minus frameworks, the pure
-// platform packages and other kernel packages. Never a module.
+// checkKernelImport holds the shared kernel to its import rule: the standard
+// library minus frameworks, the exact NFC package for RFC canonicalization,
+// pure platform packages and other kernel packages. Never a module.
 func checkKernelImport(to location, imported string) Rule {
 	switch {
 	case to.kind == kindExternal && isPureStdlib(imported),
+		to.kind == kindExternal && slices.Contains(kernelExternalAllowlist, imported),
 		to.kind == kindKernel,
 		isPurePlatform(to):
 		return ""

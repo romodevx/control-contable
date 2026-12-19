@@ -1,0 +1,18 @@
+{
+  "id": "invoice-21",
+  "kind": "receipt",
+  "fields": {
+    "cfdi_uuid": null,
+    "isr_withheld_cents": null,
+    "issued_on": "2026-04-15",
+    "issuer_name": "COMERCIALIZADORA PRUEBA SA DE CV",
+    "issuer_rfc": null,
+    "iva_cents": null,
+    "iva_withheld_cents": null,
+    "payment_method": "transfer",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": null,
+    "subtotal_cents": 102689,
+    "total_cents": 119019
+  }
+}

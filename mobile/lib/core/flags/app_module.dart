@@ -30,6 +30,9 @@ enum AppModule {
   /// M9 · Reminders (push).
   reminders('module_reminders'),
 
+  /// AI-assisted document capture.
+  aiAssist('module_aiassist'),
+
   /// Annual estimate (declaración anual, MODULE-annual).
   annual('module_annual');
 

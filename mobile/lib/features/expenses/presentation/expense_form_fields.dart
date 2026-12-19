@@ -51,7 +51,8 @@ ExpenseSections expenseSections(
 
 /// The fields of the expense page (MODULE-expenses §7, WH-12): the
 /// category with its hint and the mandatory legend, "Tu proveedor" and
-/// the derived [card] of a persona moral, the amount with its live total,
+/// the [advice] entry under the legend, the derived [card] of a persona
+/// moral, the amount with its live total,
 /// the IVA rate, the date, how it was paid (with the cash warnings) and
 /// the CFDI; the regime only with a choice; then "Más detalles".
 List<Widget> expenseFormFields(
@@ -63,6 +64,7 @@ List<Widget> expenseFormFields(
   required VoidCallback onToggleMore,
   required VoidCallback onToggleSupplier,
   Widget? card,
+  Widget? advice,
 }) {
   final l10n = AppLocalizations.of(context);
   final chosen = model.chosenCategory;
@@ -82,6 +84,7 @@ List<Widget> expenseFormFields(
         basis: chosen.legalBasis,
       ),
     EstimateLegend(text: legend),
+    ?advice,
     if (model.isMoral) ...[
       _supplierSection(
         model,

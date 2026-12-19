@@ -117,6 +117,11 @@ func (f *fakeProtector) Seal(rfc domain.RFC, b usecase.RowBinding) (usecase.Seal
 	}, nil
 }
 
+func (f *fakeProtector) Index(userID string, rfc domain.RFC) []byte {
+	hash := sha256.Sum256([]byte(userID + "|" + rfc.String()))
+	return hash[:]
+}
+
 // storedRow is one fake taxpayers row.
 type storedRow struct {
 	userID string
@@ -143,6 +148,19 @@ type memStore struct {
 	listRuns int
 	regRuns  int
 	failNext error
+}
+
+func (s *memStore) seedRFCHash(userID string, hash []byte) {
+	s.rows["rfc-"+userID] = &storedRow{userID: userID, rfc: usecase.SealedRFC{Hash: append([]byte(nil), hash...)}}
+}
+
+func (s *memStore) ExistsRFCHash(ctx context.Context, userID string, hash []byte) (bool, error) {
+	for _, row := range s.rows {
+		if row.userID == currentUser(ctx) && row.userID == userID && bytes.Equal(row.rfc.Hash, hash) {
+			return true, nil
+		}
+	}
+	return false, nil
 }
 
 func newMemStore(catalog *fakeCatalog) *memStore {

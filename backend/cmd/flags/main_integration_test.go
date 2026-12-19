@@ -65,7 +65,7 @@ func TestExecute_AsOwner(t *testing.T) {
 	keys, err := flagsgorm.NewReader(app).EnabledKeys(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, []string{
-		"module_dashboard", "module_expenses", "module_incomes", "module_reminders", "module_tax_engine", "module_taxpayers",
+		"module_aiassist", "module_dashboard", "module_expenses", "module_incomes", "module_reminders", "module_tax_engine", "module_taxpayers",
 	}, keys)
 }
 

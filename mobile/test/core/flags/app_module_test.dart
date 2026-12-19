@@ -21,6 +21,7 @@ void main() {
       'module_subscriptions',
       'module_history',
       'module_reminders',
+      'module_aiassist',
       'module_annual',
     ]);
   });

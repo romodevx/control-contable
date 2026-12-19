@@ -8,9 +8,9 @@ The worker deletes, every hour, what the product promises not to keep (PLAN M9-0
 |---|---|
 | Owner | db-sr (function, policies), backend-sr (job) |
 | Code | `backend/internal/retention` (job + adapter), registered in `backend/cmd/worker` |
-| Database | Migration `20261020120000_records_purge`: `purge_soft_deleted(batch_size)`, SECURITY DEFINER, owned by the NOLOGIN `cc_worker_definer`; EXECUTE for `cc_worker` only |
-| Schedule | Every hour on the leader worker; at most 50 passes of 1000 rows per target per run, each pass its own short transaction; a run is cut at 10 minutes and the rest waits for the next tick |
-| Logs | One line per run: `"msg":"records purge finished"`, `passes`, `more` (true = rows left for the next run) and `purged` = row counts per target. Counts only: never an id, a hash or a value |
+| Database | Migrations `20261020120000_records_purge` and `20261212120000_ai_idempotency_purge`: `purge_soft_deleted(batch_size)` and `purge_ai_idempotency_keys(batch_size)`, SECURITY DEFINER, owned by the NOLOGIN `cc_worker_definer`; EXECUTE for `cc_worker` only |
+| Schedule | Every hour on the leader worker; at most 50 passes of 1000 rows per target per run. Records/auth/notification and AI idempotency each run in separate short transactions; a run is cut at 10 minutes and the rest waits for the next tick |
+| Logs | One line per run: `"msg":"records purge finished"`, `passes`, `more` and `purged` row counts per target. An AI purge failure logs ERROR for `ai_idempotency_keys`, leaves the records purge committed, and marks the job failed. Counts only: never an id, a hash or a value |
 
 ## 1. What goes, and when
 
@@ -25,6 +25,7 @@ batch size (1..5000); it cannot move a cutoff.
 | `email_verification_failures` | the 24 h failure window ended | The consume function already treats it as a fresh window |
 | `notification_log` | created more than 13 months ago (M9-06, migration `20261022101000`) | MODULE-reminders §2.6 retention: the reminder log answers "was this sent?" for a year plus a margin, and holds no token or PII |
 | `auth_email_outbox` | expired (`expires_at`, the code's 15 min; migration `20261023100000`) | Its sealed payload holds an address and maybe a code: an expired one is never sent, so it goes at once. The delivery job also deletes expired rows on every run and delivered ones right away; this is the backstop |
+| `ai_idempotency_keys` | created more than 24 hours ago (migration `20261212120000`) | Matches the extraction replay window; purged by `purge_ai_idempotency_keys(batch_size)` in its own transaction so an AI cleanup failure cannot delay legal records/auth/notification retention |
 
 Not purged here: `rate_limit_buckets`. A row that vanished mid-call would make `rate_limit_take`
 return NULL (PLAN #47 FU2); that fix and the bucket purge ship together.
@@ -81,6 +82,12 @@ By hand, as `cc_worker` (it deletes what is due, exactly as the job would):
 
 ```sql
 SELECT target, purged FROM purge_soft_deleted(1000);
+```
+
+AI replay keys are cleaned separately as `cc_worker`:
+
+```sql
+SELECT purge_ai_idempotency_keys(1000);
 ```
 
 ## 4. Safety properties (what the tests prove)
