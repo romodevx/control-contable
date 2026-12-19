@@ -87,6 +87,16 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "activate", "2027.0", "", postgres.LifecycleOptions{}))
 	status = probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
 	assert.Empty(t, status.Reason)
+
+	draft := integrationDataset()
+	draft.Manifest.Version = "2027.2"
+	require.NoError(t, postgres.Load(t.Context(), owner, draft))
+	var activeRefCount, draftRefCount int
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.0'`).Scan(&activeRefCount))
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.2'`).Scan(&draftRefCount))
+	assert.Equal(t, 1, activeRefCount, "loading a new draft leaves active refs untouched")
+	assert.Equal(t, 1, draftRefCount, "new draft receives its own refs")
+	require.NoError(t, postgres.Load(t.Context(), owner, draft), "same draft can be reloaded idempotently")
 	app := db.Connect(t, pgtest.RoleApp)
 	var draftVisible int
 	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM corpus_versions WHERE version='2027.2'").Scan(&draftVisible))
@@ -99,16 +109,10 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 		require.NoError(t, app.QueryRowContext(t.Context(), query).Scan(&draftVisible))
 		assert.Zero(t, draftVisible, "cc_app cannot read draft child rows: %s", query)
 	}
-
-	draft := integrationDataset()
-	draft.Manifest.Version = "2027.2"
-	require.NoError(t, postgres.Load(t.Context(), owner, draft))
-	var activeRefCount, draftRefCount int
-	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.0'`).Scan(&activeRefCount))
-	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.2'`).Scan(&draftRefCount))
-	assert.Equal(t, 1, activeRefCount, "loading a new draft leaves active refs untouched")
-	assert.Equal(t, 1, draftRefCount, "new draft receives its own refs")
-	require.NoError(t, postgres.Load(t.Context(), owner, draft), "same draft can be reloaded idempotently")
+	// The passages policy is USING (true) by design (GIN index under RLS, see the hardening
+	// migration): a direct read sees draft passages; every app read joins the filtered tables.
+	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM corpus_passages").Scan(&draftVisible))
+	assert.Equal(t, 2, draftVisible, "documented exposure: direct passage reads are unfiltered")
 	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.0'`).Scan(&activeRefCount))
 	assert.Equal(t, 1, activeRefCount, "idempotent draft reload does not delete active refs")
 	loaderTx, err := owner.BeginTx(t.Context(), nil)
