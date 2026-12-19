@@ -104,8 +104,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_app"); err != nil {
 		return err
 	}
-	if !cfg.SubscriptionsDatabaseURL.IsZero() {
-		subscriptionPool, err := pgdb.Open(cfg.SubscriptionsDatabaseURL.Reveal())
+	// The cc_webhook pool exists only while module_subscriptions is configured;
+	// DatabaseURL is zero otherwise (and in fake mode), and boot needs no pool.
+	if !cfg.Subscriptions.DatabaseURL.IsZero() {
+		subscriptionPool, err := pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
 		if err != nil {
 			return fmt.Errorf("open subscriptions database: %w", err)
 		}

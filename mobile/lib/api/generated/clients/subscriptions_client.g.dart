@@ -48,10 +48,13 @@ class _SubscriptionsClient implements SubscriptionsClient {
   }
 
   @override
-  Future<SubscriptionStatus> syncSubscription() async {
+  Future<SubscriptionStatus> syncSubscription({
+    required String idempotencyKey,
+  }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{r'Idempotency-Key': idempotencyKey};
+    _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<SubscriptionStatus>(
       Options(method: 'POST', headers: _headers, extra: _extra)
@@ -76,11 +79,15 @@ class _SubscriptionsClient implements SubscriptionsClient {
 
   @override
   Future<void> receiveRevenueCatWebhook({
+    required String xRevenueCatWebhookSignature,
     required RevenueCatWebhook body,
   }) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{};
-    final _headers = <String, dynamic>{};
+    final _headers = <String, dynamic>{
+      r'X-RevenueCat-Webhook-Signature': xRevenueCatWebhookSignature,
+    };
+    _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
     _data.addAll(body.toJson());
     final _options = _setStreamType<void>(

@@ -12,11 +12,11 @@ import (
 // in as cc_worker) and the optional push settings (FCM_PROJECT_ID and the
 // FCM_CREDENTIALS_JSON secret, M9-07).
 type WorkerConfig struct {
-	Env                      Environment
-	LogLevel                 slog.Level
-	DatabaseURL              Secret
-	SubscriptionsDatabaseURL Secret
-	Push                     PushConfig
+	Env           Environment
+	LogLevel      slog.Level
+	DatabaseURL   Secret
+	Push          PushConfig
+	Subscriptions Subscriptions
 }
 
 // LoadWorker reads and validates the worker configuration. Like Load, the
@@ -40,10 +40,10 @@ func LoadWorker(ctx context.Context, lookup Lookup, secrets SecretSource) (Worke
 			errs = append(errs, err)
 		}
 	}
-	if cfg.SubscriptionsDatabaseURL, err = optionalDatabaseSecret(lookup, cfg.Env, secretSubscriptionsDatabase); err != nil {
+	if cfg.Push, err = loadPush(ctx, lookup, secrets); err != nil {
 		errs = append(errs, err)
 	}
-	if cfg.Push, err = loadPush(ctx, lookup, secrets); err != nil {
+	if cfg.Subscriptions, err = LoadWorkerSubscriptions(ctx, lookup, secrets); err != nil {
 		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
