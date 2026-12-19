@@ -68,6 +68,13 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
 	}
+	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
+	if w.config.UserDailyCostCapMicroUSD < scanReservation {
+		return aiQuotaModule{}, fmt.Errorf("AI_USER_DAILY_COST_CAP_MICRO_USD (%d) must be at least the scan reservation (%d micro-USD)", w.config.UserDailyCostCapMicroUSD, scanReservation)
+	}
+	if w.config.GlobalDailyCostCapMicroUSD < w.config.UserDailyCostCapMicroUSD {
+		return aiQuotaModule{}, fmt.Errorf("AI_GLOBAL_DAILY_COST_CAP_MICRO_USD (%d) must be at least AI_USER_DAILY_COST_CAP_MICRO_USD (%d)", w.config.GlobalDailyCostCapMicroUSD, w.config.UserDailyCostCapMicroUSD)
+	}
 	perMinute := ratelimit.PerWindow("user_ai_document_extraction", w.config.PerMinuteCallLimit, time.Minute)
 	if err := perMinute.Validate(); err != nil {
 		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
@@ -87,7 +94,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
 		TrialDailyCallLimit: w.config.TrialDailyCallLimit, PaidDailyCallLimit: w.config.PaidDailyCallLimit,
 		UserDailyCostCapMicroUSD: w.config.UserDailyCostCapMicroUSD, GlobalDailyCostCapMicroUSD: w.config.GlobalDailyCostCapMicroUSD,
-		ScanReservationMicroUSD:   aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices)),
+		ScanReservationMicroUSD:   scanReservation,
 		AdviceReservationMicroUSD: domain.CostReservationMicroUSD(w.config.ExtractModel, aiPrices(w.config.Prices), aiInputReservationTokens, anthropicai.MaxOutputTokens),
 	}, w.clock, w.logger)
 	if err != nil {

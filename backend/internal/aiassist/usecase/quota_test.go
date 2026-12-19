@@ -15,6 +15,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
+	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
 )
@@ -249,6 +250,104 @@ func TestQuotaServiceRunEnforcesDailyCostCapsBeforeProvider(t *testing.T) {
 		})
 	}
 }
+
+func TestQuotaServiceCostCapBoundaries(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		kind        domain.Kind
+		cap         int64
+		userSpend   int64
+		globalSpend int64
+		global      bool
+		wantDenied  bool
+	}{
+		{name: "user exact cap is allowed", kind: domain.KindAdvice, cap: 500_000, userSpend: 490_000},
+		{name: "user cap plus one is refused", kind: domain.KindAdvice, cap: 500_000, userSpend: 490_001, wantDenied: true},
+		{name: "global exact cap is allowed", kind: domain.KindAdvice, cap: 20_000_000, globalSpend: 19_990_000, global: true},
+		{name: "global cap plus one is refused", kind: domain.KindAdvice, cap: 20_000_000, globalSpend: 19_990_001, global: true, wantDenied: true},
+		{name: "scan exact cap is allowed", kind: domain.KindScan, cap: 700_000, userSpend: 100_000},
+		{name: "scan cap plus one is refused", kind: domain.KindScan, cap: 700_000, userSpend: 100_001, wantDenied: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			userCap, globalCap := tc.cap, int64(20_000_000)
+			if tc.global {
+				userCap, globalCap = 500_000, tc.cap
+			}
+			ledger := &memoryLedger{userCost: tc.userSpend, globalCost: tc.globalSpend}
+			service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{
+				Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 100,
+				UserDailyCostCapMicroUSD: userCap, GlobalDailyCostCapMicroUSD: globalCap,
+				ScanReservationMicroUSD: 600_000, AdviceReservationMicroUSD: 10_000,
+			}, testClock(), slog.New(slog.DiscardHandler))
+			require.NoError(t, err)
+			_, err = service.Run(context.Background(), userID, tc.kind, "boundary", func(context.Context) (usecase.ProviderResult, error) {
+				return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+			})
+			if tc.wantDenied {
+				require.Error(t, err)
+				return
+			}
+			require.NoError(t, err)
+		})
+	}
+}
+
+func TestQuotaServiceRunRefusesZeroCostReservationWithUnavailable(t *testing.T) {
+	service, err := usecase.NewQuotaService(&memoryTx{}, &memoryLedger{}, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 100,
+		UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
+	}, testClock(), slog.New(slog.DiscardHandler))
+	require.NoError(t, err)
+	called := false
+	_, err = service.Run(context.Background(), userID, domain.KindAdvice, "unpriced", func(context.Context) (usecase.ProviderResult, error) {
+		called = true
+		return usecase.ProviderResult{Outcome: domain.OutcomeOK}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrCostReservationUnavailable)
+	require.False(t, called)
+	var apiErr *apperr.Error
+	require.ErrorAs(t, err, &apiErr)
+	require.Equal(t, apperr.CodeUpstreamUnavailable, apiErr.Code)
+}
+
+func TestQuotaServiceGlobalCapRefusalLogsOncePerMexicoCityDay(t *testing.T) {
+	now := time.Date(2026, 12, 12, 23, 58, 0, 0, clock.Location())
+	clk := &mutableClock{now: now}
+	ledger := &memoryLedger{globalCost: 20_000_000}
+	var logs bytes.Buffer
+	service, err := usecase.NewQuotaService(&memoryTx{}, ledger, accessStub{}, consentReaderStub{}, domain.QuotaPolicy{
+		Location: clock.Location(), TrialScanLimit: 10, TrialAdviceLimit: 10, TrialDailyCallLimit: 100,
+		UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
+		ScanReservationMicroUSD: 600_000, AdviceReservationMicroUSD: 10_000,
+	}, clk, slog.New(slog.NewJSONHandler(&logs, nil)))
+	require.NoError(t, err)
+	for range 2 {
+		_, err := service.Run(context.Background(), userID, domain.KindAdvice, "global-cap", func(context.Context) (usecase.ProviderResult, error) {
+			t.Fatal("provider must not run after global cap refusal")
+			return usecase.ProviderResult{}, nil
+		})
+		require.ErrorIs(t, err, usecase.ErrGlobalCostCapReached)
+	}
+	require.Equal(t, 1, strings.Count(logs.String(), "ai_global_cost_cap_reached"))
+	clk.now = now.Add(time.Minute)
+	_, err = service.Run(context.Background(), userID, domain.KindAdvice, "global-cap-next-day", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("provider must not run after global cap refusal")
+		return usecase.ProviderResult{}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrGlobalCostCapReached)
+	require.Equal(t, 1, strings.Count(logs.String(), "ai_global_cost_cap_reached"), "same Mexico City date logs only once")
+	clk.now = time.Date(2026, 12, 13, 0, 1, 0, 0, clock.Location())
+	_, err = service.Run(context.Background(), userID, domain.KindAdvice, "global-cap-new-day", func(context.Context) (usecase.ProviderResult, error) {
+		t.Fatal("provider must not run after global cap refusal")
+		return usecase.ProviderResult{}, nil
+	})
+	require.ErrorIs(t, err, usecase.ErrGlobalCostCapReached)
+	require.Equal(t, 2, strings.Count(logs.String(), "ai_global_cost_cap_reached"))
+}
+
+type mutableClock struct{ now time.Time }
+
+func (c *mutableClock) Now() time.Time { return c.now }
 
 func TestQuotaServiceDailyCostUsesMexicoCityDayBoundary(t *testing.T) {
 	for _, tt := range []struct {

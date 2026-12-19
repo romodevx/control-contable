@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"sync"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
@@ -21,6 +22,8 @@ var (
 	ErrMissingQuotaDependency = errors.New("aiassist: missing quota dependency")
 	// ErrGlobalCostCapReached identifies a global daily spend refusal.
 	ErrGlobalCostCapReached = errors.New("aiassist: global daily cost cap reached")
+	// ErrCostReservationUnavailable identifies a billed call without a safe cost reservation.
+	ErrCostReservationUnavailable = errors.New("aiassist: cost reservation unavailable")
 )
 
 const recordTimeout = 5 * time.Second
@@ -43,13 +46,15 @@ type Quota struct {
 
 // QuotaService owns quota reads and metering around provider calls.
 type QuotaService struct {
-	txm     tx.Manager
-	ledger  QuotaLedger
-	access  AccessView
-	policy  domain.QuotaPolicy
-	clock   clock.Clock
-	logger  *slog.Logger
-	consent ConsentReader
+	txm                 tx.Manager
+	ledger              QuotaLedger
+	access              AccessView
+	policy              domain.QuotaPolicy
+	clock               clock.Clock
+	logger              *slog.Logger
+	consent             ConsentReader
+	globalCapLogMu      sync.Mutex
+	lastGlobalCapLogDay string
 }
 
 // ErrRateLimited carries the retry delay for a denied AI request.
@@ -199,7 +204,10 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 		if kind == domain.KindScan {
 			reservation = s.policy.ScanReservationMicroUSD
 		}
-		if reservation > 0 {
+		if s.policy.UserDailyCostCapMicroUSD > 0 || s.policy.GlobalDailyCostCapMicroUSD > 0 {
+			if reservation == 0 {
+				return apperr.Wrap(ErrCostReservationUnavailable, apperr.CodeUpstreamUnavailable, "The AI provider is temporarily unavailable.")
+			}
 			userSpend, err := s.ledger.CostSince(ctx, userID, dayStart)
 			if err != nil {
 				return fmt.Errorf("aiassist: sum user AI cost: %w", err)
@@ -214,12 +222,25 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 			if globalSpend > s.policy.GlobalDailyCostCapMicroUSD-reservation {
 				// The per-user limiter bounds outstanding reservations per active user per
 				// instance. Aggregate global overshoot scales with active users; there is no global lock.
-				s.logger.WarnContext(ctx, "AI global daily cost cap reached", slog.String("event", "ai_global_cost_cap_reached"), slog.String("severity", "ERROR"))
+				if s.shouldLogGlobalCapRefusal() {
+					s.logger.WarnContext(ctx, "AI global daily cost cap reached", slog.String("event", "ai_global_cost_cap_reached"), slog.String("severity", "ERROR"))
+				}
 				return apperr.Wrap(ErrGlobalCostCapReached, apperr.CodeUpstreamUnavailable, "The AI provider is temporarily unavailable.")
 			}
 		}
 		return nil
 	})
+}
+
+func (s *QuotaService) shouldLogGlobalCapRefusal() bool {
+	day := s.clock.Now().In(s.policy.Location).Format("2006-01-02")
+	s.globalCapLogMu.Lock()
+	defer s.globalCapLogMu.Unlock()
+	if s.lastGlobalCapLogDay == day {
+		return false
+	}
+	s.lastGlobalCapLogDay = day
+	return true
 }
 
 func dailyWindow(now time.Time, location *time.Location) (start, next time.Time) {

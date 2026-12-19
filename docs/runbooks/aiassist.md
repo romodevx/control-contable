@@ -63,6 +63,11 @@ application role can inspect the aggregate but cannot modify it. To inspect the 
 SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 7;
 ```
 
+The aggregate starts at zero when its migration is applied. Today's global spend from before
+that deployment is not counted, so the global ceiling can temporarily undercount on deploy
+day. A database down→up also discards the aggregate and starts it at zero again. There is no
+backfill: `cc_owner` cannot read `ai_usage` while its FORCE RLS policy is active.
+
 Before a billed provider call, the API adds today's metered `cost_micro_usd` to a
 reservation and refuses the call if that sum would exceed either cap. The reservation
 uses a conservative 100,000 input-token estimate charged at the higher of normal-input
