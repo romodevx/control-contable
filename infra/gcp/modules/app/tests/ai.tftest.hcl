@@ -94,6 +94,30 @@ run "ai_enabled_defaults" {
     condition     = toset(keys(google_monitoring_alert_policy.ai_event)) == toset(["ai_global_cost_cap_reached", "ai_metering_failed", "ai_circuit_opened", "ai_provider_key_missing"])
     error_message = "One log alert per AI event."
   }
+
+  assert {
+    condition = alltrue([
+      for event, policy in google_monitoring_alert_policy.ai_event :
+      strcontains(policy.conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"${event}\"") &&
+      strcontains(policy.conditions[0].condition_matched_log[0].filter, "resource.labels.service_name=\"cc-test-api\"")
+    ])
+    error_message = "Each AI alert must match its event name on the API service."
+  }
+
+  assert {
+    condition     = !contains([for e in google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
+    error_message = "The worker never gets the key while AI is enabled."
+  }
+
+  assert {
+    condition     = length([for e in google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env : e.name if startswith(e.name, "AI_")]) == 0
+    error_message = "The worker never gets AI_* env while AI is enabled."
+  }
+
+  assert {
+    condition     = length([for e in google_cloud_run_v2_job.migrate[0].template[0].template[0].containers[0].env : e.name if e.name == "ANTHROPIC_API_KEY" || startswith(e.name, "AI_")]) == 0
+    error_message = "The migrate job never gets the key or AI_* env."
+  }
 }
 
 run "ai_prices_override_is_plain_json" {
@@ -151,6 +175,31 @@ run "rejects_unpriced_model" {
   command = plan
   variables {
     ai_settings = { extract_model = "claude-other" }
+  }
+  expect_failures = [var.ai_settings]
+}
+
+run "rejects_prices_missing_model" {
+  command = plan
+  variables {
+    ai_settings = {
+      prices = {
+        "claude-haiku-5-5" = { input = 1, output = 1, cache_read = 1, cache_write = 1 }
+      }
+    }
+  }
+  expect_failures = [var.ai_settings]
+}
+
+run "rejects_negative_price" {
+  command = plan
+  variables {
+    ai_settings = {
+      prices = {
+        "claude-haiku-5-5"  = { input = -1, output = 1, cache_read = 1, cache_write = 1 }
+        "claude-sonnet-5-5" = { input = 1, output = 1, cache_read = 1, cache_write = 1 }
+      }
+    }
   }
   expect_failures = [var.ai_settings]
 }

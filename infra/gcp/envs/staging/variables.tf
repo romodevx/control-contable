@@ -73,7 +73,18 @@ variable "ai_enabled" {
 }
 
 variable "ai_settings" {
-  description = "Overrides of the AI_* settings; see variable ai_settings in modules/app for the attributes, defaults and validation."
-  type        = any
-  default     = {}
+  description = "Overrides of the AI_* settings; defaults equal backend defaults in modules/app."
+  type = object({
+    extract_model                   = optional(string, "claude-haiku-5-5")
+    escalation_model                = optional(string, "claude-sonnet-5-5")
+    prices                          = optional(map(object({ input = number, output = number, cache_read = number, cache_write = number })))
+    per_minute_call_limit           = optional(number, 6)
+    trial_daily_call_limit          = optional(number, 30)
+    paid_daily_call_limit           = optional(number, 100)
+    user_daily_cost_cap_micro_usd   = optional(number, 500000)
+    global_daily_cost_cap_micro_usd = optional(number, 20000000)
+    circuit_failure_threshold       = optional(number, 5)
+    circuit_cooldown                = optional(string, "1m")
+  })
+  default = {}
 }

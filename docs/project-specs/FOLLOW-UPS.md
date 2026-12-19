@@ -47,6 +47,7 @@ closed. The separate Anthropic Console monthly spend limit remains an owner acti
 | Restrict `cc_app` INSERT on `ai_consents` to `(user_id, version)` and on `ai_usage` to omit `created_at` | AI-4 security gate I2/I3 | open | db-sr + security |
 | Align `seedAISpend` database `now()` with the application clock in cap integration tests | AI-4 QA LOW 4 | open | qa-sr |
 | Add Linux CI goldens; current goldens run only on macOS | AI-4 review RD | open | devops-sr + qa-sr |
+| Linux CI does not enforce the 52+ Cobalto golden cases; add Linux coverage so regressions are caught on the CI platform | REL-2 infra gate | open | devops-sr + qa-sr |
 | CPA review of the advisor's fixed reason/condition wording and its verdict mapping (AI-4.4) | PLAN AI-4.4 | blocked-on-owner | qa-sr + owner |
 
 ## Subscriptions (M7)
