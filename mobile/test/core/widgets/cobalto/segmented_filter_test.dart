@@ -2,6 +2,7 @@ import 'package:control_contable/core/widgets/cobalto/segmented_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';
 
 enum _Filter { all, incomes, expenses }
@@ -13,7 +14,7 @@ const List<CobaltoSegment<_Filter>> _segments = [
 ];
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   Widget filter({
     _Filter selected = _Filter.all,

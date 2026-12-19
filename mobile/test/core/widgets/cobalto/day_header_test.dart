@@ -2,10 +2,11 @@ import 'package:control_contable/core/widgets/cobalto/day_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   final today = DateTime(2026, 12, 9, 18, 30);
 

@@ -6,7 +6,7 @@ import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   group('ConfidenceLevel.fromScore', () {
     // Thresholds are the caller's (the AI contract), never the widget's.

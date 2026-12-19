@@ -3,10 +3,11 @@ import 'package:control_contable/core/widgets/cobalto/section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   Widget card() => const CobaltoSectionCard(
     title: 'Cuenta',

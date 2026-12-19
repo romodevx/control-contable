@@ -24,7 +24,7 @@ class _OnHero extends StatelessWidget {
 }
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   testWidgets('it shows "IA" and reads as filled by AI', (tester) async {
     final semantics = tester.ensureSemantics();

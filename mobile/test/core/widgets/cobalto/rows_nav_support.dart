@@ -1,20 +1,9 @@
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/golden_harness.dart';
-
-/// Loads the bundled faces and the Material icon font (the harness loads
-/// only the text faces, so icons would draw as boxes); call from
-/// `setUpAll`.
-Future<void> loadCobaltoFonts() async {
-  await loadGoldenFonts();
-  final icons = FontLoader('MaterialIcons')
-    ..addFont(rootBundle.load('fonts/MaterialIcons-Regular.otf'));
-  await icons.load();
-}
 
 /// The Cobalto cells of the golden matrix (flag ON): light and dark × text
 /// scale 1.0 and 2.0, at 390 px wide.

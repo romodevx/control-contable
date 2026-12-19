@@ -3,10 +3,11 @@ import 'package:control_contable/core/widgets/cobalto/step_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   testWidgets('it reads "Paso n de 3" once, as the progress', (tester) async {
     final semantics = tester.ensureSemantics();

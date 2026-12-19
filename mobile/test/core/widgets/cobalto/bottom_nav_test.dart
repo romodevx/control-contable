@@ -26,7 +26,7 @@ class _NavScreen extends StatelessWidget {
 }
 
 void main() {
-  setUpAll(loadCobaltoFonts);
+  setUpAll(loadGoldenFonts);
 
   Future<void> pumpNav(
     WidgetTester tester, {
