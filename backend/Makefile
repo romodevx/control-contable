@@ -173,6 +173,7 @@ DB_URL   = postgres://$(1):$${$(2)}@$${CC_DB_HOST}:$${CC_DB_PORT}/$${CC_DB_NAME}
 api: $(LOCAL_ENV)
 	@$(ASSERT_LOCAL)
 	@$(RUN_ENV) PORT=$(API_PORT) DATABASE_URL="$(call DB_URL,cc_app,CC_APP_PASSWORD)" \
+		SUBSCRIPTIONS_DATABASE_URL="$(call DB_URL,cc_webhook,CC_WEBHOOK_PASSWORD)" \
 		AUTH_EMAIL_PEPPER="$${CC_AUTH_EMAIL_PEPPER}" AUTH_EMAIL_KEY="$${CC_AUTH_EMAIL_KEY}" \
 		AUTH_CODE_KEY="$${CC_AUTH_CODE_KEY}" AUTH_ACCESS_TOKEN_KEY="$${CC_AUTH_ACCESS_TOKEN_KEY}" \
 		AUTH_ACCESS_TOKEN_KEY_ID="$${CC_ACCESS_TOKEN_KEY_ID:-k1}" AUTH_OUTBOX_KEY="$${CC_AUTH_OUTBOX_KEY}" \
@@ -190,7 +191,8 @@ access-key-rotate: $(LOCAL_ENV)
 ## worker: LOCAL ONLY. Run cmd/worker (APP_ENV=dev) as cc_worker against the local stack
 worker: $(LOCAL_ENV)
 	@$(ASSERT_LOCAL)
-	@$(RUN_ENV) DATABASE_URL="$(call DB_URL,cc_worker,CC_WORKER_PASSWORD)" AUTH_OUTBOX_KEY="$${CC_AUTH_OUTBOX_KEY}" \
+	@$(RUN_ENV) DATABASE_URL="$(call DB_URL,cc_worker,CC_WORKER_PASSWORD)" \
+		SUBSCRIPTIONS_DATABASE_URL="$(call DB_URL,cc_webhook,CC_WEBHOOK_PASSWORD)" AUTH_OUTBOX_KEY="$${CC_AUTH_OUTBOX_KEY}" \
 		$(GO) run ./cmd/worker
 
 ## backfill-withholdings: LOCAL ONLY. WH-08 backfill as cc_worker: dry run; ARGS="-apply" writes

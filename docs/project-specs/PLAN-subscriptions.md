@@ -288,7 +288,12 @@ All expand-only; local migrations run freely, shared databases need owner approv
 - Policies: `cc_app` SELECT own; `cc_webhook` SELECT / INSERT / UPDATE / DELETE own (all on
   `(SELECT app_user_id())`). Column-level grants; no grant to `cc_worker`.
 - Partial index `subscriptions_reconcile_idx (expires_at) WHERE state IN ('active','grace_period','billing_retry')`
-  for the near-expiry sweep (validated with EXPLAIN ANALYZE in M7-1.1).
+  for the near-expiry sweep, and `subscriptions_daily_sweep_idx (user_id) WHERE state = 'active'`
+  for the daily sweep's `user_id` cursor (ADR-0019 D3 d). EXPLAIN (ANALYZE, BUFFERS) in M7-1.1
+  (`TestSubscriptions_ExplainUsesPartialIndexes`, 20 000 users, 5 % active, PostgreSQL 18):
+  near-expiry → `Index Scan using subscriptions_reconcile_idx` (0.05 ms, 101 buffers); sweep →
+  `Index Only Scan using subscriptions_daily_sweep_idx` hash-joined with
+  `entitlements_pro_subscription_key` (0.18 ms, 38 buffers, 0 heap fetches). No sequential scan.
 
 **`revenuecat_events`** (service-only inbox, no RLS, no user read path; **no raw body**)
 
@@ -310,6 +315,8 @@ All expand-only; local migrations run freely, shared databases need owner approv
   (`subscriber_attributes`, `presented_offering_context`, `country_code`, `currency`, `price*`,
   `takehome_percentage`, `tax_percentage`, `commission_percentage`, `transaction_id`,
   `original_transaction_id`, unknown keys) and asserts none is persisted.
+- ENABLE + FORCE RLS with role-gated policies (`cc_webhook` SELECT / INSERT / UPDATE;
+  `cc_worker_definer` SELECT / DELETE for the purges), so the P0-28 sweep holds.
 - Partial index `(next_attempt_at) WHERE processed_at IS NULL` for the backlog; GIN index on
   `user_ids` for the deletion purge.
 - Grants: `cc_webhook` INSERT, SELECT, UPDATE (`user_ids`, `processed_at`, `next_attempt_at`,
@@ -351,12 +358,17 @@ All expand-only; local migrations run freely, shared databases need owner approv
   (the only role with INSERT). No role has UPDATE or DELETE except two definer functions:
   `redact_entitlement_audit_for_user(uuid)` (sets `reason = 'redacted'`, EXECUTE to `cc_app`,
   called by `deleteMe`) and `purge_entitlement_audit(days)` (worker, 2 years).
+- ENABLE + FORCE RLS with role-gated policies: `cc_audit_definer` INSERT / SELECT / DELETE and
+  an UPDATE policy limited to `user_id = app_user_id()` with `reason = 'redacted'` (C1 enforced
+  in the database too); `cc_comp_admin` SELECT. `cc_owner` matches no row. A pro / comp change
+  without a valid `app.audit_source` is refused (`23514`).
 - Index `(user_id, at)` for support lookups.
 
 **Definer function** `subscription_reconcile_users(p_mode text, p_horizon interval,
 p_after uuid, p_limit int)` → `uuid[]` (owned by a NOLOGIN definer role, **EXECUTE to
-`cc_worker` only**): modes `near_expiry`, `reenable`, `sweep` (keyset over `user_id` of rows
-with an active `pro`, oldest `last_full_read_at` first). Returns ids only.
+`cc_worker` only**): modes `near_expiry` (ordered by `expires_at`), `reenable` (every non-`none`
+row, keyset over `user_id`), `sweep` (keyset over `user_id` of `active` rows with a `pro`
+entitlement; a single cursor, as ADR-0019 D3 d spreads the day). Returns ids only.
 
 **Tests** (testcontainers): RLS isolation on `subscriptions` (A cannot read, insert, update or
 delete B's row, with FORCE lifted too); privilege matrix (`cc_app` cannot write `subscriptions`
