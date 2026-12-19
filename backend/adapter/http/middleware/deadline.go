@@ -16,12 +16,24 @@ import (
 // receives that answer. An earlier deadline already on the request wins.
 // It panics on a non-positive timeout: config validates it first.
 func Deadline(timeout time.Duration) Func {
+	return DeadlineFor(timeout, nil)
+}
+
+// DeadlineFor applies a request-specific timeout while retaining the default
+// timeout for every other route. A shorter pre-existing client deadline wins.
+func DeadlineFor(timeout time.Duration, override func(*http.Request) time.Duration) Func {
 	if timeout <= 0 {
 		panic(fmt.Sprintf("middleware: deadline %s must be positive", timeout))
 	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			ctx, cancel := context.WithTimeout(r.Context(), timeout)
+			requestTimeout := timeout
+			if override != nil {
+				if candidate := override(r); candidate > 0 {
+					requestTimeout = candidate
+				}
+			}
+			ctx, cancel := context.WithTimeout(r.Context(), requestTimeout)
 			defer cancel()
 			next.ServeHTTP(w, r.WithContext(ctx))
 		})

@@ -3,12 +3,12 @@ package flagtest
 import "slices"
 
 // moduleKeys is the MODULES.md flag registry the migrations seed, sorted by
-// key: M1–M9, module_annual (MODULE-annual §6, ANN-22) and the client-only
-// module_redesign_cobalto (PLAN-redesign-cobalto §3). It is the one
-// list the flag suites compare the database against; a new module's flag
-// migration adds its key here and every count follows from len.
+// key: M1–M10, module_annual (MODULE-annual §6, ANN-22) and the client-only
+// module_redesign_cobalto (PLAN-redesign-cobalto §3). It is the one list the
+// flag suites compare the database against; a new module's flag migration
+// adds its key here and every count follows from len.
 var moduleKeys = []string{
-	"module_annual", "module_auth", "module_dashboard", "module_expenses", "module_history", "module_incomes",
+	"module_aiassist", "module_annual", "module_auth", "module_dashboard", "module_expenses", "module_history", "module_incomes",
 	"module_redesign_cobalto", "module_reminders", "module_subscriptions", "module_tax_engine", "module_taxpayers",
 }
 
@@ -16,18 +16,18 @@ var moduleKeys = []string{
 // product module. module_redesign_cobalto is in no preset until RD-10
 // passes (PLAN-redesign-cobalto §3).
 var demoFullKeys = []string{
-	"module_annual", "module_auth", "module_dashboard", "module_expenses", "module_history", "module_incomes",
+	"module_aiassist", "module_annual", "module_auth", "module_dashboard", "module_expenses", "module_history", "module_incomes",
 	"module_reminders", "module_subscriptions", "module_tax_engine", "module_taxpayers",
 }
 
 // demoCoreKeys is the MODULES.md demo_core preset, sorted by key.
 var demoCoreKeys = []string{
-	"module_auth", "module_dashboard", "module_expenses", "module_incomes", "module_tax_engine", "module_taxpayers",
+	"module_aiassist", "module_auth", "module_dashboard", "module_expenses", "module_incomes", "module_tax_engine", "module_taxpayers",
 }
 
 // demoMonetizationKeys is demo_core + module_subscriptions, sorted by key.
 var demoMonetizationKeys = []string{
-	"module_auth", "module_dashboard", "module_expenses", "module_incomes", "module_subscriptions",
+	"module_aiassist", "module_auth", "module_dashboard", "module_expenses", "module_incomes", "module_subscriptions",
 	"module_tax_engine", "module_taxpayers",
 }
 

@@ -65,3 +65,26 @@ variable "extra_services" {
   type        = list(string)
   default     = []
 }
+
+variable "ai_enabled" {
+  description = "Wire module_aiassist (ANTHROPIC_API_KEY secret env, AI_* env, AI alerts) into the API. True only after the key secret has a version (runbooks/aiassist.md, Enable AI)."
+  type        = bool
+  default     = false
+}
+
+variable "ai_settings" {
+  description = "Overrides of the AI_* settings; defaults equal backend defaults in modules/app."
+  type = object({
+    extract_model                   = optional(string, "claude-haiku-5-5")
+    escalation_model                = optional(string, "claude-sonnet-5-5")
+    prices                          = optional(map(object({ input = number, output = number, cache_read = number, cache_write = number })))
+    per_minute_call_limit           = optional(number, 6)
+    trial_daily_call_limit          = optional(number, 30)
+    paid_daily_call_limit           = optional(number, 100)
+    user_daily_cost_cap_micro_usd   = optional(number, 500000)
+    global_daily_cost_cap_micro_usd = optional(number, 20000000)
+    circuit_failure_threshold       = optional(number, 5)
+    circuit_cooldown                = optional(string, "1m")
+  })
+  default = {}
+}

@@ -38,6 +38,7 @@ type expensesWiring struct {
 type expensesModule struct {
 	handler    *expenseshttp.Handler
 	userLimits map[string]router.Limiter
+	expenses   *expusecase.Expenses
 }
 
 // newExpensesModule wires the expense use cases (M4-05, M4-06) over the
@@ -68,6 +69,7 @@ func newExpensesModule(w expensesWiring) (expensesModule, error) {
 	return expensesModule{
 		handler:    expenseshttp.NewHandler(uc),
 		userLimits: bucketsOf(w.limits, expenseshttp.UserLimits),
+		expenses:   uc,
 	}, nil
 }
 

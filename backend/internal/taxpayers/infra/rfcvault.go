@@ -56,7 +56,7 @@ func (v *RFCVault) Seal(rfc domain.RFC, binding usecase.RowBinding) (usecase.Sea
 	if err != nil {
 		return usecase.SealedRFC{}, fmt.Errorf("taxpayers infra: seal rfc: %w", err)
 	}
-	hash, err := v.index.HashScoped(userID[:], rfc.String())
+	hash, err := v.indexRFC(userID, rfc)
 	if err != nil {
 		return usecase.SealedRFC{}, fmt.Errorf("taxpayers infra: hash rfc: %w", err)
 	}
@@ -67,6 +67,26 @@ func (v *RFCVault) Seal(rfc domain.RFC, binding usecase.RowBinding) (usecase.Sea
 		Masked:          rfc.Masked(),
 		CheckDigitValid: rfc.CheckDigitValid(),
 	}, nil
+}
+
+// Index computes the same scoped RFC blind index Seal persists.
+func (v *RFCVault) Index(rawUserID string, rfc domain.RFC) []byte {
+	userID, err := uuid.Parse(rawUserID)
+	if err != nil {
+		return nil
+	}
+	hash, err := v.indexRFC(userID, rfc)
+	if err != nil {
+		return nil
+	}
+	return hash
+}
+
+func (v *RFCVault) indexRFC(userID uuid.UUID, rfc domain.RFC) ([]byte, error) {
+	if rfc.IsZero() {
+		return nil, errZeroRFC
+	}
+	return v.index.HashScoped(userID[:], rfc.String())
 }
 
 // Open decrypts an rfc_encrypted value of the row binding names. A

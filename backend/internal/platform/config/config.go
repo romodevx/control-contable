@@ -64,6 +64,7 @@ const (
 
 	defaultProxyHops = 0
 	maxProxyHops     = 10
+	httpWriteTimeout = 30 * time.Second
 
 	// The per-request deadline (P0-29 FU1) stays below cmd/api's 30 s
 	// WriteTimeout, so the 500 it produces still reaches the client.
@@ -91,6 +92,8 @@ type Config struct {
 	TrustedProxyHops int
 	// RequestTimeout is the deadline of every request's context.
 	RequestTimeout time.Duration
+	// AI contains validated provider, price, and quota settings.
+	AI AI
 }
 
 // Load reads and validates the configuration. The error joins every problem
@@ -128,6 +131,9 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 		if err := RequireVerifiedDatabaseTLS(cfg.Env, secretDatabase, cfg.DatabaseURL); err != nil {
 			errs = append(errs, err)
 		}
+	}
+	if cfg.AI, err = LoadAI(ctx, lookup, secrets); err != nil {
+		errs = append(errs, err)
 	}
 	if len(errs) > 0 {
 		return Config{}, fmt.Errorf("config: %w", errors.Join(errs...))
@@ -191,6 +197,15 @@ func parseRequestTimeout(lookup Lookup) (time.Duration, error) {
 func parseIntInRange(lookup Lookup, key string, fallback, minValue, maxValue int) (int, error) {
 	raw := valueOr(lookup, key, strconv.Itoa(fallback))
 	n, err := strconv.Atoi(raw)
+	if err != nil || n < minValue || n > maxValue {
+		return 0, fmt.Errorf("%s %q is not an integer in [%d, %d]", key, raw, minValue, maxValue)
+	}
+	return n, nil
+}
+
+func parseInt64InRange(lookup Lookup, key string, fallback, minValue, maxValue int64) (int64, error) {
+	raw := valueOr(lookup, key, strconv.FormatInt(fallback, 10))
+	n, err := strconv.ParseInt(raw, 10, 64)
 	if err != nil || n < minValue || n > maxValue {
 		return 0, fmt.Errorf("%s %q is not an integer in [%d, %d]", key, raw, minValue, maxValue)
 	}

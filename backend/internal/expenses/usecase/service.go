@@ -52,6 +52,11 @@ type Expenses struct {
 	deps Deps
 }
 
+// CategoryCodeReader exposes the global category list to consumer modules.
+type CategoryCodeReader interface {
+	CategoryCodes(ctx context.Context, userID string) ([]string, error)
+}
+
 // NewExpenses wires the use cases over deps.
 func NewExpenses(deps Deps) *Expenses {
 	if deps.NewID == nil {

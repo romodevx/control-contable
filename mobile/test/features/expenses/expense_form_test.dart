@@ -5,15 +5,19 @@ import 'package:control_contable/api/generated/models/payment_method.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/warning.dart';
 import 'package:control_contable/api/generated/models/warning_code.dart';
+import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/router/app_router.dart';
+import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/expenses/expenses_routes.dart';
 import 'package:control_contable/features/expenses/presentation/expense_category_field.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../ai_assist/fake_ai_assist_repository.dart';
 import '../taxpayers/pump_onboarding.dart' show inputLabeled, tapText, typeInto;
 import '../taxpayers/taxpayers_fakes.dart';
 import 'expenses_fakes.dart';
@@ -75,6 +79,131 @@ void main() {
   }
 
   group('M4-10 layout and defaults', () {
+    testWidgets('the AI scan entry appears only while module_aiassist is ON', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+      );
+
+      expect(find.text('Escanear factura'), findsOneWidget);
+    });
+
+    testWidgets('"¿Es deducible?" sends the form facts for the chosen '
+        'category (US-AI4)', (tester) async {
+      final ai = FakeAiAssistRepository();
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+        overrides: [aiAssistRepositoryProvider.overrideWithValue(ai)],
+      );
+      await pickCategory(tester, 'Software y suscripciones');
+      await typeInto(tester, _amount, '500');
+
+      await tapText(tester, '¿Es deducible?');
+
+      final request = ai.adviceRequests.single;
+      expect(request.regimeCode, '612');
+      expect(request.categoryCode, 'software');
+      expect(request.amountCents, 58000);
+      expect(request.hasCfdi, isTrue);
+      expect(request.paidOn, '2026-10-13');
+      expect(find.text('Deducible'), findsOneWidget);
+    });
+
+    testWidgets('"¿Es deducible?" asks for the regime chosen on the form', (
+      tester,
+    ) async {
+      final ai = FakeAiAssistRepository();
+      await harness.pump(
+        tester,
+        taxpayer: anaTwoRegimes,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+        overrides: [aiAssistRepositoryProvider.overrideWithValue(ai)],
+      );
+      await tapText(tester, 'Régimen 606');
+      await pickCategory(tester, 'Software y suscripciones');
+      await typeInto(tester, _amount, '500');
+
+      await tapText(tester, '¿Es deducible?');
+
+      expect(ai.adviceRequests.single.regimeCode, '606');
+    });
+
+    testWidgets('without a usable IVA the advice explains what is missing', (
+      tester,
+    ) async {
+      final ai = FakeAiAssistRepository();
+      harness.expenses.ivaRatesAllowed = const [IvaRate.rate0];
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+        overrides: [aiAssistRepositoryProvider.overrideWithValue(ai)],
+      );
+      await pickCategory(tester, 'Software y suscripciones');
+      await typeInto(tester, _amount, '500');
+
+      await tapText(tester, '¿Es deducible?');
+
+      expect(ai.adviceRequests, isEmpty);
+      expect(
+        find.textContaining('Captura el monto y la fecha'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a failed advice never blocks editing and saving (US-AI6)', (
+      tester,
+    ) async {
+      final ai = FakeAiAssistRepository()
+        ..adviceFailure = DioException(
+          requestOptions: RequestOptions(),
+          response: Response<Object?>(
+            requestOptions: RequestOptions(),
+            statusCode: 503,
+            data: {
+              'error': {'code': 'upstream_unavailable'},
+            },
+          ),
+        );
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: ExpensesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+        overrides: [aiAssistRepositoryProvider.overrideWithValue(ai)],
+      );
+      await pickCategory(tester, 'Software y suscripciones');
+      await typeInto(tester, _amount, '500');
+      await tapText(tester, '¿Es deducible?');
+      expect(
+        find.text('El servicio no está disponible. Intenta más tarde.'),
+        findsOneWidget,
+      );
+      await tapText(tester, 'Cerrar');
+
+      await typeInto(tester, _amount, '600');
+      await _save(tester);
+
+      expect(harness.expenses.creates.single.amountCents, 60000);
+    });
+
+    testWidgets('"¿Es deducible?" is hidden while module_aiassist is OFF', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      expect(find.text('¿Es deducible?'), findsNothing);
+    });
+
     // QA M3/M4 D1: the picker is a button for assistive technology too.
     // TalkBack and VoiceOver activate a node through its tap action; the
     // category's merged node had the button role but no action, so the
@@ -100,6 +229,7 @@ void main() {
       await pumpForm(tester);
 
       expect(find.text('Nuevo gasto'), findsOneWidget);
+      expect(find.text('Escanear factura'), findsNothing);
       expect(harness.expenses.categoryRequests.last, (
         regime: '612',
         on: '2026-10-13',

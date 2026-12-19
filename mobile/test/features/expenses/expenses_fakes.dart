@@ -190,18 +190,20 @@ List<ExpenseCategory> resicoCategories() => [
 ];
 
 /// A categories answer.
-ExpenseCategoryList categoryList(List<ExpenseCategory> items) =>
-    ExpenseCategoryList(
-      items: items,
-      ivaRatesAllowed: const [
-        IvaRate.rate16,
-        IvaRate.rate8,
-        IvaRate.rate0,
-        IvaRate.exempt,
-      ],
-      cashPaymentLimitCents: 200000,
-      legend: expenseLegend,
-    );
+ExpenseCategoryList categoryList(
+  List<ExpenseCategory> items, {
+  List<IvaRate> ivaRatesAllowed = const [
+    IvaRate.rate16,
+    IvaRate.rate8,
+    IvaRate.rate0,
+    IvaRate.exempt,
+  ],
+}) => ExpenseCategoryList(
+  items: items,
+  ivaRatesAllowed: ivaRatesAllowed,
+  cashPaymentLimitCents: 200000,
+  legend: expenseLegend,
+);
 
 /// One recorded categories request.
 typedef CategoriesRequest = ({String regime, String? on});
@@ -218,6 +220,9 @@ class FakeExpensesRepository implements ExpensesRepository {
 
   /// Items per page.
   int pageSize = 50;
+
+  /// IVA rates the categories answer allows; `null` = every rate.
+  List<IvaRate>? ivaRatesAllowed;
 
   /// Every call, as `operation:argument`.
   final List<String> calls = [];
@@ -303,7 +308,11 @@ class FakeExpensesRepository implements ExpensesRepository {
   }) async {
     categoryRequests.add((regime: regime, on: on));
     _call('categories', '$regime ${on ?? '-'}');
-    return categoryList(categoriesBy[regime] ?? businessCategories());
+    final items = categoriesBy[regime] ?? businessCategories();
+    final rates = ivaRatesAllowed;
+    return rates == null
+        ? categoryList(items)
+        : categoryList(items, ivaRatesAllowed: rates);
   }
 
   @override
