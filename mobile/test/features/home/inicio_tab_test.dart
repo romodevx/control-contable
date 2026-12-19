@@ -376,7 +376,7 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('the "Este mes" slot waits for RD-3.4 under the legend', (
+    testWidgets('an older server: "Este mes" keeps the month card', (
       tester,
     ) async {
       _tall(tester);
@@ -388,6 +388,68 @@ void main() {
         _top(tester, slot),
         greaterThan(_top(tester, find.byType(EstimateLegend))),
       );
+      expect(find.byKey(const ValueKey('dashboard-month')), findsOneWidget);
+      expect(find.byKey(InicioThisMonthSlot.equationKey), findsNothing);
+    });
+  });
+
+  group('"Este mes" and the IVA equation (RD-3.4)', () {
+    testWidgets("the server's equation and a legend under it", (tester) async {
+      _tall(tester);
+      await harness.pump(
+        tester,
+        modules: _cobalto,
+        reply: _reply(
+          estimate: estimateJson(
+            totalsIvaComponents: taxpayerIvaComponents(
+              charged: 480000,
+              creditable: 160000,
+              withheld: 106667,
+            ),
+          ),
+        ),
+      );
+
+      final equation = find.byKey(InicioThisMonthSlot.equationKey);
+      expect(equation, findsOneWidget);
+      Finder inEquation(String text) =>
+          find.descendant(of: equation, matching: find.text(text));
+      expect(inEquation(r'$4,800.00'), findsOneWidget);
+      expect(inEquation(r'$1,600.00'), findsOneWidget);
+      expect(inEquation(r'$1,066.67'), findsOneWidget);
+      expect(inEquation('IVA a pagar'), findsOneWidget);
+      expect(inEquation(r'$2,133.33'), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-month')), findsNothing);
+      final legends = find.byType(EstimateLegend);
+      expect(legends, findsNWidgets(2));
+      expect(
+        _top(tester, legends.last),
+        greaterThan(_bottom(tester, equation)),
+      );
+    });
+
+    testWidgets('an informational month shows no IVA equation', (tester) async {
+      _tall(tester);
+      await harness.pump(
+        tester,
+        modules: _cobalto,
+        reply: _reply(
+          trend: _trendAt('informational'),
+          estimate: estimateJson(
+            totalsIvaComponents: taxpayerIvaComponents(
+              charged: 480000,
+              creditable: 160000,
+            ),
+          ),
+        ),
+      );
+
+      expect(
+        find.byKey(const ValueKey('inicio-informational')),
+        findsOneWidget,
+      );
+      expect(find.byKey(InicioThisMonthSlot.equationKey), findsNothing);
+      expect(find.text(r'$30,000.00'), findsOneWidget);
     });
   });
 

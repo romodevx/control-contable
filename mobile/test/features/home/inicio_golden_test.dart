@@ -46,25 +46,39 @@ List<Map<String, Object?>> _trendAt(String status) => threeMonthTrend()
     tax: trendTaxJson(iva: 213333, isr: 15096, status: status),
   );
 
-/// Inicio's figures (artboard): ISR $1,875.00 + IVA $5,785.60, as the
-/// server sends them.
+/// Inicio's figures (artboard): ISR $1,875.00 + IVA $5,785.60, and the
+/// IVA equation $7,760.00 − $1,974.40 (RD-3.4), as the server sends them.
 Map<String, Object?> _artboard({
   int iva = 578560,
   int withholdings = 0,
   List<Map<String, Object?>> disclaimers = const [notTaxAdvice],
   List<Map<String, Object?>>? regimes,
+  Map<String, Object?>? ivaComponents,
 }) => estimateJson(
   isrCents: 187500,
   ivaCents: iva,
   withholdingsToRemitCents: withholdings,
   disclaimers: disclaimers,
   regimes: regimes,
+  totalsIvaComponents:
+      ivaComponents ??
+      taxpayerIvaComponents(charged: 776000, creditable: 197440),
 );
 
 /// Every state Inicio draws, by name.
 final Map<String, Dashboard> _states = {
   'payable': dashboardFrom(dashboardJson(estimate: _artboard())),
-  'in_favor': dashboardFrom(dashboardJson(estimate: _artboard(iva: -92400))),
+  'in_favor': dashboardFrom(
+    dashboardJson(
+      estimate: _artboard(
+        iva: -92400,
+        ivaComponents: taxpayerIvaComponents(
+          charged: 100000,
+          creditable: 192400,
+        ),
+      ),
+    ),
+  ),
   'incomplete': dashboardFrom(
     dashboardJson(
       trend: _trendAt('incomplete'),

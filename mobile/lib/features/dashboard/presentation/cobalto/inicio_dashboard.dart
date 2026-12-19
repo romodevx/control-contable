@@ -102,7 +102,8 @@ class _InicioContent extends ConsumerWidget {
   }
 
   /// Inicio in reading order (artboard Inicio, §8.3): access banner →
-  /// strong CPA banner + hero + legend → quick actions → "Este mes".
+  /// strong CPA banner + hero + legend → quick actions → "Este mes" (the
+  /// IVA equation and its legend, RD-3.4).
   static List<Widget> _blocks(Dashboard dashboard, VoidCallback reload) {
     final status = heroStatusOf(dashboard);
     final estimate = dashboard.estimate;
@@ -124,7 +125,12 @@ class _InicioContent extends ConsumerWidget {
       ),
       if (!dashboard.isEmpty &&
           (month.incomeCents != null || month.expenseCents != null))
-        InicioThisMonthSlot(month: month),
+        InicioThisMonthSlot(
+          month: month,
+          estimate: estimate,
+          status: status,
+          legend: legend,
+        ),
     ];
   }
 }
