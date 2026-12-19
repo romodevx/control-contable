@@ -234,8 +234,17 @@ provider endpoint.
   separate user-facing counter.
 - **Concurrency (AI-2.2):** ship a per-user concurrency limiter in the same story as extraction;
   test requests arriving near the limit.
-- **Metering resilience (AI-4.x):** alert on the metering-failure ERROR log and stop/circuit
-  new provider calls after N consecutive metering failures; select N during implementation.
+- **Circuit breaker (AI-4.2):** provider failures (`ErrUnavailable` or provider misconfiguration
+  while the request context remains alive) count consecutively. At `AI_CIRCUIT_FAILURE_THRESHOLD`
+  (default `5`) failures, the shared provider circuit opens for `AI_CIRCUIT_COOLDOWN` (default
+  `1m`). It admits a single half-open probe after cooldown; success closes it and failure
+  reopens it. User-caused errors and cancelled request contexts do not count. Opening emits
+  `ai_circuit_opened` at ERROR with the failure count; closing emits `ai_circuit_closed` at INFO.
+- **Cost caps (AI-4.3):** provider calls must fit both the per-user and global daily billed-cost
+  ceilings, configured by `AI_USER_DAILY_COST_CAP_MICRO_USD` (default `500000`, USD $0.50) and
+  `AI_GLOBAL_DAILY_COST_CAP_MICRO_USD` (default `20000000`, USD $20). Refusals emit
+  `ai_global_cost_cap_reached` at ERROR. In-flight reservations can overshoot the ceilings;
+  alert on `ai_metering_failed` and global cap events.
 - **Consent (AI-2.2 and AI-3.2):** before any provider call, check server-side that the user
   consented to the current privacy-notice version. This covers scans and advice because the
   advice description is sent to the provider.

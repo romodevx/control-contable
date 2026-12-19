@@ -14,6 +14,8 @@ import (
 const (
 	// maxAIQuotaLimit bounds configurable quota counters to a practical range.
 	maxAIQuotaLimit                 = 1_000_000
+	maxAICostCapMicroUSD            = int64(1_000_000_000_000)
+	maxAICircuitFailureThreshold    = 1_000_000
 	secretAnthropicAPIKey           = "ANTHROPIC_API_KEY" //nolint:gosec // environment variable name, not credential material.
 	keyAIExtractModel               = "AI_EXTRACT_MODEL"
 	keyAIEscalationModel            = "AI_ESCALATION_MODEL"
@@ -165,16 +167,16 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 		}
 		*limit.target = parsed
 	}
-	if cfg.UserDailyCostCapMicroUSD, err = parseInt64InRange(lookup, keyAIUserDailyCostCapMicroUSD, defaultAIUserDailyCostCapMicroUSD, 1, int64(maxAIQuotaLimit)*1_000_000); err != nil {
+	if cfg.UserDailyCostCapMicroUSD, err = parseInt64InRange(lookup, keyAIUserDailyCostCapMicroUSD, defaultAIUserDailyCostCapMicroUSD, 1, maxAICostCapMicroUSD); err != nil {
 		return AI{}, err
 	}
-	if cfg.GlobalDailyCostCapMicroUSD, err = parseInt64InRange(lookup, keyAIGlobalDailyCostCapMicroUSD, defaultAIGlobalDailyCostCapMicroUSD, 1, int64(maxAIQuotaLimit)*1_000_000); err != nil {
+	if cfg.GlobalDailyCostCapMicroUSD, err = parseInt64InRange(lookup, keyAIGlobalDailyCostCapMicroUSD, defaultAIGlobalDailyCostCapMicroUSD, 1, maxAICostCapMicroUSD); err != nil {
 		return AI{}, err
 	}
 	if cfg.MaxConcurrentDecodes, err = parseIntInRange(lookup, keyAIMaxConcurrentDecodes, defaultAIMaxConcurrentDecodes, 1, 32); err != nil {
 		return AI{}, err
 	}
-	if cfg.CircuitFailureThreshold, err = parseIntInRange(lookup, keyAICircuitFailureThreshold, defaultAICircuitFailureThreshold, 1, maxAIQuotaLimit); err != nil {
+	if cfg.CircuitFailureThreshold, err = parseIntInRange(lookup, keyAICircuitFailureThreshold, defaultAICircuitFailureThreshold, 1, maxAICircuitFailureThreshold); err != nil {
 		return AI{}, err
 	}
 	rawCooldown := valueOr(lookup, keyAICircuitCooldown, defaultAICircuitCooldown.String())
