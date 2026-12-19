@@ -5102,5 +5102,110 @@
   "cobaltoSalaryList": "Tus constancias",
   "@cobaltoSalaryList": {
     "description": "ConstanciasSueldo: heading above the list of constancias."
+  },
+  "cobaltoSettingsAccountLabel": "Mi cuenta: {name}, {email}",
+  "@cobaltoSettingsAccountLabel": {
+    "description": "Ajustes account card, read by screen readers: opens Mi cuenta.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoSettingsTaxpayers": "Contribuyentes",
+  "@cobaltoSettingsTaxpayers": {
+    "description": "Ajustes heading of the taxpayers card and the Contribuyentes page title."
+  },
+  "cobaltoSettingsActive": "Activo",
+  "@cobaltoSettingsActive": {
+    "description": "Ajustes: badge on the taxpayer the app is showing."
+  },
+  "cobaltoSettingsNoRegime": "Sin régimen vigente",
+  "@cobaltoSettingsNoRegime": {
+    "description": "Ajustes taxpayer row: the taxpayer holds no regime in effect."
+  },
+  "cobaltoSettingsArchived": "Archivado",
+  "@cobaltoSettingsArchived": {
+    "description": "Ajustes taxpayer row: the taxpayer is archived."
+  },
+  "cobaltoSettingsAccountSection": "Cuenta",
+  "@cobaltoSettingsAccountSection": {
+    "description": "Ajustes heading of the account card (plan, reminders, AI, privacy)."
+  },
+  "cobaltoSettingsPlan": "Plan",
+  "@cobaltoSettingsPlan": {
+    "description": "Ajustes row: the user's plan status, read-only (plans screen deferred to M7)."
+  },
+  "cobaltoPlanTrial": "Prueba gratuita",
+  "@cobaltoPlanTrial": {
+    "description": "Ajustes plan status: the free trial is running."
+  },
+  "cobaltoPlanPro": "Suscripción activa",
+  "@cobaltoPlanPro": {
+    "description": "Ajustes plan status: a store plan is active."
+  },
+  "cobaltoPlanComp": "Acceso otorgado",
+  "@cobaltoPlanComp": {
+    "description": "Ajustes plan status: access granted without a store plan."
+  },
+  "cobaltoPlanReadOnly": "Solo consulta: tu prueba terminó",
+  "@cobaltoPlanReadOnly": {
+    "description": "Ajustes plan status: trial over and no plan; reads only."
+  },
+  "cobaltoSettingsRemindersHint": "Avisos antes de tus fechas de pago",
+  "@cobaltoSettingsRemindersHint": {
+    "description": "Ajustes Recordatorios row subtitle; the settings open on their page."
+  },
+  "cobaltoSettingsAi": "Asistente con IA",
+  "@cobaltoSettingsAi": {
+    "description": "Ajustes row: the AI assistant usage, read-only."
+  },
+  "cobaltoSettingsAiQuota": "Usaste {used} de {limit} escaneos",
+  "@cobaltoSettingsAiQuota": {
+    "description": "Ajustes AI row: scans used of the current allowance.",
+    "placeholders": {
+      "used": {
+        "type": "int"
+      },
+      "limit": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoSettingsPrivacy": "Aviso de privacidad",
+  "@cobaltoSettingsPrivacy": {
+    "description": "Ajustes row: opens the current privacy notice."
+  },
+  "cobaltoDiscardChangesTitle": "¿Descartar los cambios?",
+  "@cobaltoDiscardChangesTitle": {
+    "description": "Leaving a Cobalto settings page with unsaved changes: confirmation title."
+  },
+  "cobaltoProfileDataCard": "Tus datos",
+  "@cobaltoProfileDataCard": {
+    "description": "Mi cuenta (Cobalto): heading of the name and email card."
+  },
+  "cobaltoProfileSecurityCard": "Seguridad y datos",
+  "@cobaltoProfileSecurityCard": {
+    "description": "Mi cuenta (Cobalto): heading of the legal documents and account deletion card."
+  },
+  "cobaltoTaxpayerTabs": "Elige contribuyente",
+  "@cobaltoTaxpayerTabs": {
+    "description": "Contribuyentes (Cobalto): screen-reader name of the taxpayer tabs."
+  },
+  "cobaltoRemindersHow": "Cómo y cuándo te avisamos",
+  "@cobaltoRemindersHow": {
+    "description": "Recordatorios (Cobalto): heading of the reminder settings card."
+  },
+  "cobaltoPlanTrialDays": "{days, plural, =1{Prueba gratuita · queda 1 día} other{Prueba gratuita · quedan {days} días}}",
+  "@cobaltoPlanTrialDays": {
+    "description": "Ajustes plan status: the free trial runs, with the whole days left (server's trial_days_left).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

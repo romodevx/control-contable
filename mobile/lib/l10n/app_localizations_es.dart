@@ -3953,6 +3953,82 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoSalaryList => 'Tus constancias';
+
+  @override
+  String cobaltoSettingsAccountLabel(String name, String email) {
+    return 'Mi cuenta: $name, $email';
+  }
+
+  @override
+  String get cobaltoSettingsTaxpayers => 'Contribuyentes';
+
+  @override
+  String get cobaltoSettingsActive => 'Activo';
+
+  @override
+  String get cobaltoSettingsNoRegime => 'Sin régimen vigente';
+
+  @override
+  String get cobaltoSettingsArchived => 'Archivado';
+
+  @override
+  String get cobaltoSettingsAccountSection => 'Cuenta';
+
+  @override
+  String get cobaltoSettingsPlan => 'Plan';
+
+  @override
+  String get cobaltoPlanTrial => 'Prueba gratuita';
+
+  @override
+  String get cobaltoPlanPro => 'Suscripción activa';
+
+  @override
+  String get cobaltoPlanComp => 'Acceso otorgado';
+
+  @override
+  String get cobaltoPlanReadOnly => 'Solo consulta: tu prueba terminó';
+
+  @override
+  String get cobaltoSettingsRemindersHint =>
+      'Avisos antes de tus fechas de pago';
+
+  @override
+  String get cobaltoSettingsAi => 'Asistente con IA';
+
+  @override
+  String cobaltoSettingsAiQuota(int used, int limit) {
+    return 'Usaste $used de $limit escaneos';
+  }
+
+  @override
+  String get cobaltoSettingsPrivacy => 'Aviso de privacidad';
+
+  @override
+  String get cobaltoDiscardChangesTitle => '¿Descartar los cambios?';
+
+  @override
+  String get cobaltoProfileDataCard => 'Tus datos';
+
+  @override
+  String get cobaltoProfileSecurityCard => 'Seguridad y datos';
+
+  @override
+  String get cobaltoTaxpayerTabs => 'Elige contribuyente';
+
+  @override
+  String get cobaltoRemindersHow => 'Cómo y cuándo te avisamos';
+
+  @override
+  String cobaltoPlanTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Prueba gratuita · quedan $days días',
+      one: 'Prueba gratuita · queda 1 día',
+    );
+    return '$_temp0';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
