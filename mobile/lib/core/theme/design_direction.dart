@@ -34,7 +34,12 @@ class DesignDirection {
 /// answer arrives it stays on the default direction. Nothing but the boot
 /// splash is drawn in that time (every location waits there for the same
 /// answer, see `RouterFlags`), so no screen is ever drawn in the default
-/// direction and then redrawn in Cobalto.
+/// direction and then redrawn in Cobalto. The boot splash itself is the
+/// exception: it renders in the old direction until the flags resolve.
+///
+/// A later flags refresh (a failed boot fetch answers `{}`, then a resume
+/// refresh succeeds) can flip the direction mid-session; the theme follows
+/// live, and the RD-2 navigation shell must handle the same flip.
 final designDirectionProvider = Provider<DesignDirection>(
   (ref) => ref.watch(moduleEnabledProvider(AppModule.redesignCobalto))
       ? cobalto

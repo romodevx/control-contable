@@ -32,6 +32,14 @@
   "@estimateLegend": {
     "description": "Mandatory legend under every estimate. Never hidden, never dismissible."
   },
+  "estimateLegendCpaNote": "Valídalo con tu contador antes de pagar.",
+  "@estimateLegendCpaNote": {
+    "description": "Optional line inside the Cobalto legend block, under an estimate: ask the user to validate the figure with their accountant."
+  },
+  "cobaltoHeroDetail": "Detalle",
+  "@cobaltoHeroDetail": {
+    "description": "Text button on the Cobalto hero card that opens the estimate detail."
+  },
   "notFoundTitle": "Página no encontrada",
   "@notFoundTitle": {
     "description": "Title of the screen shown for an unknown route."

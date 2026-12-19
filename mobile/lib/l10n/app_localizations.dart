@@ -145,6 +145,18 @@ abstract class AppLocalizations {
   /// **'Esto es un aproximado. No todos los gastos aplican para tu giro comercial.'**
   String get estimateLegend;
 
+  /// Optional line inside the Cobalto legend block, under an estimate: ask the user to validate the figure with their accountant.
+  ///
+  /// In es, this message translates to:
+  /// **'Valídalo con tu contador antes de pagar.'**
+  String get estimateLegendCpaNote;
+
+  /// Text button on the Cobalto hero card that opens the estimate detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get cobaltoHeroDetail;
+
   /// Title of the screen shown for an unknown route.
   ///
   /// In es, this message translates to:
