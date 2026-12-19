@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'economic_activity_selection.dart';
 import 'person_type.dart';
 import 'rfc_input.dart';
 import 'taxpayer_regime_create.dart';
@@ -26,6 +27,8 @@ abstract class TaxpayerCreate with _$TaxpayerCreate {
 
     /// Optional client-generated id (idempotent retries).
     @JsonKey(includeIfNull: false) Uuid? id,
+    @JsonKey(includeIfNull: false, name: 'economic_activity')
+    EconomicActivitySelection? economicActivity,
   }) = _TaxpayerCreate;
 
   factory TaxpayerCreate.fromJson(Map<String, Object?> json) =>

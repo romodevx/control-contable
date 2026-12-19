@@ -162,6 +162,15 @@ IDs map to modules in MODULES.md. "Mandatory legend" means the exact text
   coeficiente de utilidad, pending losses, provisional payments already made).
   - AC: optional at onboarding. When a strategy needs a missing input, the estimate is
     still shown, flagged "incomplete", with a call to action.
+- **US-T5** During onboarding, I can describe what I do and confirm a SAT economic activity
+  (giro), then edit it later in Settings.
+  - AC: with `module_activity` ON and AI consent, Haiku suggests one to three catalog
+    activities from my description and I confirm or choose another. The free-text description
+    is never stored or logged. Without consent I can search the SAT catalog manually, and I
+    can skip the step. Only the selected SAT activity code and short confirmed label persist.
+- **US-T6** I can search and choose an activity from the versioned SAT catalog without AI.
+  - AC: `GET /v1/economic-activities` returns cursor-paginated results with code, description,
+    group and subgroup. A retired or unknown code cannot be newly assigned.
 
 ### Incomes (`module_incomes`)
 - **US-I1** I record an income for the active taxpayer: regime, amount, IVA rate, dates and withholdings if any.
@@ -179,6 +188,26 @@ IDs map to modules in MODULES.md. "Mandatory legend" means the exact text
     deductible. The mandatory legend sits next to the deductibility hints. RESICO PF shows
     that expenses do not reduce ISR (they may still matter for IVA).
 - **US-E2** I list, filter, edit and delete expenses (same AC as US-I2).
+- **US-E3** When I ask whether an expense is deductible, I see the legal basis the advisor
+  used and the activity relationship when available.
+  - AC: citations show the law/rule, reference, verbatim excerpt, official link, DOF date and
+    corpus version. The activity can only downgrade the verdict to `incierto`; the templated
+    reason is “Parece relacionado con tu actividad: {label}” when related and
+    “Verifica que sea indispensable para tu actividad” when unrelated or unclear. Without a
+    legal basis in force, the advisor says “Fundamento legal pendiente de actualizar”. The
+    existing NG1 legend remains visible.
+
+### Legal corpus (`module_legalgrounding`)
+- **US-LG1** As a taxpayer, I can inspect the official legal text behind grounded advice.
+  - AC: only official in-force LISR, LIVA, CFF, their regulations, RMF and Anexos 3 and 7
+    appear; each citation is verifiable against the immutable corpus version for the expense
+    fiscal year. Without an active version, advice falls back to rules-only and says
+    “Fundamento legal pendiente de actualizar”.
+- **US-LG2** As an operator, I can update the legal corpus safely after a new annual release
+  or DOF modification.
+  - AC: ingestion verifies pinned hashes and creates a reviewable manifest; a CPA reviews
+    changes before activation. Retired versions remain auditable, and the app never silently
+    cites stale text.
 
 ### Tax engine (`module_tax_engine`)
 - **US-X1** I see the estimated IVA and ISR for a month for the active taxpayer, per regime and in total.

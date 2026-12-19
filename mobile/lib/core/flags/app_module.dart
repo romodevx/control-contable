@@ -33,6 +33,12 @@ enum AppModule {
   /// AI-assisted document capture.
   aiAssist('module_aiassist'),
 
+  /// SAT economic activity catalog and taxpayer selection.
+  activity('module_activity'),
+
+  /// Legal citations and activity link in advice.
+  legalGrounding('module_legalgrounding'),
+
   /// Annual estimate (declaración anual, MODULE-annual).
   annual('module_annual');
 

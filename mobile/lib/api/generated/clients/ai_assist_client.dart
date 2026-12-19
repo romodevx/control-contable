@@ -13,6 +13,8 @@ import '../models/ai_quota.dart';
 import '../models/deductibility_advice.dart';
 import '../models/deductibility_advice_request.dart';
 import '../models/document_draft.dart';
+import '../models/economic_activity_suggestion_request.dart';
+import '../models/economic_activity_suggestions.dart';
 import '../models/uuid.dart';
 
 part 'ai_assist_client.g.dart';
@@ -20,6 +22,17 @@ part 'ai_assist_client.g.dart';
 @RestApi()
 abstract class AiAssistClient {
   factory AiAssistClient(Dio dio, {String? baseUrl}) = _AiAssistClient;
+
+  /// Suggest SAT economic activities from a description.
+  ///
+  /// Requires AI consent to the current notice and `module_activity` ON. This taxpayer-independent operation is available before onboarding creates a taxpayer. The 3–300 character description is processed in memory, never stored or logged, and sent only to Haiku 5.5 after consent. The response contains one to three suggestions; the user must confirm a choice. Calls count against the shared daily billed-call cap and per-minute limit, with no separate success quota. An idempotency key is required.
+  ///
+  /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
+  @POST('/v1/economic-activity-suggestions')
+  Future<EconomicActivitySuggestions> suggestEconomicActivities({
+    @Header('Idempotency-Key') required String idempotencyKey,
+    @Body() required EconomicActivitySuggestionRequest body,
+  });
 
   /// Extract a draft from an invoice document.
   ///

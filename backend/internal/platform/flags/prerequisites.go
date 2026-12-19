@@ -37,6 +37,8 @@ var prerequisites = map[string][]string{
 	"module_reminders": {"module_taxpayers"},
 	// MODULE-aiassist §6: AI capture exists only for the income and expense flows.
 	"module_aiassist": {"module_expenses", "module_incomes"},
+	// LG-3 grounded advice and LG-2 suggestions require the AI module.
+	"module_legalgrounding": {"module_aiassist"},
 }
 
 // Prerequisites returns a copy of the declared module prerequisites.

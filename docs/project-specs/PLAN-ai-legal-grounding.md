@@ -1,6 +1,6 @@
 # PLAN — Epic LG: legal grounding of the advisor and the taxpayer's giro
 
-Status: **draft, waiting for owner approval** (2026-12-18)
+Status: **approved** (owner, 2026-12-18)
 Epic branch: `epic/LG-legal-grounding`, created from `dev` **after** `epic/AI-ai-assisted-capture`
 merges. LG-1 and the non-AI parts of LG-2 may start earlier from `dev` (§4).
 Decision record: [ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md).
@@ -125,7 +125,7 @@ once the producer ships.
 | Operation | Change |
 |---|---|
 | `GET /v1/economic-activities?q=&cursor=&limit=` (new, `listEconomicActivities`) | Cursor-paginated `{items:[{code, description, group, subgroup}], next_cursor}`. `q` is 0–80 characters (FTS). Rate-limited, 404 when `module_activity` is OFF. |
-| `POST /v1/economic-activity-suggestions` (new) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when the flag is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
+| `POST /v1/economic-activity-suggestions` (new, `suggestEconomicActivities`) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when `module_activity` is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
 | `createTaxpayer`, `updateTaxpayer` | Optional `economic_activity: {code, label}`. `null` on PATCH clears it. `422` when the code is unknown or not in the current catalog. |
 | `Taxpayer` schema | Optional, nullable `economic_activity: {code, sat_description, label, source: manual\|ai\|csf, confirmed_at}`. |
 | `DeductibilityAdvice` | Optional additions: `citations[]: {id, document (LISR\|LIVA\|CFF\|RLISR\|RLIVA\|RCFF\|RMF\|RMF_ANEXO_3\|RMF_ANEXO_7), reference, excerpt ≤ 600, official_url, published_on, origin: rule\|retrieved}` (≤ 6); `corpus_version` (nullable); `activity_link: related\|unrelated\|unclear\|not_evaluated`. `legal_basis` is kept and later deprecated (expand → contract, `x-deprecated-reason`). |

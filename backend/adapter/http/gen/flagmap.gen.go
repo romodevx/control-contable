@@ -46,6 +46,7 @@ var operationModules = map[string]string{
 	"getTaxInputs":               "module_tax_engine",    // GET /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}/tax-inputs
 	"getTaxpayer":                "module_taxpayers",     // GET /v1/taxpayers/{taxpayerId}
 	"getTaxpayerEstimate":        "module_tax_engine",    // GET /v1/taxpayers/{taxpayerId}/estimates
+	"listEconomicActivities":     "module_activity",      // GET /v1/economic-activities
 	"listEnabledFlags":           "platform",             // GET /v1/flags
 	"listExpenseCategories":      "module_expenses",      // GET /v1/taxpayers/{taxpayerId}/expense-categories
 	"listExpenses":               "module_expenses",      // GET /v1/taxpayers/{taxpayerId}/expenses
@@ -72,6 +73,7 @@ var operationModules = map[string]string{
 	"restoreExpense":             "module_expenses",      // POST /v1/taxpayers/{taxpayerId}/expenses/{expenseId}/restore
 	"restoreIncome":              "module_incomes",       // POST /v1/taxpayers/{taxpayerId}/incomes/{incomeId}/restore
 	"restorePersonalDeduction":   "module_annual",        // POST /v1/taxpayers/{taxpayerId}/personal-deductions/{deductionId}/restore
+	"suggestEconomicActivities":  "module_activity",      // POST /v1/economic-activity-suggestions
 	"syncSubscription":           "module_subscriptions", // POST /v1/subscription/sync
 	"unarchiveTaxpayer":          "module_taxpayers",     // POST /v1/taxpayers/{taxpayerId}/unarchive
 	"unregisterDevice":           "module_reminders",     // DELETE /v1/devices/{deviceId}
@@ -111,6 +113,7 @@ var routeModules = map[string]string{
 	"DELETE /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}":              "module_taxpayers", // archiveTaxpayerRegime
 	"DELETE /v1/taxpayers/{taxpayerId}/salary-statements/{statementId}":   "module_annual",    // deleteSalaryStatement
 	"GET /healthz":                   "platform",             // getHealth
+	"GET /v1/economic-activities":    "module_activity",      // listEconomicActivities
 	"GET /v1/flags":                  "platform",             // listEnabledFlags
 	"GET /v1/legal/documents":        "module_auth",          // listLegalDocuments
 	"GET /v1/me":                     "module_auth",          // getMe
@@ -154,6 +157,7 @@ var routeModules = map[string]string{
 	"POST /v1/auth/verify-email":                                                      "module_auth",          // verifyEmail
 	"POST /v1/auth/verify-email/resend":                                               "module_auth",          // resendVerification
 	"POST /v1/devices":                                                                "module_reminders",     // registerDevice
+	"POST /v1/economic-activity-suggestions":                                          "module_activity",      // suggestEconomicActivities
 	"POST /v1/subscription/sync":                                                      "module_subscriptions", // syncSubscription
 	"POST /v1/taxpayers":                                                              "module_taxpayers",     // createTaxpayer
 	"POST /v1/taxpayers/{taxpayerId}/archive":                                         "module_taxpayers",     // archiveTaxpayer

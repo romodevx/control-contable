@@ -212,6 +212,29 @@ some income, art. 80; a Cap. VI group company stays under Título II, art. 59 ¶
 - Client: these actions open the paywall (UX only); onboarding a first taxpayer after expiry
   is therefore paywalled too.
 
+## 2.7 Economic activity (giro)
+
+Each taxpayer may have one confirmed economic activity selected from the versioned SAT
+economic-activities catalog (RMF Anexo 6). The taxpayer stores the catalog version and SAT
+activity code, a short user-confirmed label, its source (`manual`, `ai` or `csf`) and the
+confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never stored or logged.
+
+- Activity is optional during onboarding and editable later in Ajustes.
+- The catalog, picker and taxpayer activity field require `module_activity`.
+- With `module_activity` ON and current AI consent, onboarding may request suggestions from
+  `POST /v1/economic-activity-suggestions`; the user confirms or chooses another activity.
+- Without AI consent, the user can search the cursor-paginated
+  `GET /v1/economic-activities` catalog. This picker makes no AI call.
+- `economic_activity: {code, label}` is optional on create and PATCH. PATCH `null` clears it.
+  A code not in the current catalog is rejected with 422. The returned activity also includes
+  the SAT description, source and `confirmed_at`.
+- The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE
+  RLS and ownership checks. They have a composite FK to the versioned catalog.
+
+The activity informs advice about whether an expense appears related to the taxpayer's work.
+It cannot upgrade a rules verdict. `unrelated` or `unclear` can only make the result
+`incierto`; the user-facing reason is “Verifica que sea indispensable para tu actividad”.
+
 ## 3. User stories (Given / When / Then)
 
 ### US-T1 Onboard a persona física

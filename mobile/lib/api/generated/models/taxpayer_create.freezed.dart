@@ -19,7 +19,7 @@ mixin _$TaxpayerCreate {
 @JsonKey(name: 'person_type') PersonType get personType; RfcInput get rfc;/// Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`.
 @JsonKey(name: 'display_name') String get displayName;/// At least one regime; each code at most once (`regimes.N.regime_code` / `duplicate`).
  List<TaxpayerRegimeCreate> get regimes;/// Optional client-generated id (idempotent retries).
-@JsonKey(includeIfNull: false) Uuid? get id;
+@JsonKey(includeIfNull: false) Uuid? get id;@JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? get economicActivity;
 /// Create a copy of TaxpayerCreate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +33,20 @@ $TaxpayerCreateCopyWith<TaxpayerCreate> get copyWith => _$TaxpayerCreateCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as TaxpayerCreate;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaxpayerCreate&&(identical(other.personType, _this.personType) || other.personType == _this.personType)&&(identical(other.rfc, _this.rfc) || other.rfc == _this.rfc)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&const DeepCollectionEquality().equals(other.regimes, _this.regimes)&&(identical(other.id, _this.id) || other.id == _this.id));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaxpayerCreate&&(identical(other.personType, _this.personType) || other.personType == _this.personType)&&(identical(other.rfc, _this.rfc) || other.rfc == _this.rfc)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&const DeepCollectionEquality().equals(other.regimes, _this.regimes)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.economicActivity, _this.economicActivity) || other.economicActivity == _this.economicActivity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as TaxpayerCreate;
-  return Object.hash(runtimeType,_this.personType,_this.rfc,_this.displayName,const DeepCollectionEquality().hash(_this.regimes),_this.id);
+  return Object.hash(runtimeType,_this.personType,_this.rfc,_this.displayName,const DeepCollectionEquality().hash(_this.regimes),_this.id,_this.economicActivity);
 }
 
 @override
 String toString() {
   final _this = this as TaxpayerCreate;
-  return 'TaxpayerCreate(personType: ${_this.personType}, rfc: ${_this.rfc}, displayName: ${_this.displayName}, regimes: ${_this.regimes}, id: ${_this.id})';
+  return 'TaxpayerCreate(personType: ${_this.personType}, rfc: ${_this.rfc}, displayName: ${_this.displayName}, regimes: ${_this.regimes}, id: ${_this.id}, economicActivity: ${_this.economicActivity})';
 }
 
 
@@ -57,11 +57,11 @@ abstract mixin class $TaxpayerCreateCopyWith<$Res>  {
   factory $TaxpayerCreateCopyWith(TaxpayerCreate value, $Res Function(TaxpayerCreate) _then) = _$TaxpayerCreateCopyWithImpl;
 @useResult
 $Res call({
-@JsonKey(name: 'person_type') PersonType personType, RfcInput rfc,@JsonKey(name: 'display_name') String displayName, List<TaxpayerRegimeCreate> regimes,@JsonKey(includeIfNull: false) Uuid? id
+@JsonKey(name: 'person_type') PersonType personType, RfcInput rfc,@JsonKey(name: 'display_name') String displayName, List<TaxpayerRegimeCreate> regimes,@JsonKey(includeIfNull: false) Uuid? id,@JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? economicActivity
 });
 
 
-
+$EconomicActivitySelectionCopyWith<$Res>? get economicActivity;
 
 }
 /// @nodoc
@@ -74,17 +74,30 @@ class _$TaxpayerCreateCopyWithImpl<$Res>
 
 /// Create a copy of TaxpayerCreate
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? personType = null,Object? rfc = null,Object? displayName = null,Object? regimes = null,Object? id = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? personType = null,Object? rfc = null,Object? displayName = null,Object? regimes = null,Object? id = freezed,Object? economicActivity = freezed,}) {
   return _then(TaxpayerCreate(
 personType: null == personType ? _self.personType : personType // ignore: cast_nullable_to_non_nullable
 as PersonType,rfc: null == rfc ? _self.rfc : rfc // ignore: cast_nullable_to_non_nullable
 as RfcInput,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,regimes: null == regimes ? _self.regimes : regimes // ignore: cast_nullable_to_non_nullable
 as List<TaxpayerRegimeCreate>,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as Uuid?,
+as Uuid?,economicActivity: freezed == economicActivity ? _self.economicActivity : economicActivity // ignore: cast_nullable_to_non_nullable
+as EconomicActivitySelection?,
   ));
 }
+/// Create a copy of TaxpayerCreate
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EconomicActivitySelectionCopyWith<$Res>? get economicActivity {
+    if (_self.economicActivity == null) {
+    return null;
+  }
 
+  return $EconomicActivitySelectionCopyWith<$Res>(_self.economicActivity!, (value) {
+    return _then(_self.copyWith(economicActivity: value));
+  });
+}
 }
 
 
@@ -166,10 +179,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id, @JsonKey(includeIfNull: false, name: 'economic_activity')  EconomicActivitySelection? economicActivity)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _TaxpayerCreate() when $default != null:
-return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id);case _:
+return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id,_that.economicActivity);case _:
   return orElse();
 
 }
@@ -187,10 +200,10 @@ return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id, @JsonKey(includeIfNull: false, name: 'economic_activity')  EconomicActivitySelection? economicActivity)  $default,) {final _that = this;
 switch (_that) {
 case _TaxpayerCreate():
-return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id);case _:
+return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id,_that.economicActivity);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +220,10 @@ return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function(@JsonKey(name: 'person_type')  PersonType personType,  RfcInput rfc, @JsonKey(name: 'display_name')  String displayName,  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false)  Uuid? id, @JsonKey(includeIfNull: false, name: 'economic_activity')  EconomicActivitySelection? economicActivity)?  $default,) {final _that = this;
 switch (_that) {
 case _TaxpayerCreate() when $default != null:
-return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id);case _:
+return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that.id,_that.economicActivity);case _:
   return null;
 
 }
@@ -222,7 +235,7 @@ return $default(_that.personType,_that.rfc,_that.displayName,_that.regimes,_that
 @JsonSerializable()
 
 class _TaxpayerCreate implements TaxpayerCreate {
-  const _TaxpayerCreate({@JsonKey(name: 'person_type') required this.personType, required this.rfc, @JsonKey(name: 'display_name') required this.displayName, required  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false) this.id}): _regimes = regimes;
+  const _TaxpayerCreate({@JsonKey(name: 'person_type') required this.personType, required this.rfc, @JsonKey(name: 'display_name') required this.displayName, required  List<TaxpayerRegimeCreate> regimes, @JsonKey(includeIfNull: false) this.id, @JsonKey(includeIfNull: false, name: 'economic_activity') this.economicActivity}): _regimes = regimes;
   factory _TaxpayerCreate.fromJson(Map<String, dynamic> json) => _$TaxpayerCreateFromJson(json);
 
 @override@JsonKey(name: 'person_type') final  PersonType personType;
@@ -240,6 +253,7 @@ class _TaxpayerCreate implements TaxpayerCreate {
 
 /// Optional client-generated id (idempotent retries).
 @override@JsonKey(includeIfNull: false) final  Uuid? id;
+@override@JsonKey(includeIfNull: false, name: 'economic_activity') final  EconomicActivitySelection? economicActivity;
 
 /// Create a copy of TaxpayerCreate
 /// with the given fields replaced by the non-null parameter values.
@@ -254,18 +268,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaxpayerCreate&&(identical(other.personType, personType) || other.personType == personType)&&(identical(other.rfc, rfc) || other.rfc == rfc)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&const DeepCollectionEquality().equals(other.regimes, _regimes)&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaxpayerCreate&&(identical(other.personType, personType) || other.personType == personType)&&(identical(other.rfc, rfc) || other.rfc == rfc)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&const DeepCollectionEquality().equals(other.regimes, _regimes)&&(identical(other.id, id) || other.id == id)&&(identical(other.economicActivity, economicActivity) || other.economicActivity == economicActivity));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,personType,rfc,displayName,const DeepCollectionEquality().hash(_regimes),id);
+    return Object.hash(runtimeType,personType,rfc,displayName,const DeepCollectionEquality().hash(_regimes),id,economicActivity);
 }
 
 @override
 String toString() {
-    return 'TaxpayerCreate(personType: $personType, rfc: $rfc, displayName: $displayName, regimes: $regimes, id: $id)';
+    return 'TaxpayerCreate(personType: $personType, rfc: $rfc, displayName: $displayName, regimes: $regimes, id: $id, economicActivity: $economicActivity)';
 }
 
 
@@ -276,11 +290,11 @@ abstract mixin class _$TaxpayerCreateCopyWith<$Res> implements $TaxpayerCreateCo
   factory _$TaxpayerCreateCopyWith(_TaxpayerCreate value, $Res Function(_TaxpayerCreate) _then) = __$TaxpayerCreateCopyWithImpl;
 @override @useResult
 $Res call({
-@JsonKey(name: 'person_type') PersonType personType, RfcInput rfc,@JsonKey(name: 'display_name') String displayName, List<TaxpayerRegimeCreate> regimes,@JsonKey(includeIfNull: false) Uuid? id
+@JsonKey(name: 'person_type') PersonType personType, RfcInput rfc,@JsonKey(name: 'display_name') String displayName, List<TaxpayerRegimeCreate> regimes,@JsonKey(includeIfNull: false) Uuid? id,@JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? economicActivity
 });
 
 
-
+@override $EconomicActivitySelectionCopyWith<$Res>? get economicActivity;
 
 }
 /// @nodoc
@@ -293,18 +307,31 @@ class __$TaxpayerCreateCopyWithImpl<$Res>
 
 /// Create a copy of TaxpayerCreate
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? personType = null,Object? rfc = null,Object? displayName = null,Object? regimes = null,Object? id = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? personType = null,Object? rfc = null,Object? displayName = null,Object? regimes = null,Object? id = freezed,Object? economicActivity = freezed,}) {
   return _then(_TaxpayerCreate(
 personType: null == personType ? _self.personType : personType // ignore: cast_nullable_to_non_nullable
 as PersonType,rfc: null == rfc ? _self.rfc : rfc // ignore: cast_nullable_to_non_nullable
 as RfcInput,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,regimes: null == regimes ? _self._regimes : regimes // ignore: cast_nullable_to_non_nullable
 as List<TaxpayerRegimeCreate>,id: freezed == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
-as Uuid?,
+as Uuid?,economicActivity: freezed == economicActivity ? _self.economicActivity : economicActivity // ignore: cast_nullable_to_non_nullable
+as EconomicActivitySelection?,
   ));
 }
 
+/// Create a copy of TaxpayerCreate
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$EconomicActivitySelectionCopyWith<$Res>? get economicActivity {
+    if (_self.economicActivity == null) {
+    return null;
+  }
 
+  return $EconomicActivitySelectionCopyWith<$Res>(_self.economicActivity!, (value) {
+    return _then(_self.copyWith(economicActivity: value));
+  });
+}
 }
 
 // dart format on
