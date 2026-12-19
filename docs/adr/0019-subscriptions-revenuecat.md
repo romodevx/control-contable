@@ -450,10 +450,11 @@ would only duplicate our own retry.
   rule); a lost revocation is caught within 24 h on any plan length (daily sweep); every
   `pro` / `comp` change leaves an append-only audit row in its own transaction.
 - Negative: one RC REST call per event and per sync, plus the daily sweep (one read per
-  active `pro` user per day). With the shares of D8, the sweep covers up to ≈ 170 k active
-  users per day at 120 rpm; beyond that, the sweep period stretches past 24 h and the alert
+  active `pro` user per day; each read costs ≥ 3 RC requests: customer, entitlements and
+  aliases). With the shares of D8, the sweep covers up to ≈ 57 k active users per day at
+  120 rpm; beyond that, the sweep period stretches past 24 h and the alert
   on sweep lag fires (revisit then: RC exports or a larger RC rate limit). Webhook capacity
-  stays ≥ 216 rpm (≈ 13 k events/hour), far above launch volume; alert at 50 % of the bucket.
+  stays ≥ 216 rpm (≈ 4.3 k events/hour at ≥ 3 requests per read), far above launch volume; alert at 50 % of the bucket.
 - Negative: a support step exists for alias conflicts (`conflict_multi_user`): the affected
   users stay without `pro` until support resolves it in RC.
 - Negative: a second runtime pool in the API and the worker, a separate worker service
