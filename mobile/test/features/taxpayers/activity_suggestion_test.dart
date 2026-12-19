@@ -122,6 +122,24 @@ void main() {
       expect(controller.status, ActivitySuggestionStatus.needsConsent);
     });
 
+    test('accepting after the server asked for consent (403) sends once more '
+        'with a new key and completes', () async {
+      repository.suggestFailures.add(apiError(403, code: 'consent_required'));
+      await controller.suggest('Diseño gráfico');
+
+      await controller.acceptConsentAndContinue();
+
+      expect(repository.suggests.map((call) => call.description), [
+        'Diseño gráfico',
+        'Diseño gráfico',
+      ]);
+      expect(
+        repository.suggests.map((call) => call.idempotencyKey).toSet(),
+        hasLength(2),
+      );
+      expect(controller.status, ActivitySuggestionStatus.complete);
+    });
+
     test(
       'a consent check that cannot reach the server sends nothing',
       () async {
@@ -161,6 +179,15 @@ void main() {
       ),
       '400 invalid_description': (
         apiError(400, code: 'invalid_description'),
+        ActivitySuggestionFailure.invalidDescription,
+      ),
+      '400 module_disabled': (
+        apiError(
+          400,
+          details: [
+            {'field': 'description', 'code': 'module_disabled', 'message': 'x'},
+          ],
+        ),
         ActivitySuggestionFailure.invalidDescription,
       ),
       '409 idempotency_conflict': (

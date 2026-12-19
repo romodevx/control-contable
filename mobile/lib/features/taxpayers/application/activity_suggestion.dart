@@ -177,27 +177,34 @@ class ActivitySuggestionController extends ChangeNotifier {
         description: description,
         idempotencyKey: _newId(),
       );
+      _description = null;
       if (generation != _generation || _disposed) return;
       suggestions = answer;
       status = ActivitySuggestionStatus.complete;
       failure = null;
       _notify();
     } on DioException catch (error) {
+      // A 403 consent_required keeps the description: accepting the notice
+      // sends it again (with a new key); cancelling clears it.
+      if (!_asksConsent(error)) _description = null;
       if (generation == _generation) _handle(error);
     } on Object {
+      _description = null;
       if (generation == _generation) {
         _fail(ActivitySuggestionFailure.unexpected);
       }
-    } finally {
-      _description = null;
     }
   }
+
+  static bool _asksConsent(DioException error) =>
+      error.response?.statusCode == 403 &&
+      aiErrorCode(error) == 'consent_required';
 
   void _handle(DioException error) {
     if (_disposed) return;
     final code = aiErrorCode(error);
     switch (error.response?.statusCode) {
-      case 403 when code == 'consent_required':
+      case _ when _asksConsent(error):
         _askConsent();
       case 429:
         _waitAndFail(
