@@ -1,0 +1,77 @@
+name: infra
+
+# REL-01: static checks of the GCP Terraform and the production Dockerfile. No cloud
+# credentials: `terraform init -backend=false` touches no state and no GCP API. Runs only
+# when these files change (not a required check).
+on:
+  pull_request:
+    paths:
+      - 'infra/gcp/**'
+      - 'backend/Dockerfile'
+      - 'backend/.dockerignore'
+      - '.github/workflows/infra.yml'
+  push:
+    branches: [dev, main]
+    paths:
+      - 'infra/gcp/**'
+      - 'backend/Dockerfile'
+      - 'backend/.dockerignore'
+      - '.github/workflows/infra.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: infra-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  terraform:
+    name: terraform fmt + validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      TF_PLUGIN_CACHE_DIR: ${{ github.workspace }}/.terraform.d/plugin-cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.15.7
+          terraform_wrapper: false
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.TF_PLUGIN_CACHE_DIR }}
+          key: tf-plugins-${{ hashFiles('infra/gcp/envs/*/.terraform.lock.hcl') }}
+      - name: fmt
+        run: terraform fmt -check -recursive infra/gcp
+      - name: validate
+        run: |
+          mkdir -p "$TF_PLUGIN_CACHE_DIR"
+          for env in staging prod; do
+            terraform -chdir="infra/gcp/envs/$env" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="infra/gcp/envs/$env" validate
+          done
+
+  image:
+    name: docker build (no push)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the three targets
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          target: api
+          platforms: linux/amd64
+          push: false
+          cache-from: type=gha,scope=backend
+      - name: worker and migrate targets
+        run: |
+          docker buildx build --target worker --platform linux/amd64 backend
+          docker buildx build --target migrate --platform linux/amd64 backend

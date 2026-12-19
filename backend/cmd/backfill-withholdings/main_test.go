@@ -19,7 +19,7 @@ func lookupFrom(env map[string]string) config.Lookup {
 }
 
 // unreachable is a cc_worker DSN nothing listens on.
-const unreachable = "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1"
+const unreachable = "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-ca&connect_timeout=1"
 
 func TestRun_refusesBadArguments(t *testing.T) {
 	var logs bytes.Buffer

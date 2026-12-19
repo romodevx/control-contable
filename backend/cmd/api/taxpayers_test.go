@@ -59,7 +59,7 @@ func TestRun_refusesSharedTaxpayerSecrets(t *testing.T) {
 		for _, appEnv := range []string{"dev", "production"} {
 			t.Run(tt.name+"/"+appEnv, func(t *testing.T) {
 				env := withTaxpayersKeys(withAuthKeys(map[string]string{
-					"APP_ENV": appEnv, "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db",
+					"APP_ENV": appEnv, "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db?sslmode=verify-ca",
 				}))
 				tt.mutate(env)
 
@@ -74,7 +74,7 @@ func TestRun_refusesSharedTaxpayerSecrets(t *testing.T) {
 
 func TestRun_refusesMissingTaxpayerKeysOutsideDev(t *testing.T) {
 	env := withAuthKeys(map[string]string{
-		"APP_ENV": "staging", "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db",
+		"APP_ENV": "staging", "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db?sslmode=verify-ca",
 	})
 
 	err := runWith(env)

@@ -34,3 +34,12 @@ build/
 
 # Node tooling (contract lint)
 node_modules/
+
+# Terraform (infra/gcp): state lives in the GCS bucket; real tfvars/backend config never committed
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+infra/gcp/**/terraform.tfvars
+infra/gcp/**/backend.hcl
