@@ -30,15 +30,16 @@ abstract final class TaxEngineRoutes {
       '$estimate/$taxpayerId/$period/regimenes/$regime';
 
   /// One regime's tax inputs for [fiscalYear], opened at [field] (the
-  /// first missing key; M5-27).
+  /// first missing key; M5-27), or at the top when `null` (Cobalto "Tus
+  /// datos", RD-7.1).
   static String taxInputs(
     String taxpayerId,
     String regime, {
     required int fiscalYear,
-    required String field,
+    String? field,
   }) => Uri(
     path: '$estimate/$taxpayerId/datos/$regime',
-    queryParameters: {_fiscalYear: '$fiscalYear', _field: field},
+    queryParameters: {_fiscalYear: '$fiscalYear', _field: ?field},
   ).toString();
 }
 

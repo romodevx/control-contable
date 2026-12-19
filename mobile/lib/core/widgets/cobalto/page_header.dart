@@ -17,18 +17,29 @@ enum CobaltoHeaderAction {
 /// announced as a heading, and one 44 pt named round control that runs
 /// [onAction] (a form's guarded leave, a detail's pop).
 ///
-/// The title wraps at large text scales instead of clipping.
+/// An optional [subtitle] (DetalleEstimado "Diciembre 2026 · Régimen
+/// 612") sits under the title, and an optional [trailing] action ("Tus
+/// datos") at the end. The title wraps at large text scales instead of
+/// clipping.
 class CobaltoPageHeader extends StatelessWidget {
   /// A header reading [title] with the [action] control.
   const new({
     required this.title,
     required this.onAction,
     this.action = CobaltoHeaderAction.close,
+    this.subtitle,
+    this.trailing,
     super.key,
   });
 
   /// The page's name.
   final String title;
+
+  /// What the page is about, under the title; none when `null`.
+  final String? subtitle;
+
+  /// An action at the end of a back header; none when `null`.
+  final Widget? trailing;
 
   /// Which control the header carries.
   final CobaltoHeaderAction action;
@@ -38,10 +49,30 @@ class CobaltoPageHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    final subtitle = this.subtitle;
     final heading = Expanded(
-      child: Semantics(
-        header: true,
-        child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Semantics(
+            header: true,
+            container: subtitle != null,
+            // Artboards with a subtitle (DetalleEstimado, DatosDelMes)
+            // set the title smaller, so a trailing action fits beside it.
+            child: Text(
+              title,
+              style: subtitle == null ? text.headlineMedium : text.titleLarge,
+            ),
+          ),
+          if (subtitle != null)
+            Text(
+              subtitle,
+              style: text.bodyMedium?.copyWith(
+                color: context.tokens.colors.muted,
+              ),
+            ),
+        ],
       ),
     );
     final control = _RoundControl(action: action, onPressed: onAction);
@@ -60,7 +91,7 @@ class CobaltoPageHeader extends StatelessWidget {
             heading,
             control,
           ],
-          CobaltoHeaderAction.back => [control, heading],
+          CobaltoHeaderAction.back => [control, heading, ?trailing],
         },
       ),
     );

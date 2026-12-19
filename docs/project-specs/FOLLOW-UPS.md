@@ -61,6 +61,12 @@ scope.
 | AI entry in AgregarIngreso / Capturar is the existing `AiScanAction` button (only with `module_aiassist`), not the artboard's cobalt card; restyle in RD-6 | RD-5 | open (RD-5) | flutter |
 | No income detail artboard: income rows in Movimientos keep opening the edit page | RD-5.3 | open (RD-5) | product-owner |
 | DetalleGasto hero shows the server total as a positive "Pagaste $…" (the artboard draws "−$1,450"), so the amount is read without "menos" | RD-5.3 | open (RD-5) | product-owner |
+| "Cómo se calcula" mode switch "Explicado fácil / Términos del SAT": the breakdown sends one `concept` per line, so only the server text shows. Needs a plain-language concept per line in `BreakdownLine` (contract change, ADR-0002) | RD-7.1 | open (RD-7) | architect + tax-engine |
+| Breakdown artboard rows: step badges (1, 2, 3), the "Va por tramos…" tariff note and a per-regime "Total a pagar · ISR + IVA" card. `Breakdown` has no step grouping, no note field and no regime total; the client never sums (§6), so none is drawn. The total and due date stay on DetalleEstimado | RD-7.1 | open (RD-7) | architect + tax-engine |
+| DetalleEstimado: the legend sits once, right under the total hero that closes the figure block (regime cards → IVA → total), not after each card; confirm with the §8.1 per-screen rule | RD-7.1 | open (RD-7) | product-owner |
+| DatosDelMes "¿Qué es esto?" expandable help per field: `TaxInputDef` has only `label`; needs a help text per definition (contract change). Title is "Tus datos fiscales" (inputs are per fiscal year, not per month) | RD-7.2 | open (RD-7) | product-owner + backend-sr |
+| OpcionesRegimen "Así calculamos tu IVA" worked example with real figures and the "Tasa 16 % / 8 %" badge, and the "Régimen 1 de 2" pager: the options screen has no estimate (and §8.1 requires the legend under real figures); not built. The warning moved under the options, above *Guardar* | RD-7.2 | open (RD-7) | product-owner + flutter |
+| RD-7 goldens capture the first viewport only: the DetalleEstimado total hero is below the fold at 390×844 (covered by widget tests and the 2× overflow check, not by a golden) | RD-7 | open (RD-7) | flutter |
 
 ## AI-assisted capture (AI-4)
 
