@@ -45,6 +45,7 @@ M4-08 extends the `LatestRecordPeriod` adapter M3-07 wired with expense dates.
 | `amount_cents` | int64 centavos | yes | ≥ 1, subtotal **before IVA**, MXN |
 | `iva_rate` | enum | yes | Valid on `paid_on` (M3 §2.5) |
 | `iva_cents` | int64 centavos | yes | M3 §2.5 consistency (IVA paid, creditable candidate) |
+| `total_cents` | int64 centavos | response only | Read-only document total: `amount_cents + iva_cents`, before withholdings |
 | `payment_method` | `cash \| transfer \| card_debit \| card_credit \| check \| e_wallet \| other` | yes | Drives §2.5 |
 | `paid_on` | date | yes | The only date: deductions and creditable IVA are on a paid basis for every regime in scope (research A.2.3, A.3, B.2.2). `2022-01-01 ≤ paid_on ≤ today` (Mexico City) |
 | `has_cfdi` | boolean | yes, default `true` in the UI | `false` → warning `no_cfdi`, default deductible `false` |
@@ -53,6 +54,10 @@ M4-08 extends the `LatestRecordPeriod` adapter M3-07 wired with expense dates.
 | `isr_withheld_cents` | int64 centavos | no, default 0 | Withheld **by the taxpayer from the supplier** (§2.6) |
 | `iva_withheld_cents` | int64 centavos | no, default 0 | Same; `≤ iva_cents` |
 | `description` | string ≤ 200 | no | Trimmed, NFC; never logged |
+
+The read-only response field `total_cents` is `amount_cents + iva_cents`, the document total
+before ISR and IVA withholdings. Expense records carry no additional tax component. It is
+computed from stored integer cents; it is not persisted.
 
 The booking date is `paid_on` (list period, `booked_on`). The response adds `deductible`
 (effective boolean), `deductible_source` (`category_default | user`), `warnings[]` and the

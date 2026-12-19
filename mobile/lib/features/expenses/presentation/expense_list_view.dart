@@ -191,7 +191,7 @@ class _Loaded extends ConsumerWidget {
       date: MaterialLocalizations.of(context)
           .formatShortMonthDay(parseBusinessDate(expense.paidOn)),
       title: title,
-      amountCents: expense.amountCents + expense.ivaCents,
+      amountCents: expense.totalCents,
       tag: regime?.name ?? expense.regimeCode,
       badge: expense.deductible ? null : l10n.expensesNotDeductible,
       deleteTooltip: l10n.expensesDeleteTooltip(title),

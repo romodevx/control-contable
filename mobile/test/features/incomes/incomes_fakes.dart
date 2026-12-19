@@ -25,6 +25,12 @@ const String incomesTaxpayerId = '0192f0c4-7b1e-7c3a-9d2e-6f1a2b3c4d5e';
 
 int _ids = 0;
 
+/// The document total the server answers for an income (`total_cents`,
+/// ADR 0008): subtotal plus IVA, before withholdings. Fixtures use it so
+/// a stored total always agrees with its amount and IVA.
+int incomeTotalCents({required int amountCents, required int ivaCents}) =>
+    amountCents + ivaCents;
+
 /// A fresh income id.
 String nextIncomeId() =>
     '0192f0c4-0000-4000-8000-${(++_ids).toString().padLeft(12, '0')}';
@@ -64,6 +70,7 @@ Income income({
   bool viaPlatform = false,
   Withholding? withholding,
   bool derived = true,
+  int? totalCents,
 }) => Income(
   id: id ?? nextIncomeId(),
   taxpayerId: incomesTaxpayerId,
@@ -71,6 +78,9 @@ Income income({
   amountCents: amountCents,
   ivaRate: ivaRate,
   ivaCents: ivaCents,
+  totalCents:
+      totalCents ??
+      incomeTotalCents(amountCents: amountCents, ivaCents: ivaCents),
   isrWithheldCents: isrWithheldCents,
   ivaWithheldCents: ivaWithheldCents,
   invoicedOn: invoicedOn,
@@ -274,6 +284,10 @@ class FakeIncomesRepository implements IncomesRepository {
       amountCents: income.amountCents,
       ivaRate: income.ivaRate,
       ivaCents: income.ivaCents,
+      totalCents: incomeTotalCents(
+        amountCents: income.amountCents,
+        ivaCents: income.ivaCents,
+      ),
       isrWithheldCents: 0,
       ivaWithheldCents: 0,
       withholding: _nothingWithheld(income.amountCents + income.ivaCents),
@@ -358,6 +372,10 @@ class FakeIncomesRepository implements IncomesRepository {
     final stored =
         jsonDecode(jsonEncode(incomes[index])) as Map<String, Object?>;
     final merged = {...stored, ...patch};
+    merged['total_cents'] = incomeTotalCents(
+      amountCents: merged['amount_cents']! as int,
+      ivaCents: merged['iva_cents']! as int,
+    );
     final updated = Income.fromJson(merged);
     incomes[index] = updated;
     return updated;
