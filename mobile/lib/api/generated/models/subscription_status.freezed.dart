@@ -16,7 +16,8 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$SubscriptionStatus {
 
- AccessSummary get access;@JsonKey(includeIfNull: false) SubscriptionPlan? get plan;
+ AccessSummary get access;@JsonKey(includeIfNull: true) SubscriptionPlan? get plan;/// Instant of the RevenueCat read this status reflects; null before any read.
+@JsonKey(includeIfNull: true, name: 'synced_at') DateTime? get syncedAt;
 /// Create a copy of SubscriptionStatus
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -30,20 +31,20 @@ $SubscriptionStatusCopyWith<SubscriptionStatus> get copyWith => _$SubscriptionSt
 @override
 bool operator ==(Object other) {
   final _this = this as SubscriptionStatus;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionStatus&&(identical(other.access, _this.access) || other.access == _this.access)&&(identical(other.plan, _this.plan) || other.plan == _this.plan));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SubscriptionStatus&&(identical(other.access, _this.access) || other.access == _this.access)&&(identical(other.plan, _this.plan) || other.plan == _this.plan)&&(identical(other.syncedAt, _this.syncedAt) || other.syncedAt == _this.syncedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as SubscriptionStatus;
-  return Object.hash(runtimeType,_this.access,_this.plan);
+  return Object.hash(runtimeType,_this.access,_this.plan,_this.syncedAt);
 }
 
 @override
 String toString() {
   final _this = this as SubscriptionStatus;
-  return 'SubscriptionStatus(access: ${_this.access}, plan: ${_this.plan})';
+  return 'SubscriptionStatus(access: ${_this.access}, plan: ${_this.plan}, syncedAt: ${_this.syncedAt})';
 }
 
 
@@ -54,7 +55,7 @@ abstract mixin class $SubscriptionStatusCopyWith<$Res>  {
   factory $SubscriptionStatusCopyWith(SubscriptionStatus value, $Res Function(SubscriptionStatus) _then) = _$SubscriptionStatusCopyWithImpl;
 @useResult
 $Res call({
- AccessSummary access,@JsonKey(includeIfNull: false) SubscriptionPlan? plan
+ AccessSummary access,@JsonKey(includeIfNull: true) SubscriptionPlan? plan,@JsonKey(includeIfNull: true, name: 'synced_at') DateTime? syncedAt
 });
 
 
@@ -71,11 +72,12 @@ class _$SubscriptionStatusCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionStatus
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? plan = freezed,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? access = null,Object? plan = freezed,Object? syncedAt = freezed,}) {
   return _then(SubscriptionStatus(
 access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as AccessSummary,plan: freezed == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
-as SubscriptionPlan?,
+as SubscriptionPlan?,syncedAt: freezed == syncedAt ? _self.syncedAt : syncedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 /// Create a copy of SubscriptionStatus
@@ -181,10 +183,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessSummary access, @JsonKey(includeIfNull: false)  SubscriptionPlan? plan)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( AccessSummary access, @JsonKey(includeIfNull: true)  SubscriptionPlan? plan, @JsonKey(includeIfNull: true, name: 'synced_at')  DateTime? syncedAt)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _SubscriptionStatus() when $default != null:
-return $default(_that.access,_that.plan);case _:
+return $default(_that.access,_that.plan,_that.syncedAt);case _:
   return orElse();
 
 }
@@ -202,10 +204,10 @@ return $default(_that.access,_that.plan);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessSummary access, @JsonKey(includeIfNull: false)  SubscriptionPlan? plan)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( AccessSummary access, @JsonKey(includeIfNull: true)  SubscriptionPlan? plan, @JsonKey(includeIfNull: true, name: 'synced_at')  DateTime? syncedAt)  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionStatus():
-return $default(_that.access,_that.plan);case _:
+return $default(_that.access,_that.plan,_that.syncedAt);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -222,10 +224,10 @@ return $default(_that.access,_that.plan);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessSummary access, @JsonKey(includeIfNull: false)  SubscriptionPlan? plan)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( AccessSummary access, @JsonKey(includeIfNull: true)  SubscriptionPlan? plan, @JsonKey(includeIfNull: true, name: 'synced_at')  DateTime? syncedAt)?  $default,) {final _that = this;
 switch (_that) {
 case _SubscriptionStatus() when $default != null:
-return $default(_that.access,_that.plan);case _:
+return $default(_that.access,_that.plan,_that.syncedAt);case _:
   return null;
 
 }
@@ -237,11 +239,13 @@ return $default(_that.access,_that.plan);case _:
 @JsonSerializable()
 
 class _SubscriptionStatus implements SubscriptionStatus {
-  const _SubscriptionStatus({required this.access, @JsonKey(includeIfNull: false) this.plan});
+  const _SubscriptionStatus({required this.access, @JsonKey(includeIfNull: true) required this.plan, @JsonKey(includeIfNull: true, name: 'synced_at') required this.syncedAt});
   factory _SubscriptionStatus.fromJson(Map<String, dynamic> json) => _$SubscriptionStatusFromJson(json);
 
 @override final  AccessSummary access;
-@override@JsonKey(includeIfNull: false) final  SubscriptionPlan? plan;
+@override@JsonKey(includeIfNull: true) final  SubscriptionPlan? plan;
+/// Instant of the RevenueCat read this status reflects; null before any read.
+@override@JsonKey(includeIfNull: true, name: 'synced_at') final  DateTime? syncedAt;
 
 /// Create a copy of SubscriptionStatus
 /// with the given fields replaced by the non-null parameter values.
@@ -256,18 +260,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionStatus&&(identical(other.access, access) || other.access == access)&&(identical(other.plan, plan) || other.plan == plan));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SubscriptionStatus&&(identical(other.access, access) || other.access == access)&&(identical(other.plan, plan) || other.plan == plan)&&(identical(other.syncedAt, syncedAt) || other.syncedAt == syncedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,access,plan);
+    return Object.hash(runtimeType,access,plan,syncedAt);
 }
 
 @override
 String toString() {
-    return 'SubscriptionStatus(access: $access, plan: $plan)';
+    return 'SubscriptionStatus(access: $access, plan: $plan, syncedAt: $syncedAt)';
 }
 
 
@@ -278,7 +282,7 @@ abstract mixin class _$SubscriptionStatusCopyWith<$Res> implements $Subscription
   factory _$SubscriptionStatusCopyWith(_SubscriptionStatus value, $Res Function(_SubscriptionStatus) _then) = __$SubscriptionStatusCopyWithImpl;
 @override @useResult
 $Res call({
- AccessSummary access,@JsonKey(includeIfNull: false) SubscriptionPlan? plan
+ AccessSummary access,@JsonKey(includeIfNull: true) SubscriptionPlan? plan,@JsonKey(includeIfNull: true, name: 'synced_at') DateTime? syncedAt
 });
 
 
@@ -295,11 +299,12 @@ class __$SubscriptionStatusCopyWithImpl<$Res>
 
 /// Create a copy of SubscriptionStatus
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? access = null,Object? plan = freezed,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? access = null,Object? plan = freezed,Object? syncedAt = freezed,}) {
   return _then(_SubscriptionStatus(
 access: null == access ? _self.access : access // ignore: cast_nullable_to_non_nullable
 as AccessSummary,plan: freezed == plan ? _self.plan : plan // ignore: cast_nullable_to_non_nullable
-as SubscriptionPlan?,
+as SubscriptionPlan?,syncedAt: freezed == syncedAt ? _self.syncedAt : syncedAt // ignore: cast_nullable_to_non_nullable
+as DateTime?,
   ));
 }
 

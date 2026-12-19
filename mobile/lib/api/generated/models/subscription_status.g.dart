@@ -12,7 +12,14 @@ _SubscriptionStatus _$SubscriptionStatusFromJson(Map<String, dynamic> json) =>
       plan: json['plan'] == null
           ? null
           : SubscriptionPlan.fromJson(json['plan'] as Map<String, dynamic>),
+      syncedAt: json['synced_at'] == null
+          ? null
+          : DateTime.parse(json['synced_at'] as String),
     );
 
 Map<String, dynamic> _$SubscriptionStatusToJson(_SubscriptionStatus instance) =>
-    <String, dynamic>{'access': instance.access, 'plan': ?instance.plan};
+    <String, dynamic>{
+      'access': instance.access,
+      'plan': instance.plan,
+      'synced_at': instance.syncedAt?.toIso8601String(),
+    };

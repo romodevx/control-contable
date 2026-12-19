@@ -271,7 +271,7 @@ IDs map to modules in MODULES.md. "Mandatory legend" means the exact text
 | Re-registration | Deleting the account and signing up again with the same email does not grant a new trial (only a keyed hash of the email is kept) |
 | Store intro offers | Not used in v1, to avoid two overlapping trials |
 | Enforcement | Server-side on the create endpoints (error envelope, `402 entitlement_required`). The client paywall is UX only |
-| Demo / comp | A server-side "comp" entitlement grants `pro` to demo and QA accounts (presentation mode) |
+| Demo / comp | A server-side `comp` entitlement grants `pro` to demo and QA accounts for presentation and support. App Review defaults to a RevenueCat sandbox purchase; production sandbox access is capped at 24 hours and limited to the keyed-hash reviewer/tester allowlist. Use an audited operator `comp` grant only if the reviewer cannot complete a sandbox purchase; it never changes or refunds a store purchase |
 
 ## 8. Legal and compliance
 
