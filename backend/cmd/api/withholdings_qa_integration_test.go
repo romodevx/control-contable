@@ -39,7 +39,9 @@ func (e contractEnv) grantComp(t *testing.T, userID string) {
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), "SELECT set_config('app.current_user_id', $1, true)", userID)
+	// The entitlement audit trigger (M7-1.1) requires the operator's source and reason.
+	_, err = tx.ExecContext(t.Context(), `SELECT set_config('app.current_user_id', $1, true),
+		set_config('app.audit_source', 'comp_cli', true), set_config('app.audit_reason', 'withholdings QA goldens', true)`, userID)
 	require.NoError(t, err)
 	_, err = tx.ExecContext(t.Context(),
 		"INSERT INTO entitlements (user_id, kind, source, starts_at) VALUES ($1, 'comp', 'admin', now())", userID)

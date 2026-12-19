@@ -78,10 +78,10 @@ func TestGuardRuntimeRole_overPostgres(t *testing.T) {
 	owner := db.Connect(t, pgtest.RoleOwner)
 	app := db.Connect(t, pgtest.RoleApp)
 	for _, env := range []config.Environment{config.EnvStaging, config.EnvProduction} {
-		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner), pgdb.ErrPrivilegedRole, env)
-		require.NoError(t, guardRuntimeRole(t.Context(), env, app), env)
+		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "cc_app"), pgdb.ErrPrivilegedRole, env)
+		require.NoError(t, guardRuntimeRole(t.Context(), env, app, "cc_app"), env)
 	}
-	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner), "dev is not checked")
+	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "cc_app"), "dev is not checked")
 }
 
 // A runtime role without SELECT on feature_flags (cc_webhook) cannot read the

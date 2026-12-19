@@ -30,7 +30,8 @@ variables.
 | CI identity | WIF provider: this repo + GitHub environment `staging` + `refs/heads/dev` | this repo + environment `production` + `refs/heads/main` |
 
 Each workload has its own service account and reads only its own secrets: the API
-(`cc_app`) and worker (`cc_worker`) each have a `DATABASE_URL`, migrate has
+(`cc_app`) and worker (`cc_worker`) each have a `DATABASE_URL`; API and worker also receive
+the optional `SUBSCRIPTIONS_DATABASE_URL` as `cc_webhook`; migrate has
 `MIGRATE_DATABASE_URL` (`cc_owner`). Backups, PITR logs and secret replicas stay in
 `northamerica-south1`. Module flags stay in the database (seeded OFF by the migrations);
 nothing here turns one on.
@@ -141,8 +142,8 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    ```
 
    The script refuses to run unless all four variables hold SCRAM verifiers. `cc_webhook`
-   gets a password nobody keeps: no workload logs in as it yet (RevenueCat webhook, M7). Set
-   a real one, as a verifier, with `ALTER ROLE` when that workload is deployed.
+   is the separate subscriptions pool role. Configure its optional DSN when the subscriptions
+   module's deployment wiring is enabled; never give it to other workloads.
 5. Check each runtime role from the same proxy (log in as `cc_app`, then `cc_worker`, with
    the password read from its secret, and run `infra/local/postgres/bootstrap/check-runtime-role.sql`).
    On Cloud SQL `template1` may belong to `cloudsqladmin`. Its `REVOKE` then only warns, and
@@ -161,7 +162,9 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
 **Every shared database (staging, then production) needs `cc_legal_loader` before the LG
-migrations.** Migration `20261219180100_legal_corpus.sql` raises if the role is missing, so the
+migrations, and `cc_comp_admin` plus `cc_audit_definer` before the subscription migrations.**
+Migrations `20261219180100_legal_corpus.sql` and `20261220000100_subscriptions_data.sql` raise
+if their required roles are missing, so the
 migrate job of the release that carries the LG epic fails on a database without it. A database
 bootstrapped with the current `infra/gcp/db/bootstrap-roles.sql` (step 4 above; the local twin is
 `infra/local/postgres/bootstrap/roles.sql`) already has it. Staging and production were
@@ -176,13 +179,32 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_legal_loader') THEN
     CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
   END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_comp_admin') THEN
+    CREATE ROLE cc_comp_admin NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  END IF;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_audit_definer') THEN
+    CREATE ROLE cc_audit_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  END IF;
 END
 $$;
 GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
+GRANT cc_comp_admin TO cc_owner WITH INHERIT FALSE, SET TRUE;
+GRANT cc_audit_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 ```
 
 Run it before `migrate up`. The migration checks the role's least-privilege attributes and
 membership and will stop if an existing role does not have the expected posture.
+After the subscription migration, grant `cc_comp_admin` with `SET` only to each named Cloud SQL
+IAM operator login that needs the comp CLI; also grant that login `CONNECT` on the application
+database. Do not grant either privilege to an application service account.
+Locally, the `cc_comp_operator` login uses SET-only membership to enter `cc_comp_admin`.
+For each IAM database username, connect as the bootstrap administrator and run (substitute the
+exact Cloud SQL IAM database role name):
+
+```sql
+GRANT CONNECT ON DATABASE control_contable TO "operator@example.com";
+GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
+```
 
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
