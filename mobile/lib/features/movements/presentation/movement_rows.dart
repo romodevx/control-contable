@@ -19,8 +19,9 @@ import 'package:go_router/go_router.dart';
 /// Separator between the facts of a row's second line.
 const String _factSeparator = ' · ';
 
-/// One movement (RD-4.3): tapping it opens the record's existing edit
-/// screen over the shell; a swipe to the start (or the screen reader's
+/// One movement (RD-4.3): tapping it opens, over the shell, an expense's
+/// detail (RD-5.3) or an income's existing edit screen (no income detail
+/// is designed); a swipe to the start (or the screen reader's
 /// named action) deletes it at once with Undo, through the same delete as
 /// the income and expense screens (allowed while read-only, as there).
 ///
@@ -97,7 +98,7 @@ class MovementRow extends ConsumerWidget {
       amountCents: expense.totalCents,
       hasReceipt: expense.hasCfdi,
       onOpen: () => unawaited(
-        context.push<void>(ExpensesRoutes.editOf(expense.id), extra: expense),
+        context.push<void>(ExpensesRoutes.detailOf(expense.id), extra: expense),
       ),
       deleteLabel: l10n.expensesDeleteTooltip(title),
       onDelete: () => unawaited(deleteExpense(context, ref, query, expense)),

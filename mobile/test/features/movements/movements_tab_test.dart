@@ -1,7 +1,7 @@
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/widgets/cobalto/movement_row.dart';
-import 'package:control_contable/features/expenses/presentation/expense_edit_screen.dart';
+import 'package:control_contable/features/expenses/presentation/cobalto/expense_detail_screen.dart';
 import 'package:control_contable/features/expenses/presentation/expenses_screen.dart';
 import 'package:control_contable/features/home/home_routes.dart';
 import 'package:control_contable/features/incomes/presentation/income_edit_screen.dart';
@@ -451,15 +451,15 @@ void main() {
       expect(find.byType(MovementsScreen), findsOneWidget);
     });
 
-    testWidgets('an expense opens its edit screen', (tester) async {
+    testWidgets('an expense opens its detail (RD-5.3)', (tester) async {
       _seedOctober(harness);
       await open(tester);
 
       await tester.tap(find.text('Gasolina'));
       await tester.pumpAndSettle();
 
-      expect(find.byType(ExpenseEditScreen), findsOneWidget);
-      expect(harness.location, '/gastos/e-08/editar');
+      expect(find.byType(ExpenseDetailScreen), findsOneWidget);
+      expect(harness.location, '/gastos/e-08');
     });
 
     testWidgets('each row reads as one phrase with the amount in words', (

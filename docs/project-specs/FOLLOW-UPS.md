@@ -53,6 +53,14 @@ scope.
 | Movimientos has no regime filter (the old lists' chips); with several regimes held the tab lists them all, as the artboard does. Decide whether Cobalto needs one | RD-4 | open | product-owner |
 | Old income/expense list month card sums `PeriodTotals.amount_cents + iva_cents` on the client (no server total on PeriodTotals); add `total_cents` to PeriodTotals or retire the old lists with the flag | RD-4.4 code review | open | backend-sr + flutter |
 | Cobalto bottom navigation slots are 44 px tall (iOS target), below Android's 48 dp (found by RD-4's target check, scoped to the tab) | RD-4 | open | flutter |
+| DetalleGasto "Ver comprobante": no receipt file is stored (only `cfdi_uuid`/`has_cfdi`), so the detail shows the folio fiscal as a fact row; a viewer needs storage and an endpoint | RD-5.3 | open (RD-5) | product-owner + backend-sr |
+| DetalleGasto "RFC del proveedor" row and AgregarIngreso "Cliente" name + RFC: neither record has a counterparty name/RFC field; not shown | RD-5 | open (RD-5) | product-owner + backend-sr |
+| "IVA acreditable" figure and "Fundamento: LISR art. … · Orientación general" in Capturar / DetalleGasto: no per-record creditable-IVA field and no record-level legal basis (the catalog `legal_basis` shows in the form's category hint only); the detail shows `iva_cents` as "IVA 16 %" and the server `legend`. Needs a server field and the ADR-0017 grounding before showing either | RD-5 | open (RD-5) | architect + tax-engine |
+| Artboard field style (label left, value right inline rows; IVA rate and "Física/Moral" as pills; big green "Total que cobras"): RD-5 keeps the house form fields (labels above, error text, 200% scaling) inside Cobalto cards and the existing "Total con IVA" draft line; the net comes from the server withholding card. Decide whether Cobalto gets dedicated field widgets | RD-5 | open (RD-5) | flutter + product-owner |
+| Cobalto form footer keeps "Guardar y crear otro" under the primary (artboards show only the primary) | RD-5 | open (RD-5) | product-owner |
+| AI entry in AgregarIngreso / Capturar is the existing `AiScanAction` button (only with `module_aiassist`), not the artboard's cobalt card; restyle in RD-6 | RD-5 | open (RD-5) | flutter |
+| No income detail artboard: income rows in Movimientos keep opening the edit page | RD-5.3 | open (RD-5) | product-owner |
+| DetalleGasto hero shows the server total as a positive "Pagaste $…" (the artboard draws "−$1,450"), so the amount is read without "menos" | RD-5.3 | open (RD-5) | product-owner |
 
 ## AI-assisted capture (AI-4)
 
