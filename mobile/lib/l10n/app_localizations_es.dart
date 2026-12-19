@@ -3593,6 +3593,62 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get aiAdviceQuotaUpgrade =>
       'Mejora tu plan o elige una categoría para consultar sin IA.';
+
+  @override
+  String get cobaltoMonthIncome => 'Ingresos cobrados (sin IVA)';
+
+  @override
+  String get cobaltoMonthExpense => 'Gastos pagados (sin IVA)';
+
+  @override
+  String get cobaltoMonthIvaCharged => 'IVA cobrado';
+
+  @override
+  String get cobaltoMonthIvaCreditable => 'IVA pagado (acreditable)';
+
+  @override
+  String get cobaltoIvaEquationTitle => 'Cómo se calcula tu IVA del mes';
+
+  @override
+  String get cobaltoIvaEquationCharged => 'IVA que cobraste';
+
+  @override
+  String get cobaltoIvaEquationCreditable => 'IVA que pagaste en gastos';
+
+  @override
+  String get cobaltoIvaEquationWithheld => 'IVA que te retuvieron';
+
+  @override
+  String get cobaltoIvaEquationExcluded =>
+      'IVA ya pagado por retención definitiva';
+
+  @override
+  String get cobaltoIvaEquationPayable => 'IVA a pagar';
+
+  @override
+  String get cobaltoIvaEquationInFavor => 'IVA a favor';
+
+  @override
+  String cobaltoIvaEquationLess(String line) {
+    return 'menos $line';
+  }
+
+  @override
+  String cobaltoIvaEquationEquals(String line) {
+    return 'igual a $line';
+  }
+
+  @override
+  String get cobaltoIvaEquationPayableNote =>
+      'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.';
+
+  @override
+  String get cobaltoIvaEquationPayableWithheldNote =>
+      'Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.';
+
+  @override
+  String get cobaltoIvaEquationInFavorNote =>
+      'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
