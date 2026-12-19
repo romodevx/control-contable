@@ -107,16 +107,36 @@ void main() {
       expect(find.text('5 oct'), findsOneWidget);
     });
 
-    testWidgets('each row shows the server amount of the record as is', (
+    testWidgets('each row shows the document total the server sends', (
       tester,
     ) async {
       _seedOctober(harness);
       await open(tester);
 
-      // amount_cents as the server sends it: no IVA added on the client.
-      expect(find.text(r'+$18,000.00'), findsOneWidget);
-      expect(find.text(r'−$1,450.00'), findsOneWidget);
-      expect(find.text(r'+$20,880.00'), findsNothing);
+      // total_cents: the figure on the invoice or receipt, IVA included.
+      expect(find.text(r'+$20,880.00'), findsOneWidget);
+      expect(find.text(r'−$1,682.00'), findsOneWidget);
+      expect(find.text(r'+$18,000.00'), findsNothing);
+      expect(find.text(r'−$1,450.00'), findsNothing);
+    });
+
+    testWidgets('a row shows total_cents as is: the client adds nothing', (
+      tester,
+    ) async {
+      // A total that is not amount + IVA (10,000 + 1,600 and 500 + 80 by
+      // default) proves where the figure comes from.
+      harness.incomes.incomes.add(
+        income(description: 'Honorarios', totalCents: 1234500),
+      );
+      harness.expenses.expenses.add(
+        expense(description: 'Papelería', totalCents: 67800),
+      );
+      await open(tester);
+
+      expect(find.text(r'+$12,345.00'), findsOneWidget);
+      expect(find.text(r'−$678.00'), findsOneWidget);
+      expect(find.text(r'+$11,600.00'), findsNothing);
+      expect(find.text(r'−$580.00'), findsNothing);
     });
 
     testWidgets('the month switcher shows the previous month', (tester) async {
@@ -360,7 +380,7 @@ void main() {
       );
       expect(
         tester.getSemantics(row).label,
-        'Gasto. Gasolina. Software y suscripciones. Menos 950 pesos',
+        'Gasto. Gasolina. Software y suscripciones. Menos 1,102 pesos',
       );
       semantics.dispose();
     });

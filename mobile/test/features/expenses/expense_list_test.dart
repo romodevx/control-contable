@@ -99,6 +99,17 @@ void main() {
       expect(restaurant.dy, lessThan(software.dy));
     });
 
+    testWidgets('a row shows the total_cents the server sends as is', (
+      tester,
+    ) async {
+      // A total that is not amount + IVA (500 + 80 by default) proves the
+      // client adds nothing.
+      harness.expenses.expenses.add(expense(totalCents: 67800));
+      await harness.pump(tester);
+
+      expect(find.text(r'$678.00'), findsOneWidget);
+    });
+
     testWidgets('the mandatory legend heads the list, from the server field', (
       tester,
     ) async {

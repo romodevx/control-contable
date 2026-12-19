@@ -68,7 +68,7 @@ class MovementRow extends ConsumerWidget {
         if (income.description != null) who,
         if (income.pendingCollection) l10n.incomesPendingCollection,
       ]),
-      amountCents: income.amountCents,
+      amountCents: income.totalCents,
       hasReceipt: income.cfdiUuid != null,
       onOpen: () => unawaited(
         context.push<void>(IncomesRoutes.editOf(income.id), extra: income),
@@ -94,7 +94,7 @@ class MovementRow extends ConsumerWidget {
         if (expense.description != null) category,
         if (!expense.deductible) l10n.expensesNotDeductible,
       ]),
-      amountCents: expense.amountCents,
+      amountCents: expense.totalCents,
       hasReceipt: expense.hasCfdi,
       onOpen: () => unawaited(
         context.push<void>(ExpensesRoutes.editOf(expense.id), extra: expense),

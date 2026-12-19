@@ -69,7 +69,8 @@ class CobaltoMovementRow extends StatelessWidget {
   /// Who paid, or the category ("Grupo Altavista").
   final String? subtitle;
 
-  /// The server amount the list shows, in centavos, unsigned.
+  /// The server figure the list shows (a record's document total,
+  /// `total_cents`), in centavos, unsigned.
   final int amountCents;
 
   /// Whether a receipt (CFDI, photo) is attached.
