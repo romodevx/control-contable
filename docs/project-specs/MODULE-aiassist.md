@@ -414,6 +414,23 @@ The AI-2.2a pre-release contract change adds consent state to `getAiQuota`, adds
 `PUT /v1/me/ai-consent`, and documents consent-required and idempotency-conflict responses.
 The module flag remains OFF by default and this contract has not shipped.
 
+## 8.5 Legal evaluation and local fake provider (LG-4)
+
+The planned `cmd/aieval` legal modes are `-mode legal-advice`, `-mode legal-activity`,
+`-mode legal-giro`, and `-mode legal-retrieval`; the existing extraction evaluation remains the
+default. Legal model modes will use the deterministic fake by default and report `dry_run: true`;
+a live provider call requires the explicit `-live` flag and `ANTHROPIC_API_KEY`. `-dry-run`
+remains the extraction preview and makes no provider calls. Retrieval needs `DATABASE_URL` only
+and searches the active corpus using PostgreSQL FTS. Legal reports include numerator/denominator,
+a 95% Wilson interval, model, prompt and corpus versions, estimated cost, p95 latency, and
+threshold result. Draft labels and dry runs are informational and cannot fail the command. Legal
+labels remain pending CPA review.
+
+The API supports `AI_PROVIDER=fake` for local testing and k6 only. `APP_ENV=dev` is required;
+startup rejects this value in staging and production. The default `AI_PROVIDER=anthropic` keeps
+the existing Anthropic adapter. The fake provider is deterministic and never makes network
+calls. Terraform under `infra/gcp/` does not set `AI_PROVIDER`.
+
 ## 9. Out of scope
 
 SAT portal access/download, CFDI issuance or filing, storage of image/PDF, signature or SAT

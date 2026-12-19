@@ -214,9 +214,9 @@ prints the canonical content digest for the CPA to sign. Approval uses
 | LG-3.3 | Use case and endpoint: corpus for `paid_on`'s year, citations rendered from the DB, ledger `corpus_version`, contract tests, flag ON/OFF | backend-sr | 3.2, 0.2 | yes | 1–1.5 d | **Implemented** |
 | LG-3.4 | Mobile: "Fundamento" section in the advice sheet (expandable excerpts, official link, version stamp) | frontend-sr | 0.2 | yes | 1 d |
 | **LG-4** | **Eval and launch readiness** | | LG-2, LG-3 | yes | **3 d + owner** |
-| LG-4.1 | Golden set (§8), CPA-labelled, live eval runner (`anthropic_live` tag, never in CI), cost and latency report | qa-sr + CPA | 3.3, 2.4 | yes | 1.5 d |
-| LG-4.2 | ≥100-case prompt-injection suite (§6; ≥20 each for giro, expense, stored label, corpus passage) with 0 verdict upgrades, 0 schema escapes and 0 non-candidate citations; k6 on advice and suggestions against the fake | qa-sr + security | 3.3 | yes | 0.5 d |
-| LG-4.3 | Runbook `legal-corpus-update.md`, yearly reminder, corpus metrics | devops-sr | 1.3 | no | 0.5 d |
+| LG-4.1 | Golden set (§8), CPA-labelled (labels pending CPA), legal eval modes guarded by `-live` + `ANTHROPIC_API_KEY` (no build tag), cost and latency report | qa-sr + CPA | 3.3, 2.4 | yes | 1.5 d — in progress |
+| LG-4.2 | ≥100-case prompt-injection suite (§6; ≥20 each for giro, expense, stored label, corpus passage) with 0 verdict upgrades, 0 schema escapes and 0 non-candidate citations; k6 on advice and suggestions against the dev-only fake | qa-sr + security | 3.3 | yes | 0.5 d — in progress |
+| LG-4.3 | Runbook `legal-corpus-update.md`, yearly reminder, corpus metrics | devops-sr | 1.3 | no | 0.5 d — runbook present; reminder/metrics status to verify |
 | LG-4.4 | **Launch gate:** CPA signs the rule → article map, the hints, every user-facing string (including the Capturar reason wording) and the corpus version | owner + CPA | 4.1 | — | owner |
 | LG-4.5 | Aviso de privacidad: stored activity code and label (lawyer, Q10) | pm + owner | 0.1 | — | owner |
 
