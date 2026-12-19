@@ -4,6 +4,9 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
@@ -118,7 +121,7 @@ func TestLegalModelModesWithoutLiveNeverConstructProvider(t *testing.T) {
 				if constructed {
 					t.Fatal("an Anthropic provider was constructed without -live")
 				}
-				if report.Mode != mode || !report.DryRun || report.Live || report.Gated {
+				if report.Mode != mode || !report.DryRun || report.Live || report.Gated || report.Level != levelClassifier {
 					t.Fatalf("report header = %+v", report)
 				}
 				if report.Denominator == 0 || report.Model == "" || report.PromptVersion != prompt || report.LabelStatus != "draft" || len(report.Thresholds) == 0 {
@@ -239,7 +242,8 @@ func TestRankGiroSuggestions(t *testing.T) {
 }
 
 func TestLegalGateFailsOnlyLiveAcceptedMisses(t *testing.T) {
-	failing := []thresholdResult{{Name: "x", Comparator: "min", Target: 0.9, Value: 0.5}}
+	failing := []thresholdResult{{Name: "x", Comparator: "min", Target: 0.9, Value: 0.5, Gating: true}}
+	informational := []thresholdResult{{Name: "x", Comparator: "min", Target: 0.9, Value: 0.5}}
 	tests := []struct {
 		name      string
 		live      bool
@@ -250,7 +254,8 @@ func TestLegalGateFailsOnlyLiveAcceptedMisses(t *testing.T) {
 		{"live accepted miss", true, "accepted", failing, true},
 		{"live draft miss", true, "draft", failing, false},
 		{"dry run accepted miss", false, "accepted", failing, false},
-		{"live accepted pass", true, "accepted", []thresholdResult{{Name: "x", Comparator: "max", Target: 0, Value: 0}}, false},
+		{"live accepted pass", true, "accepted", []thresholdResult{{Name: "x", Comparator: "max", Target: 0, Value: 0, Gating: true}}, false},
+		{"live accepted informational miss", true, "accepted", informational, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -364,5 +369,96 @@ func TestLegalRetrievalReport(t *testing.T) {
 	}
 	if !closed || report.Mode != modeLegalRetrieval || report.DryRun || report.CorpusVersion != "2027.0" || report.Numerator != 0 || report.Denominator == 0 || report.Passed {
 		t.Fatalf("retrieval report = %+v", report)
+	}
+}
+
+// Model modes run the classifier port, not the Advisor: only the
+// classifier-scoped §8 metrics gate, and the end-to-end verdict and citation
+// targets are reported as not measured at this level (LG-4.1b measures them).
+func TestLegalModelModesGateOnlyClassifierScopedMetrics(t *testing.T) {
+	wantGating := map[string][]string{
+		modeLegalAdvice:   {"category_accuracy"},
+		modeLegalActivity: {"activity_link_accuracy"},
+		modeLegalGiro:     {"giro_top1", "giro_top3"},
+	}
+	endToEnd := []string{"verdict_accuracy_ai_path", "verdict_accuracy_rules_only", "curated_citation_recall", "retrieved_citation_precision"}
+	for mode, gating := range wantGating {
+		t.Run(mode, func(t *testing.T) {
+			report, err := runLegal(t, runDeps{}, "-mode", mode, "-dry-run")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if report.Level != levelClassifier {
+				t.Fatalf("level = %q, want %q", report.Level, levelClassifier)
+			}
+			var got []string
+			for _, check := range report.Thresholds {
+				if slices.Contains(endToEnd, check.Name) {
+					t.Fatalf("end-to-end target %s is scored by the classifier surrogate", check.Name)
+				}
+				if check.Gating {
+					got = append(got, check.Name)
+				}
+			}
+			if !slices.Equal(got, gating) {
+				t.Fatalf("gating thresholds = %v, want %v", got, gating)
+			}
+			var notMeasured []string
+			for _, target := range report.NotMeasured {
+				if target.Status != statusNotMeasuredAtClassifier {
+					t.Fatalf("not-measured status = %q", target.Status)
+				}
+				notMeasured = append(notMeasured, target.Name)
+			}
+			if mode == modeLegalAdvice && !slices.Equal(notMeasured, endToEnd) {
+				t.Fatalf("not measured = %v, want %v", notMeasured, endToEnd)
+			}
+		})
+	}
+}
+
+// writeAcceptedGiroSet writes a CPA-accepted giro set into a temp dir.
+func writeAcceptedGiroSet(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	var rows strings.Builder
+	for i, code := range []string{"621", "621", "621"} {
+		row, err := json.Marshal(map[string]any{
+			"id": fmt.Sprintf("giro-accepted-%d", i), "label_status": "accepted", "labelled_by": "cpa-1", "adjudicated_by": "cpa-2",
+			"description": fmt.Sprintf("Actividad sintética %d", i), "expected_top1": code, "expected_top3": []string{code},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		rows.Write(row)
+		rows.WriteString("\n")
+	}
+	if err := os.WriteFile(filepath.Join(dir, giroSetFile), []byte(rows.String()), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
+func TestLegalAcceptedLabelsLoadAndGateALiveRun(t *testing.T) {
+	t.Setenv("ANTHROPIC_API_KEY", "fake-key")
+	dir := writeAcceptedGiroSet(t)
+	for _, tt := range []struct {
+		name    string
+		code    string
+		wantErr bool
+	}{
+		{"accepted miss fails the command", "999", true},
+		{"accepted hit passes", "621", false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			provider := &scriptedLegal{activities: []usecase.ActivityClassification{{Code: tt.code, Confidence: 0.9}}}
+			report, err := runLegal(t, runDeps{newLegalProvider: func(config.AI) legalProvider { return provider }}, "-mode", modeLegalGiro, "-live", "-legal-dir="+dir)
+			if report.LabelStatus != "accepted" || !report.Gated || report.Level != levelClassifier {
+				t.Fatalf("report = %+v", report)
+			}
+			if got := errors.Is(err, errThresholdFailed); got != tt.wantErr {
+				t.Fatalf("err = %v, want threshold failure %v", err, tt.wantErr)
+			}
+		})
 	}
 }

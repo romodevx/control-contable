@@ -9,13 +9,24 @@ import (
 	"strings"
 )
 
-// LegalCase is one synthetic, explicitly unverified legal evaluation example.
+// Label statuses a golden-set row may carry.
+const (
+	// LabelDraft marks a synthetic, unverified label: it never gates.
+	LabelDraft = "draft"
+	// LabelAccepted marks a label a CPA signed off: it gates live runs.
+	LabelAccepted = "accepted"
+)
+
+// LegalCase is one legal evaluation example with its label provenance.
 type LegalCase struct {
-	ID          string                     `json:"id"`
-	LabelStatus string                     `json:"label_status"`
-	LabelledBy  string                     `json:"labelled_by"`
-	Fields      map[string]json.RawMessage `json:"-"`
-	Raw         map[string]json.RawMessage `json:"-"`
+	ID          string `json:"id"`
+	LabelStatus string `json:"label_status"`
+	LabelledBy  string `json:"labelled_by"`
+	// AdjudicatedBy is the second CPA who resolved a disagreement, when the
+	// plan's two-CPA review applied to the row; it must differ from LabelledBy.
+	AdjudicatedBy string                     `json:"adjudicated_by"`
+	Fields        map[string]json.RawMessage `json:"-"`
+	Raw           map[string]json.RawMessage `json:"-"`
 }
 
 // LoadLegalCases reads and validates JSONL legal evaluation data.
@@ -28,8 +39,9 @@ func LoadLegalCases(path string) ([]LegalCase, error) {
 	return DecodeLegalCases(file)
 }
 
-// DecodeLegalCases reads JSONL from a stream. Each row must include draft status
-// and an empty label owner until a CPA accepts the labels.
+// DecodeLegalCases reads JSONL from a stream. A draft row names no label
+// owner; an accepted row names the CPA who labelled it and, optionally, a
+// different CPA who adjudicated it. Any other status is rejected.
 func DecodeLegalCases(reader io.Reader) ([]LegalCase, error) {
 	scanner := bufio.NewScanner(reader)
 	scanner.Buffer(make([]byte, 4096), 1<<20)
@@ -44,7 +56,7 @@ func DecodeLegalCases(reader io.Reader) ([]LegalCase, error) {
 		if err := json.Unmarshal(scanner.Bytes(), &current); err != nil {
 			return nil, fmt.Errorf("decode legal case line %d: %w", line, err)
 		}
-		if strings.TrimSpace(current.ID) == "" || current.LabelStatus != "draft" || current.LabelledBy != "" {
+		if strings.TrimSpace(current.ID) == "" || !validProvenance(current) {
 			return nil, fmt.Errorf("invalid legal case metadata at line %d", line)
 		}
 		if _, duplicate := seen[current.ID]; duplicate {
@@ -61,4 +73,16 @@ func DecodeLegalCases(reader io.Reader) ([]LegalCase, error) {
 		return nil, fmt.Errorf("legal case set is empty")
 	}
 	return cases, nil
+}
+
+func validProvenance(c LegalCase) bool {
+	labeller, adjudicator := strings.TrimSpace(c.LabelledBy), strings.TrimSpace(c.AdjudicatedBy)
+	switch c.LabelStatus {
+	case LabelDraft:
+		return c.LabelledBy == "" && c.AdjudicatedBy == ""
+	case LabelAccepted:
+		return labeller != "" && adjudicator != labeller
+	default:
+		return false
+	}
 }

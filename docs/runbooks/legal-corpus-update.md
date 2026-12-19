@@ -21,42 +21,68 @@ flow for each later DOF modification that changes an in-force source.
    ```
 
 3. Ask the CPA to sign off on the source diff, rule-to-article map, activity hints, and all
-   user-facing wording. Load the reviewed dataset, then verify every rule reference:
+   user-facing wording.
+
+Retrieval and the Advisor read only the **active** version of a fiscal year, and a year with
+no active version has nothing to retrieve. An inactive (loaded or approved) version can
+therefore never be evaluated. The order below activates in staging first, measures there, and
+only then activates in production. Every shared-environment load, approval, activation and
+live model run needs the owner's approval first; ask before each step that names staging or
+production.
+
+4. **Staging: load, verify and approve.** With the owner's approval, load the reviewed dataset
+   into staging, verify every rule reference, and record the CPA-signed digest:
 
    ```sh
-   DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
-   DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
+   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
    ```
 
-4. Rerun the legal golden sets and FTS retrieval eval against the candidate corpus. Keep the
-   report with the corpus change. CPA labels must be `accepted` before an eval can gate; draft
-   labels are reports only. Do not enable `module_legalgrounding` based on draft labels.
-
-   From `backend/`, for each mode (no `-live` uses the deterministic fake; a live model run
-   needs the owner's approval, `-live` and `ANTHROPIC_API_KEY`):
+5. **Staging: activate.** With the owner's approval, activate the version in staging. This
+   retires staging's previous active version for that year:
 
    ```sh
-   DATABASE_URL=<app-dsn> go run ./cmd/aieval -mode legal-retrieval -fiscal-year <year>
+   DATABASE_URL_OWNER=<staging-owner-dsn> go run ./cmd/corpusload activate -version <year.version>
+   ```
+
+6. **Staging: evaluate the active version.** From `backend/`, run the retrieval eval against
+   staging (the `cc_app` runtime role is enough). It measures what staging now serves:
+
+   ```sh
+   DATABASE_URL=<staging-app-dsn> go run ./cmd/aieval -mode legal-retrieval -fiscal-year <year>
+   ```
+
+   Model modes need no database: without `-live` they run the deterministic fake. A live model
+   run needs the owner's approval, `-live` and `ANTHROPIC_API_KEY`:
+
+   ```sh
    go run ./cmd/aieval -mode legal-advice -live    # likewise legal-activity, legal-giro
    ```
 
-   Attach each JSON report. A non-zero exit means a live run on accepted labels missed a §8
-   threshold.
-5. After the CPA approves the diff and the accepted-label eval meets the PLAN §8 thresholds,
-   record the signed digest and activate the version:
+   These model modes are a **classifier-level surrogate** (report `"level": "classifier"`):
+   they gate only category accuracy, activity-link accuracy and giro top-1/top-3. The §8
+   end-to-end targets (AI-path verdict, rules-only verdict, curated-citation recall,
+   retrieved-citation precision) appear as `not_measured_at_classifier_level` and never gate
+   here; LG-4.1b measures them through the real Advisor against a seeded staging database.
 
-   ```sh
-   DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
-   DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
-   ```
+   Attach each JSON report to the corpus change. CPA labels must be `accepted` (with
+   `labelled_by`) before an eval can gate; draft labels are reports only. A non-zero exit means
+   a live run on accepted labels missed a gating threshold. Do not enable
+   `module_legalgrounding` on draft labels or on the classifier level alone.
 
-   Activation retires the previous active version for that fiscal year. Retired versions stay
-   available for audit; never reactivate them. A rollback loads the old content under a new
+   If staging misses a threshold, stop. Roll staging back by loading the previous content
+   under a new version, repeating CPA review, and activating that replacement there.
+
+7. **Production: load, approve and activate.** Only after staging passes, and with the owner's
+   approval, repeat the load, `verify-refs`, `approve` (same CPA reference and digest) and
+   `activate` against production with `<production-owner-dsn>`. Activation retires
+   production's previous active version for that year; retired versions stay available for
+   audit and are never reactivated. A production rollback loads the old content under a new
    version, repeats CPA review, and activates that replacement.
 
-Run a rules-reference verification and an eval again after every modification, even if the
-annual RMF update already passed. Every shared-environment corpus load or activation is a
-release action and needs owner approval.
+Run a rules-reference verification and the staging eval again after every modification, even if
+the annual RMF update already passed, before the change reaches production.
 
 ## Yearly reminder
 

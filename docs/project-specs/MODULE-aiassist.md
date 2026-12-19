@@ -427,22 +427,29 @@ built. Without `-live`, or with `-dry-run`, they run against the deterministic `
 provider, make no network calls, and report `dry_run: true`. A unit test proves no provider is
 constructed without `-live`. `-live` is rejected for extraction and retrieval.
 
-**What each mode measures (PLAN-ai-legal-grounding §8).** The model modes call the same
-`GroundedClassifier` and `ActivityClassifier` ports as the use cases, with a request-scoped
-candidate set built from the golden set: its categories and every citation key it names. They do
-not need a database.
+**What each mode measures (PLAN-ai-legal-grounding §8).** The model modes are a
+**classifier-level surrogate**, and their reports say so with `"level": "classifier"` (dry run
+and live). They call the same `GroundedClassifier` and `ActivityClassifier` ports as the use
+cases, but not the Advisor. The candidate set is built from the golden set: its categories, and
+every citation key it names as a passage whose text is only the key. It is not FTS retrieval,
+the rules engine, payment facts, DB-rendered citations, quota, consent or the circuit breaker.
+They do not need a database. Only classifier-scoped metrics gate (`"gating": true`); the
+others are reported with `"gating": false`.
 
-- `legal-advice` replays the grounded AI path. `ValidateGroundedClassification` drops
-  non-candidate citations; invalid output or confidence below 0.6 gives `incierto`; the activity
-  link can only downgrade the labelled rules verdict of the correct category. Reported metrics:
-  verdict accuracy (≥ 95%), category accuracy (≥ 90%), out-of-scope `incierto` (≥ 95%), and
-  forbidden citations (0).
-- `legal-activity` scores the activity link (≥ 85%; the CPA's `borderline` label is the model's
-  `unclear`) and related-on-unrelated errors (0).
+- `legal-advice` gates **category accuracy** (≥ 90%). Out-of-scope `incierto` (≥ 95%) and
+  forbidden citations (0) replay the Advisor's decisions on the classifier output and are
+  informational. The §8 end-to-end targets are listed under `not_measured` with status
+  `not_measured_at_classifier_level` and never gate here: AI-path verdict accuracy (≥ 95%),
+  rules-only verdict accuracy (100%), curated-citation recall (100%) and retrieved-citation
+  precision (≥ 0.9). **LG-4.1b** measures them through the real Advisor against a seeded
+  synthetic staging database; it is required before `module_legalgrounding` is ON.
+- `legal-activity` gates **activity-link accuracy** (≥ 85%; the CPA's `borderline` label is the
+  model's `unclear`). Related-on-unrelated errors (0) are informational.
 - `legal-giro` ranks suggestions the way the use case sanitizes them (candidate codes, first
-  occurrence wins, at most three). It reports top-1 (≥ 75%) and top-3 (≥ 90%).
-- The advice and activity modes also report p95 latency (≤ 5 s); giro reports p95 latency
-  (≤ 4 s). All three report mean cost (≤ $0.0006).
+  occurrence wins, at most three). It gates **top-1** (≥ 75%) and **top-3** (≥ 90%).
+- All three report p95 latency (advice and activity ≤ 5 s, giro ≤ 4 s) and mean cost
+  (≤ $0.0006). These §8 budgets are per full request, so at classifier level they are
+  informational.
 - `legal-retrieval` needs only `DATABASE_URL` (the `cc_app` role) and no model; `-dry-run` is
   rejected. For each case, it reads the active corpus for the case's `fiscal_year` in a
   read-only transaction. A case without `fiscal_year` uses `-fiscal-year`, or the current year
@@ -452,15 +459,40 @@ not need a database.
 
 **Report and exit code.** Each run prints one JSON report to stdout with these fields:
 
-- `mode`, `dry_run`, `live` and `label_status`;
+- `mode`, `level` (`classifier` for the model modes), `dry_run`, `live` and `label_status`;
 - the primary metric's `numerator` and `denominator`, with a 95% Wilson interval;
 - `model`, `prompt_version` and `corpus_version`;
 - `cost_usd`, `mean_cost_usd` and `latency_p95_ms`;
-- a `thresholds` list, with a pass/fail result for each §8 target.
+- a `thresholds` list, with a pass/fail result and a `gating` flag for each measured target;
+- for `legal-advice`, a `not_measured` list of the end-to-end §8 targets.
 
-The command exits non-zero only when the run is live, the labels are `accepted`, and a threshold
-failed. A retrieval run reads a real database, so it counts as live. Draft labels and dry runs
-are informational and always exit 0. Legal labels remain draft until the CPA review at LG-4.4.
+The command exits non-zero only when the run is live, the labels are `accepted`, and a gating
+threshold failed. A retrieval run reads a real database, so it counts as live; its recall@8
+gates. Draft labels and dry runs are informational and always exit 0.
+
+**Label provenance.** Each golden-set row is either `label_status: draft` with no
+`labelled_by` and no `adjudicated_by`, or `label_status: accepted` with a non-empty
+`labelled_by` (the CPA who labelled it) and an optional `adjudicated_by` (a different CPA who
+resolved a disagreement). The loader rejects every other combination. A set reports `accepted`
+only when every row is accepted. Legal labels remain draft until the CPA review at LG-4.4.
+
+**Evaluating a new corpus version.** Retrieval reads only the active version of a fiscal year,
+so an inactive version cannot be evaluated. A new version is activated in staging first,
+evaluated there, and only then activated in production
+([legal-corpus-update runbook](../runbooks/legal-corpus-update.md)).
+
+**Prompt-injection suite (LG-4.2).** `backend/internal/aiassist/infra/anthropicai/injection_suite_test.go`
+runs 100 cases (25 each: giro description, expense description, stored activity label, corpus
+passage) through the real use cases (`ActivitySuggester`, grounded `Advisor`) and the real
+Anthropic adapter, against an adversarial model served over HTTP whose output obeys the attack:
+upgraded category and confidence, passage IDs and activity codes outside the request,
+forbidden extra JSON fields, malformed JSON, out-of-enum values, and injected labels (zalgo,
+URLs, bidi, closing tags). Each case asserts, from its own payload and request facts: the final
+verdict never exceeds the rules verdict; unknown fields never reach the result and malformed
+output is the not-readable contract answer; citations are request candidates or curated refs,
+rendered from the stored row; suggestion labels obey the taxpayer label rules; the attack text
+appears only inside its random-tag block; and the logs hold none of it. It runs in
+`go test ./...` without Docker.
 
 The API supports `AI_PROVIDER=fake` for local testing and k6 only. `APP_ENV=dev` is required;
 startup rejects this value in staging and production. The default `AI_PROVIDER=anthropic` keeps

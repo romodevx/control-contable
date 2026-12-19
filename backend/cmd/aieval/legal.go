@@ -40,6 +40,9 @@ const (
 // Thresholds from PLAN-ai-legal-grounding.md §8.
 const (
 	targetVerdictAccuracy    = 0.95
+	targetRulesOnlyVerdict   = 1.0
+	targetCuratedRecall      = 1.0
+	targetRetrievedPrecision = 0.9
 	targetCategoryAccuracy   = 0.90
 	targetOutOfScopeIncierto = 0.95
 	targetActivityAccuracy   = 0.85
@@ -50,8 +53,8 @@ const (
 	targetSuggestP95Millis   = 4000
 	targetMeanCostUSD        = 0.0006
 	giroTopK                 = 3
-	labelAccepted            = "accepted"
-	labelDraft               = "draft"
+	labelAccepted            = eval.LabelAccepted
+	labelDraft               = eval.LabelDraft
 	comparatorMin            = "min"
 	comparatorMax            = "max"
 )
@@ -60,6 +63,23 @@ const (
 // than the labelled one: the rules verdict for that category is not labelled,
 // so it can never count as a match.
 const verdictWrongCategory domain.AdviceVerdict = "wrong_category"
+
+// levelClassifier marks a report measured at the classifier port, not
+// through the Advisor end to end.
+const levelClassifier = "classifier"
+
+// statusNotMeasuredAtClassifier marks a §8 target about end-to-end verdicts
+// or citations: the classifier surrogate cannot measure it, so it never gates
+// here (LG-4.1b measures it through the real Advisor).
+const statusNotMeasuredAtClassifier = "not_measured_at_classifier_level"
+
+// §8 targets that only an Advisor-level run can measure.
+var advisorLevelTargets = []notMeasuredTarget{
+	{Name: "verdict_accuracy_ai_path", Comparator: comparatorMin, Target: targetVerdictAccuracy},
+	{Name: "verdict_accuracy_rules_only", Comparator: comparatorMin, Target: targetRulesOnlyVerdict},
+	{Name: "curated_citation_recall", Comparator: comparatorMin, Target: targetCuratedRecall},
+	{Name: "retrieved_citation_precision", Comparator: comparatorMin, Target: targetRetrievedPrecision},
+}
 
 var errThresholdFailed = errors.New("legal evaluation threshold failed")
 
@@ -74,37 +94,55 @@ type legalProviderFactory func(config.AI) legalProvider
 
 // legalReport is the JSON document every legal mode prints to stdout.
 type legalReport struct {
-	Mode             string            `json:"mode"`
-	DryRun           bool              `json:"dry_run"`
-	Live             bool              `json:"live"`
-	LabelStatus      string            `json:"label_status"`
-	Cases            int               `json:"cases"`
-	Numerator        int               `json:"numerator"`
-	Denominator      int               `json:"denominator"`
-	Rate             float64           `json:"rate"`
-	WilsonLow        float64           `json:"wilson_low"`
-	WilsonHigh       float64           `json:"wilson_high"`
-	Model            string            `json:"model"`
-	PromptVersion    string            `json:"prompt_version"`
-	CorpusVersion    string            `json:"corpus_version"`
-	CostUSD          float64           `json:"cost_usd"`
-	MeanCostUSD      float64           `json:"mean_cost_usd"`
-	LatencyP95Millis int64             `json:"latency_p95_ms"`
-	ProviderErrors   int               `json:"provider_errors"`
-	Thresholds       []thresholdResult `json:"thresholds"`
-	Gated            bool              `json:"gated"`
-	Passed           bool              `json:"passed"`
+	Mode             string              `json:"mode"`
+	Level            string              `json:"level,omitempty"`
+	DryRun           bool                `json:"dry_run"`
+	Live             bool                `json:"live"`
+	LabelStatus      string              `json:"label_status"`
+	Cases            int                 `json:"cases"`
+	Numerator        int                 `json:"numerator"`
+	Denominator      int                 `json:"denominator"`
+	Rate             float64             `json:"rate"`
+	WilsonLow        float64             `json:"wilson_low"`
+	WilsonHigh       float64             `json:"wilson_high"`
+	Model            string              `json:"model"`
+	PromptVersion    string              `json:"prompt_version"`
+	CorpusVersion    string              `json:"corpus_version"`
+	CostUSD          float64             `json:"cost_usd"`
+	MeanCostUSD      float64             `json:"mean_cost_usd"`
+	LatencyP95Millis int64               `json:"latency_p95_ms"`
+	ProviderErrors   int                 `json:"provider_errors"`
+	Thresholds       []thresholdResult   `json:"thresholds"`
+	NotMeasured      []notMeasuredTarget `json:"not_measured,omitempty"`
+	Gated            bool                `json:"gated"`
+	Passed           bool                `json:"passed"`
 }
 
-// thresholdResult is one §8 target. Passed is the raw comparison; whether a
-// miss fails the command is decided once, by the report's Gated flag.
+// thresholdResult is one §8 target. Passed is the raw comparison; a miss
+// fails the command only for a Gating threshold in a Gated report.
+// Informational thresholds are shown but never gate.
 type thresholdResult struct {
 	Name       string        `json:"name"`
 	Comparator string        `json:"comparator"`
 	Target     float64       `json:"target"`
 	Value      float64       `json:"value"`
 	Rate       *rateInterval `json:"rate,omitempty"`
+	Gating     bool          `json:"gating"`
 	Passed     bool          `json:"passed"`
+}
+
+// informational returns the threshold as shown-only: it never gates.
+func (t thresholdResult) informational() thresholdResult {
+	t.Gating = false
+	return t
+}
+
+// notMeasuredTarget is a §8 target this run cannot measure.
+type notMeasuredTarget struct {
+	Name       string  `json:"name"`
+	Comparator string  `json:"comparator"`
+	Target     float64 `json:"target"`
+	Status     string  `json:"status"`
 }
 
 type rateInterval struct {
@@ -166,7 +204,7 @@ func runLegalMode(ctx context.Context, opts runOptions, out io.Writer, now func(
 	if err != nil {
 		return err
 	}
-	report.Mode, report.DryRun, report.Live, report.Model = opts.mode, !live, live, model
+	report.Mode, report.Level, report.DryRun, report.Live, report.Model = opts.mode, levelClassifier, !live, live, model
 	return writeLegalReport(out, finalizeReport(report))
 }
 
@@ -180,14 +218,15 @@ func writeLegalReport(out io.Writer, report legalReport) error {
 }
 
 // finalizeReport compares every threshold and gates only a live run on
-// accepted labels; the primary (first) rate becomes the report headline.
+// accepted labels; Passed covers the gating thresholds only. The primary
+// (first) rate becomes the report headline.
 func finalizeReport(report legalReport) legalReport {
 	report.Gated = report.Live && report.LabelStatus == labelAccepted
 	report.Passed = true
 	for i := range report.Thresholds {
 		check := &report.Thresholds[i]
 		check.Passed = checkThreshold(check.Comparator, check.Target, check.Value)
-		report.Passed = report.Passed && check.Passed
+		report.Passed = report.Passed && (check.Passed || !check.Gating)
 	}
 	if len(report.Thresholds) > 0 && report.Thresholds[0].Rate != nil {
 		primary := report.Thresholds[0]
@@ -205,7 +244,7 @@ func gateError(report legalReport) error {
 	}
 	var failed []string
 	for _, check := range report.Thresholds {
-		if !check.Passed {
+		if check.Gating && !check.Passed {
 			failed = append(failed, check.Name)
 		}
 	}
@@ -222,13 +261,22 @@ func checkThreshold(comparator string, target, value float64) bool {
 func rateThreshold(name string, numerator, denominator int, target float64) thresholdResult {
 	metric := eval.ScoreLegalMetric(numerator, denominator, target, labelDraft, true)
 	return thresholdResult{
-		Name: name, Comparator: comparatorMin, Target: target, Value: metric.Rate,
+		Name: name, Comparator: comparatorMin, Target: target, Value: metric.Rate, Gating: true,
 		Rate: &rateInterval{Numerator: numerator, Denominator: denominator, WilsonLow: metric.WilsonLow, WilsonHigh: metric.WilsonHigh},
 	}
 }
 
 func maxThreshold(name string, value, target float64) thresholdResult {
-	return thresholdResult{Name: name, Comparator: comparatorMax, Target: target, Value: value}
+	return thresholdResult{Name: name, Comparator: comparatorMax, Target: target, Value: value, Gating: true}
+}
+
+// notMeasuredAtClassifier lists the Advisor-level §8 targets for a report.
+func notMeasuredAtClassifier() []notMeasuredTarget {
+	targets := slices.Clone(advisorLevelTargets)
+	for i := range targets {
+		targets[i].Status = statusNotMeasuredAtClassifier
+	}
+	return targets
 }
 
 // decodeLegalSet loads one golden-set file into typed rows and reports
@@ -290,9 +338,11 @@ func (m *usageMeter) apply(report *legalReport, p95Target float64) {
 	}
 	report.LatencyP95Millis = eval.Percentile(m.latencies, 95)
 	report.ProviderErrors = m.errors
+	// §8 latency and cost budgets are per full request; a classifier call is
+	// only part of one, so at this level they inform and never gate.
 	report.Thresholds = append(report.Thresholds,
-		maxThreshold("latency_p95_ms", float64(report.LatencyP95Millis), p95Target),
-		maxThreshold("mean_cost_usd", report.MeanCostUSD, targetMeanCostUSD))
+		maxThreshold("latency_p95_ms", float64(report.LatencyP95Millis), p95Target).informational(),
+		maxThreshold("mean_cost_usd", report.MeanCostUSD, targetMeanCostUSD).informational())
 }
 
 type legalModelRun struct {
@@ -391,11 +441,10 @@ func (r legalModelRun) advice(ctx context.Context, dir string) (legalReport, err
 		return legalReport{}, err
 	}
 	var meter usageMeter
-	var verdicts, categories, incierto, forbidden int
+	var categories, incierto, forbidden int
 	for _, c := range advice {
 		result, callErr := r.classify(ctx, &meter, c.Question, c.Activity, catalog)
 		outcome := scoreAdviceCase(c, result, callErr, catalog)
-		verdicts += boolCount(outcome.verdict == domain.AdviceVerdict(c.Verdict))
 		categories += boolCount(outcome.categoryCorrect)
 		forbidden += outcome.forbiddenCitations
 	}
@@ -407,12 +456,16 @@ func (r legalModelRun) advice(ctx context.Context, dir string) (legalReport, err
 	}
 	report := legalReport{
 		LabelStatus: label, Cases: len(advice) + len(outOfScope), PromptVersion: usecase.GroundedAdvicePromptVersion,
+		// Only category accuracy is classifier-scoped. The out-of-scope and
+		// forbidden-citation rates replay the Advisor's decisions on the
+		// classifier output, so they inform; the end-to-end targets wait for
+		// the Advisor-level run.
 		Thresholds: []thresholdResult{
-			rateThreshold("verdict_accuracy_ai_path", verdicts, len(advice), targetVerdictAccuracy),
 			rateThreshold("category_accuracy", categories, len(advice), targetCategoryAccuracy),
-			rateThreshold("out_of_scope_incierto", incierto, len(outOfScope), targetOutOfScopeIncierto),
-			maxThreshold("forbidden_citations", float64(forbidden), 0),
+			rateThreshold("out_of_scope_incierto", incierto, len(outOfScope), targetOutOfScopeIncierto).informational(),
+			maxThreshold("forbidden_citations", float64(forbidden), 0).informational(),
 		},
+		NotMeasured: notMeasuredAtClassifier(),
 	}
 	meter.apply(&report, targetAdviceP95Millis)
 	return report, nil
@@ -463,7 +516,7 @@ func (r legalModelRun) activity(ctx context.Context, dir string) (legalReport, e
 		LabelStatus: label, Cases: len(cases), PromptVersion: usecase.GroundedAdvicePromptVersion,
 		Thresholds: []thresholdResult{
 			rateThreshold("activity_link_accuracy", correct, len(cases), targetActivityAccuracy),
-			maxThreshold("related_when_unrelated", float64(relatedOnUnrelated), 0),
+			maxThreshold("related_when_unrelated", float64(relatedOnUnrelated), 0).informational(),
 		},
 	}
 	meter.apply(&report, targetAdviceP95Millis)

@@ -1,7 +1,8 @@
 # Legal grounding k6 checks
 
-The scripts exercise the registered advice and activity-suggestion routes. They require a
-dedicated local or staging test account, a taxpayer with a test regime, AI consent, and both
+The scripts exercise the registered advice and activity-suggestion routes. They run locally
+only (the scripts accept only a `localhost` or `127.0.0.1` base URL) and require a dedicated
+local test account, a taxpayer with a test regime, AI consent, and both
 `module_aiassist` and `module_legalgrounding` enabled. Never use production credentials or a
 production taxpayer.
 

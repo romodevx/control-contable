@@ -2,7 +2,9 @@
 
 All records here are synthetic and unverified. Every row is explicitly marked
 `label_status: draft` with an empty `labelled_by`; a CPA must label and accept each case at
-LG-4.4 before any result can gate a release.
+LG-4.4 before any result can gate a release. An accepted row sets `label_status: accepted`,
+a non-empty `labelled_by`, and optionally `adjudicated_by` (a second, different CPA). The
+loader rejects any other combination.
 
 | File | Cases | Purpose |
 |---|---:|---|
