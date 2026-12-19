@@ -173,6 +173,13 @@ func TestContract_dashboard(t *testing.T) {
 			estimate := c.ServeOp(t, estimateOp, env.handler, env.send(http.MethodGet, estimateTarget(ana.taxpayer, "2026-03"), "", ana.token))
 			require.Equal(t, http.StatusOK, estimate.Code)
 			assert.JSONEq(t, estimate.Body.String(), string(body.Estimate), "same body to the centavo")
+			var embeddedEstimate struct {
+				Totals struct {
+					IVAComponents json.RawMessage `json:"iva_components"`
+				} `json:"totals"`
+			}
+			require.NoError(t, json.Unmarshal(body.Estimate, &embeddedEstimate))
+			assert.NotEqual(t, "null", string(embeddedEstimate.Totals.IVAComponents), "embedded estimate exposes taxpayer-level IVA components")
 			var totals struct {
 				Totals struct {
 					TotalPayableRoundedCents int64 `json:"total_payable_rounded_cents"`

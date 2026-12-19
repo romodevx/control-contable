@@ -119,6 +119,7 @@ export 'models/cpa_topic.dart';
 export 'models/missing_input.dart';
 export 'models/regime_estimate.dart';
 export 'models/iva_components.dart';
+export 'models/taxpayer_iva_components.dart';
 export 'models/estimate_totals.dart';
 export 'models/records_fingerprint.dart';
 export 'models/figures_fingerprint.dart';

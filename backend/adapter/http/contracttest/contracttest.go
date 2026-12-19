@@ -94,13 +94,15 @@ var openMapPaths = []string{
 // reports every field of the referenced schema; base validation does
 // resolve the $ref and checks each field. The node's parent stays strict.
 //
-//   - EstimateTotals.iva and .isr (TaxpayerEstimate.totals, also nested in
-//     the dashboard's estimate).
+//   - EstimateTotals.iva, .isr and .iva_components (TaxpayerEstimate.totals,
+//     also nested in the dashboard's estimate).
 var refSiblingPaths = []string{
 	"$.body.totals.iva.*",
 	"$.body.totals.isr.*",
+	"$.body.totals.iva_components.*",
 	"$.body.**.totals.iva.*",
 	"$.body.**.totals.isr.*",
+	"$.body.**.totals.iva_components.*",
 }
 
 func load() (*Contract, error) {

@@ -75,6 +75,10 @@ func TestEstimateMonthNetsIVAAcrossRegimes(t *testing.T) {
 			"each contributing regime carries the netting topic (contract TX-NET-01)")
 	}
 	assert.Equal(t, money.Cents(200_00), got.Totals.IVA.Amount)
+	assert.Equal(t, domain.IVAComponents{ChargedCollected: 8_000_00, CreditablePaid: 4_600_00, WithheldFromTaxpayer: 3_200_00}, got.Totals.IVAComponents)
+	assert.Equal(t, got.Totals.IVA.Amount,
+		got.Totals.IVAComponents.ChargedCollected-got.Totals.IVAComponents.DefinitiveExcluded-
+			got.Totals.IVAComponents.CreditablePaid-got.Totals.IVAComponents.WithheldFromTaxpayer)
 	assert.Equal(t, money.Cents(150_96), got.Totals.ISR.Amount)
 	assert.Equal(t, money.Cents(350_96), got.Totals.TotalPayable)
 	assert.Equal(t, 2, got.IVA.Contributors)
