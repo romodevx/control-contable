@@ -310,6 +310,10 @@ was serving before it.
 - **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
   `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
   migrations are a no-op.
+- **Migration `20261219150000_ai_activity_suggestions` Down** deletes every `ai_usage` and
+  `ai_idempotency_keys` row of kind `activity` before narrowing the kind constraints. That
+  loses the activity-suggestion metering history and frees that day's billed-call caps by
+  the deleted calls. Prefer rolling the API back (above) and leaving the schema expanded.
 - **Worker**: `gcloud run worker-pools update-instance-split cc-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
   or redeploy the previous image: `gcloud run worker-pools deploy cc-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
 - **Schema**: migrations are expand/contract, so the previous revision runs on the new
@@ -446,3 +450,65 @@ The legal-corpus p95 performance test is environment-gated by
 `LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`, so CI may skip it. Run the documented
 20-VU protocol (one-minute warm-up plus five minutes) in the release environment and attach its
 result to the release PR.
+
+## Load and activate the economic-activity catalog
+
+LG-2.1 includes only loader tooling and the schema. It intentionally contains no real Anexo 6
+rows. Before preparing real input, the owner must decide how the official SAT/DOF PDF will be
+handled and reviewed. A CPA must review the catalog diff and every activity-to-expense-category
+hint before approval. Use synthetic fixtures only in ordinary tests.
+
+Create a dataset directory with exactly these inputs:
+
+- `source.snapshot`: exact source bytes, saved without modification so its hash can be verified.
+- `manifest.json`: `version` (`YYYY.N`), `source_description`, allow-listed HTTPS `official_url`,
+  lowercase `source_sha256` of the exact source bytes, and `retrieved_at` (`YYYY-MM-DD`).
+- `activities.jsonl`: one JSON object per line with `code`, `group`, `subgroup`, `description`,
+  and `includes`. Keep rows sorted by code; do not include a header or blank lines.
+- `hints.jsonl`: one JSON object per line with `group`, `category_code`, numeric `confidence`
+  from 0 to 1, and boolean `reviewed`. Keep rows sorted by group and category code.
+
+Example format only; these are synthetic values, not SAT content:
+
+```json
+{"version":"2099.0","source_description":"synthetic fixture","official_url":"https://www.sat.gob.mx/example.pdf","source_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","retrieved_at":"2099-01-01"}
+```
+
+```json
+{"code":"101010","group":"Agricultura","subgroup":"Cultivo","description":"Cultivo sintético","includes":"Granos"}
+```
+
+```json
+{"group":"Agricultura","category_code":"mercancia","confidence":0.8,"reviewed":false}
+```
+
+The reader rejects unknown JSON fields, invalid codes, duplicate rows, unlisted URL hosts,
+unknown groups and malformed category codes. PostgreSQL enforces that each hint's category exists.
+The loader runs in one transaction as `cc_legal_loader`; an identical version reload is a no-op,
+and changed content for an existing version is rejected.
+
+Review the diff against the active version, then load the dataset:
+
+```sh
+cd backend
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload diff -dir ../activity-catalog/<year>/<version>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload load -dir ../activity-catalog/<year>/<version>
+```
+
+The diff prints the canonical digest and added, removed and changed activity codes. Give that
+digest to the CPA. The owner-only lifecycle command checks the supplied digest against stored
+catalog rows before recording approval. Activation retires the previous active version in the
+same transaction; retired versions are retained and never reactivated.
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload verify -version <year.version>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload activate -version <year.version>
+```
+
+Use `retire -version <version>` only when retiring without a replacement. A shared-environment
+load remains an owner-approved deploy step.
+
+If a catalog was approved but never activated and should be replaced, retire it first, then load
+the corrected dataset under a new version. Approved catalogs cannot return to draft, and catalog
+versions are never reused; retirement preserves the approval record and history.

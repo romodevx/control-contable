@@ -24,6 +24,8 @@ const (
 	KindScan Kind = "extract"
 	// KindAdvice is an AI deductibility advice request.
 	KindAdvice Kind = "advise"
+	// KindActivity is an AI economic activity suggestion request.
+	KindActivity Kind = "activity"
 )
 
 // Outcome is the result stored in the usage ledger.

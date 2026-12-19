@@ -1,12 +1,10 @@
 package loader
 
 import (
-	"crypto/sha256"
-	"encoding/hex"
-	"encoding/json"
 	"sort"
 	"time"
 
+	"github.com/romodevx/control-contable/backend/internal/kernel/contentdigest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 )
@@ -89,10 +87,5 @@ func CanonicalRowsDigest(documents []ingest.DocumentManifest, passages []Passage
 }
 
 func canonicalDigest(documents []digestDocument, passages []digestPassage, refs []digestRef) (string, error) {
-	encoded, err := json.Marshal(digestContent{Documents: documents, Passages: passages, Refs: refs})
-	if err != nil {
-		return "", err
-	}
-	sum := sha256.Sum256(encoded)
-	return hex.EncodeToString(sum[:]), nil
+	return contentdigest.JSON(digestContent{Documents: documents, Passages: passages, Refs: refs})
 }

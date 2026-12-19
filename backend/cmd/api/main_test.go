@@ -142,7 +142,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem())}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem()), activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggestionStub{}, clock.NewSystem())}
 	if records.taxpayers.tx != nil {
 		var err error
 		var reader aiassistusecase.DocumentReader
@@ -162,6 +162,12 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 }
 
 type quotaStateStub struct{}
+
+type activitySuggestionStub struct{}
+
+func (activitySuggestionStub) Suggest(context.Context, aiassistusecase.ActivitySuggestionRequest) (aiassistusecase.ActivitySuggestionResult, error) {
+	return aiassistusecase.ActivitySuggestionResult{Suggestions: []aiassistusecase.ActivitySuggestion{}}, nil
+}
 
 type extractionStub struct{}
 
@@ -337,6 +343,12 @@ func TestFlagGate_throughTheRealRouter(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, rec.Code, "an enabled module is routed past the gate")
 		conforms(t, req, rec)
 	})
+}
+
+func TestEconomicActivitiesRouteIsHiddenWhenModuleActivityIsOff(t *testing.T) {
+	req, rec := get(newFlaggedHandler(t, testConfig(), pingOK{}, flagtest.Static{"module_auth": true}), "/v1/economic-activities")
+	flagtest.AssertHidden(t, rec)
+	conforms(t, req, rec)
 }
 
 // P0-29 FU2: an operation of an enabled module that is not built yet answers

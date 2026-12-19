@@ -59,7 +59,7 @@ func newReminderJob(pool *sql.DB, units *pgdb.TxManager, logger *slog.Logger, pu
 	if err != nil {
 		return nil, fmt.Errorf("reminders: flags: %w", err)
 	}
-	tpStore := tpinfra.NewStore()
+	tpStore := tpinfra.NewProfileStore()
 	estimator, err := estimates.NewMonthly(estimates.MonthlyDeps{
 		Tx:        units,
 		Taxpayers: taxpayers.NewQueries(taxpayers.Deps{Tx: units, Taxpayers: tpStore, Regimes: tpStore}),

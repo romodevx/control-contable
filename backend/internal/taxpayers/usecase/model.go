@@ -48,12 +48,19 @@ type Taxpayer struct {
 	DisplayName string
 	RFCMasked   string
 	// Regimes is ordered by start period, then code.
-	Regimes []TaxpayerRegime
+	Regimes          []TaxpayerRegime
+	EconomicActivity *TaxpayerEconomicActivity
 	// ArchivedAt is the zero time while the taxpayer is active.
 	ArchivedAt time.Time
 	CreatedAt  time.Time
 	// Warnings is set only on the create and update responses.
 	Warnings []Warning
+}
+
+// TaxpayerEconomicActivity is the confirmed activity included in taxpayer views.
+type TaxpayerEconomicActivity struct {
+	Code, SATDescription, Label, Source string
+	ConfirmedAt                         time.Time
 }
 
 // RegimeInput is one regime of a create, or the body of addTaxpayerRegime.
@@ -70,11 +77,24 @@ type RegimeInput struct {
 type CreateInput struct {
 	// ID is the optional client-generated id (idempotent retries); "" lets
 	// the server generate a uuidv7.
-	ID          string
-	PersonType  string
-	RFC         string
-	DisplayName string
-	Regimes     []RegimeInput
+	ID               string
+	PersonType       string
+	RFC              string
+	DisplayName      string
+	Regimes          []RegimeInput
+	EconomicActivity *EconomicActivityInput
+}
+
+// EconomicActivityInput is the code and user-confirmed label sent by a client.
+type EconomicActivityInput struct{ Code, Label string }
+
+// EconomicActivityCatalogItem is a picker result owned by the taxpayers consumer.
+type EconomicActivityCatalogItem struct{ Code, Description, Group, Subgroup string }
+
+// EconomicActivityCatalogPage is a bounded picker page and continuation token.
+type EconomicActivityCatalogPage struct {
+	Items      []EconomicActivityCatalogItem
+	NextCursor string
 }
 
 // CreateResult is the outcome of Create.
@@ -86,8 +106,10 @@ type CreateResult struct {
 
 // UpdateInput is the updateTaxpayer body; nil fields are left unchanged.
 type UpdateInput struct {
-	DisplayName *string
-	RFC         *string
+	DisplayName           *string
+	RFC                   *string
+	EconomicActivity      *EconomicActivityInput
+	ClearEconomicActivity bool
 }
 
 // EndRegimeInput is the archiveTaxpayerRegime call.

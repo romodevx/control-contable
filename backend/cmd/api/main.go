@@ -130,7 +130,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	records, err := newRecordModules(recordWiring{
-		env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, taxpayersClock: clock.NewSystem(), logger: logger,
+		env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, flags: flagSvc, taxpayersClock: clock.NewSystem(), logger: logger,
 	})
 	if err != nil {
 		return err
@@ -220,6 +220,7 @@ type recordWiring struct {
 	keys   config.Taxpayers
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	auth   authModule
+	flags  router.FlagGate
 	logger *slog.Logger
 	// Record rule clocks; nil means system time (tests can pin a day).
 	taxpayersClock clock.Clock
@@ -241,7 +242,7 @@ type recordModules struct {
 // expenses inside the taxpayers' own.
 func newRecordModules(w recordWiring) (recordModules, error) {
 	taxpayers, err := newTaxpayersModule(taxpayersWiring{
-		env: w.env, keys: w.keys, tx: w.tx, limits: w.auth.limits, clock: w.taxpayersClock, logger: w.logger,
+		env: w.env, keys: w.keys, flags: w.flags, tx: w.tx, limits: w.auth.limits, clock: w.taxpayersClock, logger: w.logger,
 	})
 	if err != nil {
 		return recordModules{}, err
@@ -348,22 +349,23 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		return nil, fmt.Errorf("load embedded contract: %w", err)
 	}
 	server := api{
-		Handler:             health.New(d.db, version, d.logger),
-		flagsHandler:        flagshttp.New(d.flags, d.logger),
-		authHandler:         d.auth.handler,
-		accountHandler:      d.auth.account,
-		SessionHandler:      d.auth.sessions,
-		taxpayersHandler:    d.taxpayers.handler,
-		incomesHandler:      d.incomes.handler,
-		expensesHandler:     d.expenses.handler,
-		taxEngineHandler:    d.taxEngine.handler,
-		dashboardHandler:    d.dashboard.handler,
-		historyHandler:      d.history.handler,
-		annualHandler:       d.annual.handler,
-		remindersHandler:    d.reminders.handler,
-		aiQuotaHandler:      d.aiQuota.handler,
-		aiExtractionHandler: d.aiQuota.extractionHandler,
-		aiAdviceHandler:     d.aiQuota.adviceHandler,
+		Handler:                     health.New(d.db, version, d.logger),
+		flagsHandler:                flagshttp.New(d.flags, d.logger),
+		authHandler:                 d.auth.handler,
+		accountHandler:              d.auth.account,
+		SessionHandler:              d.auth.sessions,
+		taxpayersHandler:            d.taxpayers.handler,
+		incomesHandler:              d.incomes.handler,
+		expensesHandler:             d.expenses.handler,
+		taxEngineHandler:            d.taxEngine.handler,
+		dashboardHandler:            d.dashboard.handler,
+		historyHandler:              d.history.handler,
+		annualHandler:               d.annual.handler,
+		remindersHandler:            d.reminders.handler,
+		aiQuotaHandler:              d.aiQuota.handler,
+		aiExtractionHandler:         d.aiQuota.extractionHandler,
+		aiAdviceHandler:             d.aiQuota.adviceHandler,
+		aiActivitySuggestionHandler: d.aiQuota.activitySuggestionHandler,
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -401,8 +403,15 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 	if d.aiQuota.adviceHandler == nil {
 		return nil, errors.New("api: no AI advice handler: module_aiassist operations would panic")
 	}
+	if d.aiQuota.activitySuggestionHandler == nil {
+		return nil, errors.New("api: no AI activity suggestion handler: module_activity operations would panic")
+	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
 		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
+	if err != nil {
+		return nil, err
+	}
+	operationLimits, err := mergeLimits(d.auth.clientLimits, d.aiQuota.operationLimits)
 	if err != nil {
 		return nil, err
 	}
@@ -420,7 +429,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		OperationBodyLimits: map[string]int64{"createDocumentExtraction": aiassistUploadLimit},
 		// Per-client limits of each auth operation, after the flag gate
 		// (MODULE-auth §5), keyed like the edge limiter.
-		OperationLimits: d.auth.clientLimits,
+		OperationLimits: operationLimits,
 		ClientKey:       middleware.ClientIP(cfg.TrustedProxyHops),
 		// The per-user write budgets (MODULE-taxpayers S-10, incomes M3-06,
 		// expenses M4-07, MODULE-tax-engine §5), keyed by the authenticated

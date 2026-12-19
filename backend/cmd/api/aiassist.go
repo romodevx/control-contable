@@ -8,6 +8,8 @@ import (
 	"time"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	activitypostgres "github.com/romodevx/control-contable/backend/internal/activitycatalog/adapter/postgres"
+	activitydomain "github.com/romodevx/control-contable/backend/internal/activitycatalog/domain"
 	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/anthropicai"
@@ -26,6 +28,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	taxpayerdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
 	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
 
@@ -44,10 +47,12 @@ type aiQuotaWiring struct {
 }
 
 type aiQuotaModule struct {
-	handler           *aiQuotaHandler
-	extractionHandler *aiassisthttp.ExtractionHandler
-	adviceHandler     *aiassisthttp.AdviceHandler
-	userLimits        map[string]router.Limiter
+	handler                   *aiQuotaHandler
+	extractionHandler         *aiassisthttp.ExtractionHandler
+	adviceHandler             *aiassisthttp.AdviceHandler
+	activitySuggestionHandler *aiassisthttp.ActivitySuggestionHandler
+	userLimits                map[string]router.Limiter
+	operationLimits           map[string]router.Limiter
 }
 
 // 100,000 tokens conservatively covers document vision/PDF input and advice context.
@@ -77,6 +82,10 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	perMinute := ratelimit.PerWindow("user_ai_document_extraction", w.config.PerMinuteCallLimit, time.Minute)
 	if err := perMinute.Validate(); err != nil {
+		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
+	}
+	activityPerMinute := ratelimit.PerWindow("ip_activity_suggestions", w.config.PerMinuteCallLimit, time.Minute)
+	if err := activityPerMinute.Validate(); err != nil {
 		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
 	}
 	if w.limits == nil || w.taxpayers == nil || w.categories == nil || w.rules == nil {
@@ -137,15 +146,37 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
+	activityClassifier, ok := reader.(aiassistusecase.ActivityClassifier)
+	if !ok {
+		activityClassifier = unavailableActivityClassifier{}
+	}
+	activitySearch, err := activitypostgres.NewRepository(activitydomain.MaxSearchResults)
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	activitySuggester, err := aiassistusecase.NewActivitySuggester(aiassistusecase.ActivitySuggestionDependencies{
+		Tx: w.tx, Consent: consent, Idempotency: store, Limiter: inFlight, Quota: quota,
+		Search: activityCatalogAdapter{search: activitySearch}, Sanitizer: taxpayerActivityLabelSanitizer{},
+		Classifier: aiassistusecase.CircuitActivityClassifier{Provider: activityClassifier, Breaker: breaker},
+		Model:      w.config.ExtractModel, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger, Timeout: w.config.RequestTimeout,
+	})
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
 	return aiQuotaModule{
 		handler: aiassisthttp.NewHandler(quota, consent),
 		extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{
 			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers}, Clock: w.clock,
 		}),
-		adviceHandler: aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
+		adviceHandler:             aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
+		activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggester, w.clock),
 		userLimits: map[string]router.Limiter{
-			"createDocumentExtraction": w.limits.Bucket(perMinute),
-			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
+			"createDocumentExtraction":  w.limits.Bucket(perMinute),
+			"getDeductibilityAdvice":    w.limits.Bucket(perMinute),
+			"suggestEconomicActivities": w.limits.Bucket(perMinute),
+		},
+		operationLimits: map[string]router.Limiter{
+			"suggestEconomicActivities": w.limits.Bucket(activityPerMinute),
 		},
 	}, nil
 }
@@ -200,6 +231,32 @@ type unavailableCategoryClassifier struct{}
 
 func (unavailableCategoryClassifier) Classify(context.Context, string, []string, string) (aiassistusecase.Classification, domain.Usage, error) {
 	return aiassistusecase.Classification{}, domain.Usage{}, domain.ErrUnavailable
+}
+
+type unavailableActivityClassifier struct{}
+
+func (unavailableActivityClassifier) SuggestActivities(context.Context, string, []string, string) ([]aiassistusecase.ActivityClassification, domain.Usage, error) {
+	return nil, domain.Usage{}, domain.ErrUnavailable
+}
+
+type activityCatalogAdapter struct{ search activitydomain.ActivitySearch }
+
+func (a activityCatalogAdapter) TopN(ctx context.Context, query string, limit int) ([]aiassistusecase.ActivityCandidate, error) {
+	activities, err := a.search.TopN(ctx, query, limit)
+	if err != nil {
+		return nil, err
+	}
+	candidates := make([]aiassistusecase.ActivityCandidate, 0, len(activities))
+	for _, activity := range activities {
+		candidates = append(candidates, aiassistusecase.ActivityCandidate{Code: activity.Code, Description: activity.Description})
+	}
+	return candidates, nil
+}
+
+type taxpayerActivityLabelSanitizer struct{}
+
+func (taxpayerActivityLabelSanitizer) SanitizeLabel(raw string) (string, error) {
+	return taxpayerdomain.SanitizeEconomicActivityLabel(raw)
 }
 
 const aiassistUploadLimit = int64(upload.MaxUploadBytes + (64 << 10))

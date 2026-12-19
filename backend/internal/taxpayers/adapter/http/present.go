@@ -50,6 +50,9 @@ func toCreateInput(body *gen.TaxpayerCreate) (usecase.CreateInput, error) {
 	if body.Id != nil {
 		in.ID = body.Id.String()
 	}
+	if body.EconomicActivity != nil {
+		in.EconomicActivity = &usecase.EconomicActivityInput{Code: body.EconomicActivity.Code, Label: body.EconomicActivity.Label}
+	}
 	for i := range body.Regimes {
 		regime, err := toRegimeInput(&body.Regimes[i], fmt.Sprintf("regimes.%d.%s", i, optionsField))
 		if err != nil {
@@ -171,6 +174,10 @@ func toTaxpayer(t usecase.Taxpayer) (gen.Taxpayer, error) {
 	out := gen.Taxpayer{
 		Id: id, PersonType: gen.PersonType(t.PersonType), DisplayName: t.DisplayName,
 		RfcMasked: t.RFCMasked, Regimes: regimes, CreatedAt: t.CreatedAt.UTC(), Warnings: toWarnings(t.Warnings),
+	}
+	if activity := t.EconomicActivity; activity != nil {
+		out.EconomicActivity = &gen.TaxpayerEconomicActivity{Code: activity.Code, SatDescription: activity.SATDescription, Label: activity.Label,
+			Source: gen.TaxpayerEconomicActivitySource(activity.Source), ConfirmedAt: activity.ConfirmedAt.UTC()}
 	}
 	if !t.ArchivedAt.IsZero() {
 		archived := t.ArchivedAt.UTC()

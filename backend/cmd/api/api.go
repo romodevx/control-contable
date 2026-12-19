@@ -32,6 +32,7 @@ type api struct {
 	*aiQuotaHandler
 	*aiExtractionHandler
 	*aiAdviceHandler
+	*aiActivitySuggestionHandler
 }
 
 // flagsHandler and authHandler name the embedded handlers: health.Handler,
@@ -45,14 +46,15 @@ type api struct {
 // module_annual (ANN-15, annual.go) and remindersHandler the built
 // module_reminders operations (M9-04, reminders.go).
 type (
-	aiQuotaHandler      = aiassisthttp.Handler
-	aiExtractionHandler = aiassisthttp.ExtractionHandler
-	aiAdviceHandler     = aiassisthttp.AdviceHandler
-	flagsHandler        = flagshttp.Handler
-	authHandler         = authhttp.Handler
-	accountHandler      = authhttp.AccountHandler
-	taxpayersHandler    = taxpayershttp.Handler
-	incomesHandler      = incomeshttp.Handler
-	expensesHandler     = expenseshttp.Handler
-	taxEngineHandler    = taxenginehttp.Handler
+	aiQuotaHandler              = aiassisthttp.Handler
+	aiExtractionHandler         = aiassisthttp.ExtractionHandler
+	aiAdviceHandler             = aiassisthttp.AdviceHandler
+	aiActivitySuggestionHandler = aiassisthttp.ActivitySuggestionHandler
+	flagsHandler                = flagshttp.Handler
+	authHandler                 = authhttp.Handler
+	accountHandler              = authhttp.AccountHandler
+	taxpayersHandler            = taxpayershttp.Handler
+	incomesHandler              = incomeshttp.Handler
+	expensesHandler             = expenseshttp.Handler
+	taxEngineHandler            = taxenginehttp.Handler
 )

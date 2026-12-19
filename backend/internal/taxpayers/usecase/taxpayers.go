@@ -125,6 +125,7 @@ type createDraft struct {
 	rfc        domain.RFC
 	regimes    []NewRegime
 	warnings   []Warning
+	activity   *StoredEconomicActivity
 }
 
 func (uc *Taxpayers) validateCreate(ctx context.Context, in CreateInput) (createDraft, error) {
@@ -141,6 +142,9 @@ func (uc *Taxpayers) validateCreate(ctx context.Context, in CreateInput) (create
 	if draft.rfc, err = parseRFC(draft.personType, in.RFC); err != nil {
 		fields.addRFC(err)
 	}
+	if draft.activity, err = uc.validateActivity(ctx, in.EconomicActivity, fields); err != nil {
+		return createDraft{}, err
+	}
 	if draft.regimes, err = uc.validateRegimes(ctx, draft.personType, in.Regimes, fields); err != nil {
 		return createDraft{}, err
 	}
@@ -149,6 +153,29 @@ func (uc *Taxpayers) validateCreate(ctx context.Context, in CreateInput) (create
 	}
 	draft.warnings, err = uc.checkBodyCompatibility(ctx, draft.personType, draft.regimes)
 	return draft, err
+}
+
+func (uc *Taxpayers) validateActivity(ctx context.Context, input *EconomicActivityInput, fields *fieldErrors) (*StoredEconomicActivity, error) {
+	if input == nil {
+		return nil, nil
+	}
+	activity, err := domain.NewEconomicActivity(input.Code, input.Label)
+	if err != nil {
+		if errors.Is(err, domain.ErrActivityInvisible) {
+			fields.add(fieldEconomicActivity+".label", DetailInvisibleCharacters, msgInvisible, err)
+		} else {
+			fields.add(fieldEconomicActivity+".code", DetailInvalid, msgInvalidField, err)
+		}
+		return nil, nil
+	}
+	version, description, found, err := uc.deps.Activities.ActiveActivity(ctx, activity.Code())
+	if err != nil {
+		return nil, err
+	}
+	if !found {
+		return nil, businessRule(ErrUnknownActivity, "The economic activity is not in the current catalog.", fieldEconomicActivity+".code", DetailUnknownOrRetiredActivity, "Choose an activity from the current SAT catalog.")
+	}
+	return &StoredEconomicActivity{CatalogVersion: version, Code: activity.Code(), Description: description, Label: activity.Label(), Source: "manual", ConfirmedAt: uc.now().UTC()}, nil
 }
 
 // validateRegimes checks every regime of a create, recording field errors;
@@ -262,6 +289,7 @@ func (uc *Taxpayers) insert(ctx context.Context, userID, id string, draft create
 	}
 	err = uc.deps.Taxpayers.Insert(ctx, NewTaxpayer{
 		ID: id, UserID: userID, PersonType: draft.personType, DisplayName: draft.name, RFC: sealed,
+		EconomicActivity: draft.activity,
 	})
 	if err != nil {
 		return err
@@ -376,10 +404,16 @@ func (uc *Taxpayers) update(ctx context.Context, userID, id string, in UpdateInp
 			fields.addRFC(err)
 		}
 	}
+	var activity *StoredEconomicActivity
+	if in.EconomicActivity != nil {
+		if activity, err = uc.validateActivity(ctx, in.EconomicActivity, fields); err != nil {
+			return Taxpayer{}, err
+		}
+	}
 	if err := fields.err(); err != nil {
 		return Taxpayer{}, err
 	}
-	if err := uc.write(ctx, userID, id, name, rfc); err != nil {
+	if err := uc.write(ctx, userID, id, name, rfc, activity, in.ClearEconomicActivity); err != nil {
 		return Taxpayer{}, err
 	}
 	updated, err := uc.load(ctx, id)
@@ -391,20 +425,26 @@ func (uc *Taxpayers) update(ctx context.Context, userID, id string, in UpdateInp
 }
 
 // write applies a rename and an RFC correction; zero values are skipped.
-func (uc *Taxpayers) write(ctx context.Context, userID, id string, name domain.DisplayName, rfc domain.RFC) error {
+func (uc *Taxpayers) write(ctx context.Context, userID, id string, name domain.DisplayName, rfc domain.RFC, activity *StoredEconomicActivity, clearActivity bool) error {
 	if !name.IsZero() {
 		if err := uc.deps.Taxpayers.Rename(ctx, id, name); err != nil {
 			return err
 		}
 	}
 	if rfc.IsZero() {
-		return nil
+	} else {
+		sealed, err := uc.deps.RFC.Seal(rfc, RowBinding{TaxpayerID: id, UserID: userID})
+		if err != nil {
+			return err
+		}
+		if err := uc.deps.Taxpayers.ReplaceRFC(ctx, id, sealed); err != nil {
+			return err
+		}
 	}
-	sealed, err := uc.deps.RFC.Seal(rfc, RowBinding{TaxpayerID: id, UserID: userID})
-	if err != nil {
-		return err
+	if activity != nil || clearActivity {
+		return uc.deps.Taxpayers.SetEconomicActivity(ctx, id, activity)
 	}
-	return uc.deps.Taxpayers.ReplaceRFC(ctx, id, sealed)
+	return nil
 }
 
 // Archive hides a taxpayer, keeping its data (archiveTaxpayer). Allowed for

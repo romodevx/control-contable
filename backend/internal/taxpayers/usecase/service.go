@@ -24,15 +24,16 @@ var startFloor = mustPeriod("2026-01")
 // Deps are the ports the taxpayers use cases need. Each use case type uses
 // the subset it needs; cmd/api wires one Deps for all of them.
 type Deps struct {
-	Tx        tx.Manager
-	Access    AccessPolicy
-	Taxpayers TaxpayerStore
-	Regimes   RegimeStore
-	Catalog   RegimeCatalog
-	Directory RegimeDirectory
-	Records   RegimeRecords
-	RFC       RFCProtector
-	Clock     clock.Clock
+	Tx         tx.Manager
+	Access     AccessPolicy
+	Taxpayers  TaxpayerStore
+	Activities EconomicActivityCatalog
+	Regimes    RegimeStore
+	Catalog    RegimeCatalog
+	Directory  RegimeDirectory
+	Records    RegimeRecords
+	RFC        RFCProtector
+	Clock      clock.Clock
 	// NewID generates a taxpayer id; nil means uuid v7 (data-model: time
 	// ordered keys).
 	NewID func() (string, error)
@@ -152,10 +153,14 @@ func toTaxpayer(t StoredTaxpayer, held []HeldRegime) Taxpayer {
 	for _, h := range held {
 		regimes = append(regimes, toRegime(h))
 	}
-	return Taxpayer{
+	out := Taxpayer{
 		ID: t.ID, PersonType: t.PersonType, DisplayName: t.DisplayName, RFCMasked: t.RFCMasked,
 		Regimes: regimes, ArchivedAt: t.ArchivedAt, CreatedAt: t.CreatedAt,
 	}
+	if activity := t.EconomicActivity; activity != nil {
+		out.EconomicActivity = &TaxpayerEconomicActivity{Code: activity.Code, SATDescription: activity.Description, Label: activity.Label, Source: activity.Source, ConfirmedAt: activity.ConfirmedAt}
+	}
+	return out
 }
 
 func toRegime(h HeldRegime) TaxpayerRegime {
