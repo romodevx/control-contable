@@ -34,19 +34,72 @@ CREATE TABLE corpus_versions (
   fiscal_year  smallint    NOT NULL,
   version      text        NOT NULL,
   status       text        NOT NULL DEFAULT 'draft',
+  approved_at  timestamptz,
+  approved_by  text,
   created_at   timestamptz NOT NULL DEFAULT now(),
   updated_at   timestamptz NOT NULL DEFAULT now(),
   CONSTRAINT corpus_versions_fiscal_year_range CHECK (fiscal_year BETWEEN 2000 AND 2200),
   CONSTRAINT corpus_versions_version_format CHECK (version ~ '^[0-9]{4}\.[0-9]+$'),
   CONSTRAINT corpus_versions_status_valid CHECK (status IN ('draft', 'approved', 'active', 'retired')),
-  CONSTRAINT corpus_versions_year_version_key UNIQUE (fiscal_year, version),
-  CONSTRAINT corpus_versions_id_year_key UNIQUE (id, fiscal_year)
+  CONSTRAINT corpus_versions_year_matches_version CHECK (version LIKE fiscal_year::text || '.%'),
+  CONSTRAINT corpus_versions_approval_required CHECK (
+    (status = 'draft' AND approved_at IS NULL AND approved_by IS NULL) OR
+    (status <> 'draft' AND approved_at IS NOT NULL AND approved_by IS NOT NULL AND btrim(approved_by) <> '')
+  ),
+  CONSTRAINT corpus_versions_year_version_key UNIQUE (fiscal_year, version)
 );
 COMMENT ON TABLE corpus_versions IS
   'Immutable legal corpus release per fiscal year and DOF update (LG-1.1).';
 CREATE UNIQUE INDEX corpus_versions_one_active_per_year ON corpus_versions (fiscal_year) WHERE status = 'active';
 CREATE TRIGGER corpus_versions_set_updated_at BEFORE UPDATE ON corpus_versions
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- A release's identifying metadata is immutable. Its status may advance exactly one
+-- step at a time; an unapproved draft is the only version that can be deleted.
+-- +goose StatementBegin
+CREATE FUNCTION enforce_corpus_version_lifecycle() RETURNS trigger
+LANGUAGE plpgsql AS $$
+BEGIN
+  IF TG_OP = 'INSERT' THEN
+    IF NEW.status <> 'draft' OR NEW.approved_at IS NOT NULL OR NEW.approved_by IS NOT NULL THEN
+      RAISE EXCEPTION 'corpus versions must be created as unapproved drafts';
+    END IF;
+    RETURN NEW;
+  END IF;
+
+  IF TG_OP = 'DELETE' THEN
+    IF OLD.status <> 'draft' THEN
+      RAISE EXCEPTION 'only a draft corpus version may be deleted';
+    END IF;
+    RETURN OLD;
+  END IF;
+
+  IF NEW.id IS DISTINCT FROM OLD.id
+     OR NEW.fiscal_year IS DISTINCT FROM OLD.fiscal_year
+     OR NEW.version IS DISTINCT FROM OLD.version
+     OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN
+    RAISE EXCEPTION 'corpus version identity and creation metadata are immutable';
+  END IF;
+
+  IF NEW.status IS DISTINCT FROM OLD.status AND NOT (
+    (OLD.status = 'draft' AND NEW.status = 'approved') OR
+    (OLD.status = 'approved' AND NEW.status = 'active') OR
+    (OLD.status = 'active' AND NEW.status = 'retired')
+  ) THEN
+    RAISE EXCEPTION 'invalid corpus version status transition: % -> %', OLD.status, NEW.status;
+  END IF;
+
+  IF OLD.status <> 'draft' OR NEW.status <> 'approved' THEN
+    IF NEW.approved_at IS DISTINCT FROM OLD.approved_at OR NEW.approved_by IS DISTINCT FROM OLD.approved_by THEN
+      RAISE EXCEPTION 'corpus approval metadata is immutable';
+    END IF;
+  END IF;
+  RETURN NEW;
+END
+$$;
+-- +goose StatementEnd
+CREATE TRIGGER corpus_versions_lifecycle BEFORE INSERT OR UPDATE OR DELETE ON corpus_versions
+  FOR EACH ROW EXECUTE FUNCTION enforce_corpus_version_lifecycle();
 
 CREATE TABLE corpus_documents (
   id                uuid        PRIMARY KEY DEFAULT uuidv7(),
@@ -63,8 +116,7 @@ CREATE TABLE corpus_documents (
   CONSTRAINT corpus_documents_publisher_present CHECK (btrim(publisher) <> ''),
   CONSTRAINT corpus_documents_url_https CHECK (official_url ~ '^https://[^[:space:]]+$'),
   CONSTRAINT corpus_documents_sha256_format CHECK (source_sha256 ~ '^[0-9a-f]{64}$'),
-  CONSTRAINT corpus_documents_version_code_key UNIQUE (corpus_version_id, code),
-  CONSTRAINT corpus_documents_id_version_key UNIQUE (id, corpus_version_id)
+  CONSTRAINT corpus_documents_version_code_key UNIQUE (corpus_version_id, code)
 );
 COMMENT ON TABLE corpus_documents IS
   'Official source metadata and pinned source hash for a corpus release (LG-1.1).';
@@ -86,26 +138,92 @@ CREATE TABLE corpus_passages (
   CONSTRAINT corpus_passages_text_present CHECK (btrim(text) <> '' AND btrim(normalized_text) <> ''),
   CONSTRAINT corpus_passages_sha256_format CHECK (content_sha256 ~ '^[0-9a-f]{64}$'),
   CONSTRAINT corpus_passages_document_key UNIQUE (document_id, passage_key),
-  CONSTRAINT corpus_passages_document_ordinal_key UNIQUE (document_id, ordinal),
-  CONSTRAINT corpus_passages_id_document_key UNIQUE (id, document_id)
+  CONSTRAINT corpus_passages_document_ordinal_key UNIQUE (document_id, ordinal)
 );
 COMMENT ON TABLE corpus_passages IS
   'Stable article/fracción/inciso or RMF rule text with Spanish full-text index (LG-1.1).';
 CREATE INDEX corpus_passages_search_vector_gin ON corpus_passages USING gin (search_vector);
 
+-- Children are immutable once their release leaves draft, including for the loader role.
+-- Triggers run with the caller's privileges, so FORCE RLS and the loader's table grants remain effective.
+-- +goose StatementBegin
+CREATE FUNCTION enforce_corpus_document_draft_write() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+  version_id uuid;
+  version_status text;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    version_id := OLD.corpus_version_id;
+  ELSE
+    version_id := NEW.corpus_version_id;
+  END IF;
+  SELECT status INTO version_status FROM corpus_versions WHERE id = version_id FOR UPDATE;
+  IF version_status IS DISTINCT FROM 'draft' THEN
+    RAISE EXCEPTION 'documents may only be written while their corpus version is draft';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.corpus_version_id IS DISTINCT FROM NEW.corpus_version_id THEN
+    SELECT status INTO version_status FROM corpus_versions WHERE id = OLD.corpus_version_id FOR UPDATE;
+    IF version_status IS DISTINCT FROM 'draft' THEN
+      RAISE EXCEPTION 'documents may only be written while their corpus version is draft';
+    END IF;
+  END IF;
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END
+$$;
+-- +goose StatementEnd
+CREATE TRIGGER corpus_documents_draft_write BEFORE INSERT OR UPDATE OR DELETE ON corpus_documents
+  FOR EACH ROW EXECUTE FUNCTION enforce_corpus_document_draft_write();
+
+-- +goose StatementBegin
+CREATE FUNCTION enforce_corpus_passage_draft_write() RETURNS trigger
+LANGUAGE plpgsql AS $$
+DECLARE
+  doc_id uuid;
+  version_status text;
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    doc_id := OLD.document_id;
+  ELSE
+    doc_id := NEW.document_id;
+  END IF;
+  SELECT v.status INTO version_status
+    FROM corpus_documents d JOIN corpus_versions v ON v.id = d.corpus_version_id
+    WHERE d.id = doc_id FOR UPDATE OF d, v;
+  IF version_status IS DISTINCT FROM 'draft' THEN
+    RAISE EXCEPTION 'passages may only be written while their corpus version is draft';
+  END IF;
+  IF TG_OP = 'UPDATE' AND OLD.document_id IS DISTINCT FROM NEW.document_id THEN
+    SELECT v.status INTO version_status
+      FROM corpus_documents d JOIN corpus_versions v ON v.id = d.corpus_version_id
+      WHERE d.id = OLD.document_id FOR UPDATE OF d, v;
+    IF version_status IS DISTINCT FROM 'draft' THEN
+      RAISE EXCEPTION 'passages may only be written while their corpus version is draft';
+    END IF;
+  END IF;
+  IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
+  RETURN NEW;
+END
+$$;
+-- +goose StatementEnd
+CREATE TRIGGER corpus_passages_draft_write BEFORE INSERT OR UPDATE OR DELETE ON corpus_passages
+  FOR EACH ROW EXECUTE FUNCTION enforce_corpus_passage_draft_write();
+
 CREATE TABLE rule_legal_refs (
   regime_code  text        NOT NULL,
   person_type  text        NOT NULL,
   category_code text       NOT NULL,
-  passage_id   uuid        NOT NULL REFERENCES corpus_passages (id) ON DELETE RESTRICT,
+  passage_key  text        NOT NULL,
   created_at   timestamptz NOT NULL DEFAULT now(),
-  PRIMARY KEY (regime_code, person_type, category_code, passage_id),
+  CONSTRAINT rule_legal_refs_passage_key_format CHECK (passage_key ~ '^[A-Z][A-Z0-9_]*:[^[:space:]]+$'),
+  PRIMARY KEY (regime_code, person_type, category_code, passage_key),
   FOREIGN KEY (regime_code, person_type, category_code)
     REFERENCES category_regime_rules (regime_code, person_type, category_code) ON DELETE RESTRICT
 );
 COMMENT ON TABLE rule_legal_refs IS
-  'CPA-reviewed mapping from a tax-engine catalog rule to a stable legal passage key (LG-1.1).';
-CREATE INDEX rule_legal_refs_passage_idx ON rule_legal_refs (passage_id);
+  'CPA-reviewed mapping from a tax-engine catalog rule to a stable legal passage key resolved per corpus version (LG-1.1).';
+CREATE INDEX rule_legal_refs_passage_key_idx ON rule_legal_refs (passage_key);
 
 -- Global public data is protected by roles, with RLS as defense in depth. The loader has
 -- no grants or policies on user tables such as taxpayers or incomes.
@@ -143,3 +261,6 @@ DROP TABLE corpus_passages;
 DROP TABLE corpus_documents;
 DROP TABLE corpus_versions;
 REVOKE USAGE ON SCHEMA public FROM cc_legal_loader;
+DROP FUNCTION enforce_corpus_passage_draft_write();
+DROP FUNCTION enforce_corpus_document_draft_write();
+DROP FUNCTION enforce_corpus_version_lifecycle();

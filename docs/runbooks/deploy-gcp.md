@@ -160,6 +160,24 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
+**Existing environments: add the legal loader role before the LG-1.1 migration.** Environments
+bootstrapped before this role was added do not have it. Once per such environment, connect as
+the administrative bootstrap role (`postgres` on Cloud SQL) and run this idempotent step:
+
+```sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_legal_loader') THEN
+    CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  END IF;
+END
+$$;
+GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
+```
+
+Run it before `migrate up`. The migration checks the role's least-privilege attributes and
+membership and will stop if an existing role does not have the expected posture.
+
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply. This
 creates the API service, worker pool and migrate job with Google's placeholder `hello` image;

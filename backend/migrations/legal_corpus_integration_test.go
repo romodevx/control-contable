@@ -47,6 +47,12 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 			assert.True(t, loaderInsert)
 			assert.True(t, loaderUpdate)
 			assert.True(t, loaderDelete)
+			for _, role := range []string{"cc_worker", "cc_webhook", "public"} {
+				var hasAny bool
+				require.NoError(t, owner.QueryRowContext(t.Context(), `
+					SELECT has_table_privilege($1, $2, 'SELECT,INSERT,UPDATE,DELETE')`, role, table).Scan(&hasAny))
+				assert.False(t, hasAny, "%s must have no access to %s", role, table)
+			}
 		})
 	}
 	_, err := app.ExecContext(t.Context(), "SELECT id FROM corpus_versions")
@@ -54,9 +60,16 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 	_, err = app.ExecContext(t.Context(), "INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.0', 'draft')")
 	require.Error(t, err, "cc_app is read only")
 
-	// The owner connection is the only role able to SET the non-login loader role.
-	err = execAsLegalLoader(t, owner, "INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.0', 'draft')")
-	require.NoError(t, err, "loader can write corpus")
+	// Exercise each loader table through FORCE RLS with the actual loader role.
+	err = execAsLegalLoader(t, owner, `
+		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.0', 'draft');
+		INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at)
+		VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LISR', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('a',64), now());
+		INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256)
+		VALUES ((SELECT id FROM corpus_documents WHERE code='LISR'), 'LISR:27:I', 'Artículo 27, fracción I', 1, 'deducción estrictamente indispensable', 'deduccion estrictamente indispensable', repeat('b',64));
+		INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key)
+		VALUES ('612', 'fisica', 'software', 'LISR:27:I');`)
+	require.NoError(t, err, "loader can insert corpus rows through FORCE RLS")
 	err = execAsLegalLoader(t, owner, "SELECT id FROM taxpayers LIMIT 1")
 	require.Error(t, err, "loader cannot read user data")
 	err = execAsLegalLoader(t, owner, "UPDATE taxpayers SET display_name = display_name")
@@ -84,6 +97,8 @@ func TestLegalCorpus_ConstraintsAndFTS(t *testing.T) {
 	require.NoError(t, err)
 	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2098, '2098.0', 'unknown')`)
 	require.Error(t, err, "invalid lifecycle status must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2098.1', 'draft')`)
+	require.Error(t, err, "version year must match fiscal year")
 	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LISR', 'DOF', '2098-12-31', '2099-01-01', 'http://dof.gob.mx/x', repeat('a',64), now())`)
 	require.Error(t, err, "non-HTTPS URLs must be rejected")
 	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LISR', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('a',64), now())`)
@@ -94,6 +109,22 @@ func TestLegalCorpus_ConstraintsAndFTS(t *testing.T) {
 	require.NoError(t, err)
 	_, err = owner.ExecContext(t.Context(), insert)
 	require.Error(t, err, "duplicate passage key must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256) VALUES (`+docID+`, 'bad key', 'Artículo inválido', 2, 'texto', 'texto', repeat('b',64))`)
+	require.Error(t, err, "malformed passage key must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256) VALUES (`+docID+`, 'LISR:27:II', 'Artículo 27, fracción II', 1, 'texto', 'texto', repeat('b',64))`)
+	require.Error(t, err, "duplicate document ordinal must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256) VALUES (`+docID+`, 'LISR:27:II', 'Artículo 27, fracción II', 2, 'texto', 'texto', 'bad-hash')`)
+	require.Error(t, err, "malformed content sha256 must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LIVA', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', 'bad-hash', now())`)
+	require.Error(t, err, "malformed source sha256 must be rejected")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'LISR:27:I')`)
+	require.NoError(t, err, "reference stores the stable key without binding to a passage version")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'LISR:27:IV')`)
+	require.NoError(t, err, "reference keys are resolved against corpus versions rather than passage IDs")
+	_, err = owner.ExecContext(t.Context(), `DELETE FROM category_regime_rules WHERE regime_code='612' AND person_type='fisica' AND category_code='software'`)
+	require.Error(t, err, "a curated reference restricts deletion of its category rule")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'bad key')`)
+	require.Error(t, err, "malformed reference key must be rejected")
 	tx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { assert.NoError(t, tx.Rollback()) }()
@@ -109,7 +140,65 @@ func TestLegalCorpus_ConstraintsAndFTS(t *testing.T) {
 		plan.WriteString(line)
 	}
 	require.NoError(t, rows.Err())
-	assert.True(t, strings.Contains(strings.ToLower(plan.String()), "gin"), plan.String())
+	assert.Contains(t, plan.String(), "Bitmap Index Scan on corpus_passages_search_vector_gin")
+	var matchedKey string
+	require.NoError(t, tx.QueryRowContext(t.Context(), `
+		SELECT passage_key FROM corpus_passages
+		WHERE search_vector @@ plainto_tsquery('spanish', 'deduccion indispensable')`).Scan(&matchedKey))
+	assert.Equal(t, "LISR:27:I", matchedKey)
+}
+
+func TestLegalCorpus_LifecycleAndDraftOnlyWrites(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	_, err := owner.ExecContext(t.Context(), `
+		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.0', 'draft');
+		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.1', 'draft');`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LISR', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('a',64), now())`)
+	require.NoError(t, err)
+	docID := `(SELECT id FROM corpus_documents WHERE code='LISR')`
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256) VALUES (`+docID+`, 'LISR:27:I', 'Artículo 27', 1, 'texto', 'texto', repeat('b',64))`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='approved' WHERE version='2099.0'`)
+	require.Error(t, err, "approval requires approver metadata")
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='approved', approved_at=now(), approved_by='CPA-1' WHERE version='2099.0'`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='draft' WHERE version='2099.0'`)
+	require.Error(t, err, "lifecycle cannot move backward")
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.1'`)
+	require.Error(t, err, "lifecycle cannot skip a state (draft to active)")
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.0'`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='approved', approved_at=now(), approved_by='CPA-1' WHERE version='2099.1'`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.1'`)
+	require.Error(t, err, "there may be only one active version per fiscal year")
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='retired' WHERE version='2099.0'`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.1'`)
+	require.NoError(t, err, "retired release frees the fiscal year's active slot")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_versions (fiscal_year, version, status, approved_at, approved_by) VALUES (2099, '2099.2', 'active', now(), 'CPA-2')`)
+	require.Error(t, err, "versions must be created as drafts")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.3', 'draft')`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `DELETE FROM corpus_versions WHERE version='2099.3'`)
+	require.NoError(t, err, "an empty draft version may be deleted")
+
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_passages SET text='cambio' WHERE passage_key='LISR:27:I'`)
+	require.Error(t, err, "passages are immutable after draft")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256) VALUES (`+docID+`, 'LISR:27:II', 'Artículo 27, fracción II', 2, 'texto', 'texto', repeat('b',64))`)
+	require.Error(t, err, "passages cannot be inserted after draft")
+	_, err = owner.ExecContext(t.Context(), `DELETE FROM corpus_passages WHERE passage_key='LISR:27:I'`)
+	require.Error(t, err, "passages cannot be deleted after draft")
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_documents SET publisher='changed' WHERE code='LISR'`)
+	require.Error(t, err, "documents are immutable after draft")
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LIVA', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('a',64), now())`)
+	require.Error(t, err, "documents cannot be inserted after draft")
+	_, err = owner.ExecContext(t.Context(), `DELETE FROM corpus_documents WHERE code='LISR'`)
+	require.Error(t, err, "documents cannot be deleted after draft")
+	err = execAsLegalLoader(t, owner, `UPDATE corpus_documents SET publisher='loader changed' WHERE code='LISR'`)
+	require.Error(t, err, "loader role must not bypass draft-only triggers")
 }
 
 func TestLegalCorpusMigration_DownToPreviousAndUp(t *testing.T) {

@@ -1,7 +1,8 @@
 -- One-time role bootstrap of a Cloud SQL environment (runbooks/deploy-gcp.md §3).
 -- The Cloud SQL counterpart of infra/local/postgres/bootstrap/roles.sql: same roles,
 -- attributes, memberships, timeouts and grants (roles: docs/architecture/data-model.md;
--- definer roles: runbooks/key-rotation.md §0, withholdings-backfill.md §0). Keep both
+-- definer/loader roles: runbooks/key-rotation.md §0, withholdings-backfill.md §0,
+-- deploy-gcp.md §3.2). Keep both
 -- files in step.
 --
 -- Run ONCE per environment as the Cloud SQL `postgres` user (a cloudsqlsuperuser
