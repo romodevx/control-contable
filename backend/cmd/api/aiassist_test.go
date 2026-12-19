@@ -30,7 +30,7 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	var logs bytes.Buffer
 	cfg := config.AI{
 		ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
-		Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+		Prices: config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
 		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}
 	module, err := newAIQuotaModule(aiQuotaWiring{
@@ -43,6 +43,26 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.Contains(t, module.userLimits, "createDocumentExtraction")
 	require.Contains(t, module.userLimits, "getDeductibilityAdvice")
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
+}
+
+func TestAIMissingKeySeverity(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		env         config.Environment
+		flagEnabled bool
+		keyPresent  bool
+		want        slog.Level
+	}{
+		{name: "local warns", env: config.EnvDev, flagEnabled: true, want: slog.LevelWarn},
+		{name: "staging enabled errors", env: config.EnvStaging, flagEnabled: true, want: slog.LevelError},
+		{name: "production enabled errors", env: config.EnvProduction, flagEnabled: true, want: slog.LevelError},
+		{name: "flag off no alert", env: config.EnvProduction, want: slog.LevelInfo},
+		{name: "key present no alert", env: config.EnvProduction, flagEnabled: true, keyPresent: true, want: slog.LevelInfo},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env, tc.flagEnabled, tc.keyPresent))
+		})
+	}
 }
 
 type adviceRulesStub struct{}

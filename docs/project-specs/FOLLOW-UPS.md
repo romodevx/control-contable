@@ -31,15 +31,16 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
 ## AI-assisted capture (AI-4)
 
+Done in AI-4.2: startup ERROR for a missing provider key, ERROR-level `ai_metering_failed`
+alert event with a provider circuit breaker, and OpenAPI contract coverage for advice 400,
+401 and 503 responses.
+
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
-| Turn `event=ai_metering_failed` into a metric with an alert (a billed call that was not metered undercounts quota and the daily cap) | AI-2 code-review gate minor | open | devops-sr |
 | Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
-| Log ERROR (not WARN) at startup when `module_aiassist` can be ON and `ANTHROPIC_API_KEY` is missing in a shared environment, so alerting fires; today each request answers 503 with no ERROR | AI-3 security gate L1 | open-unblocked | backend-sr + devops-sr |
 | The billed daily cap counts only usage rows with tokens > 0; a call that timed out after the provider began billing is recorded with zero tokens. Review with the USD cost ceilings | AI-3 security gate I1 | open | backend-sr + security |
 | Rules-only advice (category chosen, no AI) spends the shared per-minute AI bucket, so fast category changes can 429 the next scan. Consider a separate bucket for rules-only requests | AI-3 security gate I2 / code review | open | backend-sr |
-| Integration contract tests for `getDeductibilityAdvice` 400 and 503, and 401 against OpenAPI (today unit-level only) | AI-3 QA gate LOW #3 | open-unblocked | qa-sr |
 | CPA review of the advisor's fixed reason/condition wording and its verdict mapping (AI-4.4) | PLAN AI-4.4 | blocked-on-owner | qa-sr + owner |
 
 ## Subscriptions (M7)

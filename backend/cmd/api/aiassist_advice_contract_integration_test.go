@@ -32,6 +32,10 @@ func TestContract_getDeductibilityAdviceRulesAndAI(t *testing.T) {
 	var taxpayer gen.Taxpayer
 	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &taxpayer))
 	path := "/v1/taxpayers/" + taxpayer.Id.String() + "/deductibility-advice"
+	unauthorized := env.send(http.MethodPost, path, `{}`, "")
+	unauthorized.Header.Set("Idempotency-Key", "unauthorized")
+	unauthorizedRec := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, unauthorized)
+	require.Equal(t, http.StatusUnauthorized, unauthorizedRec.Code)
 	request := func(category, key string) *http.Request {
 		body := `{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`
 		if category != "" {
@@ -89,6 +93,35 @@ func TestContract_getDeductibilityAdviceRulesAndAI(t *testing.T) {
 	require.Equal(t, gen.Incierto, uncertainBody.Verdict)
 	require.Nil(t, uncertainBody.SuggestedCategoryCode)
 	require.Equal(t, 1, uncertainBody.Quota.Used)
+}
+
+// An invalid body answers 400 and a provider outage answers the contract's 503. It runs on its own user so the
+// per-minute AI bucket of the main flow above is not spent.
+func TestContract_getDeductibilityAdviceProviderUnavailable(t *testing.T) {
+	contract := contracttest.Load(t)
+	classifier := &adviceClassificationReader{err: domain.ErrUnavailable}
+	env := newContractEnv(t, pingOK{}, withAIReader(classifier))
+	env.apply(t, []string{"module_auth", "module_taxpayers", "module_incomes", "module_expenses", "module_aiassist"}, flagtest.Static{
+		"module_auth": true, "module_taxpayers": true, "module_incomes": true, "module_expenses": true, "module_aiassist": true,
+	})
+	user := env.signUp(t, "advice.unavailable@example.mx", acceptableSample)
+	created := contract.ServeOp(t, contracttest.Op("createTaxpayer"), env.handler, env.send(http.MethodPost, "/v1/taxpayers",
+		createJSON("", "fisica", "GOMA800101AB6", "Contribuyente", `{"regime_code":"612","start_period":"2026-01"}`), user.Tokens.AccessToken))
+	require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
+	var taxpayer gen.Taxpayer
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &taxpayer))
+	consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
+	require.Equal(t, http.StatusNoContent, consent.Code)
+	path := "/v1/taxpayers/" + taxpayer.Id.String() + "/deductibility-advice"
+	invalid := env.send(http.MethodPost, path, `{}`, user.Tokens.AccessToken)
+	invalid.Header.Set("Idempotency-Key", "invalid")
+	invalidRec := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, invalid)
+	require.Equal(t, http.StatusBadRequest, invalidRec.Code)
+	req := env.send(http.MethodPost, path,
+		`{"regime_code":"612","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
+	req.Header.Set("Idempotency-Key", "provider-failure")
+	require.Equal(t, http.StatusServiceUnavailable, contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, req).Code)
 }
 
 type adviceClassificationReader struct {

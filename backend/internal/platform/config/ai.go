@@ -32,6 +32,8 @@ const (
 	keyAIPaidDailyCallLimit        = "AI_PAID_DAILY_CALL_LIMIT"
 	keyAIMaxInflightPerUser        = "AI_MAX_INFLIGHT_PER_USER"
 	keyAIPerMinuteCallLimit        = "AI_PER_MINUTE_CALL_LIMIT"
+	keyAICircuitFailureThreshold   = "AI_CIRCUIT_FAILURE_THRESHOLD"
+	keyAICircuitCooldown           = "AI_CIRCUIT_COOLDOWN"
 	defaultAIExtractModel          = "claude-haiku-5-5"
 	defaultAIEscalationModel       = "claude-sonnet-5-5"
 	defaultAIRequestTimeout        = 20 * time.Second
@@ -39,41 +41,45 @@ const (
 	// extractResponseHeadroom covers the extraction's post-call reads (their
 	// own 3 s budget, usecase.postCallReadTimeout) plus writing the response,
 	// so a billed call never outlives the server's WriteTimeout.
-	extractResponseHeadroom       = 4 * time.Second
-	defaultAIBaseURL              = "https://api.anthropic.com"
-	defaultAIConsentVersion       = "2026-12-v2"
-	defaultAIMaxRetries           = 1
-	defaultAITrialScanLimit       = 10
-	defaultAITrialAdviceLimit     = 10
-	defaultAIPaidScanLimit        = 300
-	defaultAIPaidAdviceLimit      = 300
-	defaultAITrialDailyCallLimit  = 30
-	defaultAIPaidDailyCallLimit   = 100
-	defaultAIMaxInflightPerUser   = 2
-	defaultAIMaxConcurrentDecodes = 2
-	defaultAIPerMinuteCallLimit   = 6
+	extractResponseHeadroom          = 4 * time.Second
+	defaultAIBaseURL                 = "https://api.anthropic.com"
+	defaultAIConsentVersion          = "2026-12-v2"
+	defaultAIMaxRetries              = 1
+	defaultAITrialScanLimit          = 10
+	defaultAITrialAdviceLimit        = 10
+	defaultAIPaidScanLimit           = 300
+	defaultAIPaidAdviceLimit         = 300
+	defaultAITrialDailyCallLimit     = 30
+	defaultAIPaidDailyCallLimit      = 100
+	defaultAIMaxInflightPerUser      = 2
+	defaultAIMaxConcurrentDecodes    = 2
+	defaultAIPerMinuteCallLimit      = 6
+	defaultAICircuitFailureThreshold = 5
+	defaultAICircuitCooldown         = time.Minute
 )
 
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
-	APIKey                Secret
-	ConsentVersion        string
-	BaseURL               string
-	Prices                map[string]AIModelPrice
-	ExtractModel          string
-	EscalationModel       string
-	RequestTimeout        time.Duration
-	ExtractRequestTimeout time.Duration
-	MaxRetries            int
-	TrialScanLimit        int
-	TrialAdviceLimit      int
-	PaidScanLimit         int
-	PaidAdviceLimit       int
-	TrialDailyCallLimit   int
-	PaidDailyCallLimit    int
-	MaxInflightPerUser    int
-	MaxConcurrentDecodes  int
-	PerMinuteCallLimit    int
+	APIKey                  Secret
+	ConsentVersion          string
+	BaseURL                 string
+	Prices                  map[string]AIModelPrice
+	ExtractModel            string
+	EscalationModel         string
+	RequestTimeout          time.Duration
+	ExtractRequestTimeout   time.Duration
+	MaxRetries              int
+	TrialScanLimit          int
+	TrialAdviceLimit        int
+	PaidScanLimit           int
+	PaidAdviceLimit         int
+	TrialDailyCallLimit     int
+	PaidDailyCallLimit      int
+	MaxInflightPerUser      int
+	MaxConcurrentDecodes    int
+	PerMinuteCallLimit      int
+	CircuitFailureThreshold int
+	CircuitCooldown         time.Duration
 }
 
 // AIModelPrice contains micro-USD per million-token prices for one model.
@@ -155,6 +161,13 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 	}
 	if cfg.MaxConcurrentDecodes, err = parseIntInRange(lookup, keyAIMaxConcurrentDecodes, defaultAIMaxConcurrentDecodes, 1, 32); err != nil {
 		return AI{}, err
+	}
+	if cfg.CircuitFailureThreshold, err = parseIntInRange(lookup, keyAICircuitFailureThreshold, defaultAICircuitFailureThreshold, 1, maxAIQuotaLimit); err != nil {
+		return AI{}, err
+	}
+	rawCooldown := valueOr(lookup, keyAICircuitCooldown, defaultAICircuitCooldown.String())
+	if cfg.CircuitCooldown, err = time.ParseDuration(rawCooldown); err != nil || cfg.CircuitCooldown <= 0 {
+		return AI{}, fmt.Errorf("%s %q is not a positive duration", keyAICircuitCooldown, rawCooldown)
 	}
 	rawTimeout := valueOr(lookup, keyAIRequestTimeout, defaultAIRequestTimeout.String())
 	timeout, err := time.ParseDuration(rawTimeout)

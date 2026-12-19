@@ -93,6 +93,7 @@ func TestQuotaServiceRunFailsOpenWhenMeteringFails(t *testing.T) {
 	require.Equal(t, want, got)
 	require.Contains(t, logs.String(), "ERROR")
 	require.Contains(t, logs.String(), `"event":"ai_metering_failed"`)
+	require.Contains(t, logs.String(), `"severity":"ERROR"`)
 	require.Contains(t, logs.String(), "safe-model")
 	require.NotContains(t, logs.String(), userID)
 	require.Equal(t, 1, strings.Count(logs.String(), "\n"))
