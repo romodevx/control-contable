@@ -67,6 +67,7 @@ func run(ctx context.Context, args []string, out io.Writer, lookup func(string) 
 	downloader := ingest.Downloader{Client: ingest.HTTPClient{Timeout: *timeout}, MaxBytes: *maxBytes}
 	extractor := ingest.TextExtractor{}
 	passages := make(map[string][]ingest.Passage, len(cfg.Sources))
+	sourceBodies := make(map[string][]byte, len(cfg.Sources))
 	for _, source := range cfg.Sources {
 		if _, exists := passages[source.Code]; exists {
 			return fmt.Errorf("duplicate source code %s", source.Code)
@@ -84,9 +85,10 @@ func run(ctx context.Context, args []string, out io.Writer, lookup func(string) 
 			return fmt.Errorf("split %s: %w", source.Code, err)
 		}
 		passages[source.Code] = items
+		sourceBodies[source.Code] = body
 	}
 	retrievedAt := time.Now().UTC().Format(time.RFC3339Nano)
-	if err := ingest.WriteOutput(*outputDir, cfg.Version, retrievedAt, cfg.Sources, passages); err != nil {
+	if err := ingest.WriteOutputWithSources(*outputDir, cfg.Version, retrievedAt, cfg.Sources, passages, sourceBodies); err != nil {
 		return fmt.Errorf("write corpus output: %w", err)
 	}
 	_, err = fmt.Fprintf(out, "wrote %d documents to %s\n", len(cfg.Sources), *outputDir)

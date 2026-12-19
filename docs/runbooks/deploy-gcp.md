@@ -366,3 +366,46 @@ The always-on worker is the largest line. Cheaper options, both owner decisions:
 staging worker between test windows (`worker_instances = 0`), or have backend-sr add a
 run-once mode to `cmd/worker` so it runs as a Cloud Scheduler-triggered Cloud Run job
 (a few dollars a month; the jobs already tolerate gaps: leader lock, idempotent runs).
+
+## Load and activate a legal corpus version
+
+Run `corpusingest` from a reviewed source configuration, then inspect the manifest, source
+snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official URL, source
+SHA-256, passage SHA-256 and normalized text again before writing. Keep the generated files
+together; each document has a `.source` snapshot for independent source-hash verification.
+
+Before any database write, have the CPA review the dry-run key diff and sign off the changed
+legal passages and the rule/article and activity-hint maps:
+
+```sh
+cd backend
+# Dry-run first; the command is read-only:
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
+# Load only after the CPA reviews and approves the diff:
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
+```
+
+The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
+transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
+active corpus first, use `-dry-run`; it reports added, removed and changed stable passage keys
+without writing rows. A shared-environment load is an owner-approved deploy step.
+
+After the CPA has approved the reviewed diff, the owner records the CPA reference and advances
+the lifecycle using the owner-only connection:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
+```
+
+Activation atomically retires the prior active release for that fiscal year. Use the explicit
+retire command only when retiring a release without an immediate replacement:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload retire -version <previous-active-version>
+```
+
+To roll back, retire the faulty active release, load the previous content under a new version,
+repeat CPA review and approval, then activate that version. The database lifecycle is
+forward-only; the version that was active before the faulty release is now `retired` and cannot
+be reactivated. This preserves the audit trail while restoring the reviewed legal content.

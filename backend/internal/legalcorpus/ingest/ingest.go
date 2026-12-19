@@ -207,6 +207,12 @@ type Manifest struct {
 
 // WriteOutput writes a deterministic manifest and one JSONL passage file per source.
 func WriteOutput(dir, version, retrievedAt string, sources []Source, passages map[string][]Passage) error {
+	return WriteOutputWithSources(dir, version, retrievedAt, sources, passages, nil)
+}
+
+// WriteOutputWithSources also retains the exact pinned source bytes so the
+// database loader can independently verify each manifest source hash.
+func WriteOutputWithSources(dir, version, retrievedAt string, sources []Source, passages map[string][]Passage, sourceBodies map[string][]byte) error {
 	codePattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
 	keyPattern := regexp.MustCompile(`^[A-Z][A-Z0-9_]*:[^[:space:]]+$`)
 	for _, source := range sources {
@@ -228,6 +234,15 @@ func WriteOutput(dir, version, retrievedAt string, sources []Source, passages ma
 	sortedSources := append([]Source(nil), sources...)
 	sort.Slice(sortedSources, func(i, j int) bool { return sortedSources[i].Code < sortedSources[j].Code })
 	for _, source := range sortedSources {
+		if body, ok := sourceBodies[source.Code]; ok {
+			h := sha256.Sum256(body)
+			if hex.EncodeToString(h[:]) != source.SHA256 {
+				return fmt.Errorf("source sha256 mismatch for %s", source.Code)
+			}
+			if err := os.WriteFile(filepath.Join(dir, source.Code+".source"), body, 0o600); err != nil {
+				return fmt.Errorf("write source snapshot %s: %w", source.Code, err)
+			}
+		}
 		items := passages[source.Code]
 		var lines strings.Builder
 		chars := 0
