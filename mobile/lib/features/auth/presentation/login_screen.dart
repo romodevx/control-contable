@@ -174,6 +174,9 @@ class _CobaltoBrand extends StatelessWidget {
 }
 
 /// "Tu información viaja cifrada": the API is reached over TLS only.
+/// Staging and prod (store) builds refuse a non-HTTPS API_BASE_URL at boot
+/// (`AppConfig._parse`, pinned by `test/core/config/app_config_test.dart`);
+/// only the local dev flavor may talk plain HTTP.
 class _EncryptedNote extends StatelessWidget {
   const new();
 

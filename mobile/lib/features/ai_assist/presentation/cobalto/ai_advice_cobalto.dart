@@ -51,7 +51,7 @@ class CobaltoAdviceBlock extends StatelessWidget {
       final l10n = AppLocalizations.of(context);
       final ask = _AskButton(onPressed: onAsk);
       return switch (controller.status) {
-        AiAdviceStatus.loading => _Progress(l10n.aiAdviceProgress),
+        AiAdviceStatus.loading => _AdviceProgress(l10n.aiAdviceProgress),
         AiAdviceStatus.complete when controller.result != null => Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: AppSpacing.sm,
@@ -89,7 +89,7 @@ class _AskButton extends StatelessWidget {
 }
 
 /// "Revisando tu gasto…" with a small spinner, announced.
-class _Progress extends StatelessWidget {
+class _AdviceProgress extends StatelessWidget {
   const new(this.text);
 
   final String text;

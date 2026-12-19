@@ -98,4 +98,4 @@ sheet and has no location and no state to keep, so it has no branch.
 
 Turn `module_redesign_cobalto` OFF. The existing router, Confianza sobria direction, and
 current presentation remain available without a release rollback. After general availability,
-remove the flag and old presentation only through the separately tracked cleanup follow-up.
+remove the flag and old presentation only through the separately tracked cleanup follow-up (`RD-FU-cleanup` in [FOLLOW-UPS](../project-specs/FOLLOW-UPS.md)).

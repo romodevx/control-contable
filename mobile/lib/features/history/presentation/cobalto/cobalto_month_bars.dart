@@ -87,7 +87,7 @@ class CobaltoMonthBars extends StatelessWidget {
                 children: [
                   for (var number = 1; number <= _monthsInYear; number++)
                     Expanded(
-                      child: _Slot(
+                      child: _MonthSlot(
                         number: number,
                         month: byPeriod[_periodOf(year.fiscalYear, number)],
                         tallestCents: tallest,
@@ -169,7 +169,7 @@ class _Highlight extends StatelessWidget {
 
 /// One month of the chart: the changed mark, the bar (or nothing when the
 /// month has no figure or is not in the year yet) and its initial.
-class _Slot extends StatelessWidget {
+class _MonthSlot extends StatelessWidget {
   const new({
     required this.number,
     required this.month,
