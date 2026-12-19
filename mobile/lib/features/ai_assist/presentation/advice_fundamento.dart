@@ -150,9 +150,9 @@ class _CitationEntryState extends ConsumerState<_CitationEntry> {
     if (!opened) messenger?.showSnackBar(SnackBar(content: Text(failed)));
   }
 
-  /// The document's label (`LISR`, `RMF Anexo 7`), or `null` for a code
-  /// this build does not know.
-  static String? _documentLabel(
+  /// The document's label: the annexes read `RMF Anexo N`; every other code
+  /// (`LISR`, `LIVA`, `CFF`, a code this build does not know) shows as sent.
+  static String _documentLabel(
     AppLocalizations l10n,
     LegalDocumentCode code,
   ) => switch (code) {
