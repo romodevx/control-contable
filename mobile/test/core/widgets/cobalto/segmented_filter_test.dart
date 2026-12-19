@@ -76,7 +76,9 @@ void main() {
     expect(picked, [_Filter.expenses]);
   });
 
-  testWidgets('every segment is at least 44×44', (tester) async {
+  testWidgets('every segment is at least 48×48 (Android targets)', (
+    tester,
+  ) async {
     await pumpCobalto(tester, filter());
 
     for (final label in ['Todos', 'Ingresos', 'Gastos']) {
@@ -86,6 +88,7 @@ void main() {
       );
     }
     await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+    await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
     await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
   });
 

@@ -4,6 +4,7 @@ import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
 import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
 import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
 import 'package:control_contable/api/generated/models/taxpayer_iva_components.dart';
+import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
