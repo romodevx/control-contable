@@ -151,10 +151,11 @@ review of the consent copy above is done.
    - **Staging** is the test bed: `flags enable module_aiassist` (as `cc_owner`), then run one
      scan and one advice request with an internal test account and check
      `SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 1;` moved.
-   - **Production**, until per-account targeting exists: first apply a low
-     `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day) as the
-     blast-radius limit, enable the flag in a watched window, verify with the owner's own
-     test account, and raise the cap only after a clean day.
+   - **Production**, until per-account targeting exists: include a low
+     `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day) in the
+     same Terraform apply that sets `ai_enabled = true`, before deploying the revision.
+     Enable the flag in a watched window, verify with the owner's own test account, and
+     raise the cap only after a clean day.
 6. **Watch.** Terraform creates these log-match alerts on the API's logs (owner email
    channel when `alert_email` is set):
 
@@ -163,7 +164,7 @@ review of the consent copy above is done.
    | `ai_global_cost_cap_reached` | CRITICAL | every AI call refused until local midnight |
    | `ai_metering_failed` | CRITICAL | a billable call may be missing from the ledger |
    | `ai_circuit_opened` | WARNING | consecutive provider failures; calls answer 503 |
-   | `ai_provider_key_missing` | ERROR | AI wired but the API started without a key |
+   | `ai_provider_key_missing` | ERROR | AI wired but the API started without a key; nearly unreachable with `ai_enabled = true` because Cloud Run rejects a revision if the secret has no version |
 
    Ad-hoc query in Cloud Logging:
    `resource.type="cloud_run_revision" AND resource.labels.service_name="cc-<env>-api" AND jsonPayload.event=~"^ai_"`.

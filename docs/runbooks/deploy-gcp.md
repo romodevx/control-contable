@@ -362,7 +362,8 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 `AI_*` variable (it runs on the backend defaults with AI unavailable), and no AI alert
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
-at ERROR on every start in staging and prod; ignore it while AI is off.
+at ERROR on every start in staging and prod; ignore it while AI is off. When `ai_enabled = true`,
+the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),
 staging first, owner's yes on every environment change:
@@ -371,12 +372,14 @@ staging first, owner's yes on every environment change:
    Data Retention requested if available.
 2. Add the key version from stdin (`read -rs` + `printf | gcloud secrets versions add
    cc-<env>-anthropic-api-key --data-file=-`), never on the command line.
-3. `ai_enabled = true` (+ `ai_settings` overrides) in `terraform.tfvars`; plan shows only the
-   API env/secret and four alert policies; apply (owner approval).
+3. `ai_enabled = true` (+ `ai_settings` overrides) in `terraform.tfvars`; for production,
+   include a low `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day)
+   in this same apply, before the deploy. Plan shows only the API env/secret and four alert
+   policies; apply (owner approval).
 4. Re-run `deploy` for the serving SHA (Terraform's revision gets no traffic); startup logs
    show no `ai_provider_key_missing`.
-5. `module_aiassist` ON in staging with a test account; in production behind a low global
-   cost cap first (flags are environment-wide).
+5. `module_aiassist` ON in staging with a test account; production starts behind the low
+   global cost cap applied in step 3 (flags are environment-wide).
 6. Watch the alerts `ai_global_cost_cap_reached`, `ai_metering_failed`, `ai_circuit_opened`,
    `ai_provider_key_missing` (`infra/gcp/modules/app/monitoring.tf`).
 
