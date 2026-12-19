@@ -29,6 +29,7 @@ class AppColors {
     required this.legendBg,
     required this.legendText,
     required this.error,
+    required this.captureRing,
   });
 
   /// Screen background.
@@ -97,6 +98,11 @@ class AppColors {
   /// Errors.
   final Color error;
 
+  /// Ring around the central Capturar button of the bottom navigation:
+  /// decorative only (the button it frames is the control), used nowhere
+  /// else.
+  final Color captureRing;
+
   /// Returns a copy with the given tokens replaced.
   AppColors copyWith({
     Color? bg,
@@ -120,6 +126,7 @@ class AppColors {
     Color? legendBg,
     Color? legendText,
     Color? error,
+    Color? captureRing,
   }) => AppColors(
     bg: bg ?? this.bg,
     surface: surface ?? this.surface,
@@ -142,6 +149,7 @@ class AppColors {
     legendBg: legendBg ?? this.legendBg,
     legendText: legendText ?? this.legendText,
     error: error ?? this.error,
+    captureRing: captureRing ?? this.captureRing,
   );
 
   /// Linear interpolation between two palettes, token by token.
@@ -169,6 +177,7 @@ class AppColors {
       legendBg: mix(legendBg, other.legendBg),
       legendText: mix(legendText, other.legendText),
       error: mix(error, other.error),
+      captureRing: mix(captureRing, other.captureRing),
     );
   }
 }

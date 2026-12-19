@@ -22,6 +22,7 @@ void main() {
       'module_history',
       'module_reminders',
       'module_annual',
+      'module_redesign_cobalto',
     ]);
   });
 
