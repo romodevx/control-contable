@@ -5192,13 +5192,13 @@ abstract class AppLocalizations {
   ///
   /// In es, this message translates to:
   /// **'Más {amount}'**
-  String cobaltoMovementIncomeAmount(String amount);
+  String cobaltoMovementIncomeSpoken(String amount);
 
   /// Cobalto movement row, spoken expense amount (the sign as a word).
   ///
   /// In es, this message translates to:
   /// **'Menos {amount}'**
-  String cobaltoMovementExpenseAmount(String amount);
+  String cobaltoMovementExpenseSpoken(String amount);
 
   /// Cobalto movement row: the record has a receipt attached.
   ///
@@ -5307,6 +5307,66 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Navegación principal'**
   String get cobaltoNavLabel;
+
+  /// Cobalto Capturar action sheet title (RD-2.2).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres capturar?'**
+  String get cobaltoCaptureTitle;
+
+  /// Capturar sheet option: opens the new-expense form.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoCaptureExpense;
+
+  /// Capturar sheet, under the Gasto option.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que pagaste para tu actividad'**
+  String get cobaltoCaptureExpenseHint;
+
+  /// Capturar sheet option: opens the new-income form.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get cobaltoCaptureIncome;
+
+  /// Capturar sheet, under the Ingreso option.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que cobraste por tu trabajo'**
+  String get cobaltoCaptureIncomeHint;
+
+  /// Capturar sheet option (module_aiassist): capture from an invoice photo, PDF or XML.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear comprobante'**
+  String get cobaltoCaptureScan;
+
+  /// Capturar sheet, under the scan option (Capturar artboard copy).
+  ///
+  /// In es, this message translates to:
+  /// **'Toma foto o sube tu factura y llenamos el formulario'**
+  String get cobaltoCaptureScanHint;
+
+  /// Cobalto Movimientos tab when neither incomes nor expenses are available.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay movimientos que mostrar.'**
+  String get cobaltoMovementsEmpty;
+
+  /// Cobalto Anual tab when neither History nor the annual estimate is available.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay información anual que mostrar.'**
+  String get cobaltoAnnualEmpty;
+
+  /// Cobalto Ajustes tab row: the active taxpayer's settings.
+  ///
+  /// In es, this message translates to:
+  /// **'Contribuyente'**
+  String get cobaltoSettingsTaxpayer;
 }
 
 class _AppLocalizationsDelegate

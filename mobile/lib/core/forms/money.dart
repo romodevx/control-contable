@@ -51,3 +51,19 @@ String formatCentavos(int centavos) {
   final cents = (centavos % _centavosPerPeso).toString().padLeft(2, '0');
   return '$pesos.$cents';
 }
+
+/// [centavos] as a screen reader should say them: `2,284 pesos con 29
+/// centavos`, `menos 924 pesos`. A bare `$2,284.29` is read inconsistently
+/// (the `$` and the decimal point are spelled out by some readers).
+String spokenMoney(int centavos) {
+  final magnitude = centavos.abs();
+  final pesos = magnitude ~/ _centavosPerPeso;
+  final cents = magnitude % _centavosPerPeso;
+  final pesosWords =
+      '${_groupedPesos.format(pesos)} ${pesos == 1 ? 'peso' : 'pesos'}';
+  final centsWords = cents == 0
+      ? ''
+      : ' con $cents ${cents == 1 ? 'centavo' : 'centavos'}';
+  final sign = centavos < 0 ? 'menos ' : '';
+  return '$sign$pesosWords$centsWords';
+}

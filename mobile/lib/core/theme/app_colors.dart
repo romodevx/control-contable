@@ -20,6 +20,7 @@ class AppColors {
     required this.heroBg,
     required this.heroText,
     required this.heroMuted,
+    required this.heroTint,
     required this.iva,
     required this.isr,
     required this.withholdings,
@@ -70,6 +71,10 @@ class AppColors {
   /// Estimate card secondary text.
   final Color heroMuted;
 
+  /// A wash of [heroText] over [heroBg]: chips, dividers and badges on the
+  /// hero (12 % alpha, folded into the token).
+  final Color heroTint;
+
   /// IVA chart series.
   final Color iva;
 
@@ -117,6 +122,7 @@ class AppColors {
     Color? heroBg,
     Color? heroText,
     Color? heroMuted,
+    Color? heroTint,
     Color? iva,
     Color? isr,
     Color? withholdings,
@@ -140,6 +146,7 @@ class AppColors {
     heroBg: heroBg ?? this.heroBg,
     heroText: heroText ?? this.heroText,
     heroMuted: heroMuted ?? this.heroMuted,
+    heroTint: heroTint ?? this.heroTint,
     iva: iva ?? this.iva,
     isr: isr ?? this.isr,
     withholdings: withholdings ?? this.withholdings,
@@ -168,6 +175,7 @@ class AppColors {
       heroBg: mix(heroBg, other.heroBg),
       heroText: mix(heroText, other.heroText),
       heroMuted: mix(heroMuted, other.heroMuted),
+      heroTint: mix(heroTint, other.heroTint),
       iva: mix(iva, other.iva),
       isr: mix(isr, other.isr),
       withholdings: mix(withholdings, other.withholdings),

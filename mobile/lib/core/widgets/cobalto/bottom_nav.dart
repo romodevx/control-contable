@@ -4,8 +4,8 @@ import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// The five slots of the Cobalto bottom nav, in order; a slot's index is
-/// what [CobaltoBottomNav] reports (and the shell's branch index).
+/// The five slots of the Cobalto bottom nav, in order. [CobaltoBottomNav]
+/// draws and reports slots; the shell maps them to its branches.
 enum CobaltoNavSlot {
   /// Inicio.
   inicio,
@@ -53,36 +53,25 @@ const double _maxLabelScale = 1.3;
 /// Inicio · Movimientos · Capturar · Anual · Ajustes, with Capturar as the
 /// raised central button wearing the marigold `captureRing`.
 ///
-/// A pure widget: it draws [selectedIndex] (a [CobaltoNavSlot] index) and
-/// reports taps through [onSelected]; routing is the shell's (RD-2). Every
+/// A pure widget: it draws [selected] and reports taps through
+/// [onSelected]; routing is the shell's (RD-2). Every
 /// slot is a ≥ 44×44 button with its label and selected state for screen
 /// readers; the selection also shows as weight, a filled icon and an
 /// indicator bar, never by color alone. No badges.
 class CobaltoBottomNav extends StatelessWidget {
-  /// The nav with [selectedIndex] selected.
-  const new({required this.selectedIndex, required this.onSelected, super.key})
-    : assert(
-        selectedIndex >= 0 && selectedIndex < 5,
-        'selectedIndex is a CobaltoNavSlot index',
-      );
+  /// The nav with [selected] selected.
+  const new({required this.selected, required this.onSelected, super.key});
 
-  /// The selected slot's index.
-  final int selectedIndex;
+  /// The selected slot.
+  final CobaltoNavSlot selected;
 
-  /// Called with the tapped slot's index.
-  final ValueChanged<int> onSelected;
+  /// Called with the tapped slot.
+  final ValueChanged<CobaltoNavSlot> onSelected;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.tokens.colors;
     final l10n = AppLocalizations.of(context);
-    final labels = {
-      CobaltoNavSlot.inicio: l10n.cobaltoNavHome,
-      CobaltoNavSlot.movimientos: l10n.cobaltoNavMovements,
-      CobaltoNavSlot.capturar: l10n.cobaltoNavCapture,
-      CobaltoNavSlot.anual: l10n.cobaltoNavAnnual,
-      CobaltoNavSlot.ajustes: l10n.cobaltoNavSettings,
-    };
     return Semantics(
       container: true,
       explicitChildNodes: true,
@@ -111,9 +100,9 @@ class CobaltoBottomNav extends StatelessWidget {
                       Expanded(
                         child: _Slot(
                           slot: slot,
-                          label: labels[slot]!,
-                          isSelected: slot.index == selectedIndex,
-                          onTap: () => onSelected(slot.index),
+                          label: _labelOf(slot, l10n),
+                          isSelected: slot == selected,
+                          onTap: () => onSelected(slot),
                         ),
                       ),
                   ],
@@ -126,6 +115,14 @@ class CobaltoBottomNav extends StatelessWidget {
     );
   }
 }
+
+String _labelOf(CobaltoNavSlot slot, AppLocalizations l10n) => switch (slot) {
+  CobaltoNavSlot.inicio => l10n.cobaltoNavHome,
+  CobaltoNavSlot.movimientos => l10n.cobaltoNavMovements,
+  CobaltoNavSlot.capturar => l10n.cobaltoNavCapture,
+  CobaltoNavSlot.anual => l10n.cobaltoNavAnnual,
+  CobaltoNavSlot.ajustes => l10n.cobaltoNavSettings,
+};
 
 class _Slot extends StatelessWidget {
   const new({

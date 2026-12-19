@@ -6,6 +6,7 @@ import 'package:control_contable/core/router/app_router.dart';
 import 'package:control_contable/core/router/boot_splash_screen.dart';
 import 'package:control_contable/core/router/feature_module.dart';
 import 'package:control_contable/core/router/not_found_screen.dart';
+import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
 import 'package:control_contable/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -205,6 +206,76 @@ void main() {
 
       pending.complete(const {});
       await tester.pumpAndSettle();
+    });
+  });
+
+  group('the Cobalto shell and the flags-pending splash (RD-2.3)', () {
+    const location = '/ingresos-prueba';
+    final features = [
+      FeatureModule(
+        module: AppModule.incomes,
+        routes: [
+          GoRoute(
+            path: location,
+            builder: (context, state) => const Text('pantalla de ingresos'),
+          ),
+        ],
+      ),
+    ];
+
+    Future<Completer<Set<AppModule>>> pumpPending(WidgetTester tester) async {
+      final pending = Completer<Set<AppModule>>();
+      await pumpControlContableApp(
+        tester,
+        flagsRepository: _PendingFlagsRepository(pending.future),
+        features: features,
+      );
+      return pending;
+    }
+
+    testWidgets('a link held on the splash lands once Cobalto arrives ON', (
+      tester,
+    ) async {
+      final pending = await pumpPending(tester);
+      _routerOf(tester).go('$location?mes=2026-10');
+      await tester.pump();
+      expect(find.byType(BootSplashScreen), findsOneWidget);
+
+      pending.complete({AppModule.incomes, AppModule.redesignCobalto});
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('pantalla de ingresos'), findsOneWidget);
+      final uri = _routerOf(tester).routerDelegate.currentConfiguration.uri;
+      expect(uri.toString(), '$location?mes=2026-10');
+    });
+
+    testWidgets('a link held on the splash fails closed with Cobalto ON', (
+      tester,
+    ) async {
+      final pending = await pumpPending(tester);
+      _routerOf(tester).go(location);
+      await tester.pump();
+
+      pending.complete({AppModule.redesignCobalto});
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NotFoundScreen), findsOneWidget);
+    });
+
+    testWidgets('Home swaps into the shell when Cobalto arrives ON', (
+      tester,
+    ) async {
+      final pending = await pumpPending(tester);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(CobaltoBottomNav), findsNothing);
+
+      pending.complete({AppModule.redesignCobalto});
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(HomeScreen), findsOneWidget);
+      expect(find.byType(CobaltoBottomNav), findsOneWidget);
     });
   });
 

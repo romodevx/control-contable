@@ -1,6 +1,6 @@
+import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/domain/money_format.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
@@ -10,20 +10,17 @@ const FontWeight _amountWeight = FontWeight.w800;
 /// Tracking of the hero amount, as a fraction of its size (−0.03 em).
 const double _amountTracking = -0.03;
 
-/// Opacity of the chip tint and divider over the deep cobalt ground.
-const double _chipTintAlpha = 0.12;
-
 /// One figure under the hero amount ("ISR $1,875.00"), from the server.
 @immutable
 class HeroChip {
-  /// A chip reading [label] and the server's [centavos].
-  const new({required this.label, required this.centavos});
+  /// A chip reading [label] and the server's [amountCents].
+  const new({required this.label, required this.amountCents});
 
   /// What the figure is ("ISR", "IVA").
   final String label;
 
   /// The server's amount in integer centavos; never computed here.
-  final int centavos;
+  final int amountCents;
 }
 
 /// The Cobalto hero card (PLAN-redesign-cobalto RD-1.1): a deep cobalt
@@ -35,10 +32,10 @@ class HeroChip {
 /// con 60 centavos"). At 200% text the amount scales down to the card's
 /// width instead of clipping, and the chips wrap.
 class CobaltoHeroCard extends StatelessWidget {
-  /// Creates the hero for [totalCentavos] under [label].
+  /// Creates the hero for [amountCents] under [label].
   const new({
     required this.label,
-    required this.totalCentavos,
+    required this.amountCents,
     this.chips = const [],
     this.onDetail,
     super.key,
@@ -54,7 +51,7 @@ class CobaltoHeroCard extends StatelessWidget {
   final String label;
 
   /// The server's total in integer centavos.
-  final int totalCentavos;
+  final int amountCents;
 
   /// The figures under the total (ISR, IVA), in order.
   final List<HeroChip> chips;
@@ -84,7 +81,7 @@ class CobaltoHeroCard extends StatelessWidget {
           children: [
             Semantics(
               container: true,
-              label: '$label: ${spokenMoney(totalCentavos)}',
+              label: '$label: ${spokenMoney(amountCents)}',
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,15 +91,12 @@ class CobaltoHeroCard extends StatelessWidget {
                     label,
                     style: text.bodyMedium?.copyWith(color: colors.heroMuted),
                   ),
-                  _SplitAmount(centavos: totalCentavos),
+                  _SplitAmount(amountCents: amountCents),
                 ],
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
-            Divider(
-              height: 1,
-              color: colors.heroText.withValues(alpha: _chipTintAlpha),
-            ),
+            Divider(height: 1, color: colors.heroTint),
             const SizedBox(height: AppSpacing.xs),
             Wrap(
               spacing: AppSpacing.xs,
@@ -132,15 +126,15 @@ class CobaltoHeroCard extends StatelessWidget {
 /// `$7,660` big, `.60` small: the formatted server amount split at its
 /// decimal point, in the display face with tabular figures.
 class _SplitAmount extends StatelessWidget {
-  const new({required this.centavos});
+  const new({required this.amountCents});
 
-  final int centavos;
+  final int amountCents;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final typography = tokens.typography;
-    final formatted = formatMoney(centavos);
+    final formatted = formatPesos(amountCents);
     final point = formatted.lastIndexOf('.');
     final pesosStyle = Theme.of(context).textTheme.displayLarge?.copyWith(
       color: tokens.colors.heroText,
@@ -189,11 +183,11 @@ class _Chip extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return Semantics(
       container: true,
-      label: '${chip.label}: ${spokenMoney(chip.centavos)}',
+      label: '${chip.label}: ${spokenMoney(chip.amountCents)}',
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: colors.heroText.withValues(alpha: _chipTintAlpha),
+          color: colors.heroTint,
           borderRadius: BorderRadius.circular(tokens.radii.control),
         ),
         child: Padding(
@@ -210,7 +204,7 @@ class _Chip extends StatelessWidget {
                 style: text.labelSmall?.copyWith(color: colors.heroMuted),
               ),
               Text(
-                formatMoney(chip.centavos),
+                formatPesos(chip.amountCents),
                 style: text.titleMedium?.copyWith(color: colors.heroText),
               ),
             ],

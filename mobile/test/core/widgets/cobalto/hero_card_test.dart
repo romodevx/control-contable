@@ -15,10 +15,10 @@ const _label = 'A pagar este mes';
 CobaltoHeroCard _hero({int total = 766060, VoidCallback? onDetail}) =>
     CobaltoHeroCard(
       label: _label,
-      totalCentavos: total,
+      amountCents: total,
       chips: const [
-        HeroChip(label: 'ISR', centavos: 187500),
-        HeroChip(label: 'IVA', centavos: 578560),
+        HeroChip(label: 'ISR', amountCents: 187500),
+        HeroChip(label: 'IVA', amountCents: 578560),
       ],
       onDetail: onDetail,
     );
