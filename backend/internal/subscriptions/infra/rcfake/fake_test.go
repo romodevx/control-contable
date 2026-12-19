@@ -18,7 +18,7 @@ func TestV2CustomerPurchaseAndScriptedFault(t *testing.T) {
 	server := httptest.NewServer(fake)
 	defer server.Close()
 	fake.QueueFault("/v2/projects/proj/customers/user", Fault{Status: http.StatusTooManyRequests, RetryAfter: "1"})
-	requestPurchase(t, server.URL, PurchaseRequest{CustomerID: "user", ProductID: "monthly", EntitlementID: "pro", Store: "app_store", Environment: "sandbox", EndsAt: time.Now().Add(24 * time.Hour)})
+	requestPurchase(t, server.URL, PurchaseRequest{CustomerID: "user", ProductID: "monthly", EntitlementLookupKey: "pro", Store: "app_store", Environment: "sandbox", EndsAt: time.Now().Add(24 * time.Hour)})
 	response, err := http.Get(server.URL + "/v2/projects/proj/customers/user")
 	require.NoError(t, err)
 	defer response.Body.Close()
@@ -47,7 +47,7 @@ func TestAliasMergeAndTransferScenarios(t *testing.T) {
 		} `json:"items"`
 	}
 	require.NoError(t, json.NewDecoder(response.Body).Decode(&aliases))
-	require.Equal(t, []string{"destination"}, []string{aliases.Items[0].ID})
+	require.Equal(t, []string{"source", "destination"}, []string{aliases.Items[0].ID, aliases.Items[1].ID})
 	fake.SetCustomer(Customer{ID: "destination"})
 	fake.Transfer("source", "destination")
 	require.Empty(t, fake.Customer("source").Subscriptions)
@@ -95,7 +95,7 @@ func TestControlPurchaseAndGetSubscriptionSubset(t *testing.T) {
 	fake := New()
 	server := httptest.NewServer(fake)
 	defer server.Close()
-	requestPurchase(t, server.URL, PurchaseRequest{CustomerID: "u1", ProductID: "monthly", EntitlementID: "pro", Store: "play_store", Environment: "production", EndsAt: time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)})
+	requestPurchase(t, server.URL, PurchaseRequest{CustomerID: "u1", ProductID: "monthly", EntitlementLookupKey: "pro", Store: "play_store", Environment: "production", EndsAt: time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)})
 	response, err := http.Get(server.URL + "/v2/projects/proj/customers/u1/subscriptions?limit=100")
 	require.NoError(t, err)
 	defer response.Body.Close()

@@ -5,6 +5,8 @@ COPY go.mod go.sum ./
 RUN go mod download
 COPY . .
 RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /rcfake ./cmd/rcfake
-ENV APP_ENV=dev RCFAKE_ADDR=:8081
+# APP_ENV is deliberately not set here: cmd/rcfake refuses to start unless the
+# runtime environment says APP_ENV=dev (infra/local/compose.yaml sets it).
+ENV RCFAKE_ADDR=:8081
 EXPOSE 8081
 ENTRYPOINT ["/rcfake"]

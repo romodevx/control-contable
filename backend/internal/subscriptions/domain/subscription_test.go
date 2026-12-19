@@ -11,6 +11,7 @@ func TestMapSnapshot(t *testing.T) {
 	now := time.Date(2026, 12, 19, 12, 0, 0, 0, time.UTC)
 	expires := now.Add(48 * time.Hour)
 	graceEnds := now.Add(12 * time.Hour)
+	periodEnded := now.Add(-2 * time.Hour)
 	tests := []struct {
 		name       string
 		snapshot   Snapshot
@@ -19,7 +20,12 @@ func TestMapSnapshot(t *testing.T) {
 		wantExpiry *time.Time
 	}{
 		{name: "active app store", snapshot: snapshot("active", "app_store", "production", &expires), wantState: StateActive, wantPro: true, wantExpiry: &expires},
-		{name: "grace period grants until grace expiry", snapshot: snapshotWithGrace("grace_period", "play_store", "production", &expires, &graceEnds), wantState: StateGracePeriod, wantPro: true, wantExpiry: &graceEnds},
+		{name: "grace past ends_at grants until the entitlement grace deadline", snapshot: snapshotWithGrace("grace_period", "play_store", "production", &periodEnded, &graceEnds), wantState: StateGracePeriod, wantPro: true, wantExpiry: &graceEnds},
+		{name: "grace past ends_at without a grace deadline fails closed", snapshot: snapshot("grace_period", "app_store", "production", &periodEnded), wantState: StateExpired, wantExpiry: &periodEnded},
+		{name: "grace deadline is bounded past ends_at", snapshot: snapshotWithGrace("grace_period", "app_store", "production", &periodEnded, ptrTime(periodEnded.Add(90*24*time.Hour))), wantState: StateGracePeriod, wantPro: true, wantExpiry: ptrTime(periodEnded.Add(MaxGraceAfterPeriodEnd))},
+		{name: "grace deadline ignored without gives_access", snapshot: withoutAccess(snapshotWithGrace("grace_period", "play_store", "production", &periodEnded, &graceEnds)), wantState: StateExpired, wantExpiry: &periodEnded},
+		{name: "grace with a future ends_at grants until ends_at", snapshot: snapshot("grace_period", "play_store", "production", &expires), wantState: StateGracePeriod, wantPro: true, wantExpiry: &expires},
+		{name: "unknown status with gives_access fails closed", snapshot: snapshot("expired", "app_store", "production", &expires, withAccess), wantState: StateExpired, wantExpiry: &expires},
 		{name: "billing retry does not grant", snapshot: snapshot("billing_retry", "app_store", "production", &expires), wantState: StateBillingRetry, wantExpiry: &expires},
 		{name: "paused does not grant", snapshot: snapshot("paused", "play_store", "production", &expires), wantState: StatePaused, wantExpiry: &expires},
 		{name: "expired does not grant", snapshot: snapshot("expired", "app_store", "production", &expires), wantState: StateExpired, wantExpiry: &expires},
@@ -34,7 +40,7 @@ func TestMapSnapshot(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			plan := MapSnapshot(tt.snapshot, MappingConfig{EntitlementID: "pro", ProductPeriods: map[string]string{"monthly": "monthly"}, AcceptedEnvironments: []string{"production", "sandbox"}, SandboxCap: 24 * time.Hour})
+			plan := MapSnapshot(tt.snapshot, MappingConfig{EntitlementKey: "pro", ProductPeriods: map[string]string{"monthly": "monthly"}, AcceptedEnvironments: []string{"production", "sandbox"}, Sandbox: SandboxCapped})
 			require.Equal(t, tt.wantState, plan.State)
 			require.Equal(t, tt.wantPro, plan.GrantsPro)
 			if tt.wantExpiry == nil {
@@ -51,10 +57,10 @@ func TestMapSnapshotWithSubscriptionsFromBothStores(t *testing.T) {
 	expired := now.Add(-time.Hour)
 	active := now.Add(24 * time.Hour)
 	snapshot := Snapshot{ReadAt: now, Subscriptions: []Subscription{
-		{ID: "old", ProductID: "old", EntitlementIDs: []string{"pro"}, Store: "app_store", Environment: "production", State: StateExpired, ExpiresAt: &expired},
-		{ID: "current", ProductID: "monthly", EntitlementIDs: []string{"pro"}, Store: "play_store", Environment: "production", State: StateActive, GivesAccess: true, ExpiresAt: &active},
+		{ID: "old", ProductID: "old", EntitlementKeys: []string{"pro"}, Store: "app_store", Environment: "production", State: StateExpired, ExpiresAt: &expired},
+		{ID: "current", ProductID: "monthly", EntitlementKeys: []string{"pro"}, Store: "play_store", Environment: "production", State: StateActive, GivesAccess: true, ExpiresAt: &active},
 	}}
-	plan := MapSnapshot(snapshot, MappingConfig{EntitlementID: "pro", ProductPeriods: map[string]string{"monthly": "monthly"}, AcceptedEnvironments: []string{"production"}})
+	plan := MapSnapshot(snapshot, MappingConfig{EntitlementKey: "pro", ProductPeriods: map[string]string{"monthly": "monthly"}, AcceptedEnvironments: []string{"production"}, Sandbox: SandboxCapped})
 	require.Equal(t, "current", plan.SubscriptionID)
 	require.True(t, plan.GrantsPro)
 }
@@ -64,7 +70,7 @@ func TestMapSnapshotKeepsCurrentProductDuringPendingChange(t *testing.T) {
 	expires := now.Add(24 * time.Hour)
 	snapshot := snapshot("active", "app_store", "production", &expires)
 	snapshot.Subscriptions[0].ProductChangeID = "yearly-product"
-	plan := MapSnapshot(snapshot, MappingConfig{EntitlementID: "pro", ProductPeriods: map[string]string{"monthly": "monthly", "yearly-product": "yearly"}, AcceptedEnvironments: []string{"production"}})
+	plan := MapSnapshot(snapshot, MappingConfig{EntitlementKey: "pro", ProductPeriods: map[string]string{"monthly": "monthly", "yearly-product": "yearly"}, AcceptedEnvironments: []string{"production"}, Sandbox: SandboxCapped})
 	require.Equal(t, "monthly", plan.ProductID)
 	require.Equal(t, "monthly", *plan.Period)
 }
@@ -73,7 +79,7 @@ func TestMapSnapshotUnknownProductHasNoPeriod(t *testing.T) {
 	expires := time.Date(2026, 12, 20, 12, 0, 0, 0, time.UTC)
 	snapshot := snapshot("active", "play_store", "production", &expires)
 	snapshot.Subscriptions[0].ProductID = "future-product"
-	plan := MapSnapshot(snapshot, MappingConfig{EntitlementID: "pro", AcceptedEnvironments: []string{"production"}})
+	plan := MapSnapshot(snapshot, MappingConfig{EntitlementKey: "pro", AcceptedEnvironments: []string{"production"}, Sandbox: SandboxCapped})
 	require.Equal(t, "future-product", plan.ProductID)
 	require.Nil(t, plan.Period)
 	require.True(t, plan.GrantsPro)
@@ -119,8 +125,19 @@ func TestEventOutcomeAndSuperseded(t *testing.T) {
 	require.Equal(t, OutcomeSkippedEnvironment, EventOutcomeFor(Event{Type: "RENEWAL", Environment: "PRODUCTION"}, []string{"SANDBOX"}, current))
 }
 
-func snapshot(state, store, environment string, expiry *time.Time) Snapshot {
-	return Snapshot{CustomerID: "customer", ReadAt: time.Date(2026, 12, 19, 12, 0, 0, 0, time.UTC), Subscriptions: []Subscription{{ID: "sub", ProductID: "monthly", EntitlementIDs: []string{"pro"}, Store: store, Environment: environment, State: PlanState(state), GivesAccess: state == "active" || state == "grace_period", ExpiresAt: expiry}}}
+func snapshot(state, store, environment string, expiry *time.Time, options ...func(*Subscription)) Snapshot {
+	s := Snapshot{CustomerID: "customer", ReadAt: time.Date(2026, 12, 19, 12, 0, 0, 0, time.UTC), Subscriptions: []Subscription{{ID: "sub", ProductID: "monthly", EntitlementKeys: []string{"pro"}, Store: store, Environment: environment, State: PlanState(state), GivesAccess: state == "active" || state == "grace_period", ExpiresAt: expiry}}}
+	for _, option := range options {
+		option(&s.Subscriptions[0])
+	}
+	return s
+}
+
+func withAccess(s *Subscription) { s.GivesAccess = true }
+
+func withoutAccess(s Snapshot) Snapshot {
+	s.Subscriptions[0].GivesAccess = false
+	return s
 }
 
 func snapshotWithGrace(state, store, environment string, expiry, grace *time.Time) Snapshot {

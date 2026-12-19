@@ -184,12 +184,27 @@ func TestRateLimitBuckets_privileges(t *testing.T) {
 		}
 	})
 
+	// cc_webhook and cc_worker may spend only their RevenueCat budget scopes
+	// (20261220000300_revenuecat_budget_roles, ADR-0019 D8): auth buckets stay
+	// invisible and unspendable, and neither role can delete, rekey or reset.
 	for _, role := range []pgtest.Role{pgtest.RoleWebhook, pgtest.RoleWorker} {
-		t.Run(string(role)+" has no access", func(t *testing.T) {
+		t.Run(string(role)+" is limited to the RevenueCat budget scopes", func(t *testing.T) {
 			conn := db.Connect(t, role)
-			_, err := conn.ExecContext(t.Context(), "SELECT 1 FROM rate_limit_buckets")
+			var visible int
+			require.NoError(t, conn.QueryRowContext(t.Context(), "SELECT count(*) FROM rate_limit_buckets WHERE scope = $1", testScope).Scan(&visible))
+			assert.Zero(t, visible, "auth buckets are hidden by RLS")
+			_, err := conn.ExecContext(t.Context(), callTake, testScope, blindIndex("x"), bucketEpoch, testPeriod, testBurst)
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
-			_, err = conn.ExecContext(t.Context(), callTake, testScope, blindIndex("x"), bucketEpoch, testPeriod, testBurst)
+			assert.Zero(t, take(t, conn, "revenuecat_v2", blindIndex("all-revenuecat-reads"), bucketEpoch), "the global RevenueCat scope is spendable")
+			for _, stmt := range []string{
+				"DELETE FROM rate_limit_buckets",
+				"UPDATE rate_limit_buckets SET scope = 'other'",
+				"UPDATE rate_limit_buckets SET key_hash = key_hash",
+			} {
+				_, err := conn.ExecContext(t.Context(), stmt)
+				requireSQLState(t, err, sqlstateInsufficientPrivilege)
+			}
+			_, err = conn.ExecContext(t.Context(), callReset, "revenuecat_v2", blindIndex("all-revenuecat-reads"))
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}

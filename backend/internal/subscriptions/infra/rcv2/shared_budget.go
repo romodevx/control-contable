@@ -24,9 +24,10 @@ func SharedBudgetPolicies() map[string]ratelimit.Policy {
 	}
 }
 
-// SharedBudget composes the existing Postgres GCRA buckets; no migration or
-// new storage table is required. It spends the class share before the global
-// scope so exhausted sync traffic cannot consume reserved global capacity.
+// SharedBudget composes the existing Postgres GCRA buckets (no new table). The
+// cc_worker and cc_webhook grants and scope-limited policies come from migration
+// 20261220000300_revenuecat_budget_roles. It spends the class share before the
+// global scope so exhausted sync traffic cannot consume reserved global capacity.
 type SharedBudget struct {
 	total    bucketTaker
 	sync     bucketTaker
@@ -38,7 +39,8 @@ type bucketTaker interface {
 	Take(context.Context, string) (bool, time.Duration, error)
 }
 
-// NewSharedBudget reuses the application's shared Postgres rate-limit store.
+// NewSharedBudget reuses a Postgres rate-limit store. Every role's store must be
+// built with the same secret so all processes spend from the same buckets.
 func NewSharedBudget(store *ratelimitpg.Store) *SharedBudget {
 	policies := SharedBudgetPolicies()
 	return &SharedBudget{

@@ -159,9 +159,9 @@ access.Policy / access.Summary.View ◀───┘ (unchanged; cc_app, in the c
 | `REVENUECAT_PROJECT_ID` | env | api, worker | Not secret |
 | `REVENUECAT_ACCEPTED_ENVIRONMENTS` | env | api, worker | staging `SANDBOX`; production `PRODUCTION,SANDBOX` |
 | `REVENUECAT_PRODUCT_PERIODS` | env | api, worker | `cc_pro_weekly=weekly,cc_pro_monthly=monthly,cc_pro_yearly=yearly` |
-| `REVENUECAT_ENTITLEMENT_ID` | env | api, worker | `pro` |
+| `REVENUECAT_ENTITLEMENT_ID` | env | api, worker | `pro`: the RC entitlement **lookup_key**, not the opaque `entl…` id (M7-2 review) |
 | `REVENUECAT_MODE` | env | api, worker | `live` (default) or `fake` (`APP_ENV=dev` only). There is **no base-URL variable**: `live` always calls `https://api.revenuecat.com/v2` (constant) |
-| `REVENUECAT_SANDBOX_ALLOWED_USERS` | env | api, worker | Keyed hashes of reviewer / tester user ids; a production sandbox row outside it raises a security alert |
+| `REVENUECAT_SANDBOX_ALLOWED_USERS` | env | api, worker | Keyed hashes of reviewer / tester user ids. In production a sandbox subscription grants `pro` (24 h cap) only to users on it; a production sandbox row outside it grants nothing and raises a security alert (ADR-0019 D7, amended in M7-2) |
 
   Secrets are declared in Terraform, **never valued by it**, and gated by a
   `subscriptions_enabled` variable (the `anthropic-api-key` pattern), so Cloud Run never gets

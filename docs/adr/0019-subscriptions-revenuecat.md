@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposed** (2026-12-19, M7-0.1), **amended** the same day after the security review of PR #325 (R1–R5 and S1–S7 applied: D2, D3, D4, D5, D7, D8, D9, D10, D12). Accepted when the owner approves [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md) |
+| Status | **Proposed** (2026-12-19, M7-0.1), **amended** the same day after the security review of PR #325 (R1–R5 and S1–S7 applied: D2, D3, D4, D5, D7, D8, D9, D10, D12). Accepted when the owner approves [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md). **Amended again** after the M7-2 code and security reviews (PR #330): D2 (grace from the active-entitlement deadline, entitlement `lookup_key`, aliases on every pull), D3 (transfer conflicts), D7 (production sandbox requires the allowlist), D8 (role grants, share semantics) |
 | Date | 2026-12-19 |
 | Related | [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md), [threat model](../security/threat-model-M7-subscriptions.md), [ADR-0001](0001-stack.md) (RevenueCat, `purchases_flutter` pin, `cc_webhook`), [ADR-0005](0005-rate-limits-in-postgres.md), [ADR-0011](0011-access-and-authorization.md) (access policy, per-scheme authentication), [ADR-0016](0016-ai-metering-and-quotas.md) (paid AI quotas read the access level), [data-model.md](../architecture/data-model.md), [c4.md](../architecture/c4.md) (webhook sequence), PRD §6 US-S1/US-S2 and §7 |
 | Owner | architect |
@@ -120,7 +120,14 @@ M7-2.2 before the client is written):
   these four bounded cases.
 - **State mapping** (domain, pure, table-tested):
   - `pro.ends_at` = `active_entitlements[pro].expires_at` (RC already extends it through the
-    store's billing grace). Several store subscriptions (iOS + Android): the latest expiry wins.
+    store's billing grace). Concretely (M7-2 review): the subscription's `ends_at` is the end of
+    the latest billing period and is **not** extended during grace; while `status =
+    in_grace_period` and `gives_access = true`, the access end is the customer's
+    `active_entitlements[].expires_at` for the subscription's entitlement (RC: "a period's grace
+    deadline counts as that period's end"), bounded at 30 days past `ends_at`. No active
+    entitlement → no grace access (fail closed; the Google Play pre-extension lapse). The
+    entitlement is matched by its **`lookup_key`** (`REVENUECAT_ENTITLEMENT_ID=pro`), never by
+    RC's opaque `entl…` id. Sources: MODULE-subscriptions §3.4. Several store subscriptions (iOS + Android): the latest expiry wins.
     A subscription that maps to `pro` with `gives_access = true` and a future period end also
     counts (RC's active-entitlement list has been reported empty for moments around a
     renewal; the two reads must both say "no access" before access is removed).
@@ -142,9 +149,12 @@ M7-2.2 before the client is written):
     row of those users that points at the customer's subscriptions is revoked, a security
     event `subscription_alias_conflict` is logged (keyed hashes only) and alerts at the first
     occurrence. Support resolves it in RC (runbook `subscriptions.md`); the next pull applies
-    the result. The database backs the rule: `UNIQUE (rc_original_transaction_id) WHERE
+    the result. Every snapshot reads the customer's aliases
+    (`GET …/customers/{id}/aliases`), and the rule (`domain.DecidePull`) runs on every pull:
+    sync, sweep, reconcile and the per-user pull after an event. The database backs the rule: `UNIQUE (rc_original_transaction_id) WHERE
     kind = 'pro'` on `entitlements`, so no two users can ever hold the same RC subscription.
-  - **Sandbox in production** (D7): `pro.ends_at = min(expires_at, read sent at + 24 h)`.
+  - **Sandbox in production** (D7): granted only to allowlisted users, with
+    `pro.ends_at = min(expires_at, read sent at + 24 h)`.
   - `rc_product_id` = the store product id; `rc_original_transaction_id` holds RC's stable
     subscription id (`subscriptions[].id`), documented by `COMMENT ON COLUMN` in M7-1.1
     (no rename: the column is part of a frozen CHECK and has no reader yet).
@@ -187,6 +197,10 @@ M7-2.2 before the client is written):
   the **current holder** under the holder's own lock, then retries the grant once; it never
   overwrites or steals the row. A second conflict leaves the grant pending for the reconcile
   job and logs `subscription_holder_conflict`. The multi-user rule (D2) applies to every pull.
+  **Transfers go through the same rule** (M7-2 security review R2): the recipients are the
+  identity set minus `transferred_from`, plus `transferred_to`; more than one recipient (a
+  transfer to two of our users, or an alias naming a third user) is `conflict_multi_user`:
+  every matched user is revoked and none is granted.
 - **Opaque RC id (considered, not adopted in v1).** Configuring the SDK with a random
   per-user `rc_app_user_id` instead of the users PK would stop a leaked UUID from being used
   with the public key. Not adopted now: user UUIDs are never shown to other users, the merge
@@ -290,13 +304,17 @@ would only duplicate our own retry.
 - `REVENUECAT_ACCEPTED_ENVIRONMENTS` is enforced by the handler too (defense in depth):
   staging `SANDBOX`, production `PRODUCTION,SANDBOX`, dev `SANDBOX` (fake). An event or a
   pulled subscription from another environment is ignored.
-- A sandbox subscription in production is stored with `environment = 'sandbox'`, shown as
-  `sandbox: true` in the contract (QA only), and its `pro.ends_at` is capped at
-  `min(expires_at, sent_at + 24 h)` (D2). Metric `subscriptions_sandbox_active{env="production"}`
-  alerts above 5, and **any** production sandbox row whose user is not on the reviewer /
-  tester allowlist (`REVENUECAT_SANDBOX_ALLOWED_USERS`, keyed hashes of user ids, non-secret
-  env) raises a security alert. Store sandboxes renew on an accelerated clock, so such access
-  is short-lived by construction.
+- A sandbox subscription in production is stored with `environment = 'sandbox'` and shown as
+  `sandbox: true` in the contract (QA only). **Amended (M7-2 security review R3, owner
+  decision):** in production (`APP_ENV=production`) a sandbox subscription **never grants
+  `pro` unless the user is on the reviewer / tester allowlist**
+  (`REVENUECAT_SANDBOX_ALLOWED_USERS`, keyed hashes of user ids, non-secret env); an
+  allowlisted user's `pro.ends_at` is capped at `min(expires_at, sent_at + 24 h)` (D2).
+  Outside production a sandbox subscription grants with the same 24 h cap. The cap is a domain
+  constant: it applies with no configuration (a configured value can only shorten it), and the
+  domain's zero-value sandbox policy denies, so a caller that never decides fails closed. Metric
+  `subscriptions_sandbox_active{env="production"}` alerts above 5, and **any** production
+  sandbox row whose user is not on the allowlist (it grants nothing) raises a security alert.
 - Staging and production use different RC v2 secret keys (least privilege per environment,
   `customer_information:customers:read` only; `read_write` only if the Should-tier customer
   deletion M7-4.4 ships).
@@ -308,7 +326,7 @@ would only duplicate our own retry.
   to read-only (fail closed; data is never touched).
 - The RC client: 3 s timeout per call, at most 2 attempts on network errors, `429` and `5xx`,
   full-jitter backoff honouring `Retry-After` (capped at 2 s on the request path), and an
-  in-process circuit breaker (open after 5 consecutive failures, half-open after 30 s).
+  in-process circuit breaker (open after 5 consecutive failed attempts, so a failed read and its retry count twice; half-open after 30 s).
 - **What counts as a breaker failure:** only transport errors, timeouts and `5xx`. A `429` is
   rate limiting, not an outage: it is retried per `Retry-After` and reported, never counted. A
   `404` on the customer means "RC does not know this user" and maps to state `none`, a
@@ -320,6 +338,18 @@ would only duplicate our own retry.
   sync **≤ 96 rpm** in total (beyond it: `429 rate_limited` with `Retry-After`), daily sweep
   **≤ 120 rpm** (D2). Sync spam from many trial accounts can exhaust only the sync share; it
   can neither open the breaker nor starve webhooks.
+  - **Roles (M7-2 review).** The buckets live in `rate_limit_buckets` and `rate_limit_take` is
+    `SECURITY INVOKER`. Migration `20261220000300_revenuecat_budget_roles` grants it with
+    scope-limited RLS policies: `cc_worker` may spend `revenuecat_v2`, `_sweep` and `_reserved`
+    (sweep, reconcile); `cc_webhook` may spend `revenuecat_v2` and `_reserved` (webhook
+    processing); `cc_app` already could. Integration test per role. Every process builds the
+    store with the same rate-limit secret, so the keys (and the buckets) are shared.
+  - **Conscious deviations, accepted.** The reserved share is a hard **cap** of 216 rpm shared by
+    webhook and reconcile, not a floor; a reconcile burst can therefore delay webhooks within
+    that class (both converge through pulls). Idle sync or sweep capacity is not borrowable. A
+    class token is spent before the global one, so a global denial wastes one class token.
+    A snapshot costs at least three reads (customer, aliases, subscriptions), so the sweep
+    coverage in Consequences is a third of the per-read figure.
 - Webhook with RC down → `200`, event left unprocessed for the reconcile job. Sync with RC
   down → `503 upstream_unavailable`; the app keeps showing the last `getSubscription` and
   offers "Reintentar". The purchase itself is safe in the store and in RC.

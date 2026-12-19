@@ -18,11 +18,16 @@ import (
 	"time"
 )
 
-const maxControlBody = 64 << 10
+const (
+	maxControlBody = 64 << 10
+	// DefaultProjectID is the RC project id the fake serves unless NewForProject is used.
+	DefaultProjectID = "proj"
+)
 
 // Fake serves the local RevenueCat v2 subset and exposes scripted scenario control.
 type Fake struct {
 	mu        sync.Mutex
+	project   string
 	customers map[string]Customer
 	faults    map[string][]Fault
 }
@@ -39,24 +44,29 @@ type FakeSubscription struct {
 	ID                 string
 	OriginalCustomerID string
 	ProductID          string
-	EntitlementID      string
-	Store              string
-	Environment        string
-	Status             string
-	GivesAccess        bool
-	EndsAt             *time.Time
-	WillRenew          bool
-	ManagementURL      *string
+	// EntitlementLookupKey is the entitlement's lookup_key ("pro"); the fake serves
+	// the opaque id EntitlementID(key) as RC does ("entl…").
+	EntitlementLookupKey string
+	Store                string
+	Environment          string
+	Status               string
+	GivesAccess          bool
+	EndsAt               *time.Time
+	WillRenew            bool
+	ManagementURL        *string
+	// AccessExpiresAt overrides the customer's active entitlement expires_at (e.g. a
+	// grace deadline past EndsAt). Nil means EndsAt.
+	AccessExpiresAt *time.Time
 }
 
 // PurchaseRequest is the payload accepted by the dev-only control endpoint.
 type PurchaseRequest struct {
-	CustomerID    string    `json:"customer_id"`
-	ProductID     string    `json:"product_id"`
-	EntitlementID string    `json:"entitlement_id"`
-	Store         string    `json:"store"`
-	Environment   string    `json:"environment"`
-	EndsAt        time.Time `json:"ends_at"`
+	CustomerID           string    `json:"customer_id"`
+	ProductID            string    `json:"product_id"`
+	EntitlementLookupKey string    `json:"entitlement_lookup_key"`
+	Store                string    `json:"store"`
+	Environment          string    `json:"environment"`
+	EndsAt               time.Time `json:"ends_at"`
 }
 
 // Fault scripts a one-shot HTTP status or latency for a matching request path.
@@ -66,9 +76,19 @@ type Fault struct {
 	Delay      time.Duration
 }
 
-// New constructs an empty isolated fake.
-func New() *Fake {
-	return &Fake{customers: make(map[string]Customer), faults: make(map[string][]Fault)}
+// New constructs an empty isolated fake serving DefaultProjectID.
+func New() *Fake { return NewForProject(DefaultProjectID) }
+
+// NewForProject constructs an empty isolated fake serving project.
+func NewForProject(project string) *Fake {
+	return &Fake{project: project, customers: make(map[string]Customer), faults: make(map[string][]Fault)}
+}
+
+// EntitlementID is the deterministic opaque RC entitlement id the fake serves for a
+// lookup_key, shaped like RC's ("entl" + 10 hex characters).
+func EntitlementID(lookupKey string) string {
+	sum := sha256.Sum256([]byte(lookupKey))
+	return "entl" + hex.EncodeToString(sum[:])[:10]
 }
 
 func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -99,7 +119,7 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	project, customerID, resource, ok := parseCustomerPath(r.URL.Path)
-	if !ok || project != "proj" {
+	if !ok || project != f.project {
 		http.NotFound(w, r)
 		return
 	}
@@ -113,15 +133,24 @@ func (f *Fake) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 	switch resource {
 	case "customer":
-		_ = json.NewEncoder(w).Encode(map[string]any{"id": customer.ID, "active_entitlements": map[string]any{"items": activeEntitlements(customer.Subscriptions)}})
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"object": "customer", "id": customer.ID, "project_id": f.project,
+			"active_entitlements": list(activeEntitlements(customer.Subscriptions)),
+		})
 	case "subscriptions":
-		_ = json.NewEncoder(w).Encode(map[string]any{"items": customer.Subscriptions, "next_page": nil})
-	case "aliases":
-		items := make([]map[string]string, 0, len(customer.Aliases))
-		for _, alias := range customer.Aliases {
-			items = append(items, map[string]string{"id": alias})
+		items := make([]map[string]any, 0, len(customer.Subscriptions))
+		for _, sub := range customer.Subscriptions {
+			items = append(items, sub.v2(f.project, customer.ID))
 		}
-		_ = json.NewEncoder(w).Encode(map[string]any{"items": items, "next_page": nil})
+		_ = json.NewEncoder(w).Encode(list(items))
+	case "aliases":
+		// RC lists the customer's own id among its aliases.
+		ids := append([]string{customer.ID}, customer.Aliases...)
+		items := make([]map[string]any, 0, len(ids))
+		for _, alias := range ids {
+			items = append(items, map[string]any{"object": "customer.alias", "id": alias, "created_at": 0})
+		}
+		_ = json.NewEncoder(w).Encode(list(items))
 	default:
 		http.NotFound(w, r)
 	}
@@ -134,7 +163,7 @@ func (f *Fake) createPurchase(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "invalid purchase", http.StatusBadRequest)
 		return
 	}
-	if input.CustomerID == "" || input.ProductID == "" || input.EntitlementID == "" || input.Store == "" || input.Environment == "" || input.EndsAt.IsZero() {
+	if input.CustomerID == "" || input.ProductID == "" || input.EntitlementLookupKey == "" || input.Store == "" || input.Environment == "" || input.EndsAt.IsZero() {
 		http.Error(w, "missing purchase fields", http.StatusBadRequest)
 		return
 	}
@@ -149,7 +178,7 @@ func (f *Fake) createPurchase(w http.ResponseWriter, r *http.Request) {
 	}
 	customer.Subscriptions = append(customer.Subscriptions, FakeSubscription{
 		ID: fmt.Sprintf("sub_%d", time.Now().UnixNano()), OriginalCustomerID: input.CustomerID,
-		ProductID: input.ProductID, EntitlementID: input.EntitlementID, Store: input.Store,
+		ProductID: input.ProductID, EntitlementLookupKey: input.EntitlementLookupKey, Store: input.Store,
 		Environment: strings.ToLower(input.Environment), Status: status, GivesAccess: status == "active", EndsAt: &input.EndsAt,
 		WillRenew: true,
 	})
@@ -240,7 +269,9 @@ func (f *Fake) EmitWebhook(ctx context.Context, target, bearer, signingSecret st
 	return response.StatusCode, nil
 }
 
-// VerifyWebhook verifies the fake emitter's timestamped HMAC signature.
+// VerifyWebhook verifies the fake emitter's timestamped HMAC signature. It is a test
+// helper only (no time window, a single v1): the production verifier (M7-3) is
+// written to ADR-0019 D5 with its own tests and must never call this.
 func VerifyWebhook(body []byte, secret, signature string) (bool, error) {
 	parts := strings.Split(signature, ",")
 	if len(parts) != 2 || !strings.HasPrefix(parts[0], "t=") || !strings.HasPrefix(parts[1], "v1=") {
@@ -274,19 +305,41 @@ func parseCustomerPath(path string) (project, customerID, resource string, ok bo
 	return "", "", "", false
 }
 
+func list[T any](items []T) map[string]any {
+	return map[string]any{"object": "list", "items": items, "next_page": nil}
+}
+
+// activeEntitlements mirrors customer.active_entitlements: one row per entitlement
+// with the latest access expiry across its access-granting subscriptions.
 func activeEntitlements(subscriptions []FakeSubscription) []map[string]any {
-	var result []map[string]any
+	latest := make(map[string]time.Time)
+	var order []string
 	for _, sub := range subscriptions {
-		if !sub.GivesAccess || sub.EndsAt == nil {
+		expiry := sub.EndsAt
+		if sub.AccessExpiresAt != nil {
+			expiry = sub.AccessExpiresAt
+		}
+		if !sub.GivesAccess || expiry == nil || !expiry.After(time.Now()) {
 			continue
 		}
-		result = append(result, map[string]any{"entitlement_id": sub.EntitlementID, "expires_at": sub.EndsAt.UnixMilli()})
+		id := EntitlementID(sub.EntitlementLookupKey)
+		current, seen := latest[id]
+		if !seen {
+			order = append(order, id)
+		}
+		if !seen || expiry.After(current) {
+			latest[id] = *expiry
+		}
+	}
+	result := make([]map[string]any, 0, len(order))
+	for _, id := range order {
+		result = append(result, map[string]any{"object": "customer.active_entitlement", "entitlement_id": id, "expires_at": latest[id].UnixMilli()})
 	}
 	return result
 }
 
-// MarshalJSON writes only the RevenueCat v2 subscription fields used by this module.
-func (s FakeSubscription) MarshalJSON() ([]byte, error) {
+// v2 serializes only the RevenueCat v2 subscription fields used by this module.
+func (s FakeSubscription) v2(project, customerID string) map[string]any {
 	var endsAt *int64
 	if s.EndsAt != nil {
 		value := s.EndsAt.UnixMilli()
@@ -296,10 +349,14 @@ func (s FakeSubscription) MarshalJSON() ([]byte, error) {
 	if s.WillRenew {
 		autoRenewal = "will_renew"
 	}
-	return json.Marshal(map[string]any{
-		"id": s.ID, "original_customer_id": s.OriginalCustomerID, "product_id": s.ProductID,
-		"gives_access": s.GivesAccess, "status": s.Status, "ends_at": endsAt,
-		"auto_renewal_status": autoRenewal, "environment": s.Environment, "store": s.Store,
-		"management_url": s.ManagementURL, "entitlements": map[string]any{"items": []map[string]string{{"id": s.EntitlementID, "state": "active"}}},
-	})
+	entitlement := map[string]any{
+		"object": "entitlement", "project_id": project, "id": EntitlementID(s.EntitlementLookupKey),
+		"lookup_key": s.EntitlementLookupKey, "display_name": s.EntitlementLookupKey, "state": "active",
+	}
+	return map[string]any{
+		"object": "subscription", "id": s.ID, "customer_id": customerID, "original_customer_id": s.OriginalCustomerID,
+		"product_id": s.ProductID, "gives_access": s.GivesAccess, "status": s.Status, "ends_at": endsAt,
+		"current_period_ends_at": endsAt, "auto_renewal_status": autoRenewal, "environment": s.Environment,
+		"store": s.Store, "management_url": s.ManagementURL, "entitlements": list([]map[string]any{entitlement}),
+	}
 }
