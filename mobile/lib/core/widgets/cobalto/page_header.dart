@@ -3,6 +3,9 @@ import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
+/// Most of the header row a trailing action takes before it wraps.
+const double _maxTrailingShare = 0.4;
+
 /// Where a [CobaltoPageHeader]'s round control sits and what it does.
 enum CobaltoHeaderAction {
   /// A close cross at the end (a capture form: AgregarIngreso, Capturar).
@@ -83,16 +86,30 @@ class CobaltoPageHeader extends StatelessWidget {
         AppSpacing.sm,
         0,
       ),
-      child: Row(
-        spacing: AppSpacing.xs,
-        children: switch (action) {
-          CobaltoHeaderAction.close => [
-            const SizedBox(width: AppSpacing.xs),
-            heading,
-            control,
-          ],
-          CobaltoHeaderAction.back => [control, heading, ?trailing],
-        },
+      child: LayoutBuilder(
+        builder: (context, constraints) => Row(
+          spacing: AppSpacing.xs,
+          children: switch (action) {
+            CobaltoHeaderAction.close => [
+              const SizedBox(width: AppSpacing.xs),
+              heading,
+              control,
+            ],
+            CobaltoHeaderAction.back => [
+              control,
+              heading,
+              if (trailing case final trailing?)
+                // At large text scales the action wraps within its share
+                // instead of pushing the row off the screen (RD-11.1).
+                ConstrainedBox(
+                  constraints: BoxConstraints(
+                    maxWidth: constraints.maxWidth * _maxTrailingShare,
+                  ),
+                  child: trailing,
+                ),
+            ],
+          },
+        ),
       ),
     );
   }

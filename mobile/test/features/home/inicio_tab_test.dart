@@ -6,6 +6,7 @@ import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
+import 'package:control_contable/core/widgets/cobalto/initials_avatar.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_dashboard.dart';
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
@@ -170,6 +171,10 @@ void main() {
       );
 
       expect(find.text('ML'), findsOneWidget);
+      // One shared avatar (RD-11.1), at the Inicio artboard's 40 dp.
+      final avatar = find.widgetWithText(CobaltoInitialsAvatar, 'ML');
+      expect(avatar, findsOneWidget);
+      expect(tester.getSize(avatar), const Size.square(40));
       expect(find.text('Mariana López'), findsOneWidget);
       expect(find.text('GOMA••••••AB6'), findsOneWidget);
       final header = find.bySemanticsLabel(

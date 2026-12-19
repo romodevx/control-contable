@@ -1,3 +1,7 @@
+import 'dart:convert';
+
+import 'package:control_contable/api/generated/models/warning.dart';
+import 'package:control_contable/api/generated/models/warning_code.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/widgets/cobalto/form_card.dart';
 import 'package:control_contable/core/widgets/cobalto/step_header.dart';
@@ -5,7 +9,9 @@ import 'package:control_contable/features/taxpayers/presentation/activity_step.d
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/cobalto_a11y.dart';
 import 'pump_onboarding.dart';
+import 'taxpayers_fakes.dart';
 
 const Set<AppModule> _cobalto = {AppModule.redesignCobalto};
 const Set<AppModule> _withActivity = {
@@ -15,6 +21,21 @@ const Set<AppModule> _withActivity = {
 const _question = '¿Persona física o persona moral?';
 const _giro = '¿A qué te dedicas?';
 const _required = 'Escribe este dato.';
+const _description = 'Diseño gráfico';
+const _rfcMismatch = Warning(
+  code: WarningCode.rfcCheckDigitMismatch,
+  field: 'rfc',
+  message: 'Check digit mismatch.',
+);
+
+/// Taps the catalog row of the regime [code].
+Future<void> _pick(WidgetTester tester, String code) async {
+  final row = find.textContaining('$code ·').first;
+  await tester.ensureVisible(row);
+  await tester.pumpAndSettle();
+  await tester.tap(row);
+  await tester.pumpAndSettle();
+}
 
 /// RD-10.2 (Alta, identity, Regímenes, review) and RD-10.3 (the Giro
 /// shell) in the Cobalto look; the onboarding flow underneath unchanged.
@@ -157,21 +178,73 @@ void main() {
       expect(harness.repository.creates, isEmpty);
     });
 
-    testWidgets('the description is not sent with the taxpayer', (
-      tester,
-    ) async {
-      await open(tester, modules: _withActivity);
+    /// Creates Ana (605) with the Giro [described] or skipped, and answers
+    /// the exact JSON the create sent.
+    Future<Map<String, dynamic>> createAna(
+      WidgetTester tester, {
+      required Set<AppModule> modules,
+      String? described,
+    }) async {
+      await open(tester, modules: modules);
       await tapText(tester, 'Persona física');
-      await _describe(tester, 'Diseño gráfico');
-      await tapText(tester, 'Siguiente');
+      if (described != null) {
+        await _describe(tester, described);
+        await tapText(tester, 'Siguiente');
+      }
       await typeInto(tester, 'Nombre para identificarlo', 'Ana');
       await typeInto(tester, 'RFC', 'GOMA800101AB6');
       await tapText(tester, 'Siguiente');
       await tapText(tester, '605 · Sueldos y salarios');
       await tapText(tester, 'Crear contribuyente');
+      return jsonDecode(jsonEncode(harness.repository.creates.single))
+          as Map<String, dynamic>;
+    }
 
-      final sent = harness.repository.creates.single.toJson().toString();
-      expect(sent, isNot(contains('Diseño')));
+    testWidgets('the description is not sent with the taxpayer: the create '
+        'payload is exactly the one without a Giro', (tester) async {
+      final sent = await createAna(
+        tester,
+        modules: _withActivity,
+        described: _description,
+      );
+
+      expect(sent, {
+        'id': sent['id'],
+        'person_type': 'fisica',
+        'rfc': 'GOMA800101AB6',
+        'display_name': 'Ana',
+        'regimes': [
+          {'regime_code': '605'},
+        ],
+      });
+      expect(jsonEncode(sent), isNot(contains('Diseño')));
+    });
+
+    testWidgets('dirty path: a typed description survives back and forth, '
+        '"Omitir por ahora" forgets it, leaving from step 1 asks nothing', (
+      tester,
+    ) async {
+      await open(tester, modules: _withActivity);
+      await tapText(tester, 'Persona física');
+      await _describe(tester, _description);
+
+      await back(tester);
+      expect(find.text(_question), findsOneWidget);
+      await tapText(tester, 'Persona física');
+      expect(find.text(_description), findsOneWidget, reason: 'kept');
+
+      await tapText(tester, 'Omitir por ahora');
+      await back(tester);
+      expect(find.byType(ActivityStep), findsOneWidget);
+      expect(find.text(_description), findsNothing, reason: 'forgotten');
+
+      // Nothing saved yet and the description is never sent: no guard
+      // (RD-11.1 decision, same as the old onboarding).
+      await _describe(tester, _description);
+      await back(tester);
+      await back(tester);
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text(_question), findsNothing);
     });
 
     final absent = <String, Set<AppModule>>{
@@ -195,45 +268,74 @@ void main() {
   });
 
   group('a11y and text scaling (flag ON)', () {
+    Future<void> toIdentity(
+      WidgetTester tester, {
+      String card =
+          'Persona '
+          'física',
+    }) async {
+      await tapText(tester, card);
+      await tapText(tester, 'Omitir por ahora');
+    }
+
+    Future<void> toRegimes(
+      WidgetTester tester, {
+      String card = 'Persona física',
+      String rfc = 'GOMA800101AB6',
+    }) async {
+      await toIdentity(tester, card: card);
+      await typeInto(tester, 'Nombre para identificarlo', 'Ana');
+      await typeInto(tester, 'RFC', rfc);
+      await tapText(tester, 'Siguiente');
+    }
+
     final steps = <String, Future<void> Function(WidgetTester)>{
       'alta': (_) async {},
       'giro': (tester) => tapText(tester, 'Persona física'),
-      'identity': (tester) async {
-        await tapText(tester, 'Persona física');
-        await tapText(tester, 'Omitir por ahora');
-      },
-      'regimes': (tester) async {
-        await tapText(tester, 'Persona física');
-        await tapText(tester, 'Omitir por ahora');
-        await typeInto(tester, 'Nombre para identificarlo', 'Ana');
-        await typeInto(tester, 'RFC', 'GOMA800101AB6');
+      'identity': toIdentity,
+      'regimes': toRegimes,
+      'options': (tester) async {
+        await toRegimes(tester);
+        await _pick(tester, '606');
         await tapText(tester, 'Siguiente');
+        expect(find.textContaining('Régimen 1 de 1'), findsOneWidget);
+      },
+      'review': (tester) async {
+        harness.repository.createAnswers.add(
+          taxpayer(warnings: [_rfcMismatch]),
+        );
+        await toRegimes(tester);
+        await _pick(tester, '626');
+        await tapText(tester, 'Crear contribuyente');
+        expect(find.text('Revisa que tu RFC esté bien escrito'), findsOne);
+      },
+      'taxInputs': (tester) async {
+        await toRegimes(tester, card: 'Persona moral', rfc: 'ABC680524P76');
+        await _pick(tester, '601');
+        await tapText(tester, 'Siguiente');
+        await tapText(tester, 'Crear contribuyente');
+        expect(find.textContaining('Opcional. Con estos datos'), findsOne);
       },
     };
+    const modules = {..._withActivity, AppModule.taxEngine};
     for (final MapEntry(key: name, value: reach) in steps.entries) {
-      for (final brightness in Brightness.values) {
-        testWidgets('$name meets the tap-target, label and contrast '
-            'guidelines (${brightness.name})', (tester) async {
-          final semantics = tester.ensureSemantics();
-          await open(tester, modules: _withActivity, brightness: brightness);
-          await reach(tester);
+      for (final scale in [1.0, 1.3, cobaltoSweepScale]) {
+        for (final brightness in Brightness.values) {
+          testWidgets('$name at text ×$scale (${brightness.name}): targets, '
+              'labels, contrast and no overflow', (tester) async {
+            final semantics = tester.ensureSemantics();
+            tester.platformDispatcher.textScaleFactorTestValue = scale;
+            addTearDown(
+              tester.platformDispatcher.clearTextScaleFactorTestValue,
+            );
+            await open(tester, modules: modules, brightness: brightness);
+            await reach(tester);
 
-          await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
-          await expectLater(tester, meetsGuideline(textContrastGuideline));
-          semantics.dispose();
-        });
-      }
-      for (final scale in [1.3, 2.0]) {
-        testWidgets('$name has no overflow at text ×$scale', (tester) async {
-          tester.platformDispatcher.textScaleFactorTestValue = scale;
-          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-          await open(tester, modules: _withActivity);
-          await reach(tester);
-
-          expect(tester.takeException(), isNull);
-        });
+            expect(tester.takeException(), isNull);
+            await expectCobaltoGuidelines(tester);
+            semantics.dispose();
+          });
+        }
       }
     }
   });

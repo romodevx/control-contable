@@ -407,23 +407,19 @@ void main() {
       semantics.dispose();
     });
 
-    for (final scale in [1.3, 2.0]) {
-      testWidgets('a11y at text ×$scale: guidelines, and the legend right '
-          'after the year figures', (tester) async {
+    for (final scale in [1.0, 1.3, 2.0]) {
+      testWidgets('a11y at text ×$scale, as the tab: guidelines (Android '
+          '48 dp included), and the legend right after the year figures', (
+        tester,
+      ) async {
         final semantics = tester.ensureSemantics();
         _tall(tester);
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        // Opened as a page: the same view without the shell, whose bottom
-        // navigation (RD-2, 44 dp slots) is not this story's and is
-        // checked on its own (see the tab variant below).
-        await harness.pump(
-          tester,
-          redesign: true,
-          modules: {...historyModules, AppModule.annual},
-        );
-        expect(_declaration, findsOneWidget);
+        await openTab(tester);
 
+        expect(tester.takeException(), isNull);
+        expect(_declaration, findsOneWidget);
         final blocks = _blocksAround(tester, _yearTotal);
         final total = blocks.indexWhere(
           (b) => b.key == const ValueKey('anual-year-total'),
@@ -435,21 +431,6 @@ void main() {
             tester.getBottomLeft(_yearTotal).dy;
         expect(gap, inInclusiveRange(0, 24));
         await _guidelines(tester);
-        semantics.dispose();
-      });
-
-      testWidgets('a11y at text ×$scale, as the tab: contrast, labels and '
-          'the iOS target', (tester) async {
-        final semantics = tester.ensureSemantics();
-        _tall(tester);
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await openTab(tester);
-
-        expect(tester.takeException(), isNull);
-        await expectLater(tester, meetsGuideline(textContrastGuideline));
-        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
-        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
         semantics.dispose();
       });
     }

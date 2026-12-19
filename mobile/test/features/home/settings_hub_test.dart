@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../ai_assist/fake_ai_assist_repository.dart';
 import '../auth/pump_auth.dart';
 import '../taxpayers/taxpayers_fakes.dart';
+import 'pump_shell.dart' show SequenceFlagsRepository;
 
 const String _secondId = '0192f0c4-7b1e-7c3a-9d2e-6f1a2b3c4d99';
 
@@ -181,6 +182,40 @@ void main() {
         handle.dispose();
       });
     }
+
+    testWidgets('back from Mi cuenta after the hub went away (the flag '
+        'turned off meanwhile) does not touch the gone card', (tester) async {
+      final on = {AppModule.auth, ..._hubModules};
+      final off = {...on}..remove(AppModule.redesignCobalto);
+      await harness.pump(
+        tester,
+        signedIn: true,
+        location: CobaltoTabRoutes.settings,
+        flagsRepository: SequenceFlagsRepository([on, off]),
+        overrides: [
+          taxpayersRepositoryProvider.overrideWithValue(taxpayers),
+          activeTaxpayerStoreProvider.overrideWithValue(
+            InMemoryActiveTaxpayerStore(),
+          ),
+          aiAssistRepositoryProvider.overrideWithValue(
+            FakeAiAssistRepository(),
+          ),
+        ],
+      );
+      await tapText(tester, 'Ana Gómez');
+      expect(harness.router.state.uri.toString(), AuthRoutes.profile);
+
+      tester.binding
+        ..handleAppLifecycleStateChanged(AppLifecycleState.inactive)
+        ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.text('Ana Gómez'), findsNothing, reason: 'hub is gone');
+
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('the account card is one named control', (tester) async {
       final handle = tester.ensureSemantics();

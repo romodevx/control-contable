@@ -168,6 +168,6 @@ Each preset has an E2E smoke test.
 
 | Preset | Flags ON |
 |---|---|
-| `demo_core` | auth, taxpayers, incomes, expenses, tax_engine, dashboard, aiassist |
+| `demo_core` | auth, taxpayers, incomes, expenses, tax_engine, dashboard, aiassist, redesign_cobalto (client look, RD-11.3) |
 | `demo_monetization` | `demo_core` (including `module_aiassist` / M10) + subscriptions |
 | `demo_full` | all M1–M10 + annual |

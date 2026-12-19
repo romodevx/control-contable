@@ -10,6 +10,7 @@ import 'package:control_contable/features/auth/presentation/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/cobalto_a11y.dart';
 import '../../helpers/synthetic_password.dart';
 import 'pump_auth.dart';
 
@@ -233,6 +234,29 @@ void main() {
     });
   });
 
+  group('Registro dirty path (RD-11.1 decision)', () {
+    testWidgets('flag ON: back with typed data returns to the login without '
+        'asking, as the old screen does: nothing is saved yet and the '
+        'password must not linger', (tester) async {
+      await open(tester);
+      final link = find.widgetWithText(TextButton, 'Crear cuenta');
+      await tester.ensureVisible(link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      final email = inputLabeled(_email);
+      await tester.ensureVisible(email);
+      await tester.enterText(email, 'ana@example.mx');
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Regresar'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(find.text('Entra a tu cuenta'), findsOneWidget);
+      expect(harness.repository.registered, isEmpty);
+    });
+  });
+
   group('VerificarCorreo (RD-10.1)', () {
     testWidgets('flag ON: Cobalto header, where the code went, the code '
         'field and the resend countdown', (tester) async {
@@ -253,6 +277,29 @@ void main() {
 
       expect(find.widgetWithText(AppBar, 'Confirmar correo'), findsOneWidget);
       expect(find.text('Confirma tu correo'), findsNothing);
+    });
+
+    testWidgets('flag ON: the resend action waits, sends a new code and '
+        'waits again', (tester) async {
+      await openVerify(tester);
+      const resend = 'Enviar otro código';
+      expect(find.text(resend), findsNothing);
+
+      await harness.elapse(tester, const Duration(seconds: 60));
+      await tester.ensureVisible(find.text(resend));
+      await tester.tap(find.text(resend));
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.resent, ['ana@example.mx']);
+      expect(
+        find.text(
+          'Si hay un registro pendiente con ese correo, enviamos un código '
+          'nuevo.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.text('Otro código disponible en 1:00.'), findsOneWidget);
+      await harness.elapse(tester, const Duration(seconds: 60));
     });
 
     testWidgets('flag ON: a missing code is still asked for', (tester) async {
@@ -294,6 +341,20 @@ void main() {
           await openScreen(tester, Brightness.light);
 
           expect(tester.takeException(), isNull);
+        });
+      }
+      for (final brightness in Brightness.values) {
+        testWidgets('$name at text ×$cobaltoSweepScale (${brightness.name}) '
+            'meets the guidelines', (tester) async {
+          final semantics = tester.ensureSemantics();
+          tester.platformDispatcher.textScaleFactorTestValue =
+              cobaltoSweepScale;
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          await openScreen(tester, brightness);
+
+          expect(tester.takeException(), isNull);
+          await expectCobaltoGuidelines(tester);
+          semantics.dispose();
         });
       }
     }

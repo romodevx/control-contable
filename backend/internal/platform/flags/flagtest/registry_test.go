@@ -55,19 +55,20 @@ func TestModuleKeys_holdsTheRemindersInDemoFullOnly(t *testing.T) {
 	assert.Contains(t, flagtest.DemoFullKeys(), "module_reminders")
 }
 
-// PLAN-redesign-cobalto §3: module_redesign_cobalto is registered (seeded
-// OFF) and in no preset until RD-10 passes; demo_full keeps meaning "every
-// product module", so a demo never shows the unfinished redesign.
-func TestModuleKeys_holdsTheCobaltoRedesignInNoPreset(t *testing.T) {
-	assert.Contains(t, flagtest.ModuleKeys(), "module_redesign_cobalto")
-	for name, preset := range map[string][]string{
-		"demo_core":         flagtest.DemoCoreKeys(),
-		"demo_monetization": flagtest.DemoMonetizationKeys(),
-		"demo_full":         flagtest.DemoFullKeys(),
-	} {
-		assert.NotContains(t, preset, "module_redesign_cobalto", name)
-	}
-	assert.Subset(t, flagtest.DemoFullKeys(), flagtest.DemoMonetizationKeys())
+// PLAN-redesign-cobalto §3, RD-11.3: module_redesign_cobalto is registered
+// (seeded OFF) and, with RD-1..RD-10 done, joins demo_core (and so
+// demo_monetization, demo_core + subscriptions). demo_full keeps meaning
+// "every product module": the redesign is a client look, not a module.
+func TestModuleKeys_holdsTheCobaltoRedesignInTheCoreDemos(t *testing.T) {
+	const redesign = "module_redesign_cobalto"
+	assert.Contains(t, flagtest.ModuleKeys(), redesign)
+	assert.Contains(t, flagtest.DemoCoreKeys(), redesign)
+	assert.Contains(t, flagtest.DemoMonetizationKeys(), redesign)
+	assert.NotContains(t, flagtest.DemoFullKeys(), redesign)
+
+	monetizationModules := slices.DeleteFunc(flagtest.DemoMonetizationKeys(),
+		func(k string) bool { return k == redesign })
+	assert.Subset(t, flagtest.DemoFullKeys(), monetizationModules)
 }
 
 func TestRegistry_returnsCopies(t *testing.T) {
