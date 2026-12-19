@@ -82,7 +82,7 @@ class CobaltoScanSheet extends StatelessWidget {
         onCancel: onCancelConsent,
       ),
       AiScanStatus.loadingQuota || AiScanStatus.uploading => _Frame(
-        children: [_Progress(controller: controller)],
+        children: [_ScanProgress(controller: controller)],
       ),
       AiScanStatus.complete when controller.result != null => _Frame(
         children: [
@@ -172,7 +172,7 @@ class _Frame extends StatelessWidget {
 
 /// The reading on the hero: the copy, an indeterminate bar (the API has
 /// no progress) and, once known, the quota line under it.
-class _Progress extends StatelessWidget {
+class _ScanProgress extends StatelessWidget {
   const new({required this.controller});
 
   final AiScanController controller;

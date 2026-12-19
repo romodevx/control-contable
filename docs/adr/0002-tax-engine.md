@@ -365,7 +365,7 @@ re-baselined.
 ## Amendment 3 (RD-3.1, 2026-12-19)
 
 The Cobalto home needs to show the taxpayer-level IVA equation without asking the client to
-sum regime rows. Contract 0.19.0 adds optional `EstimateTotals.iva_components`, containing
+sum regime rows. Contract 0.20.0 adds optional `EstimateTotals.iva_components`, containing
 the four IVA component totals already aggregated by the estimate use case: charged and
 collected, creditable paid, withheld from the taxpayer, and definitively excluded. It is
 computed from the same aggregate component inputs passed to `ConsolidateIVA`. The invariant is

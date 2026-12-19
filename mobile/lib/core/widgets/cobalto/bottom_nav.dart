@@ -98,7 +98,7 @@ class CobaltoBottomNav extends StatelessWidget {
                   children: [
                     for (final slot in CobaltoNavSlot.values)
                       Expanded(
-                        child: _Slot(
+                        child: _NavSlot(
                           slot: slot,
                           label: _labelOf(slot, l10n),
                           isSelected: slot == selected,
@@ -124,7 +124,9 @@ String _labelOf(CobaltoNavSlot slot, AppLocalizations l10n) => switch (slot) {
   CobaltoNavSlot.ajustes => l10n.cobaltoNavSettings,
 };
 
-class _Slot extends StatelessWidget {
+/// One bottom-nav destination (not the Anual chart month slot in
+/// `cobalto_month_bars.dart`, which is a different widget).
+class _NavSlot extends StatelessWidget {
   const new({
     required this.slot,
     required this.label,
