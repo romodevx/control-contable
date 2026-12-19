@@ -19,7 +19,8 @@ import (
 	"sort"
 	"strings"
 	"time"
-	"unicode"
+
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 )
 
 // Source is the reviewed, pinned metadata for one official document.
@@ -143,54 +144,6 @@ var (
 	transRE   = regexp.MustCompile(`(?im)^\s*(Primero|Segundo|Tercero|Cuarto|Quinto|Sexto|S[eé]ptimo|Octavo|Noveno|D[eé]cimo|[0-9]+)\s*\.\s*`)
 	tagRE     = regexp.MustCompile(`<[^>]*>`)
 )
-
-// Normalize follows the database contract: lower-case, accent folding, collapsed
-// whitespace and trimming. It intentionally does not transliterate non-Latin text.
-func Normalize(text string) string {
-	var b strings.Builder
-	space := false
-	for _, r := range strings.ToLower(text) {
-		if unicode.Is(unicode.Mn, r) {
-			continue
-		}
-		r = foldAccent(r)
-		if unicode.IsSpace(r) {
-			if b.Len() > 0 {
-				space = true
-			}
-			continue
-		}
-		if space {
-			b.WriteByte(' ')
-			space = false
-		}
-		b.WriteRune(r)
-	}
-	return strings.TrimSpace(b.String())
-}
-
-func foldAccent(r rune) rune {
-	switch r {
-	case 'á', 'à', 'ä', 'â', 'ã', 'å':
-		return 'a'
-	case 'é', 'è', 'ë', 'ê':
-		return 'e'
-	case 'í', 'ì', 'ï', 'î':
-		return 'i'
-	case 'ó', 'ò', 'ö', 'ô', 'õ':
-		return 'o'
-	case 'ú', 'ù', 'ü', 'û':
-		return 'u'
-	case 'ñ':
-		return 'n'
-	case 'ç':
-		return 'c'
-	case 'ý', 'ÿ':
-		return 'y'
-	default:
-		return r
-	}
-}
 
 // Extractor converts an official source payload to text.
 type Extractor interface {
@@ -465,7 +418,7 @@ func Split(code, text string) ([]Passage, error) {
 	}
 	passages := make([]Passage, 0, len(raw))
 	for _, p := range raw {
-		norm := Normalize(p.text)
+		norm := domain.NormalizeText(p.text)
 		if norm == "" {
 			continue
 		}

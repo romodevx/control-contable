@@ -9,11 +9,13 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 )
 
 func TestNormalize(t *testing.T) {
-	if got := Normalize("  ARTÍCULO\t  ÚNICO\n"); got != "articulo unico" {
-		t.Fatalf("Normalize() = %q", got)
+	if got := domain.NormalizeText("  ARTÍCULO\t  ÚNICO\n"); got != "articulo unico" {
+		t.Fatalf("NormalizeText() = %q", got)
 	}
 }
 
