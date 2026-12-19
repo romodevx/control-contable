@@ -46,6 +46,9 @@ scope.
 | Email reminders and 1/3/7 days-before settings | PLAN RD §7, Recordatorios | deferred | backend-sr |
 | Scan capture in deductions and salary statements | PLAN RD §7, NuevaDeduccion / ConstanciasSueldo | deferred | flutter |
 | Run the Cobalto goldens in CI (macOS job, or Linux-rendered goldens); today Linux CI skips them and only local macOS runs gate them | RD-0 code review, ADR-0018 implementation notes | open | devops-sr |
+| Movimientos placeholder: `IncomesScreen` and `ExpensesScreen` inside the tab bring their own `Scaffold`, so a double app bar and a "Registrar" FAB over Capturar; RD-4 replaces them with tab-native lists | RD-2 code review | open (RD-4) | flutter |
+| Migrate the callers of the `money_format.dart` re-export to `core/forms/money.dart`, then drop the re-export | RD-2 code review | open (RD-4) | flutter |
+| A Cobalto flag flip mid-session keeps only the top location, not the pushed stack under it (back from the reopened screen has no parent); reopen as home plus a push of the kept location | RD-2 code and QA reviews | open (RD-4) | flutter |
 
 ## AI-assisted capture (AI-4)
 

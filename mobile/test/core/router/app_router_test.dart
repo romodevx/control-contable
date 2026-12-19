@@ -7,6 +7,7 @@ import 'package:control_contable/core/router/boot_splash_screen.dart';
 import 'package:control_contable/core/router/feature_module.dart';
 import 'package:control_contable/core/router/not_found_screen.dart';
 import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
+import 'package:control_contable/features/home/home_routes.dart';
 import 'package:control_contable/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -277,6 +278,69 @@ void main() {
       expect(find.byType(HomeScreen), findsOneWidget);
       expect(find.byType(CobaltoBottomNav), findsOneWidget);
     });
+  });
+
+  group('the location reopened after a Cobalto flip', () {
+    const moduleLocation = '/ingresos-prueba';
+    final shared = <RouteBase>[
+      GoRoute(
+        path: AppRoutes.notFound,
+        builder: (context, state) => const NotFoundScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const BootSplashScreen(),
+      ),
+      GoRoute(
+        path: moduleLocation,
+        builder: (context, state) => const Text('pantalla de ingresos'),
+      ),
+    ];
+    List<RouteBase> treeFor({required bool cobalto}) => [
+      if (cobalto) ...cobaltoShellRoutes() else ...homeRoutes,
+      ...shared,
+    ];
+    String splashFrom(String from) => Uri(
+      path: AppRoutes.splash,
+      queryParameters: {AppRoutes.splashFrom: from},
+    ).toString();
+
+    final cases = <(String, bool, String, String)>[
+      ('ON → OFF, splash held a tab', false, splashFrom('/movimientos'), '/'),
+      (
+        'OFF → ON, splash held a tab',
+        true,
+        splashFrom('/movimientos'),
+        '/movimientos',
+      ),
+      (
+        'ON → OFF, splash held a module link',
+        false,
+        splashFrom('$moduleLocation?mes=2026-10'),
+        '$moduleLocation?mes=2026-10',
+      ),
+      (
+        'OFF → ON, splash held a module link',
+        true,
+        splashFrom(moduleLocation),
+        moduleLocation,
+      ),
+      ('ON → OFF, splash held an unknown path', false, splashFrom('/x'), '/'),
+      ('OFF → ON, splash held an outside URL', true, splashFrom('//x'), '/'),
+      ('ON → OFF, a shell-only tab', false, CobaltoTabRoutes.settings, '/'),
+      ('ON → OFF, an unknown location', false, '/no-existe', '/'),
+      ('OFF → ON, an unknown location', true, '/no-existe', '/'),
+      ('ON → OFF, a module screen', false, moduleLocation, moduleLocation),
+      ('OFF → ON, a module screen', true, moduleLocation, moduleLocation),
+    ];
+    for (final (name, toCobalto, left, expected) in cases) {
+      test(name, () {
+        expect(
+          reopenAfterFlip(Uri.parse(left), routes: treeFor(cobalto: toCobalto)),
+          expected,
+        );
+      });
+    }
   });
 
   group('a flag change on resume', () {

@@ -270,6 +270,21 @@ void main() {
     });
 
     for (final from in [true, false]) {
+      testWidgets('${from ? 'ON → OFF' : 'OFF → ON'} on a location the new '
+          'router does not know lands on Home', (tester) async {
+        await flip(tester, from: from, at: '/no-existe');
+
+        expect(tester.takeException(), isNull);
+        expect(harness.location, AppRoutes.home);
+        expect(find.byType(HomeScreen), findsOneWidget);
+        expect(
+          find.byType(CobaltoBottomNav),
+          from ? findsNothing : findsOneWidget,
+        );
+      });
+    }
+
+    for (final from in [true, false]) {
       testWidgets('signed in, ${from ? 'ON → OFF' : 'OFF → ON'} keeps the '
           'session', (tester) async {
         await flip(tester, from: from, at: IncomesRoutes.list, signedIn: true);

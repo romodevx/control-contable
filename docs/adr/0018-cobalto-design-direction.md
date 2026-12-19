@@ -34,7 +34,8 @@ FOLLOW-UPS.
   presets until RD-10 passes; then include it in `demo_core`. Map it to
   `AppModule.redesignCobalto` and switch `designDirectionProvider` between Cobalto and
   Confianza sobria. Keep the old direction and presentation available for rollback.
-- With the flag ON, use a new `StatefulShellRoute` with five branches and preserved tab state.
+- With the flag ON, use a new `StatefulShellRoute` with four branches plus the Capturar action
+  (see Implementation note (RD-2)) and preserved tab state.
   With it OFF, leave the current router unchanged. Both shells share route paths so deep links
   continue to work. Select Cobalto presentation widgets at routes while sharing application
   and data layers. Wait for flag resolution before showing the selected theme to avoid a flash
@@ -58,8 +59,8 @@ FOLLOW-UPS.
 
 ## Consequences
 
-- The redesign needs token and dark-mode implementation, bundled font assets, a five-branch
-  shell, and flag ON/OFF coverage. The flag must remain OFF by default until rollout is
+- The redesign needs token and dark-mode implementation, bundled font assets, a four-branch
+  shell plus the Capturar action, and flag ON/OFF coverage. The flag must remain OFF by default until rollout is
   approved through the existing flag process.
 - Presentation widgets may change, but fiscal logic, API semantics, shared domain/application
   layers, and server-owned figures remain unchanged. The IVA summary requires the additive
@@ -86,6 +87,12 @@ changing it.
   Mac; a macOS CI job is tracked in FOLLOW-UPS.
 - **Boot splash.** Until the flags resolve, only the boot splash is drawn, in the old direction.
   A mid-session flags refresh can flip the direction; RD-2 must handle that flip in the shell.
+
+### Implementation note (RD-2)
+
+The five-slot bottom navigation is unchanged. Behind it, the `StatefulShellRoute` has four
+stateful branches (Inicio, Movimientos, Anual, Ajustes). Capturar is an action: it opens a
+sheet and has no location and no state to keep, so it has no branch.
 
 ## Rollback
 
