@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"html"
 	"io"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -264,6 +265,9 @@ type HTTPClient struct {
 type httpClientOptions struct {
 	AllowedHosts []string
 	RootCAs      *x509.CertPool
+	// dialAddr, test-only, sends every connection to one listener so tests use
+	// real official-form URLs (https, port 443) against an httptest server.
+	dialAddr string
 }
 
 func newHTTPClient(options httpClientOptions) HTTPClient {
@@ -273,6 +277,12 @@ func newHTTPClient(options httpClientOptions) HTTPClient {
 	}
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.TLSClientConfig = &tls.Config{RootCAs: options.RootCAs, MinVersion: tls.VersionTLS12}
+	if options.dialAddr != "" {
+		dialer := &net.Dialer{}
+		transport.DialContext = func(ctx context.Context, network, _ string) (net.Conn, error) {
+			return dialer.DialContext(ctx, network, options.dialAddr)
+		}
+	}
 	return HTTPClient{client: &http.Client{Transport: transport}, allowedHosts: hosts}
 }
 

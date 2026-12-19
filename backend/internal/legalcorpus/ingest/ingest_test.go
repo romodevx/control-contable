@@ -9,11 +9,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
@@ -154,12 +154,16 @@ func TestValidateOfficialURLAcceptsListedOfficialHosts(t *testing.T) {
 }
 
 func TestHTTPClientEnforcesRedirectPolicyAndBodyLimit(t *testing.T) {
+	var loopHits atomic.Int32
 	server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case "/loop":
-			http.Redirect(w, r, "/loop", http.StatusFound)
+			loopHits.Add(1)
+			http.Redirect(w, r, "https://example.com/loop", http.StatusFound)
 		case "/offlist":
 			http.Redirect(w, r, "https://evil.example/", http.StatusFound)
+		case "/downgrade":
+			http.Redirect(w, r, "http://example.com/ok", http.StatusFound)
 		case "/large":
 			_, _ = w.Write([]byte("0123456789"))
 		default:
@@ -167,22 +171,44 @@ func TestHTTPClientEnforcesRedirectPolicyAndBodyLimit(t *testing.T) {
 		}
 	}))
 	defer server.Close()
-	parsed, err := url.Parse(server.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
 	roots := x509.NewCertPool()
 	roots.AddCert(server.Certificate())
-	client := newHTTPClient(httpClientOptions{AllowedHosts: []string{parsed.Hostname()}, RootCAs: roots})
+	// httptest's certificate is valid for example.com; every dial goes to the
+	// test listener, so the URLs keep the official form (https, port 443).
+	client := newHTTPClient(httpClientOptions{
+		AllowedHosts: []string{"example.com"}, RootCAs: roots,
+		dialAddr: server.Listener.Addr().String(),
+	})
+
+	body, err := client.Get(context.Background(), "https://example.com/ok", 100)
+	if err != nil || string(body.Body) != "ok" {
+		t.Fatalf("allowed URL: body %q, err %v", body.Body, err)
+	}
+
 	for _, tc := range []struct {
-		path string
-		max  int64
-	}{{"/loop", 100}, {"/offlist", 100}, {"/large", 4}} {
+		path, wantErr string
+		max           int64
+	}{
+		{"/loop", "too many redirects", 100},
+		{"/offlist", "not allow-listed", 100},
+		{"/downgrade", "must be HTTPS", 100},
+		{"/large", "", 4},
+	} {
 		t.Run(tc.path, func(t *testing.T) {
-			if _, err := client.Get(context.Background(), server.URL+tc.path, tc.max); err == nil {
+			_, err := client.Get(context.Background(), "https://example.com"+tc.path, tc.max)
+			if err == nil {
 				t.Fatal("expected request rejection")
 			}
+			if tc.wantErr != "" && !strings.Contains(err.Error(), tc.wantErr) {
+				t.Fatalf("err = %v, want it to mention %q", err, tc.wantErr)
+			}
 		})
+	}
+	// The chain stops at 5 requests (like Go's default len(via) >= N rule): the
+	// initial one plus 4 followed redirects; the fifth redirect is refused. Without
+	// the limit the loop would run until the 30 s timeout.
+	if got := loopHits.Load(); got != 5 {
+		t.Fatalf("loop requests = %d, want 5 (redirect chain limit)", got)
 	}
 }
 
