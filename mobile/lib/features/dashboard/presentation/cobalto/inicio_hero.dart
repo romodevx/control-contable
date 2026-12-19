@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/regime_estimate_status.dart';
 import 'package:control_contable/api/generated/models/tax_result.dart';
 import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
 import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
@@ -23,8 +22,9 @@ import 'package:go_router/go_router.dart';
 ///
 /// Every amount is a server field of `estimate.totals`: the total to pay,
 /// ISR, IVA (or its saldo a favor) and, when > 0, the withholdings to
-/// remit. Nothing is summed here. "Incompleto" when any regime misses
-/// inputs; an informational month shows an explanation and no amount.
+/// remit. Nothing is summed here. "Incompleto" (badge, note and every
+/// chip marked) when any regime misses inputs; an informational month
+/// shows an explanation and no amount.
 class InicioHero extends StatelessWidget {
   /// The hero of [estimate] with the taxpayer-level [status].
   const new({
@@ -70,14 +70,8 @@ class InicioHero extends StatelessWidget {
   Widget _hero(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final totals = estimate.totals;
-    final isIncomplete =
-        status == TaxpayerEstimateStatus.incomplete ||
-        estimate.regimes.any(
-          (r) => r.status == RegimeEstimateStatus.incomplete,
-        );
-    final ivaContributors = estimate.regimes
-        .where((r) => contributesIva(r.ivaComponents))
-        .length;
+    final isIncomplete = isEstimateIncomplete(estimate, taxpayerStatus: status);
+    final ivaContributors = ivaContributorsOf(estimate);
     return CobaltoHeroCard(
       label: l10n.cobaltoHomeHeroLabel,
       amountCents: totals.totalPayableRoundedCents,
@@ -94,7 +88,7 @@ class InicioHero extends StatelessWidget {
             label: l10n.estimateWithholdingsToRemit,
             amountCents: totals.withholdingsToRemitCents,
           ),
-      ],
+      ].map((chip) => isIncomplete ? _marked(chip, l10n) : chip).toList(),
       notes: [
         if (isIncomplete) l10n.estimateTotalsIncomplete,
         if (ivaContributors > 1) l10n.estimateIvaConsolidated(ivaContributors),
@@ -110,6 +104,12 @@ class InicioHero extends StatelessWidget {
       result.outcome == TaxResultOutcome.inFavor
       ? HeroChip(label: inFavor, amountCents: result.amountCents.abs())
       : HeroChip(label: payable, amountCents: result.payableRoundedCents);
+
+  /// [chip] labeled "(incompleto)": its figure depends on missing inputs.
+  static HeroChip _marked(HeroChip chip, AppLocalizations l10n) => HeroChip(
+    label: l10n.estimateIncompleteAmount(chip.label),
+    amountCents: chip.amountCents,
+  );
 
   /// The estimate screen opens on the current month, the one Inicio shows.
   static void _openEstimate(BuildContext context) =>

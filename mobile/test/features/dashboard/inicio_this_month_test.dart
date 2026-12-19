@@ -293,6 +293,65 @@ void main() {
       expect(find.byType(EstimateLegend), findsNothing);
     });
 
+    testWidgets('incomplete: the result and a note say the figures are not '
+        'final', (tester) async {
+      final semantics = tester.ensureSemantics();
+      await _pump(
+        tester,
+        estimate: _variants['payable'],
+        status: TaxpayerEstimateStatus.incomplete,
+      );
+
+      expect(
+        _inEquation(find.text('IVA a pagar (incompleto)')),
+        findsOneWidget,
+      );
+      expect(_inEquation(find.text('IVA a pagar')), findsNothing);
+      expect(
+        _inEquation(
+          find.text(
+            'Faltan datos en algún régimen; las cifras usan ceros donde '
+            'faltan.',
+          ),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel(
+          'igual a IVA a pagar (incompleto): 5,785 pesos con 60 centavos',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('an incomplete regime marks it even with a complete status', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        estimate: estimateFrom(
+          estimateJson(
+            ivaCents: 578560,
+            regimes: [regimeJson('612', isrCents: 100, status: 'incomplete')],
+            totalsIvaComponents: _artboard,
+          ),
+        ),
+      );
+
+      expect(
+        _inEquation(find.text('IVA a pagar (incompleto)')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('complete: no incomplete mark', (tester) async {
+      await _pump(tester, estimate: _variants['payable']);
+
+      expect(find.textContaining('incompleto'), findsNothing);
+      expect(find.textContaining('Faltan datos'), findsNothing);
+    });
+
     testWidgets('a module OFF hides its row, never a computed one', (
       tester,
     ) async {
@@ -336,17 +395,32 @@ void main() {
     });
   });
 
-  final goldens = <(String, GoldenCase)>[
-    for (final variant in _variants.keys) (variant, _cell(variant)),
-    ('payable', _cell('payable', brightness: Brightness.dark)),
-    ('payable', _cell('payable', textScale: 1.3)),
+  final goldens = <(String, GoldenCase, TaxpayerEstimateStatus)>[
+    for (final variant in _variants.keys)
+      (variant, _cell(variant), TaxpayerEstimateStatus.complete),
+    (
+      'payable',
+      _cell('payable', brightness: Brightness.dark),
+      TaxpayerEstimateStatus.complete,
+    ),
+    (
+      'payable',
+      _cell('payable', textScale: 1.3),
+      TaxpayerEstimateStatus.complete,
+    ),
+    ('payable', _cell('incomplete'), TaxpayerEstimateStatus.incomplete),
   ];
-  for (final (variant, golden) in goldens) {
+  for (final (variant, golden, status) in goldens) {
     testWidgets(
       'this month golden [${golden.name}]',
       skip: goldenSkipReason != null,
       (tester) async {
-        await _pump(tester, estimate: _variants[variant], golden: golden);
+        await _pump(
+          tester,
+          estimate: _variants[variant],
+          status: status,
+          golden: golden,
+        );
 
         await expectLater(
           find.byKey(_screenKey),

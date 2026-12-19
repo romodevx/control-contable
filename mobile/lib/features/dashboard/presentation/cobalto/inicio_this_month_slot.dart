@@ -8,6 +8,7 @@ import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/features/dashboard/presentation/month_card.dart';
+import 'package:control_contable/features/tax_engine/domain/iva.dart';
 import 'package:control_contable/features/tax_engine/domain/money_format.dart';
 import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -29,6 +30,10 @@ const double _resultRuleThickness = 2;
 /// `estimate.totals.iva_components` and the result is `estimate.totals.iva`.
 /// Nothing is added, subtracted or derived here (ADR-0002 amendment 3), so
 /// lines that do not reconcile still show the server's result.
+///
+/// An incomplete estimate (taxpayer status or any regime) marks the
+/// result "(incompleto)" and adds the hero's note, so no IVA figure reads
+/// as final.
 ///
 /// Without `iva_components` (an older server) or without an estimate it
 /// keeps the old [MonthCard]. An informational month, like the hero, shows
@@ -60,16 +65,17 @@ class InicioThisMonthSlot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final totals = estimate?.totals;
-    final components = totals?.ivaComponents;
-    if (totals == null || components == null) return MonthCard(month: month);
+    final estimate = this.estimate;
+    final components = estimate?.totals.ivaComponents;
+    if (estimate == null || components == null) return MonthCard(month: month);
     final showsIva =
         status != TaxpayerEstimateStatus.informational &&
         status != TaxpayerEstimateStatus.none;
     return _ThisMonth(
       month: month,
       components: showsIva ? components : null,
-      iva: totals.iva,
+      iva: estimate.totals.iva,
+      isIncomplete: isEstimateIncomplete(estimate, taxpayerStatus: status),
       legend: legend,
     );
   }
@@ -81,12 +87,14 @@ class _ThisMonth extends StatelessWidget {
     required this.month,
     required this.components,
     required this.iva,
+    required this.isIncomplete,
     required this.legend,
   });
 
   final DashboardMonth month;
   final TaxpayerIvaComponents? components;
   final TaxResult iva;
+  final bool isIncomplete;
   final String? legend;
 
   @override
@@ -155,7 +163,11 @@ class _ThisMonth extends StatelessWidget {
                   ),
                 if (components != null) ...[
                   const SizedBox(height: AppSpacing.sm),
-                  _IvaEquation(components: components, iva: iva),
+                  _IvaEquation(
+                    components: components,
+                    iva: iva,
+                    isIncomplete: isIncomplete,
+                  ),
                 ],
               ],
             ),
@@ -169,10 +181,17 @@ class _ThisMonth extends StatelessWidget {
 
 /// How the month's IVA is reached, line by line, from the server.
 class _IvaEquation extends StatelessWidget {
-  const new({required this.components, required this.iva});
+  const new({
+    required this.components,
+    required this.iva,
+    required this.isIncomplete,
+  });
 
   final TaxpayerIvaComponents components;
   final TaxResult iva;
+
+  /// Whether the result depends on missing inputs (marked, with a note).
+  final bool isIncomplete;
 
   @override
   Widget build(BuildContext context) {
@@ -187,11 +206,16 @@ class _IvaEquation extends StatelessWidget {
       color: inFavor ? colors.favor : colors.primary,
       fontWeight: FontWeight.w700,
     );
-    final note = inFavor
-        ? l10n.cobaltoIvaEquationInFavorNote
-        : (withheld > 0 || excluded > 0
-              ? l10n.cobaltoIvaEquationPayableWithheldNote
-              : l10n.cobaltoIvaEquationPayableNote);
+    final resultLabel = inFavor
+        ? l10n.cobaltoIvaEquationInFavor
+        : l10n.cobaltoIvaEquationPayable;
+    final noteStyle = text.bodyMedium?.copyWith(color: colors.muted);
+    final note = switch (ivaEquationNoteOf(iva.outcome, components)) {
+      IvaEquationNote.inFavor => l10n.cobaltoIvaEquationInFavorNote,
+      IvaEquationNote.payable => l10n.cobaltoIvaEquationPayableNote,
+      IvaEquationNote.payableWithheld =>
+        l10n.cobaltoIvaEquationPayableWithheldNote,
+    };
     return Semantics(
       key: InicioThisMonthSlot.equationKey,
       container: true,
@@ -240,16 +264,20 @@ class _IvaEquation extends StatelessWidget {
               ),
               // As the hero: a saldo a favor shows its absolute amount.
               _EquationLine.result(
-                label: inFavor
-                    ? l10n.cobaltoIvaEquationInFavor
-                    : l10n.cobaltoIvaEquationPayable,
+                label: isIncomplete
+                    ? l10n.estimateIncompleteAmount(resultLabel)
+                    : resultLabel,
                 centavos: inFavor
                     ? iva.amountCents.abs()
                     : iva.payableRoundedCents,
                 style: resultStyle,
               ),
               const SizedBox(height: AppSpacing.xs),
-              Text(note, style: text.bodyMedium?.copyWith(color: colors.muted)),
+              Text(note, style: noteStyle),
+              if (isIncomplete) ...[
+                const SizedBox(height: AppSpacing.xs),
+                Text(l10n.estimateTotalsIncomplete, style: noteStyle),
+              ],
             ],
           ),
         ),

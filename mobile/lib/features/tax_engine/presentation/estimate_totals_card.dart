@@ -1,4 +1,3 @@
-import 'package:control_contable/api/generated/models/regime_estimate_status.dart';
 import 'package:control_contable/api/generated/models/tax_result.dart';
 import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
 import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
@@ -27,12 +26,8 @@ class EstimateTotalsCard extends StatelessWidget {
     final colors = tokens.colors;
     final l10n = AppLocalizations.of(context);
     final totals = estimate.totals;
-    final isIncomplete = estimate.regimes.any(
-      (r) => r.status == RegimeEstimateStatus.incomplete,
-    );
-    final ivaContributors = estimate.regimes
-        .where((r) => contributesIva(r.ivaComponents))
-        .length;
+    final isIncomplete = isEstimateIncomplete(estimate);
+    final ivaContributors = ivaContributorsOf(estimate);
     final muted = Theme.of(context).textTheme.bodyMedium
         ?.copyWith(color: colors.heroMuted);
     return DecoratedBox(

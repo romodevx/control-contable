@@ -1,5 +1,9 @@
+import 'dart:async';
+
 import 'package:control_contable/api/generated/models/dashboard.dart';
+import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
@@ -7,6 +11,7 @@ import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
 import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
 import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +81,35 @@ List<String> _amount(WidgetTester tester) {
 
 Finder _inHero(Finder finder) =>
     find.descendant(of: find.byType(CobaltoHeroCard), matching: finder);
+
+const ValueKey<String> _skeleton = ValueKey('dashboard-skeleton');
+
+const String _unreachable =
+    'No hay conexión. Revisa tu internet e inténtalo de nuevo.';
+
+/// Ana's id (the fixtures' default taxpayer) and Beto's.
+const String _ana = '0192f0c4-7b1e-7c3a-9d2e-6f1a2b3c4d5e';
+const String _beto = '0192f0c4-0000-7000-8000-000000000002';
+
+/// Ana and Beto, both with 612; Ana, the older, is active first.
+final List<Taxpayer> _anaAndBeto = [
+  taxpayer(regimes: [heldRegime('612')], createdAt: DateTime.utc(2026)),
+  taxpayer(
+    id: _beto,
+    displayName: 'Beto',
+    regimes: [heldRegime('612')],
+    createdAt: DateTime.utc(2026, 2),
+  ),
+];
+
+Future<void> _select(
+  DashboardHarness harness,
+  WidgetTester tester,
+  String id,
+) async {
+  await harness.container.read(activeTaxpayerProvider.notifier).select(id);
+  await tester.pumpAndSettle();
+}
 
 void main() {
   late DashboardHarness harness;
@@ -290,10 +324,25 @@ void main() {
         ),
         findsOneWidget,
       );
+      // Code 3: no chip reads as a firm figure.
+      expect(_inHero(find.text('ISR (incompleto)')), findsOneWidget);
+      expect(_inHero(find.text('IVA (incompleto)')), findsOneWidget);
+      expect(_inHero(find.text('ISR')), findsNothing);
       await tester.tap(find.byKey(CobaltoHeroCard.detailKey));
       await tester.pumpAndSettle();
 
       expect(harness.location, '/estimado');
+    });
+
+    testWidgets("without the dashboard's legend: the hero, with the "
+        "estimate's", (tester) async {
+      _tall(tester);
+      final json = dashboardJson()..remove('legend');
+      await harness.pump(tester, modules: _cobalto, reply: dashboardFrom(json));
+
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+      expect(_amount(tester), [r'$2,284', '.29']);
+      expect(find.text(legendText), findsWidgets);
     });
 
     testWidgets('"Detalle" opens the estimate', (tester) async {
@@ -527,6 +576,175 @@ void main() {
       expect(find.byType(CobaltoHeroCard), findsNothing);
       expect(find.byType(InicioThisMonthSlot), findsNothing);
       expect(find.text('Agregar ingreso'), findsOneWidget);
+    });
+  });
+
+  group('load states (RD-3.6)', () {
+    testWidgets('a skeleton while the taxpayer loads, never a figure', (
+      tester,
+    ) async {
+      final gate = Completer<void>();
+      harness.taxpayers.listGate = gate;
+      _tall(tester);
+      await harness.pump(tester, modules: _cobalto, settle: false);
+      await tester.pump();
+
+      expect(find.byKey(_skeleton), findsOneWidget);
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      expect(harness.repository.calls, isEmpty);
+
+      gate.complete();
+      await tester.pumpAndSettle();
+      expect(find.byKey(_skeleton), findsNothing);
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+    });
+
+    testWidgets('a skeleton while the dashboard loads, never a figure', (
+      tester,
+    ) async {
+      final pending = Completer<Dashboard>();
+      harness.repository.replies.add(pending);
+      _tall(tester);
+      await harness.pump(tester, modules: _cobalto, settle: false);
+      await tester.pump();
+
+      expect(find.byKey(_skeleton), findsOneWidget);
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      expect(find.byType(InicioThisMonthSlot), findsNothing);
+
+      pending.complete(_reply());
+      await tester.pumpAndSettle();
+      expect(find.byKey(_skeleton), findsNothing);
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+    });
+
+    testWidgets('a failure shows why; "Reintentar" reloads', (tester) async {
+      harness.repository.replies.add(const ApiUnreachable());
+      _tall(tester);
+      await harness.pump(tester, modules: _cobalto);
+
+      expect(find.text(_unreachable), findsOneWidget);
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.calls, hasLength(2));
+      expect(find.text(_unreachable), findsNothing);
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+    });
+
+    testWidgets('pull to refresh reads the dashboard again', (tester) async {
+      // The default 800 × 600 surface: a pull is measured against it.
+      await harness.pump(tester, modules: _cobalto);
+      harness.repository.replies.add(
+        _reply(estimate: estimateJson(totalPayableCents: 999999)),
+      );
+
+      await tester.fling(
+        find.text('A pagar este mes'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.calls, hasLength(2));
+      expect(_amount(tester), [r'$9,999', '.99']);
+    });
+
+    testWidgets('a failed refresh shows the failure, not the old figures, '
+        'and throws nothing', (tester) async {
+      await harness.pump(tester, modules: _cobalto);
+      harness.repository.replies.add(const ApiUnreachable());
+
+      await tester.fling(
+        find.text('A pagar este mes'),
+        const Offset(0, 400),
+        1000,
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(harness.repository.calls, hasLength(2));
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      expect(find.text(_unreachable), findsOneWidget);
+      await tester.tap(find.text('Reintentar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+    });
+  });
+
+  group('multiple taxpayers (RD-3.6)', () {
+    testWidgets("switching shows the other taxpayer's figures, never the "
+        "first one's", (tester) async {
+      harness.repository.byTaxpayer[_ana] = _reply();
+      final betoPending = Completer<Dashboard>();
+      _tall(tester);
+      await harness.pump(tester, modules: _cobalto, held: _anaAndBeto);
+      expect(_amount(tester), [r'$2,284', '.29']);
+
+      harness.repository.byTaxpayer[_beto] = betoPending;
+      await harness.container
+          .read(activeTaxpayerProvider.notifier)
+          .select(_beto);
+      await tester.pump();
+      await tester.pump();
+
+      // While Beto loads: a skeleton, not Ana's figures.
+      expect(find.byKey(_skeleton), findsOneWidget);
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      expect(find.text(r'$2,133.33'), findsNothing);
+
+      betoPending.complete(
+        _reply(
+          estimate: estimateJson(
+            totalPayableCents: 999999,
+            ivaCents: 77700,
+            totalsIvaComponents: taxpayerIvaComponents(
+              charged: 100000,
+              creditable: 22300,
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.repository.calls.last, _beto);
+      expect(find.text('Beto'), findsOneWidget);
+      expect(_amount(tester), [r'$9,999', '.99']);
+      expect(_inHero(find.text(r'$777.00')), findsOneWidget);
+      expect(find.text(r'$2,133.33'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byKey(InicioThisMonthSlot.equationKey),
+          matching: find.text(r'$1,000.00'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('from one with figures to an empty one and back', (
+      tester,
+    ) async {
+      harness.repository.byTaxpayer[_ana] = _reply();
+      harness.repository.byTaxpayer[_beto] = _reply(isEmpty: true);
+      _tall(tester);
+      await harness.pump(tester, modules: _cobalto, held: _anaAndBeto);
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+
+      await _select(harness, tester, _beto);
+
+      expect(find.text('Aún no tienes movimientos este mes'), findsOneWidget);
+      expect(find.byType(CobaltoHeroCard), findsNothing);
+      expect(find.byType(InicioThisMonthSlot), findsNothing);
+      expect(find.text(r'$2,133.33'), findsNothing);
+      expect(find.text(r'$150.96'), findsNothing);
+
+      await _select(harness, tester, _ana);
+
+      expect(find.text('Aún no tienes movimientos este mes'), findsNothing);
+      expect(find.byType(CobaltoHeroCard), findsOneWidget);
+      expect(_amount(tester), [r'$2,284', '.29']);
+      expect(harness.repository.calls, [_ana, _beto, _ana]);
     });
   });
 
