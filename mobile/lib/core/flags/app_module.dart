@@ -31,7 +31,11 @@ enum AppModule {
   reminders('module_reminders'),
 
   /// Annual estimate (declaración anual, MODULE-annual).
-  annual('module_annual');
+  annual('module_annual'),
+
+  /// Cobalto redesign (PLAN-redesign-cobalto §3): client only, it picks the
+  /// Cobalto direction and gates no API operation.
+  redesignCobalto('module_redesign_cobalto');
 
   new(this.key);
 

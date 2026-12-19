@@ -75,6 +75,11 @@ ColorScheme _colorScheme(AppColors c, Brightness brightness) => ColorScheme(
   outlineVariant: c.border,
 );
 
+/// The `wght` axis for [weight] when the direction's faces are variable;
+/// `null` (no variation) for static faces.
+List<FontVariation>? _weightAxis(AppTypography t, FontWeight weight) =>
+    t.variableWeight ? [FontVariation('wght', weight.value.toDouble())] : null;
+
 TextTheme _textTheme(AppTokens tokens) {
   final t = tokens.typography;
   final c = tokens.colors;
@@ -82,6 +87,7 @@ TextTheme _textTheme(AppTokens tokens) {
     fontFamily: t.displayFamily,
     fontSize: size,
     fontWeight: weight,
+    fontVariations: _weightAxis(t, weight),
     color: c.text,
     fontFeatures: _tabularFigures,
   );
@@ -89,6 +95,7 @@ TextTheme _textTheme(AppTokens tokens) {
     fontFamily: t.bodyFamily,
     fontSize: size,
     fontWeight: weight,
+    fontVariations: _weightAxis(t, weight),
     color: color,
     fontFeatures: _tabularFigures,
   );
@@ -144,6 +151,7 @@ ButtonStyle _buttonStyle(AppTokens tokens) => ButtonStyle(
       fontFamily: tokens.typography.bodyFamily,
       fontSize: tokens.typography.input,
       fontWeight: FontWeight.w600,
+      fontVariations: _weightAxis(tokens.typography, FontWeight.w600),
     ),
   ),
 );

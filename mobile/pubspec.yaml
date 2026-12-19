@@ -53,6 +53,8 @@ flutter:
   assets:
     - assets/fonts/OFL-PublicSans.txt
     - assets/fonts/OFL-SourceSerif4.txt
+    - assets/fonts/BricolageGrotesque-OFL.txt
+    - assets/fonts/InstrumentSans-OFL.txt
   # Direction "A · Confianza sobria" faces, bundled so release builds never fetch fonts at
   # runtime (docs/design/DIRECTIONS.md). Latin subset, SIL OFL 1.1 (see assets/fonts/).
   fonts:
@@ -72,3 +74,12 @@ flutter:
           weight: 600
         - asset: assets/fonts/SourceSerif4-700.ttf
           weight: 700
+    # Direction "Cobalto" faces (PLAN-redesign-cobalto, RD-0.4): one variable font each
+    # (Bricolage: opsz/wdth/wght; Instrument Sans: wdth/wght). The text theme sets the weight
+    # on the wght axis as well as fontWeight. SIL OFL 1.1 (see assets/fonts/).
+    - family: BricolageGrotesque
+      fonts:
+        - asset: assets/fonts/BricolageGrotesque.ttf
+    - family: InstrumentSans
+      fonts:
+        - asset: assets/fonts/InstrumentSans.ttf

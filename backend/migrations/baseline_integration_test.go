@@ -30,7 +30,7 @@ var moduleFlags = flagtest.ModuleKeys()
 var presets = map[string][]string{
 	"demo_core":         flagtest.DemoCoreKeys(),
 	"demo_monetization": flagtest.DemoMonetizationKeys(),
-	"demo_full":         moduleFlags,
+	"demo_full":         flagtest.DemoFullKeys(),
 }
 
 func requireSQLState(t *testing.T, err error, code string) {
