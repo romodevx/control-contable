@@ -9,8 +9,9 @@ import 'package:flutter/painting.dart';
 //
 // Light keeps the artboard values, except muted: the artboard's #6B7491 is
 // 4.25:1 on the ground #F3F5FB (AA needs 4.5:1), so it is darkened along the
-// same hue to #676F8B (4.56:1 on ground, 4.97:1 on surface). Dark is designed
-// on the same hues, not inverted. Marigold is the Capturar ring only.
+// same hue to #646C88 (4.77:1 on ground, 5.19:1 on surface, 4.61:1 on the
+// legend tint #EEF1FD). Dark is designed on the same hues, not inverted.
+// Marigold is the Capturar ring only.
 
 const _radii = AppRadii(control: 10, button: 14, card: 16);
 
@@ -32,7 +33,7 @@ const _light = AppColors(
   bg: Color(0xFFF3F5FB),
   surface: Color(0xFFFFFFFF),
   text: Color(0xFF0F1A3D),
-  muted: Color(0xFF676F8B),
+  muted: Color(0xFF646C88),
   outline: Color(0xFF7A84A3),
   border: Color(0xFFDCE1EE),
   primary: Color(0xFF2340C8),

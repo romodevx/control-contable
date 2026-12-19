@@ -9,6 +9,7 @@ import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_flags_repository.dart';
@@ -59,8 +60,9 @@ List<GoldenCase> goldenMatrix(
 ];
 
 /// The faces in pubspec.yaml, by family. Widget tests draw text in the
-/// Ahem test face unless the real faces are loaded.
-const Map<String, List<String>> _bundledFaces = {
+/// Ahem test face unless the real faces are loaded, so a face missing here
+/// would silently draw Ahem: golden_harness_test pins this map to pubspec.
+const Map<String, List<String>> goldenFaces = {
   'Public Sans': [
     'assets/fonts/PublicSans-400.ttf',
     'assets/fonts/PublicSans-500.ttf',
@@ -75,9 +77,17 @@ const Map<String, List<String>> _bundledFaces = {
   'InstrumentSans': ['assets/fonts/InstrumentSans.ttf'],
 };
 
-/// Loads every bundled face into the test engine; call from `setUpAll`.
+/// The Material icon font Flutter bundles with `uses-material-design`:
+/// without it every [Icon] draws as an Ahem box.
+const String _materialIconsAsset = 'fonts/MaterialIcons-Regular.otf';
+
+/// Loads every bundled face and the Material icons into the test engine;
+/// call from `setUpAll`.
 Future<void> loadGoldenFonts() async {
-  for (final MapEntry(key: family, value: assets) in _bundledFaces.entries) {
+  final icons = FontLoader('MaterialIcons')
+    ..addFont(rootBundle.load(_materialIconsAsset));
+  await icons.load();
+  for (final MapEntry(key: family, value: assets) in goldenFaces.entries) {
     final loader = FontLoader(family);
     for (final asset in assets) {
       loader.addFont(rootBundle.load(asset));
@@ -86,14 +96,21 @@ Future<void> loadGoldenFonts() async {
   }
 }
 
+/// Wraps a screen inside the themed app (a `Scaffold`, a parent the screen
+/// expects): it still reads the golden's theme and text scale.
+typedef GoldenWrap = Widget Function(Widget screen);
+
 /// Pumps [screen] for [golden]: the real [designDirectionProvider] under
 /// the golden's flags answer, the golden's brightness and text scale, at
-/// [goldenSize].
+/// [goldenSize]. [overrides] go on top of the flags answer (repositories,
+/// notifiers a screen needs); [wrap], when given, encloses [screen].
 Future<void> pumpGolden(
   WidgetTester tester,
   Widget screen,
-  GoldenCase golden,
-) async {
+  GoldenCase golden, {
+  List<Override> overrides = const [],
+  GoldenWrap? wrap,
+}) async {
   tester.view
     ..physicalSize = goldenSize
     ..devicePixelRatio = 1;
@@ -104,8 +121,9 @@ Future<void> pumpGolden(
         flagsRepositoryProvider.overrideWithValue(
           FakeFlagsRepository(golden.enabled),
         ),
+        ...overrides,
       ],
-      child: _GoldenApp(golden: golden, screen: screen),
+      child: _GoldenApp(golden: golden, screen: wrap?.call(screen) ?? screen),
     ),
   );
   await tester.pumpAndSettle();

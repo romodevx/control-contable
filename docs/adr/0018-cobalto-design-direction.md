@@ -69,6 +69,24 @@ FOLLOW-UPS.
   as estimates. The due date remains reachable from the estimate detail and reminders.
 - The deferred artboard features remain tracked outside the redesign scope in FOLLOW-UPS.
 
+## Implementation notes
+
+Recorded while building RD-0 and RD-1 (PLAN-redesign-cobalto); they refine the Decision without
+changing it.
+
+- **Muted text.** The artboard muted `#6B7491` is 4.25:1 on the ground `#F3F5FB` and fails AA.
+  Light muted is darkened along the same hue: first to `#676F8B` (RD-0), then to `#646C88`
+  (RD-1.0) so it also passes on the legend tint `#EEF1FD` (4.61:1; 4.77:1 on ground, 5.19:1 on
+  surface). `theme_tokens_test` locks every documented pair, `muted/legendBg` included.
+- **Variable fonts.** Bricolage Grotesque and Instrument Sans ship as one variable TTF each.
+  `AppTypography.variableWeight` makes the text theme set the `wght` axis as well as
+  `fontWeight`, because `FontWeight` alone does not move a variable face.
+- **Goldens on macOS only.** Text rasterization differs between hosts, so the golden harness
+  skips goldens off macOS and the Linux CI does not run them. They gate only local runs on a
+  Mac; a macOS CI job is tracked in FOLLOW-UPS.
+- **Boot splash.** Until the flags resolve, only the boot splash is drawn, in the old direction.
+  A mid-session flags refresh can flip the direction; RD-2 must handle that flip in the shell.
+
 ## Rollback
 
 Turn `module_redesign_cobalto` OFF. The existing router, Confianza sobria direction, and

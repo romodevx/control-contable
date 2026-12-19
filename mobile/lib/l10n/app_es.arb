@@ -32,6 +32,14 @@
   "@estimateLegend": {
     "description": "Mandatory legend under every estimate. Never hidden, never dismissible."
   },
+  "estimateLegendCpaNote": "Valídalo con tu contador antes de pagar.",
+  "@estimateLegendCpaNote": {
+    "description": "Optional line inside the Cobalto legend block, under an estimate: ask the user to validate the figure with their accountant."
+  },
+  "cobaltoHeroDetail": "Detalle",
+  "@cobaltoHeroDetail": {
+    "description": "Text button on the Cobalto hero card that opens the estimate detail."
+  },
   "notFoundTitle": "Página no encontrada",
   "@notFoundTitle": {
     "description": "Title of the screen shown for an unknown route."
@@ -4136,5 +4144,124 @@
   "remindersSubjectToConfirmation": "Fechas sujetas a confirmación.",
   "@remindersSubjectToConfirmation": {
     "description": "OQ-R1 note under the list."
+  },
+  "cobaltoDayToday": "Hoy",
+  "@cobaltoDayToday": {
+    "description": "Cobalto day header: the current day."
+  },
+  "cobaltoDayYesterday": "Ayer",
+  "@cobaltoDayYesterday": {
+    "description": "Cobalto day header: the day before today."
+  },
+  "cobaltoMovementIncome": "Ingreso",
+  "@cobaltoMovementIncome": {
+    "description": "Cobalto movement row, spoken kind of an income."
+  },
+  "cobaltoMovementExpense": "Gasto",
+  "@cobaltoMovementExpense": {
+    "description": "Cobalto movement row, spoken kind of an expense."
+  },
+  "cobaltoMovementIncomeAmount": "Más {amount}",
+  "@cobaltoMovementIncomeAmount": {
+    "description": "Cobalto movement row, spoken income amount (the sign as a word).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementExpenseAmount": "Menos {amount}",
+  "@cobaltoMovementExpenseAmount": {
+    "description": "Cobalto movement row, spoken expense amount (the sign as a word).",
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoMovementReceipt": "Con comprobante",
+  "@cobaltoMovementReceipt": {
+    "description": "Cobalto movement row: the record has a receipt attached."
+  },
+  "cobaltoStepOf": "Paso {step} de {total}",
+  "@cobaltoStepOf": {
+    "description": "Cobalto step header progress.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoStepBack": "Regresar al paso {step}",
+  "@cobaltoStepBack": {
+    "description": "Cobalto step header back button.",
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "cobaltoStepBackFirst": "Regresar",
+  "@cobaltoStepBackFirst": {
+    "description": "Cobalto step header back button on the first step (leaves the flow)."
+  },
+  "cobaltoAiBadge": "IA",
+  "@cobaltoAiBadge": {
+    "description": "Cobalto AI badge, visible text."
+  },
+  "cobaltoAiBadgeSpoken": "Llenado con IA",
+  "@cobaltoAiBadgeSpoken": {
+    "description": "Cobalto AI badge, what screen readers say."
+  },
+  "cobaltoConfidenceHigh": "Alta",
+  "@cobaltoConfidenceHigh": {
+    "description": "Cobalto confidence chip, high."
+  },
+  "cobaltoConfidenceMedium": "Media",
+  "@cobaltoConfidenceMedium": {
+    "description": "Cobalto confidence chip, medium."
+  },
+  "cobaltoConfidenceLow": "Baja",
+  "@cobaltoConfidenceLow": {
+    "description": "Cobalto confidence chip, low."
+  },
+  "cobaltoConfidenceHighSpoken": "Confianza alta",
+  "@cobaltoConfidenceHighSpoken": {
+    "description": "Cobalto confidence chip, high, spoken."
+  },
+  "cobaltoConfidenceMediumSpoken": "Confianza media",
+  "@cobaltoConfidenceMediumSpoken": {
+    "description": "Cobalto confidence chip, medium, spoken."
+  },
+  "cobaltoConfidenceLowSpoken": "Confianza baja",
+  "@cobaltoConfidenceLowSpoken": {
+    "description": "Cobalto confidence chip, low, spoken."
+  },
+  "cobaltoNavHome": "Inicio",
+  "@cobaltoNavHome": {
+    "description": "Cobalto bottom nav slot 1."
+  },
+  "cobaltoNavMovements": "Movimientos",
+  "@cobaltoNavMovements": {
+    "description": "Cobalto bottom nav slot 2."
+  },
+  "cobaltoNavCapture": "Capturar",
+  "@cobaltoNavCapture": {
+    "description": "Cobalto bottom nav slot 3, the central capture action."
+  },
+  "cobaltoNavAnnual": "Anual",
+  "@cobaltoNavAnnual": {
+    "description": "Cobalto bottom nav slot 4."
+  },
+  "cobaltoNavSettings": "Ajustes",
+  "@cobaltoNavSettings": {
+    "description": "Cobalto bottom nav slot 5."
+  },
+  "cobaltoNavLabel": "Navegación principal",
+  "@cobaltoNavLabel": {
+    "description": "Cobalto bottom nav, the landmark read by screen readers."
   }
 }
