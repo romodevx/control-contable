@@ -56,6 +56,9 @@ erDiagram
     taxpayers ||--o{ estimate_views : "viewed months"
     corpus_versions ||--o{ corpus_documents : contains
     corpus_documents ||--o{ corpus_passages : split_into
+    economic_activity_catalogs ||--o{ economic_activities : contains
+    economic_activity_catalogs ||--o{ activity_category_hints : versions
+    expense_categories ||--o{ activity_category_hints : suggests
     category_regime_rules ||--o{ rule_legal_refs : cites
     corpus_versions ||--o{ rule_legal_refs : owns
     users ||--o{ devices : registers
@@ -423,6 +426,35 @@ erDiagram
         text passage_key PK
         text confidence
     }
+    economic_activity_catalogs {
+        uuid id PK
+        text version UK
+        text status "draft|approved|active|retired"
+        text source_description
+        text official_url
+        char64 source_sha256
+        date retrieved_at
+        char64 content_digest "write-once"
+        timestamptz approved_at
+        text approved_by
+        text approval_note
+    }
+    economic_activities {
+        uuid catalog_version PK,FK
+        text code PK
+        text group_name
+        text subgroup_name
+        text description
+        text includes
+        tsvector tsv "Spanish, accent-folded; GIN"
+    }
+    activity_category_hints {
+        uuid catalog_version PK,FK
+        text group_name PK
+        text category_code PK,FK
+        numeric confidence
+        boolean reviewed
+    }
     holiday_years {
         smallint year PK
         date seeded_on
@@ -470,6 +502,9 @@ in MODULES.md M5 are dropped (MODULES.md updated to match).
 | expenses | `CHECK amount_cents BETWEEN 1 AND NonNegativeCents.maximum`; `rate_0`/`exempt` → `iva_cents = 0`; withholdings within their base; `payment_method` enum; `cfdi_uuid IS NULL OR has_cfdi`, upper-case 8-4-4-4-12; `paid_on >= 2022-01-01`; description trimmed, NFC, ≤ 200 | MODULE-expenses §2.1, SE-2 (M4-03) |
 | expenses | `INDEX (user_id, taxpayer_id, cfdi_uuid) WHERE cfdi_uuid IS NOT NULL AND deleted_at IS NULL`; `INDEX (user_id, taxpayer_id, regime_code)` (composite FK) | `duplicate_cfdi_uuid` lookup; cascades reach soft-deleted rows. cc_app has no DELETE: delete is soft, rows leave by cascade or purge |
 | category_regime_rules | PK `(regime_code, person_type, category_code)`; FK `(regime_code, person_type) → regimes`; `default_deductible` only for `deductible`/`partially_deductible`; `cash_payment_rule = not_applicable` iff never deductible | Complete matrix (one row per category × regime); the PK serves the per-regime categories lookup (M4-02) |
+| economic_activity_catalogs | One globally active version; forward-only lifecycle; approval evidence and content SHA-256 are write-once | Historical Anexo 6 codes stay available for taxpayer references |
+| economic_activities | PK `(catalog_version, code)`; `tsv` generated with Spanish config after lowercase accent folding; GIN `economic_activities_tsv_gin` | Bounded active-catalog full-text search |
+| activity_category_hints | PK `(catalog_version, group_name, category_code)`; FK category to `expense_categories`; confidence in `[0,1]` | CPA-reviewed suggestion only; never changes a verdict |
 | entitlements | `UNIQUE (user_id, kind)` | One trial / pro / comp row each |
 | entitlements | `CHECK (kind, source)` ∈ trial/registration, pro/revenuecat, comp/admin; only comp may be open-ended; trial `ends_at <= starts_at + 168 h`; RevenueCat ids iff `source = 'revenuecat'` | Kind and provenance cannot drift; no trial longer than 7 days (PRD §7) |
 | users | `UNIQUE (email_hash)`; `CHECK` 32-byte hash, ciphertext framed with `email_key_id` as its key_id prefix, argon2id PHC `password_hash` | One account per email; the email is never stored in clear (P0-14 crypto) |
@@ -508,7 +543,7 @@ against `entitlements.ends_at`.
 | `cc_auth_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the auth definer functions; column grants + policies scoped to the email HMAC bound by the running function (`app.auth_email_hash`). Also owns `claim_push_token` (M9-02, the API-side definer): its `devices` policies match the caller's own rows (`app_user_id()`, EXECUTE granted to it) plus, while a claim runs, the rows holding the installation id / token HMAC the claim binds (`app.device_claim_id`, `app.device_claim_hmac`, cleared before return). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` (ownership transfer only) | Auth definer functions (M1-03), device claim (M9-02) |
 | `cc_worker_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the worker's cross-user definer functions (`withholding_backfill_users()`, WH-08; `purge_soft_deleted(integer)`, M9-08; `purge_ai_idempotency_keys(integer)`, AI-2.2c); one policy shows `users(id)` only; the M9-08 policies (SELECT + DELETE) match only rows past the purge cutoffs on `incomes`, `expenses`, `personal_deductions`, `refresh_tokens`, `email_verifications`, `email_verification_failures`; the AI-2.2c policies match `ai_idempotency_keys` older than 24 hours. `due_reminder_users(...)` (M9-02): SELECT-only policies (`*_due_reminders`) on enabled `reminder_settings`, `devices(user_id)`, live `taxpayers(user_id)` and the dedupe columns of `notification_log`. `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Worker definer functions |
 | `cc_reseal_definer` | **NOLOGIN, NOINHERIT, NOBYPASSRLS.** Owns only the key re-seal definer functions (ADR-0012, `20261209100000`): `reseal_pending_users`, `reseal_pending_taxpayers`, `reseal_pending_devices`, `key_usage()`, `key_reseal_cursor(text)`, `key_reseal_save_cursor(text, text)`, EXECUTE `cc_worker`. SELECT-only `*_key_reseal` policies `USING (true)` on `users`, `taxpayers`, `devices`, gated on the role itself; column grants: ids, `user_id`, key ids and hash versions (never a ciphertext, hash or name). Read-write via its policy on `key_reseal_progress` (RLS enabled and forced). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Key re-seal definer functions |
-| `cc_legal_loader` | **NOLOGIN, NOBYPASSRLS, NOINHERIT, no role memberships.** SELECT/INSERT on all four corpus tables; `UPDATE(corpus_versions.updated_at)` is needed for version row locks, and document UPDATE is needed for passage-trigger row locks. DELETE only on `rule_legal_refs` for idempotent draft reloads. No passage/ref UPDATE or version/document/passage DELETE. RLS policies on the four public corpus tables only; no privileges on user tables. `cc_owner` may `SET ROLE cc_legal_loader` with `INHERIT FALSE` | Reviewed offline legal-corpus loads |
+| `cc_legal_loader` | **NOLOGIN, NOBYPASSRLS, NOINHERIT, no role memberships.** Least-privilege writes on corpus and economic activity catalog tables only; no privileges on user tables. `cc_owner` may `SET ROLE cc_legal_loader` with `INHERIT FALSE` | Reviewed offline public-catalog loads |
 
 `SECURITY DEFINER` functions (`SET search_path = pg_catalog, public, pg_temp`, every
 reference schema-qualified, narrow return types) are the only ways to read across users.
