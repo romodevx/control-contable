@@ -45,7 +45,18 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 			       has_table_privilege('cc_legal_loader', $1, 'DELETE')`, table).
 				Scan(&loaderInsert, &loaderUpdate, &loaderDelete))
 			assert.True(t, loaderInsert)
-			assert.True(t, loaderUpdate)
+			// Approval and activation are cc_owner steps: the loader has no table-wide
+			// UPDATE on versions (only updated_at, for the triggers' row lock).
+			assert.Equal(t, table != "corpus_versions", loaderUpdate)
+			if table == "corpus_versions" {
+				var statusUpdate, approvedUpdate bool
+				require.NoError(t, owner.QueryRowContext(t.Context(), `
+					SELECT has_column_privilege('cc_legal_loader', 'corpus_versions', 'status', 'UPDATE'),
+					       has_column_privilege('cc_legal_loader', 'corpus_versions', 'approved_by', 'UPDATE')`).
+					Scan(&statusUpdate, &approvedUpdate))
+				assert.False(t, statusUpdate, "loader cannot change status")
+				assert.False(t, approvedUpdate, "loader cannot write approval metadata")
+			}
 			assert.True(t, loaderDelete)
 			for _, role := range []string{"cc_worker", "cc_webhook", "public"} {
 				var hasAny bool
@@ -199,6 +210,19 @@ func TestLegalCorpus_LifecycleAndDraftOnlyWrites(t *testing.T) {
 	require.Error(t, err, "documents cannot be deleted after draft")
 	err = execAsLegalLoader(t, owner, `UPDATE corpus_documents SET publisher='loader changed' WHERE code='LISR'`)
 	require.Error(t, err, "loader role must not bypass draft-only triggers")
+
+	// A draft document cannot be moved into a non-draft version.
+	_, err = owner.ExecContext(t.Context(), `
+		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.2', 'draft');
+		INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at)
+		VALUES ((SELECT id FROM corpus_versions WHERE version='2099.2'), 'CFF', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('c',64), now())`)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_documents SET corpus_version_id = (SELECT id FROM corpus_versions WHERE version='2099.1') WHERE code='CFF'`)
+	require.Error(t, err, "a document cannot move into an active version")
+
+	// The loader can never approve its own load.
+	err = execAsLegalLoader(t, owner, `UPDATE corpus_versions SET status='approved', approved_at=now(), approved_by='loader' WHERE version='2099.2'`)
+	require.Error(t, err, "loader has no UPDATE on corpus_versions")
 }
 
 func TestLegalCorpusMigration_DownToPreviousAndUp(t *testing.T) {

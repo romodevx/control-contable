@@ -25,7 +25,10 @@ scope.
   example `2027.0`, then `2027.1`).
 - The version prefix is its four-digit fiscal year. A version moves only one step at a time:
   `draft → approved → active → retired`; CPA approval is required before it becomes active
-  and is recorded as `approved_at` plus an `approved_by` CPA reference. Retired versions
+  and is recorded as `approved_at` plus an `approved_by` CPA reference. Approval and activation
+  run as `cc_owner` (an owner-approved deploy step); `cc_legal_loader` has no UPDATE on
+  `corpus_versions`, so a load can never approve itself. Readers must filter on
+  `status = 'active'` (cc_app can read draft rows). Retired versions
   remain available for audit. Only an empty draft may be deleted.
 - Documents and passages may be inserted, updated or deleted only while their version is
   `draft`. The database enforces this for every writer, including the loader. Version identity

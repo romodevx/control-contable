@@ -230,7 +230,13 @@ CREATE INDEX rule_legal_refs_passage_key_idx ON rule_legal_refs (passage_key);
 GRANT USAGE ON SCHEMA public TO cc_legal_loader;
 REVOKE ALL ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs FROM PUBLIC, cc_app, cc_worker, cc_webhook;
 GRANT SELECT ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO cc_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO cc_legal_loader;
+-- The loader creates and fills draft versions; approval and activation are
+-- cc_owner deploy steps (CPA sign-off), so it can't update status or approval
+-- columns. UPDATE on updated_at alone exists only because the draft-write
+-- triggers lock the version row (SELECT ... FOR UPDATE needs UPDATE on a column).
+GRANT SELECT, INSERT, DELETE ON corpus_versions TO cc_legal_loader;
+GRANT UPDATE (updated_at) ON corpus_versions TO cc_legal_loader;
+GRANT SELECT, INSERT, UPDATE, DELETE ON corpus_documents, corpus_passages, rule_legal_refs TO cc_legal_loader;
 
 ALTER TABLE corpus_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE corpus_versions FORCE ROW LEVEL SECURITY;
