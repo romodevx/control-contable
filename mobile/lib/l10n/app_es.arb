@@ -5453,9 +5453,9 @@
       }
     }
   },
-  "adviceCorpusStamp": "Ley vigente {year} · versión {version}",
+  "adviceCorpusStamp": "Textos legales del ejercicio {year} · versión {version}",
   "@adviceCorpusStamp": {
-    "description": "Legal-version stamp of the citations: fiscal year and corpus version. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.",
+    "description": "Legal-version stamp of the citations: fiscal year and corpus version. It never says \"vigente\": the RMF changes within the year. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.",
     "placeholders": {
       "year": {
         "type": "String"

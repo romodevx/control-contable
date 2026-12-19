@@ -146,7 +146,11 @@ class _CitationEntryState extends ConsumerState<_CitationEntry> {
     final failed = AppLocalizations.of(context).adviceCitationOpenFailed;
     final messenger = ScaffoldMessenger.maybeOf(context);
     final url = Uri.tryParse(citation.officialUrl);
-    final opened = url != null && await ref.read(urlOpenerProvider)(url);
+    // The contract pins official_url to https; anything else never opens.
+    final opened =
+        url != null &&
+        url.scheme == 'https' &&
+        await ref.read(urlOpenerProvider)(url);
     if (!opened) messenger?.showSnackBar(SnackBar(content: Text(failed)));
   }
 

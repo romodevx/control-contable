@@ -4228,7 +4228,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String adviceCorpusStamp(String year, String version) {
-    return 'Ley vigente $year · versión $version';
+    return 'Textos legales del ejercicio $year · versión $version';
   }
 
   @override

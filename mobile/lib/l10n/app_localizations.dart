@@ -6850,10 +6850,10 @@ abstract class AppLocalizations {
   /// **'Publicación oficial: {date}'**
   String adviceCitationPublished(DateTime date);
 
-  /// Legal-version stamp of the citations: fiscal year and corpus version. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  /// Legal-version stamp of the citations: fiscal year and corpus version. It never says "vigente": the RMF changes within the year. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
   ///
   /// In es, this message translates to:
-  /// **'Ley vigente {year} · versión {version}'**
+  /// **'Textos legales del ejercicio {year} · versión {version}'**
   String adviceCorpusStamp(String year, String version);
 
   /// Legal-version stamp when the corpus version has no fiscal year. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
