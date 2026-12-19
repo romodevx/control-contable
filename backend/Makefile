@@ -16,7 +16,7 @@ COVER_EXCLUDE ?= ^github.com/romodevx/control-contable/backend/(adapter/http/gen
 
 .DEFAULT_GOAL := check
 
-.PHONY: check fmt fmt-check lint test golden test-integration test-contract cover cover-check vuln tidy generate codegen-check init-env db-up db-down db-reset db-roles-check migrate-up migrate-down migrate-status flags api worker backfill-withholdings access-key-rotate db-psql-app
+.PHONY: check fmt fmt-check lint test golden test-integration test-contract cover cover-check vuln tidy generate codegen-check init-env db-up db-down db-reset db-roles-check rcfake-up migrate-up migrate-down migrate-status flags api worker backfill-withholdings access-key-rotate db-psql-app
 
 ## check: fmt-check + lint + unit tests (what CI runs)
 check: fmt-check lint test
@@ -99,6 +99,10 @@ init-env: $(LOCAL_ENV)
 db-up: $(LOCAL_ENV)
 	@$(ASSERT_LOCAL)
 	$(COMPOSE) up -d --wait postgres
+
+## rcfake-up: start the dev-only RevenueCat REST v2 fake on loopback port 8081
+rcfake-up: $(LOCAL_ENV)
+	$(COMPOSE) up -d --build rcfake
 
 ## db-down: stop the local stack, keeping its data volume
 db-down: $(LOCAL_ENV)
