@@ -9,7 +9,7 @@ environment:
 
 # Pins follow ADR-0001 (Context7-verified 2026-10-13). Exact versions: upgrades are deliberate.
 dependencies:
-  app_settings: 9.0.0
+  app_settings: 9.1.0
   dio: 5.11.1
   file_picker: 13.6.1
   firebase_core: 4.15.0
