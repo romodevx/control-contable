@@ -19,6 +19,8 @@ const (
 	bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
 	// msgAuthenticationRequired is the contract's Unauthorized message.
 	msgAuthenticationRequired = "Authentication required."
+	// defaultActivityPageSize is the documented default for the cursor-paginated activity picker.
+	defaultActivityPageSize = 50
 )
 
 // TaxpayerManager is the taxpayer use case (usecase.Taxpayers).
@@ -110,7 +112,7 @@ func (h *Handler) ListEconomicActivities(ctx context.Context, req gen.ListEconom
 	if !ok {
 		return gen.ListEconomicActivities401JSONResponse{UnauthorizedJSONResponse: unauthorized(ctx)}, nil
 	}
-	query, cursor, limit := "", "", 50
+	query, cursor, limit := "", "", defaultActivityPageSize
 	if req.Params.Q != nil {
 		query = *req.Params.Q
 	}

@@ -53,7 +53,7 @@ func TestCatalog_identicalApprovedReloadIsNoOp(t *testing.T) {
 func TestCatalog_sqlNormalizationMatchesGo(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
-	inputs := []string{"Café", "Cafe\u0301", "Ñandú ÜBER", "Ãō", " Uno\tDOS\nTres  "}
+	inputs := []string{"Café", "Cafe\u0301", "Ñandú ÜBER", "NiÑo MIXTO", " Uno\tDOS\nTres  "}
 	for _, input := range inputs {
 		var normalized string
 		require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT activity_catalog_normalize($1)`, input).Scan(&normalized))
@@ -286,6 +286,8 @@ func TestCatalog_grantsRLSAndActiveOnlySearch(t *testing.T) {
 	assert.Equal(t, "101010", empty.Items[0].Code, "empty queries use code order")
 }
 
+// The planner may prefer a sequential scan on a small fixture; disabling it proves
+// the GIN index is usable for the query shape, not selected without planner pressure.
 func TestCatalog_searchUsesGINIndex(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)

@@ -107,3 +107,70 @@ func TestContract_suggestEconomicActivitiesSharesPerMinuteLimitAcrossClientIPs(t
 		}
 	}
 }
+
+func TestContract_suggestEconomicActivitiesSharesPerMinuteLimitAcrossUsersAtOneIP(t *testing.T) {
+	contract := contracttest.Load(t)
+	env := newContractEnv(t, pingOK{})
+	modules := []string{"module_auth", "module_taxpayers", "module_activity", "module_aiassist", "module_expenses", "module_incomes"}
+	env.apply(t, modules, flagtest.Static{
+		"module_auth": true, "module_taxpayers": true, "module_activity": true, "module_aiassist": true, "module_expenses": true, "module_incomes": true,
+	})
+	users := []string{
+		env.signUp(t, "activity.suggestion.iplimit.one@example.mx", acceptableSample).Tokens.AccessToken,
+		env.signUp(t, "activity.suggestion.iplimit.two@example.mx", acceptableSample).Tokens.AccessToken,
+	}
+	for _, token := range users {
+		consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+			env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, token))
+		if consent.Code != http.StatusNoContent {
+			t.Fatalf("consent status %d: %s", consent.Code, consent.Body.String())
+		}
+	}
+
+	// Seven requests exceed the shared IP bucket while each user's four-or-fewer
+	// requests stay below the per-user bucket. No catalog match means no AI call.
+	for i := 1; i <= 7; i++ {
+		token := users[(i-1)%len(users)]
+		req := env.send(http.MethodPost, "/v1/economic-activity-suggestions", `{"description":"Actividad sin coincidencia"}`, token)
+		req.Header.Set("Idempotency-Key", fmt.Sprintf("shared-ip-%d", i))
+		req.RemoteAddr = "198.51.100.77:1234"
+		rec := contract.ServeOp(t, contracttest.Op("suggestEconomicActivities"), env.handler, req)
+		if i < 7 && rec.Code == http.StatusTooManyRequests {
+			t.Fatalf("request %d was rate limited before the shared IP limit: %s", i, rec.Body.String())
+		}
+		if i == 7 {
+			if rec.Code != http.StatusTooManyRequests {
+				t.Fatalf("seventh request status %d, want 429: %s", rec.Code, rec.Body.String())
+			}
+			if rec.Header().Get("Retry-After") == "" {
+				t.Fatal("rate limited response has no Retry-After")
+			}
+		}
+	}
+}
+
+func TestContract_suggestEconomicActivitiesRequiresVerifiedEmail(t *testing.T) {
+	contract := contracttest.Load(t)
+	env := newContractEnv(t, pingOK{})
+	modules := []string{"module_auth", "module_taxpayers", "module_activity", "module_aiassist", "module_expenses", "module_incomes"}
+	env.apply(t, modules, flagtest.Static{
+		"module_auth": true, "module_taxpayers": true, "module_activity": true, "module_aiassist": true, "module_expenses": true, "module_incomes": true,
+	})
+	const email = "activity.suggestion.unverified@example.mx"
+	registered := env.do(env.post("/v1/auth/register", registerJSON(email, "v1")))
+	if registered.Code != http.StatusAccepted {
+		t.Fatalf("registration status %d: %s", registered.Code, registered.Body.String())
+	}
+	pendingLogin := env.do(env.post("/v1/auth/login", loginJSON(email, acceptableSample)))
+	if pendingLogin.Code != http.StatusUnauthorized {
+		t.Fatalf("unverified login status %d, want 401: %s", pendingLogin.Code, pendingLogin.Body.String())
+	}
+	// Pending accounts cannot obtain a bearer token, so the suggestions route
+	// rejects the call at authentication before its verified-email precondition.
+	req := env.send(http.MethodPost, "/v1/economic-activity-suggestions", `{"description":"Diseño de páginas web"}`, "")
+	req.Header.Set("Idempotency-Key", "unverified-user")
+	rec := contract.ServeOp(t, contracttest.Op("suggestEconomicActivities"), env.handler, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("unauthenticated suggestions status %d, want 401: %s", rec.Code, rec.Body.String())
+	}
+}

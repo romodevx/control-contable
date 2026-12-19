@@ -62,6 +62,8 @@ func TestContract_taxpayerActivityAndEconomicActivityCatalog(t *testing.T) {
 
 	spoofSource := c.ServeOp(t, contracttest.Op("createTaxpayer"), env.handler, env.send(http.MethodPost, "/v1/taxpayers", create(`{"code":"999001","label":"Servicios","source":"ai"}`), token))
 	require.Equal(t, http.StatusBadRequest, spoofSource.Code, spoofSource.Body.String())
+	spoofPatchSource := c.ServeOp(t, contracttest.Op("updateTaxpayer"), env.handler, env.send(http.MethodPatch, "/v1/taxpayers/"+id, `{"economic_activity":{"code":"999001","label":"Servicios","source":"ai"}}`, token))
+	require.Equal(t, http.StatusBadRequest, spoofPatchSource.Code, spoofPatchSource.Body.String())
 
 	patched := c.ServeOp(t, contracttest.Op("updateTaxpayer"), env.handler, env.send(http.MethodPatch, "/v1/taxpayers/"+id, `{"economic_activity":null}`, token))
 	require.Equal(t, http.StatusOK, patched.Code, patched.Body.String())

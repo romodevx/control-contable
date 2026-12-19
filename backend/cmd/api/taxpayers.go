@@ -26,6 +26,8 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
 
+const maxActivityPageSize = 100
+
 // taxpayersWiring is what the taxpayers module needs from the composition
 // root.
 type taxpayersWiring struct {
@@ -58,7 +60,7 @@ func newTaxpayersModule(w taxpayersWiring) (taxpayersModule, error) {
 	if err != nil {
 		return taxpayersModule{}, err
 	}
-	activitySearch, err := activitypostgres.NewRepository(100)
+	activitySearch, err := activitypostgres.NewRepository(maxActivityPageSize)
 	if err != nil {
 		return taxpayersModule{}, err
 	}

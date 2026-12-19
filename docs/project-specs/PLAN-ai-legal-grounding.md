@@ -195,7 +195,6 @@ prints the canonical content digest for the CPA to sign. Approval uses
 | LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests; reject create/PATCH `economic_activity` with `module_disabled` and omit it on reads when `module_activity` is OFF; test invisible characters after trim+NFC; `source` is server-derived, never client-supplied | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |
 | LG-2.3 | `GET /v1/economic-activities` search, cursor pagination; registered-route contract test returns 404 when `module_activity` is OFF | backend-sr | 2.1 | no | 0.5 d |
 | LG-2.4 | Suggestion endpoint: verified email + consent, shared per-user and per-IP per-minute limits, shared billed cap (no separate success quota), 24 h per-user idempotency conflict with key metadata only (no response replay/persistence), FTS top 30, enum-constrained Haiku call, server-side label sanitization and catalog-code validation; no candidates or usable model codes return 400 `validation_failed` / `description:no_match`; registered-route contract tests return 404 when `module_activity` or `module_aiassist` is OFF; ledger `kind=activity`, log-capture test | backend-sr | 2.3 | **yes** | 1–1.5 d |
-
 | LG-2.5 | Mobile: step 2 "¿A qué te dedicas?" (Cobalto design), picker, chips, Ajustes row, widget tests with flag ON/OFF and consent yes/no | frontend-sr | 0.2 (2.4 for AI) | AI part: yes | 1.5–2 d |
 | LG-2.6 | (Should) CSF pre-fill of the activity by exact description match | frontend-sr | CSF story, 2.1 | no | 0.5 d |
 | **LG-3** | **Grounded advisor** | | LG-1, LG-2.2 | **yes** | **4–5 d** |
@@ -211,6 +210,8 @@ prints the canonical content digest for the CPA to sign. Approval uses
 | LG-4.5 | Aviso de privacidad: stored activity code and label (lawyer, Q10) | pm + owner | 0.1 | — | owner |
 
 **LG-2.4 resolution:** the frozen `suggestEconomicActivities` OpenAPI contract and owner decision D3 in §3 win over the stale story-row wording; there is no separate five-success-per-day quota, and reused keys return 409 without storing or replaying suggestions.
+
+**Activity normalization parity:** Go removes every Unicode `Mn` mark and recognizes the full `strings.Fields` whitespace set, while SQL removes U+0300–U+036F and uses PostgreSQL `[[:space:]]`; unusual combining marks and whitespace outside the tested Spanish inputs may differ. SQL `lower()` also follows the database collation. Parity is pinned for Spanish accents, ñ/ü, mixed case, tabs and newlines; extending supported scripts requires aligning SQL and Go first.
 
 ### Security and contract acceptance conditions
 
