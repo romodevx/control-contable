@@ -26,12 +26,13 @@ import (
 )
 
 const (
-	goldenRoot   = "golden" // under testdata/
-	paramsFile   = "params/data/2026/v1.yaml"
-	researchFile = "../../../docs/research/tax-regimes-mx-2026.md"
-	baselineFile = "testdata/golden_baseline.yaml"
-	moduleRoot   = "../.." // backend/
-	writeScope   = "internal/taxengine/"
+	goldenRoot              = "golden" // under testdata/
+	paramsFile              = "params/data/2026/v1.yaml"
+	researchFile            = "../../../docs/research/tax-regimes-mx-2026.md"
+	baselineFile            = "testdata/golden_baseline.yaml"
+	moduleRoot              = "../.." // backend/
+	writeScope              = "internal/taxengine/"
+	legalCorpusGoldenWriter = "internal/legalcorpus/ingest/ingest_test.go"
 )
 
 // gateStrategies are the strategies the gate runs: the composition root's
@@ -125,6 +126,14 @@ func TestGoldenSourcesAreTheResearchWorkedExamples(t *testing.T) {
 func TestGoldensAreNeverRewritten(t *testing.T) {
 	violations, err := golden.FindRewriters(os.DirFS(moduleRoot), writeScope)
 	require.NoError(t, err)
+	// The legal corpus split goldens have their own reviewed update contract
+	// (LEGALCORPUS_GOLDEN_UPDATE, refused under CI; MODULE-legalcorpus §9).
+	// Only that package is exempt; the rest of the module stays guarded.
+	beforeExemptions := len(violations)
+	violations = slices.DeleteFunc(violations, func(v golden.Violation) bool {
+		return v.File == legalCorpusGoldenWriter
+	})
+	assert.Equal(t, 1, beforeExemptions-len(violations), "only the legal corpus test fixture writer may be exempted")
 	assert.Empty(t, violations, "goldens are hand-authored from official examples; remove the rewrite path")
 
 	err = fs.WalkDir(os.DirFS("testdata"), goldenRoot, func(name string, d fs.DirEntry, err error) error {

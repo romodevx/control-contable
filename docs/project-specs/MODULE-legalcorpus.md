@@ -23,8 +23,16 @@ scope.
 
 - A corpus version identifies an immutable set for one fiscal year and one DOF update (for
   example `2027.0`, then `2027.1`).
-- A version moves `draft → approved → active → retired`; CPA approval is required before it
-  becomes active. Retired versions remain available for audit.
+- The version prefix is its four-digit fiscal year. A version moves only one step at a time:
+  `draft → approved → active → retired`; CPA approval is required before it becomes active
+  and is recorded as `approved_at` plus an `approved_by` CPA reference. Approval and activation
+  run as `cc_owner` (an owner-approved deploy step); `cc_legal_loader` has no UPDATE on
+  `corpus_versions`, so a load can never approve itself. Readers must filter on
+  `status = 'active'` (cc_app can read draft rows). Retired versions
+  remain available for audit. Only an empty draft may be deleted.
+- Documents and passages may be inserted, updated or deleted only while their version is
+  `draft`. The database enforces this for every writer, including the loader. Version identity
+  and approval metadata cannot be rewritten after creation/approval.
 - Each document records its code, official publisher, DOF date, effective date, official URL,
   source SHA-256 and retrieval timestamp. Only official public sources are accepted.
 - At most one version is active for each fiscal year. Advice selects the active version for
@@ -35,7 +43,22 @@ scope.
 
 - A passage key is stable within a document (article/fracción/inciso for laws and regulations;
   regla for the RMF), for example `LISR:27:I`.
-- Passage text is stored with its normalized search form, ordinal and SHA-256. Full-text
+- A `rule_legal_refs` row belongs to one `corpus_version_id` and stores the stable `passage_key`,
+  not a passage row ID. It resolves against documents and passages in that same version at read
+  time. There is no passage foreign key because passage IDs vary by release. Draft loading only
+  replaces that draft's refs; approval checks its stored confidence and resolves every stored
+  key in the same transaction. An explicit low-confidence approval override is recorded in
+  `corpus_versions.approval_note`. `cc_app` reads refs, and only drafts accept loader writes.
+- Article-level rule keys (exactly one colon, for example `LISR:25`) resolve when the selected
+  version contains either that exact passage or a child passage whose key starts with
+  `LISR:25:` (for example `LISR:25:I`). Fraction-level and deeper keys resolve only by exact
+  match. Catalog transcriptions retain the original `legal_basis`, low confidence and CPA
+  review metadata until LG-4.4 signs off.
+- Passage text is stored with its normalized search form, ordinal and SHA-256. The ingest CLI
+  (LG-1.2) produces `normalized_text` by lowercasing, folding accents in the style of
+  `unaccent`, collapsing each whitespace run to one ASCII space and trimming the result. The
+  database stores the CLI output as-is and builds its search vector from it; the golden loader
+  test pins this rule. Full-text
   search uses PostgreSQL's Spanish configuration and a GIN index.
 - `PassageSearch` returns a bounded, ranked candidate set. Primary citations come from the
   CPA-reviewed `rule_legal_refs` map; retrieval may add at most two relevant passages.
@@ -47,17 +70,22 @@ scope.
 
 ## 3. Ingest and loader lifecycle
 
-The offline `cmd/legalcorpus` loader consumes a reviewable JSONL manifest under
-`backend/legalcorpus/<year>/<version>.jsonl`. Ingestion downloads only official sources over
-TLS, verifies pinned hashes, splits them into stable passage keys, and writes the manifest for
-PR review. Loading is idempotent and rechecks the manifest and content hashes. The loader role
-is separate from the app role; the app has SELECT-only access to global reference data.
+The offline `cmd/corpusingest` command writes a reviewable dataset directory containing
+`manifest.json`, one `<document-code>.source` snapshot, and one `<document-code>.jsonl` file.
+`cmd/corpusload load -dir <dataset-dir>` verifies each pinned source hash, re-runs the same
+extractor and splitter, and requires every passage field and its order to match exactly. The
+loader computes a canonical digest over documents, passages and refs. The CPA signs that
+digest; `cmd/corpusload approve -version <year.version> -cpa-reference <reference>
+-content-digest <hex>` accepts only the stored digest. `cmd/rulerefs` generates the catalog
+seed. The loader role is separate from the app role; the app reads only active global
+reference data.
 
 For each yearly release or DOF modification: ingest, inspect the manifest diff, have the CPA
 review changed passages and the rule/article and activity-hint maps, approve and activate the
 version. A shared-environment load is a deploy step and requires owner approval. It is data
-loading, not a schema migration. Startup checks verify that configured active versions exist;
-an absent or incomplete version never silently falls back to stale legal text.
+loading, not a schema migration. Startup checks verify that the configured active version
+exists; when it does not, the API falls back to rules-only with a logged reason code, never
+stale legal text.
 
 ## 4. Retrieval and advice boundary
 
@@ -87,9 +115,13 @@ only downgrade to `incierto`.
 
 ## 6. Data access and privacy
 
-Corpus, legal-document, passage, rule-reference and economic-activity catalog tables contain
-public reference data and have no RLS. The application database role is SELECT-only; a
-dedicated loader role writes them. Taxpayer activity stays in `taxpayers` under its existing
+Corpus tables (`corpus_versions`, `corpus_documents`, `corpus_passages`, and
+`rule_legal_refs`) and the economic-activity catalog contain public reference data and have
+no `user_id`. They follow the repository's catalog-table convention: ENABLE + FORCE RLS,
+explicit SELECT policies for `cc_app`, and write policies only for `cc_legal_loader` (with a
+migration-only `cc_owner` policy because FORCE also applies to the owner). `cc_app` is
+SELECT-only; the NOLOGIN loader can write corpus tables and has no grants on user tables.
+Taxpayer activity stays in `taxpayers` under its existing
 ENABLE + FORCE RLS and ownership checks. The raw free-text answer to “¿A qué te dedicas?” is
 sent to Haiku only after AI consent, held in memory for the request, and never stored or
 logged. Only the SAT code and a short user-confirmed label persist. The label is sent only on
@@ -134,14 +166,15 @@ and `golden_rmf_reglas_anexos` (RMF regla and Anexos 3/7 keys). Each fixture ass
 passage keys, normalized text, and SHA-256. A golden update must fail CI unless the explicit
 `LEGALCORPUS_GOLDEN_UPDATE=1` opt-in is set; updates require a reviewed diff and CPA approval,
 and update mode is unavailable in ordinary CI. The loader accepts `official_url` hosts only
-from `sat.gob.mx`, `omawww.sat.gob.mx`, `dof.gob.mx`, and `diputados.gob.mx`, including their
+from `sat.gob.mx`, `www.sat.gob.mx`, `omawww.sat.gob.mx`, `dof.gob.mx`, `www.dof.gob.mx`,
+`diputados.gob.mx` and `www.diputados.gob.mx`, including their
 subdomains only when explicitly listed by the loader allow-list; redirects are checked too.
 
 ### Access matrix (LG-1.1/LG-2.2)
 
 | Data | `cc_app` | `cc_legal_loader` | Isolation assertion |
 |---|---|---|---|
-| corpus versions, legal documents, passages, rule refs, SAT activity catalog | SELECT only; no INSERT/UPDATE/DELETE | INSERT/UPDATE/DELETE for reviewed loads | Integration grants test asserts each privilege explicitly and proves loader write succeeds |
+| corpus versions, legal documents, passages, rule refs, SAT activity catalog | SELECT only; no INSERT/UPDATE/DELETE | INSERT/UPDATE/DELETE for reviewed loads, with version draft-write triggers | Integration grants test asserts each privilege explicitly and proves loader draft writes succeed while approved/active refs reject writes |
 | taxpayer activity selection and suggestion metadata | Own taxpayer rows only; no cross-owner read/write | No access required | With FORCE RLS, user A cannot SELECT/UPDATE/DELETE user B's selection or suggestion metadata; app role is not table owner and lacks BYPASSRLS |
 
 Raw giro text and AI suggestion response bodies are never persisted. Suggestion metadata may

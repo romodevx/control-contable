@@ -1,0 +1,7135 @@
+{
+  "status": "draft",
+  "reviewed_by": null,
+  "notice": "requires CPA sign-off at LG-4.4",
+  "entries": [
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "601",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "603",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "605",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:94",
+        "LISR:96",
+        "LISR:150"
+      ],
+      "basis_text": "LISR arts. 94, 96 y 150",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "606",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:115"
+      ],
+      "basis_text": "LISR art. 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "607",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:120",
+        "LISR:121",
+        "LISR:122",
+        "LISR:123",
+        "LISR:124",
+        "LISR:125",
+        "LISR:126",
+        "LISR:127",
+        "LISR:128",
+        "LISR:129",
+        "LISR:130",
+        "LISR:131",
+        "LISR:132"
+      ],
+      "basis_text": "LISR arts. 120-132",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "608",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [],
+      "unmapped": [
+        "LISR art. 141 y siguientes (not an article reference)"
+      ],
+      "basis_text": "LISR art. 141 y siguientes",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "610",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [],
+      "unmapped": [
+        "LISR Título V (not an article reference)"
+      ],
+      "basis_text": "LISR Título V",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "611",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:140"
+      ],
+      "basis_text": "LISR art. 140",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "612",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "614",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:54",
+        "LISR:135"
+      ],
+      "unmapped": [
+        "LIF:24 (law not among the corpus sources)"
+      ],
+      "basis_text": "LISR arts. 54 y 135; LIF 2026 art. 24",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "615",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:137",
+        "LISR:138",
+        "LISR:139"
+      ],
+      "basis_text": "LISR arts. 137-139",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "616",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [],
+      "unmapped": [
+        "Catálogo c_RegimenFiscal (SAT, CFDI 4.0) (not an article reference)"
+      ],
+      "basis_text": "Catálogo c_RegimenFiscal (SAT, CFDI 4.0)",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "620",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "621",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "622",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "623",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:59",
+        "LISR:60",
+        "LISR:61",
+        "LISR:62",
+        "LISR:63",
+        "LISR:64",
+        "LISR:65",
+        "LISR:66",
+        "LISR:67",
+        "LISR:68",
+        "LISR:69",
+        "LISR:70",
+        "LISR:71"
+      ],
+      "basis_text": "LISR arts. 59-71",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "624",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:72",
+        "LISR:73"
+      ],
+      "basis_text": "LISR arts. 72-73",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "625",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "otros",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "predial",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "software",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "fisica",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:113-E"
+      ],
+      "basis_text": "LISR art. 113-E",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "capacitacion",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "combustible",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "comisiones",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "construcciones",
+      "keys": [
+        "LISR:34",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 34, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "cuotas_imss",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "equipo_computo",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "fletes",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "gastos_personales",
+      "keys": [
+        "LISR:151"
+      ],
+      "basis_text": "LISR art. 151",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "intereses",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "mantenimiento",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "mercancia",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:208"
+      ],
+      "basis_text": "LISR arts. 25, 103, 208",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "mobiliario",
+      "keys": [
+        "LISR:31",
+        "LISR:34"
+      ],
+      "basis_text": "LISR arts. 31, 34",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "otros",
+      "keys": [
+        "LISR:27"
+      ],
+      "basis_text": "LISR art. 27",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "papeleria",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "predial",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "publicidad",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "renta_local",
+      "keys": [
+        "LISR:25",
+        "LISR:103"
+      ],
+      "basis_text": "LISR arts. 25, 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "restaurantes",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "seguros",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "servicios_basicos",
+      "keys": [
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "servicios_profesionales",
+      "keys": [
+        "LISR:25",
+        "LISR:103",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 25, 103, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "software",
+      "keys": [
+        "LISR:103"
+      ],
+      "basis_text": "LISR art. 103",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "sueldos",
+      "keys": [
+        "LISR:28",
+        "LISR:115"
+      ],
+      "basis_text": "LISR arts. 28, 115",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "vehiculo_compra",
+      "keys": [
+        "LISR:34",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 34, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "vehiculo_mantenimiento",
+      "keys": [
+        "LISR:28",
+        "LISR:36"
+      ],
+      "basis_text": "LISR arts. 28, 36",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    },
+    {
+      "regime_code": "626",
+      "person_type": "moral",
+      "category_code": "viaticos",
+      "keys": [
+        "LISR:28"
+      ],
+      "basis_text": "LISR art. 28",
+      "confidence": "low",
+      "source": "catalog legal_basis (needs_cpa_review)"
+    }
+  ]
+}

@@ -160,6 +160,24 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
+**Existing environments: add the legal loader role before the LG-1.1 migration.** Environments
+bootstrapped before this role was added do not have it. Once per such environment, connect as
+the administrative bootstrap role (`postgres` on Cloud SQL) and run this idempotent step:
+
+```sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_legal_loader') THEN
+    CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  END IF;
+END
+$$;
+GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
+```
+
+Run it before `migrate up`. The migration checks the role's least-privilege attributes and
+membership and will stop if an existing role does not have the expected posture.
+
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply. This
 creates the API service, worker pool and migrate job with Google's placeholder `hello` image;
@@ -348,3 +366,83 @@ The always-on worker is the largest line. Cheaper options, both owner decisions:
 staging worker between test windows (`worker_instances = 0`), or have backend-sr add a
 run-once mode to `cmd/worker` so it runs as a Cloud Scheduler-triggered Cloud Run job
 (a few dollars a month; the jobs already tolerate gaps: leader lock, idempotent runs).
+
+## Load and activate a legal corpus version
+
+Run `corpusingest` from a reviewed source configuration, then inspect the manifest, source
+snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official URL and source
+SHA-256, then runs the same extractor and splitter on each `.source` snapshot. It rejects the
+dataset unless every passage's key, reference, ordinal, text, normalized text and content
+SHA-256 exactly match the derived output in the same order. The passage SHA-256 is over the
+exact UTF-8 `text` bytes. Keep the generated files together; each document has a `.source`
+snapshot for independent source-hash verification.
+
+Regenerate the catalog rule-reference seed after any migration that changes
+`category_regime_rules`, using a migrated database, then review the complete JSON diff:
+
+```sh
+cd backend
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/rulerefs -output internal/legalcorpus/refs/rule_refs.json
+```
+
+`rule_refs.json` is a draft transcription of catalog `legal_basis` strings. Its `low`
+confidence and source metadata are deliberate; the CPA must review each rule, preserve the
+basis text, and sign off at LG-4.4. After loading a draft, check all references against that
+version before approval:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+```
+
+Before any database write, have the CPA review the dry-run key diff and sign off the changed
+legal passages and the rule/article and activity-hint maps:
+
+```sh
+cd backend
+# Dry-run first; it is read-only and prints the canonical content digest for the CPA to sign:
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
+# Load only after the CPA reviews and approves the diff:
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
+```
+
+The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
+transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
+active corpus first, use `-dry-run`; it reports added, removed and changed stable passage keys
+and a canonical digest over the documents, passages and refs. Record that digest in the CPA
+sign-off. A shared-environment load is an owner-approved deploy step.
+
+After the CPA has approved the reviewed diff, the owner records the CPA reference and advances
+the lifecycle using the owner-only connection:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
+```
+
+Approval refuses while the committed seed contains `confidence: low`. After the CPA has
+reviewed the rule map, the owner must explicitly pass `-allow-low-confidence`; the CLI logs
+that override. This preserves the draft confidence metadata for LG-4.4 rather than silently
+upgrading it.
+
+Activation atomically retires the prior active release for that fiscal year. Use the explicit
+retire command only when retiring a release without an immediate replacement:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload retire -version <previous-active-version>
+```
+
+To roll back, retire the faulty active release, load the previous content under a new version,
+repeat CPA review and approval, then activate that version. The database lifecycle is
+forward-only; the version that was active before the faulty release is now `retired` and cannot
+be reactivated. This preserves the audit trail while restoring the reviewed legal content.
+
+The Down migration for `20261219110000_versioned_rule_legal_refs.sql` can restore its old
+primary key only when no passage key is shared across corpus versions. If a ref exists in two
+versions, rolling that migration back fails while recreating the old key; treat it as one-way
+after versioned refs have been loaded. Its Up was intended for environments where the earlier
+LG-1.5 table was still empty.
+
+The legal-corpus p95 performance test is environment-gated by
+`LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`, so CI may skip it. Run the documented
+20-VU protocol (one-minute warm-up plus five minutes) in the release environment and attach its
+result to the release PR.

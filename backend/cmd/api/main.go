@@ -31,6 +31,8 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
 	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags"
@@ -106,6 +108,14 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
+	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), clock.NewSystem().Now().Year(), flagSvc.Enabled(ctx, "module_legalgrounding"))
+	if corpusFallback.Reason != "" {
+		attrs := []slog.Attr{slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear)}
+		if corpusFallback.Err != nil {
+			attrs = append(attrs, slog.Any("err", corpusFallback.Err))
+		}
+		logger.LogAttrs(ctx, slog.LevelWarn, "legal corpus unavailable; rules-only fallback enabled", attrs...)
+	}
 	// appTx is the one cc_app unit of work every module shares: a port that
 	// joins its caller's transaction (CheckRegime, the access policy, the
 	// estimate's profile read) works only through the same manager
@@ -170,7 +180,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	handler, err := newHandler(cfg, deps{
+	apiDeps := deps{
 		logger:    logger,
 		db:        pgdb.NewPinger(pool),
 		flags:     flagSvc,
@@ -185,7 +195,9 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		reminders: reminders,
 		aiQuota:   aiQuota,
 		now:       time.Now,
-	})
+	}
+	apiDeps = withLegalCorpusFallback(apiDeps, corpusFallback)
+	handler, err := newHandler(cfg, apiDeps)
 	if err != nil {
 		return err
 	}
@@ -290,20 +302,26 @@ func closeDatabase(pool *sql.DB, logger *slog.Logger) {
 
 // deps are the adapters newHandler wires; tests substitute them.
 type deps struct {
-	logger    *slog.Logger
-	db        health.Pinger
-	flags     flagService
-	auth      authModule
-	taxpayers taxpayersModule
-	incomes   incomesModule
-	expenses  expensesModule
-	taxEngine taxEngineModule
-	dashboard dashboardModule
-	history   historyModule
-	annual    annualModule
-	reminders remindersModule
-	aiQuota   aiQuotaModule
-	now       func() time.Time
+	logger              *slog.Logger
+	legalCorpusFallback probe.Status
+	db                  health.Pinger
+	flags               flagService
+	auth                authModule
+	taxpayers           taxpayersModule
+	incomes             incomesModule
+	expenses            expensesModule
+	taxEngine           taxEngineModule
+	dashboard           dashboardModule
+	history             historyModule
+	annual              annualModule
+	reminders           remindersModule
+	aiQuota             aiQuotaModule
+	now                 func() time.Time
+}
+
+func withLegalCorpusFallback(dependencies deps, status probe.Status) deps {
+	dependencies.legalCorpusFallback = status
+	return dependencies
 }
 
 // flagService is what the HTTP layer needs from the flags service: the
