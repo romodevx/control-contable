@@ -194,7 +194,11 @@ func TestLoaderHasNoPrivilegesOutsideCorpusTablesOrRoleMembership(t *testing.T) 
 		ORDER BY c.relname`)
 	require.NoError(t, err)
 	defer rows.Close()
-	allowed := map[string]bool{"corpus_versions": true, "corpus_documents": true, "corpus_passages": true, "rule_legal_refs": true}
+	// The loader also writes the public economic-activity reference catalog (LG-2.1).
+	allowed := map[string]bool{
+		"corpus_versions": true, "corpus_documents": true, "corpus_passages": true, "rule_legal_refs": true,
+		"economic_activity_catalogs": true, "economic_activities": true, "activity_category_hints": true,
+	}
 	for rows.Next() {
 		var name string
 		var hasPrivilege bool

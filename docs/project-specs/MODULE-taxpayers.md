@@ -240,6 +240,13 @@ confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never st
 - The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE
   RLS and ownership checks. They have a composite FK to the versioned catalog.
 
+LG-2.1 supplies the catalog through `activityload`. Dataset directories contain a strict
+`manifest.json`, exact `source.snapshot`, code-sorted `activities.jsonl`, and group/category-sorted `hints.jsonl`; the
+manifest pins the source description, allow-listed official URL, source SHA-256 and retrieval
+date. No SAT payload is checked in by LG-2.1. Before loading the real Anexo 6, the owner must
+decide the PDF/source handling, and a CPA must review the catalog diff and all category hints.
+Catalog versions are retained after retirement so taxpayer references remain auditable.
+
 The activity informs advice about whether an expense appears related to the taxpayer's work.
 It cannot upgrade a rules verdict. `unrelated` or `unclear` can only make the result
 `incierto`; the user-facing reason is “Verifica que sea indispensable para tu actividad”.
