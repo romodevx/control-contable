@@ -209,6 +209,8 @@ func TestContract_incomes(t *testing.T) {
 			assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 			created := decodeIncome(t, rec)
 			assert.Equal(t, clientIncomeID(1), created.Id.String())
+			require.NotNil(t, created.TotalCents)
+			assert.EqualValues(t, 1160000, *created.TotalCents, "subtotal plus IVA before withholdings")
 			assert.EqualValues(t, 100000, created.Withholding.IsrCents)
 			assert.EqualValues(t, 106667, created.Withholding.IvaCents)
 			assert.EqualValues(t, 100000, created.IsrWithheldCents, "the read-only mirror")
@@ -374,6 +376,8 @@ func TestContract_incomes(t *testing.T) {
 			assert.Nil(t, i.CfdiUuid, "null clears the folio")
 			assert.Nil(t, i.Description, "null clears the description")
 			assert.Nil(t, i.InvoicedOn, "null clears the invoice date of a cash income")
+			require.NotNil(t, i.TotalCents)
+			assert.EqualValues(t, 1160000, *i.TotalCents, "subtotal plus IVA before withholdings")
 			assert.Contains(t, env.logs.String(), "income.updated")
 
 			rec = serve(update, http.MethodPatch, incomesPath(incomeTaxpayerPM, "/", clientIncomeID(3)), `{"collected_on":"2026-10-02"}`, ana)

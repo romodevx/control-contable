@@ -222,6 +222,101 @@ void main() {
     });
   });
 
+  group('RD-4.1 a next page that fails', () {
+    /// The bottom edge of the lowest movement row on screen.
+    double lastRowBottom(WidgetTester tester) =>
+        tester.getRect(find.byType(CobaltoMovementRow).last).bottom;
+
+    testWidgets('of incomes: a retry below the rows, which stay in order; '
+        'the retry merges the page in', (tester) async {
+      _seedOctober(harness);
+      harness.incomes.incomes.add(
+        income(
+          id: 'i-10',
+          collectedOn: '2026-10-10',
+          description: 'Asesoría de marca',
+        ),
+      );
+      harness.incomes.pageSize = 2;
+      harness.incomes.failNextPage = const ApiUnreachable();
+      await open(tester);
+
+      // Page 1 of incomes (13 and 10 oct) is merged up to its tail; the
+      // expense of 8 oct waits for the incomes' next page.
+      expect(_rowTitles(tester), [
+        'Honorarios diseño web',
+        'Papelería Lumen',
+        'Asesoría de marca',
+      ]);
+      expect(find.text('No se pudieron cargar los ingresos.'), findsOneWidget);
+      final retry = find.text('Reintentar');
+      expect(retry, findsOneWidget);
+      expect(tester.getRect(retry).top, greaterThan(lastRowBottom(tester)));
+
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudieron cargar los ingresos.'), findsNothing);
+      expect(find.text('Reintentar'), findsNothing);
+      expect(_rowTitles(tester), [
+        'Honorarios diseño web',
+        'Papelería Lumen',
+        'Asesoría de marca',
+        'Gasolina',
+        'Mantenimiento web',
+      ]);
+      // The first page, the failed second, its retry.
+      expect(
+        harness.incomes.calls.where((c) => c.startsWith('list:2026-10')),
+        hasLength(3),
+      );
+    });
+
+    testWidgets('of expenses: a retry below the rows, which stay in order; '
+        'the retry merges the page in', (tester) async {
+      _seedOctober(harness);
+      harness.expenses.expenses.add(
+        expense(
+          id: 'e-10',
+          paidOn: '2026-10-10',
+          description: 'Renta de oficina',
+        ),
+      );
+      harness.expenses.pageSize = 2;
+      harness.expenses.failNextPage = const ApiUnreachable();
+      await open(tester);
+
+      // Page 1 of expenses (13 and 10 oct) is merged up to its tail; the
+      // income of 5 oct waits for the expenses' next page.
+      expect(_rowTitles(tester), [
+        'Honorarios diseño web',
+        'Papelería Lumen',
+        'Renta de oficina',
+      ]);
+      expect(find.text('No se pudieron cargar los gastos.'), findsOneWidget);
+      final retry = find.text('Reintentar');
+      expect(retry, findsOneWidget);
+      expect(tester.getRect(retry).top, greaterThan(lastRowBottom(tester)));
+
+      await tester.tap(retry);
+      await tester.pumpAndSettle();
+
+      expect(find.text('No se pudieron cargar los gastos.'), findsNothing);
+      expect(find.text('Reintentar'), findsNothing);
+      expect(_rowTitles(tester), [
+        'Honorarios diseño web',
+        'Papelería Lumen',
+        'Renta de oficina',
+        'Gasolina',
+        'Mantenimiento web',
+      ]);
+      expect(
+        harness.expenses.calls.where((c) => c.startsWith('list:2026-10')),
+        hasLength(3),
+      );
+    });
+  });
+
   group('RD-4.2 filter, summary, delete', () {
     testWidgets('the filter narrows to incomes or expenses', (tester) async {
       _seedOctober(harness);
