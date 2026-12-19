@@ -3819,6 +3819,61 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoAdviceAsk => 'Preguntar a la IA';
+
+  @override
+  String get cobaltoLoginTagline => 'Tus impuestos del mes, claros y a tiempo.';
+
+  @override
+  String get cobaltoLoginHeading => 'Entra a tu cuenta';
+
+  @override
+  String get cobaltoLoginEncrypted => 'Tu información viaja cifrada';
+
+  @override
+  String get cobaltoRegisterTitle => 'Crea tu cuenta';
+
+  @override
+  String get cobaltoRegisterCard => 'Tus datos de acceso';
+
+  @override
+  String get cobaltoVerifyTitle => 'Confirma tu correo';
+
+  @override
+  String get cobaltoOnboardingTitle => 'Alta de contribuyente';
+
+  @override
+  String get cobaltoPersonTypeHint =>
+      '¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.';
+
+  @override
+  String get cobaltoIdentityCard => 'Datos del contribuyente';
+
+  @override
+  String get cobaltoRegimesCard => 'Regímenes ante el SAT';
+
+  @override
+  String get cobaltoActivityTitle => '¿A qué te dedicas?';
+
+  @override
+  String get cobaltoActivityIntro =>
+      'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.';
+
+  @override
+  String get cobaltoActivityLabel => 'Tu actividad';
+
+  @override
+  String get cobaltoActivityHelp =>
+      'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.';
+
+  @override
+  String get cobaltoActivityMatchesTitle => 'Actividad identificada';
+
+  @override
+  String get cobaltoActivityMatchesPending =>
+      'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.';
+
+  @override
+  String get cobaltoActivitySkip => 'Omitir por ahora';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
