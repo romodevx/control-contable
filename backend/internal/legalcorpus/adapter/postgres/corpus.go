@@ -47,6 +47,9 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 			return fmt.Errorf("compare existing corpus rows: %w", err)
 		}
 		if match {
+			if err := replaceRuleRefs(ctx, tx, id, data.RuleRefs); err != nil {
+				return fmt.Errorf("refresh draft rule refs: %w", err)
+			}
 			return tx.Commit()
 		}
 		return fmt.Errorf("draft corpus version %s already contains different content", data.Manifest.Version)
@@ -71,20 +74,29 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 			}
 		}
 	}
-	if _, err := tx.ExecContext(ctx, "DELETE FROM rule_legal_refs"); err != nil {
-		return fmt.Errorf("replace rule legal refs: %w", err)
+	if err := replaceRuleRefs(ctx, tx, id, data.RuleRefs); err != nil {
+		return err
 	}
-	for _, entry := range data.RuleRefs {
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("commit corpus load: %w", err)
+	}
+	return nil
+}
+
+func replaceRuleRefs(ctx context.Context, tx *sql.Tx, versionID string, entries []refs.Entry) error {
+	if _, err := tx.ExecContext(ctx, "DELETE FROM rule_legal_refs WHERE corpus_version_id=$1", versionID); err != nil {
+		return fmt.Errorf("delete draft rule refs: %w", err)
+	}
+	for _, entry := range entries {
 		for _, key := range entry.Keys {
-			_, err := tx.ExecContext(ctx, `INSERT INTO rule_legal_refs (regime_code,person_type,category_code,passage_key)
-				VALUES ($1,$2,$3,$4)`, entry.RegimeCode, entry.PersonType, entry.Category, key)
+			_, err := tx.ExecContext(ctx, `INSERT INTO rule_legal_refs
+				(corpus_version_id,regime_code,person_type,category_code,passage_key,confidence)
+				VALUES ($1,$2,$3,$4,$5,$6)`, versionID, entry.RegimeCode, entry.PersonType,
+				entry.Category, key, entry.Confidence)
 			if err != nil {
 				return fmt.Errorf("insert rule legal ref %s/%s/%s %s: %w", entry.RegimeCode, entry.PersonType, entry.Category, key, err)
 			}
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("commit corpus load: %w", err)
 	}
 	return nil
 }
@@ -99,7 +111,7 @@ func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset) 
 		return false, fmt.Errorf("count corpus passages: %w", err)
 	}
 	var refsCount int
-	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM rule_legal_refs").Scan(&refsCount); err != nil {
+	if err := tx.QueryRowContext(ctx, "SELECT count(*) FROM rule_legal_refs WHERE corpus_version_id=$1", id).Scan(&refsCount); err != nil {
 		return false, fmt.Errorf("count rule legal refs: %w", err)
 	}
 	expectedRefs := 0
@@ -113,8 +125,8 @@ func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset) 
 		for _, key := range entry.Keys {
 			var found bool
 			if err := tx.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM rule_legal_refs
-				WHERE regime_code=$1 AND person_type=$2 AND category_code=$3 AND passage_key=$4)`,
-				entry.RegimeCode, entry.PersonType, entry.Category, key).Scan(&found); err != nil {
+				WHERE corpus_version_id=$1 AND regime_code=$2 AND person_type=$3 AND category_code=$4 AND passage_key=$5 AND confidence=$6)`,
+				id, entry.RegimeCode, entry.PersonType, entry.Category, key, entry.Confidence).Scan(&found); err != nil {
 				return false, fmt.Errorf("read rule legal ref %s: %w", key, err)
 			}
 			if !found {
@@ -146,8 +158,13 @@ func rowsMatch(ctx context.Context, tx *sql.Tx, id string, data loader.Dataset) 
 	return true, nil
 }
 
+// LifecycleOptions contains explicit options for an owner-only lifecycle step.
+type LifecycleOptions struct {
+	AllowLowConfidence bool
+}
+
 // Lifecycle executes an owner-only approval, activation, or retirement step.
-func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference string, allowLowConfidence ...bool) error {
+func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference string, options LifecycleOptions) error {
 	if err := migrations.RequireOwner(ctx, db); err != nil {
 		return fmt.Errorf("corpus lifecycle requires cc_owner connection: %w", err)
 	}
@@ -166,18 +183,25 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 	}
 	switch action {
 	case "approve":
-		seed, seedErr := refs.ReadSeed()
-		if seedErr != nil {
-			return seedErr
+		entries, err := readRuleRefs(ctx, tx, id)
+		if err != nil {
+			return err
 		}
-		lowConfidence := false
-		for _, entry := range seed.Entries {
-			if entry.Confidence == refs.Confidence {
-				lowConfidence = true
-				break
-			}
+		if countRuleRefs(entries) == 0 {
+			return errors.New("cannot approve corpus version with zero rule refs")
 		}
-		if lowConfidence && (len(allowLowConfidence) == 0 || !allowLowConfidence[0]) {
+		unresolved, err := unresolvedRefs(ctx, tx, id, entries)
+		if err != nil {
+			return err
+		}
+		if len(unresolved) > 0 {
+			return fmt.Errorf("cannot approve corpus version with unresolved rule refs: %s", strings.Join(unresolved, ", "))
+		}
+		lowConfidence, err := hasLowConfidenceRefs(ctx, tx, id)
+		if err != nil {
+			return err
+		}
+		if lowConfidence && !options.AllowLowConfidence {
 			return errors.New("cannot approve while rule refs contain low-confidence entries; pass -allow-low-confidence after CPA review")
 		}
 		if strings.TrimSpace(cpaReference) == "" {
@@ -186,7 +210,13 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference st
 		if status != "draft" {
 			return fmt.Errorf("cannot approve corpus version in %s status", status)
 		}
-		_, err = tx.ExecContext(ctx, "UPDATE corpus_versions SET status='approved',approved_at=now(),approved_by=$2 WHERE id=$1", id, cpaReference)
+		var approvalNote any
+		if lowConfidence && options.AllowLowConfidence {
+			approvalNote = "CPA approved low-confidence rule refs with explicit override"
+		}
+		if _, err := tx.ExecContext(ctx, "UPDATE corpus_versions SET status='approved',approved_at=now(),approved_by=$2,approval_note=$3 WHERE id=$1", id, cpaReference, approvalNote); err != nil {
+			return fmt.Errorf("approve corpus version: %w", err)
+		}
 	case "activate":
 		if status != "approved" {
 			return fmt.Errorf("cannot activate corpus version in %s status", status)
@@ -224,10 +254,6 @@ func CompareActive(ctx context.Context, db *sql.DB, data loader.Dataset) (loader
 	if err := loader.ValidateDataset(data); err != nil {
 		return loader.Diff{}, fmt.Errorf("validate corpus for comparison: %w", err)
 	}
-	oldRefs, err := readRuleRefs(ctx, db)
-	if err != nil {
-		return loader.Diff{}, err
-	}
 	year, err := loader.ParseFiscalYear(data.Manifest.Version)
 	if err != nil {
 		return loader.Diff{}, fmt.Errorf("parse corpus fiscal year: %w", err)
@@ -236,10 +262,14 @@ func CompareActive(ctx context.Context, db *sql.DB, data loader.Dataset) (loader
 	query := "SELECT id FROM corpus_versions WHERE fiscal_year=$1 AND status='active'"
 	if err := db.QueryRowContext(ctx, query, year).Scan(&activeID); errors.Is(err, sql.ErrNoRows) {
 		diff := loader.ComparePassages(nil, data.Passages)
-		diff.RefsAdded, diff.RefsRemoved = loader.CompareRuleRefs(oldRefs, data.RuleRefs)
+		diff.RefsAdded, diff.RefsRemoved = loader.CompareRuleRefs(nil, data.RuleRefs)
 		return diff, nil
 	} else if err != nil {
 		return loader.Diff{}, fmt.Errorf("find active corpus version: %w", err)
+	}
+	oldRefs, err := readRuleRefs(ctx, db, activeID)
+	if err != nil {
+		return loader.Diff{}, err
 	}
 	query = "SELECT p.passage_key,p.reference,p.ordinal,p.content_sha256 FROM corpus_passages p JOIN corpus_documents d ON d.id=p.document_id WHERE d.corpus_version_id=$1"
 	rows, err := db.QueryContext(ctx, query, activeID)
@@ -263,9 +293,14 @@ func CompareActive(ctx context.Context, db *sql.DB, data loader.Dataset) (loader
 	return diff, nil
 }
 
-func readRuleRefs(ctx context.Context, db *sql.DB) ([]refs.Entry, error) {
-	rows, err := db.QueryContext(ctx, `SELECT regime_code,person_type,category_code,passage_key
-		FROM rule_legal_refs ORDER BY regime_code,person_type,category_code,passage_key`)
+type queryer interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
+func readRuleRefs(ctx context.Context, db queryer, versionID string) ([]refs.Entry, error) {
+	rows, err := db.QueryContext(ctx, `SELECT regime_code,person_type,category_code,passage_key,confidence
+		FROM rule_legal_refs WHERE corpus_version_id=$1 ORDER BY regime_code,person_type,category_code,passage_key`, versionID)
 	if err != nil {
 		return nil, fmt.Errorf("read rule legal refs: %w", err)
 	}
@@ -274,13 +309,13 @@ func readRuleRefs(ctx context.Context, db *sql.DB) ([]refs.Entry, error) {
 	var ordered []string
 	for rows.Next() {
 		var entry refs.Entry
-		var key string
-		if err := rows.Scan(&entry.RegimeCode, &entry.PersonType, &entry.Category, &key); err != nil {
+		var key, confidence string
+		if err := rows.Scan(&entry.RegimeCode, &entry.PersonType, &entry.Category, &key, &confidence); err != nil {
 			return nil, fmt.Errorf("scan rule legal ref: %w", err)
 		}
 		id := entry.RegimeCode + "/" + entry.PersonType + "/" + entry.Category
 		if entries[id] == nil {
-			entry.Confidence, entry.Source, entry.BasisText = refs.Confidence, refs.SourceDescription, "stored catalog legal basis"
+			entry.Confidence, entry.Source, entry.BasisText = confidence, refs.SourceDescription, "stored catalog legal basis"
 			entries[id] = &entry
 			ordered = append(ordered, id)
 		}
@@ -306,30 +341,41 @@ func VerifyRefs(ctx context.Context, db *sql.DB, version string) ([]string, erro
 	if err := db.QueryRowContext(ctx, "SELECT id FROM corpus_versions WHERE fiscal_year=$1 AND version=$2", year, version).Scan(&versionID); err != nil {
 		return nil, fmt.Errorf("find corpus version %s: %w", version, err)
 	}
+	entries, err := readRuleRefs(ctx, db, versionID)
+	if err != nil {
+		return nil, err
+	}
+	if countRuleRefs(entries) == 0 {
+		return nil, errors.New("corpus version has zero rule refs")
+	}
+	return unresolvedRefs(ctx, db, versionID, entries)
+}
+
+func countRuleRefs(entries []refs.Entry) int {
+	count := 0
+	for _, entry := range entries {
+		count += len(entry.Keys)
+	}
+	return count
+}
+
+func unresolvedRefs(ctx context.Context, db queryer, versionID string, entries []refs.Entry) ([]string, error) {
 	rows, err := db.QueryContext(ctx, `SELECT p.passage_key FROM corpus_passages p
 		JOIN corpus_documents d ON d.id=p.document_id WHERE d.corpus_version_id=$1`, versionID)
 	if err != nil {
-		return nil, fmt.Errorf("read passage keys for %s: %w", version, err)
+		return nil, fmt.Errorf("read passage keys: %w", err)
 	}
-	var passageKeys []string
+	defer rows.Close()
+	passageKeys := []string{}
 	for rows.Next() {
 		var key string
 		if err := rows.Scan(&key); err != nil {
-			_ = rows.Close()
 			return nil, fmt.Errorf("scan passage key: %w", err)
 		}
 		passageKeys = append(passageKeys, key)
 	}
 	if err := rows.Err(); err != nil {
-		_ = rows.Close()
 		return nil, fmt.Errorf("iterate passage keys: %w", err)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, fmt.Errorf("close passage keys: %w", err)
-	}
-	entries, err := readRuleRefs(ctx, db)
-	if err != nil {
-		return nil, err
 	}
 	var unresolved []string
 	for _, entry := range entries {
@@ -340,4 +386,14 @@ func VerifyRefs(ctx context.Context, db *sql.DB, version string) ([]string, erro
 		}
 	}
 	return unresolved, nil
+}
+
+func hasLowConfidenceRefs(ctx context.Context, db queryer, versionID string) (bool, error) {
+	var low bool
+	err := db.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM rule_legal_refs
+		WHERE corpus_version_id=$1 AND confidence='low')`, versionID).Scan(&low)
+	if err != nil {
+		return false, fmt.Errorf("check stored rule-ref confidence: %w", err)
+	}
+	return low, nil
 }

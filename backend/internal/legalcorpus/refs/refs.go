@@ -252,11 +252,14 @@ func splitLawAndArticle(clause string) (string, string, bool) {
 }
 
 func compact(values []string) []string {
-	result := values[:0]
+	seen := make(map[string]struct{}, len(values))
+	result := make([]string, 0, len(values))
 	for _, value := range values {
-		if len(result) == 0 || result[len(result)-1] != value {
-			result = append(result, value)
+		if _, ok := seen[value]; ok {
+			continue
 		}
+		seen[value] = struct{}{}
+		result = append(result, value)
 	}
 	return result
 }

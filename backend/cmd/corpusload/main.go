@@ -45,6 +45,15 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	if fs.NArg() != 0 {
 		return errors.New("unexpected positional arguments")
 	}
+	if *allowLowConfidence && cmd != "approve" {
+		return errors.New("-allow-low-confidence is supported only for approve")
+	}
+	if *dry && cmd != "load" {
+		return errors.New("-dry-run is supported only for load")
+	}
+	if cmd == "verify-refs" && (*dir != "" || *cpa != "") {
+		return errors.New("-dir and -cpa-reference are not supported for verify-refs")
+	}
 	if cmd == "load" {
 		if strings.TrimSpace(*dir) == "" {
 			return errors.New("-dir is required")
@@ -80,24 +89,16 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 		return postgres.Load(ctx, db, data)
 	}
 	if cmd == "verify-refs" {
-		unresolved, err := postgres.VerifyRefs(ctx, db, *version)
-		if err != nil {
-			return err
-		}
-		return reportUnresolved(out, unresolved)
-	}
-	if *allowLowConfidence && cmd != "approve" {
-		return errors.New("-allow-low-confidence is supported only for approve")
-	}
-	if *dry {
-		return errors.New("-dry-run is supported only for load")
+		return runVerifyRefs(ctx, out, *version, func(ctx context.Context, version string) ([]string, error) {
+			return postgres.VerifyRefs(ctx, db, version)
+		})
 	}
 	if *allowLowConfidence {
 		if _, err := fmt.Fprintln(out, "allow-low-confidence enabled for corpus approval"); err != nil {
 			return err
 		}
 	}
-	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa, *allowLowConfidence)
+	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa, postgres.LifecycleOptions{AllowLowConfidence: *allowLowConfidence})
 }
 
 func printDiff(out io.Writer, d loader.Diff) error {
@@ -137,4 +138,12 @@ func reportUnresolved(out io.Writer, keys []string) error {
 		return fmt.Errorf("%d unresolved legal references", len(keys))
 	}
 	return nil
+}
+
+func runVerifyRefs(ctx context.Context, out io.Writer, version string, verify func(context.Context, string) ([]string, error)) error {
+	keys, err := verify(ctx, version)
+	if err != nil {
+		return err
+	}
+	return reportUnresolved(out, keys)
 }

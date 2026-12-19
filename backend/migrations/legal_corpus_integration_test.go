@@ -14,8 +14,6 @@ import (
 	"github.com/romodevx/control-contable/backend/migrations"
 )
 
-const legalCorpusVersion = 20261219100000
-
 var legalCorpusTables = []string{"corpus_versions", "corpus_documents", "corpus_passages", "rule_legal_refs"}
 
 func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
@@ -78,9 +76,18 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 		VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LISR', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', repeat('a',64), now());
 		INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256)
 		VALUES ((SELECT id FROM corpus_documents WHERE code='LISR'), 'LISR:27:I', 'Artículo 27, fracción I', 1, 'deducción estrictamente indispensable', 'deduccion estrictamente indispensable', repeat('b',64));
-		INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key)
-		VALUES ('612', 'fisica', 'software', 'LISR:27:I');`)
+		INSERT INTO rule_legal_refs (corpus_version_id,regime_code, person_type, category_code, passage_key,confidence)
+		VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), '612', 'fisica', 'software', 'LISR:27:I','low');`)
 	require.NoError(t, err, "loader can insert corpus rows through FORCE RLS")
+	// execAsLegalLoader rolls back, so commit one draft ref as the owner to prove cc_app reads it.
+	_, err = owner.ExecContext(t.Context(), `
+		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2098, '2098.0', 'draft');
+		INSERT INTO rule_legal_refs (corpus_version_id, regime_code, person_type, category_code, passage_key)
+		SELECT id, '612', 'fisica', 'software', 'LISR:27' FROM corpus_versions WHERE version = '2098.0';`)
+	require.NoError(t, err)
+	var appRefCount int
+	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM rule_legal_refs").Scan(&appRefCount), "cc_app can read rule refs")
+	assert.Equal(t, 1, appRefCount)
 	err = execAsLegalLoader(t, owner, "SELECT id FROM taxpayers LIMIT 1")
 	require.Error(t, err, "loader cannot read user data")
 	err = execAsLegalLoader(t, owner, "UPDATE taxpayers SET display_name = display_name")
@@ -128,13 +135,14 @@ func TestLegalCorpus_ConstraintsAndFTS(t *testing.T) {
 	require.Error(t, err, "malformed content sha256 must be rejected")
 	_, err = owner.ExecContext(t.Context(), `INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at) VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), 'LIVA', 'DOF', '2098-12-31', '2099-01-01', 'https://dof.gob.mx/x', 'bad-hash', now())`)
 	require.Error(t, err, "malformed source sha256 must be rejected")
-	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'LISR:27:I')`)
+	versionID := `(SELECT id FROM corpus_versions WHERE version='2099.0')`
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (corpus_version_id,regime_code, person_type, category_code, passage_key) VALUES (`+versionID+`, '612', 'fisica', 'software', 'LISR:27:I')`)
 	require.NoError(t, err, "reference stores the stable key without binding to a passage version")
-	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'LISR:27:IV')`)
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (corpus_version_id,regime_code, person_type, category_code, passage_key) VALUES (`+versionID+`, '612', 'fisica', 'software', 'LISR:27:IV')`)
 	require.NoError(t, err, "reference keys are resolved against corpus versions rather than passage IDs")
 	_, err = owner.ExecContext(t.Context(), `DELETE FROM category_regime_rules WHERE regime_code='612' AND person_type='fisica' AND category_code='software'`)
 	require.Error(t, err, "a curated reference restricts deletion of its category rule")
-	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (regime_code, person_type, category_code, passage_key) VALUES ('612', 'fisica', 'software', 'bad key')`)
+	_, err = owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs (corpus_version_id,regime_code, person_type, category_code, passage_key) VALUES (`+versionID+`, '612', 'fisica', 'software', 'bad key')`)
 	require.Error(t, err, "malformed reference key must be rejected")
 	tx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
@@ -181,8 +189,12 @@ func TestLegalCorpus_LifecycleAndDraftOnlyWrites(t *testing.T) {
 	require.Error(t, err, "lifecycle cannot skip a state (draft to active)")
 	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.0'`)
 	require.NoError(t, err)
+	err = execAsLegalLoader(t, owner, `INSERT INTO rule_legal_refs (corpus_version_id,regime_code,person_type,category_code,passage_key) SELECT id,'612','fisica','software','LISR:27:III' FROM corpus_versions WHERE version='2099.0'`)
+	require.ErrorContains(t, err, "only be written while their corpus version is draft", "active refs are immutable")
 	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='approved', approved_at=now(), approved_by='CPA-1' WHERE version='2099.1'`)
 	require.NoError(t, err)
+	err = execAsLegalLoader(t, owner, `INSERT INTO rule_legal_refs (corpus_version_id,regime_code,person_type,category_code,passage_key) SELECT id,'612','fisica','software','LISR:27:III' FROM corpus_versions WHERE version='2099.1'`)
+	require.ErrorContains(t, err, "only be written while their corpus version is draft", "approved refs are immutable")
 	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE version='2099.1'`)
 	require.Error(t, err, "there may be only one active version per fiscal year")
 	_, err = owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='retired' WHERE version='2099.0'`)
@@ -229,7 +241,7 @@ func TestLegalCorpusMigration_DownToPreviousAndUp(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	p, err := migrations.NewProvider(owner)
 	require.NoError(t, err)
-	_, err = p.DownTo(t.Context(), legalCorpusVersion-1)
+	_, err = p.DownTo(t.Context(), 20261218120000)
 	require.NoError(t, err)
 	for _, table := range legalCorpusTables {
 		var exists bool

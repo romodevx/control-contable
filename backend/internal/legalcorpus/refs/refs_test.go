@@ -12,6 +12,8 @@ func TestParseBasis(t *testing.T) {
 	}{
 		{"LISR art. 27", []string{"LISR:27"}},
 		{"LISR arts. 25, 103, 208", []string{"LISR:25", "LISR:103", "LISR:208"}},
+		{"LISR arts. 25, 103 y 115", []string{"LISR:25", "LISR:103", "LISR:115"}},
+		{"LISR arts. 25, 103, 25", []string{"LISR:25", "LISR:103"}},
 		{"LISR arts. 113-A a 113-D; LIF 2026 art. 24; LIVA arts. 18-J, 18-L y 18-M", []string{"LISR:113-A", "LISR:113-B", "LISR:113-C", "LISR:113-D", "LIF:24", "LIVA:18-J", "LIVA:18-L", "LIVA:18-M"}},
 		{"LISR art. 27 fr. III", []string{"LISR:27"}},
 		{"RLISR art. 1", []string{"RLISR:1"}},
@@ -43,7 +45,7 @@ func TestResolvesArticleAndFractionKeys(t *testing.T) {
 			t.Errorf("Resolves(%q) = false", key)
 		}
 	}
-	for _, key := range []string{"LISR:29", "LISR:27:III"} {
+	for _, key := range []string{"LISR:29", "LISR:27:III", "LISR:2"} {
 		if Resolves(key, passages) {
 			t.Errorf("Resolves(%q) = true", key)
 		}

@@ -43,10 +43,12 @@ scope.
 
 - A passage key is stable within a document (article/fracción/inciso for laws and regulations;
   regla for the RMF), for example `LISR:27:I`.
-- A `rule_legal_refs` row stores the stable `passage_key`, not a passage row ID. It resolves
-  against the documents and passages in the selected corpus version at read time. There is no
-  passage foreign key because passage IDs vary by release. LG-1.5 adds a CI check that every
-  curated key resolves in every approved or active version.
+- A `rule_legal_refs` row belongs to one `corpus_version_id` and stores the stable `passage_key`,
+  not a passage row ID. It resolves against documents and passages in that same version at read
+  time. There is no passage foreign key because passage IDs vary by release. Draft loading only
+  replaces that draft's refs; approval checks its stored confidence and resolves every stored
+  key in the same transaction. An explicit low-confidence approval override is recorded in
+  `corpus_versions.approval_note`. `cc_app` reads refs, and only drafts accept loader writes.
 - Article-level rule keys (exactly one colon, for example `LISR:25`) resolve when the selected
   version contains either that exact passage or a child passage whose key starts with
   `LISR:25:` (for example `LISR:25:I`). Fraction-level and deeper keys resolve only by exact
@@ -167,7 +169,7 @@ subdomains only when explicitly listed by the loader allow-list; redirects are c
 
 | Data | `cc_app` | `cc_legal_loader` | Isolation assertion |
 |---|---|---|---|
-| corpus versions, legal documents, passages, rule refs, SAT activity catalog | SELECT only; no INSERT/UPDATE/DELETE | INSERT/UPDATE/DELETE for reviewed loads | Integration grants test asserts each privilege explicitly and proves loader write succeeds |
+| corpus versions, legal documents, passages, rule refs, SAT activity catalog | SELECT only; no INSERT/UPDATE/DELETE | INSERT/UPDATE/DELETE for reviewed loads, with version draft-write triggers | Integration grants test asserts each privilege explicitly and proves loader draft writes succeed while approved/active refs reject writes |
 | taxpayer activity selection and suggestion metadata | Own taxpayer rows only; no cross-owner read/write | No access required | With FORCE RLS, user A cannot SELECT/UPDATE/DELETE user B's selection or suggestion metadata; app role is not table owner and lacks BYPASSRLS |
 
 Raw giro text and AI suggestion response bodies are never persisted. Suggestion metadata may
