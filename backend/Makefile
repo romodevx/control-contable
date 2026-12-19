@@ -133,7 +133,7 @@ db-psql-app: $(LOCAL_ENV)
 # recipe so the password never appears in make's output. Shared environments set
 # MIGRATE_DATABASE_URL from the secret manager instead.
 MIGRATE = set -e; . $(LOCAL_ENV); \
-	MIGRATE_DATABASE_URL="postgres://cc_owner:$${CC_OWNER_PASSWORD}@$${CC_DB_HOST}:$${CC_DB_PORT}/$${CC_DB_NAME}?sslmode=disable" \
+	APP_ENV=dev MIGRATE_DATABASE_URL="postgres://cc_owner:$${CC_OWNER_PASSWORD}@$${CC_DB_HOST}:$${CC_DB_PORT}/$${CC_DB_NAME}?sslmode=disable" \
 	$(GO) run ./cmd/migrate
 
 ## migrate-up: LOCAL ONLY. Apply every pending goose migration as cc_owner

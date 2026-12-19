@@ -102,6 +102,19 @@ distinctness) are done in FU2-3.
 | AI scan prefill: highlight low-confidence values in amber on the form fields themselves (MODULE-aiassist §7); today only a review banner lists them | AI-2 QA gate F1 | open | Claude (Flutter) |
 | AI direction detection matches the user's RFCs across all taxpayers, not only the form's taxpayer; revisit if one subscription manages unrelated taxpayers | AI-2 QA gate F6 | open | product-owner |
 
+## Release infrastructure (REL)
+
+| Item | Origin | Status | Owner agent |
+|---|---|---|---|
+| Replace `sslmode=verify-ca` with the Cloud SQL Go connector (`cloud.google.com/go/cloudsqlconn`, `WithPrivateIP()`, pgx v5 dialer in `internal/platform/pgdb`). It gives mTLS with ephemeral client certificates, verifies the server against the instance CA without a mounted file, and checks IAM per connection. Then grant `roles/cloudsql.client` to the api, worker and migrate SAs (project-level; there is no instance-level IAM), set `ssl_mode = "TRUSTED_CLIENT_CERTIFICATE_REQUIRED"` in `infra/gcp/modules/database`, drop the `db-server-ca` secret and volume, and consider IAM database authentication (`cloudsql.iam_authentication=on`) so the runtime roles need no password. New Go dependency: needs an ADR addendum to ADR-0001 and govulncheck | REL-09 infra gate F3 (minimum fix shipped: verify-ca + startup guard) | open-unblocked | backend-sr + devops-sr + security |
+| Binary Authorization on the prod project (attestor from the GitHub build-provenance attestations), so Cloud Run itself refuses unattested images, not only the deploy workflow | REL-09 infra gate F6 (long-term option) | open-unblocked | devops-sr + security |
+| Container vulnerability scan with evidence: enable `containerscanning.googleapis.com` on the staging registry, or Trivy/Grype in the build job | REL-09 infra gate I5 | open-unblocked | devops-sr |
+| Cloud SQL server CA rotation: store the current and the upcoming CA in the `db-server-ca` secret before rotating, because the app reads it once at startup and connections fail between rotation and redeploy | REL-09 re-review N2 | open-unblocked | devops-sr |
+| The TLS startup guard reads the first `sslmode` of a keyword/value DSN while pgx uses the last; validate with `pgconn.ParseConfig` instead | REL-09 re-review N3 | open-unblocked | backend-sr |
+| Narrow the prod deployer's Artifact Registry writer role on the staging repo to a custom role that can only create tags and read images | REL-09 re-review N1 | open-unblocked | devops-sr + security |
+| Before the first production deploy: container scan evidence (I5 above) is a gate | REL-09 re-review | open-unblocked | devops-sr |
+| REL-1 code-gate minors, fix before the first production deploy: worker pool `instance_splits` in `ignore_changes`; probe/timeout/migrate sizing literals into variables; prod `disk_size_gb` parity; Docker build cache not exported to GHA; deploy plan diffs only `HEAD^1..HEAD` (a quick docs commit after a backend change skips the deploy); a failed attestation makes a re-run refuse the digest forever; a waiting prod approval blocks another dispatch; tag cleanup errors when `gcloud run deploy` itself failed; runbook gaps (run from repo root, `go` prerequisite, `host.docker.internal` on Linux, broken "3.4" reference, repository-id tfvars needed at §3.1, first prod deploy needs the first dev→main release); `cmd/flags` has no TLS guard | REL-1 code-reviewer gate | open-unblocked | devops-sr |
+
 ## Repository hygiene
 
 | Item | Origin | Status | Owner agent |

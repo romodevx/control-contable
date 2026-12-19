@@ -127,6 +127,10 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 	}
 	if cfg.DatabaseURL, err = secrets.Secret(ctx, secretDatabase); err != nil {
 		errs = append(errs, fmt.Errorf("secret %s: %w", secretDatabase, err))
+	} else if cfg.Env != "" {
+		if err := RequireVerifiedDatabaseTLS(cfg.Env, secretDatabase, cfg.DatabaseURL); err != nil {
+			errs = append(errs, err)
+		}
 	}
 	if cfg.AI, err = LoadAI(ctx, lookup, secrets); err != nil {
 		errs = append(errs, err)
@@ -136,6 +140,10 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 	}
 	return cfg, nil
 }
+
+// ParseEnvironment reads and validates APP_ENV, for binaries that do not load a full
+// Config (cmd/migrate).
+func ParseEnvironment(lookup Lookup) (Environment, error) { return parseEnvironment(lookup) }
 
 func parseEnvironment(lookup Lookup) (Environment, error) {
 	raw, ok := lookup(keyAppEnv)

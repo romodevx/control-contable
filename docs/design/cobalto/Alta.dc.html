@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Alta de contribuyente</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D;">
+
+  <header style="padding:20px 24px 0">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <p style="margin:0;font-size:14px;font-weight:600;color:#4B5675">Paso 1 de 3</p>
+      <a href="Inicio.dc.html" style="min-height:44px;display:inline-flex;align-items:center;font-size:15px;font-weight:600;color:#2340C8;text-decoration:none">Después</a>
+    </div>
+    <div role="progressbar" aria-label="Progreso del alta" aria-valuemin="1" aria-valuemax="3" aria-valuenow="1" style="display:flex;gap:6px;margin-top:4px">
+      <span style="flex:1;height:6px;border-radius:3px;background:#2340C8"></span>
+      <span style="flex:1;height:6px;border-radius:3px;background:#DCE1EE"></span>
+      <span style="flex:1;height:6px;border-radius:3px;background:#DCE1EE"></span>
+    </div>
+  </header>
+
+  <main style="padding:32px 24px 0">
+    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-0.02em">¿Persona física o persona moral?</h1>
+    <p style="margin:12px 0 28px;font-size:16px;line-height:1.45;color:#4B5675">Así calculamos tus impuestos con las reglas correctas. Lo puedes cambiar después.</p>
+
+    <div role="radiogroup" aria-label="Tipo de contribuyente" style="display:flex;flex-direction:column;gap:14px">
+      <button type="button" role="radio" aria-checked="{{ fisChecked }}" onClick="{{ pickFisica }}" style="display:flex;gap:16px;align-items:flex-start;width:100%;padding:20px;border-radius:20px;background:{{ fisBg }};border:2px solid {{ fisBorder }};min-height:44px">
+        <span style="flex:none;width:48px;height:48px;border-radius:14px;background:{{ fisTile }};color:{{ fisIcon }};display:flex;align-items:center;justify-content:center">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6"></path></svg>
+        </span>
+        <span style="flex:1">
+          <span style="display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">Persona física</span>
+          <span style="display:block;margin-top:6px;font-size:15px;line-height:1.45;color:#4B5675">Una persona que trabaja por su cuenta: honorarios, rentas, ventas por plataformas o un negocio propio.</span>
+        </span>
+        <span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;border:2px solid {{ fisBorderDot }};display:flex;align-items:center;justify-content:center;margin-top:2px">
+          <span style="width:12px;height:12px;border-radius:50%;background:{{ fisDot }}"></span>
+        </span>
+      </button>
+
+      <button type="button" role="radio" aria-checked="{{ morChecked }}" onClick="{{ pickMoral }}" style="display:flex;gap:16px;align-items:flex-start;width:100%;padding:20px;border-radius:20px;background:{{ morBg }};border:2px solid {{ morBorder }};min-height:44px">
+        <span style="flex:none;width:48px;height:48px;border-radius:14px;background:{{ morTile }};color:{{ morIcon }};display:flex;align-items:center;justify-content:center">
+          <svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16"></path><path d="M15 10h4a1 1 0 0 1 1 1v10"></path><path d="M3 21h18M8 8h3M8 12h3M8 16h3"></path></svg>
+        </span>
+        <span style="flex:1">
+          <span style="display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px">Persona moral</span>
+          <span style="display:block;margin-top:6px;font-size:15px;line-height:1.45;color:#4B5675">Una empresa o sociedad (S.A., S. de R.L., A.C.); su RFC tiene 12 caracteres.</span>
+        </span>
+        <span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;border:2px solid {{ morBorderDot }};display:flex;align-items:center;justify-content:center;margin-top:2px">
+          <span style="width:12px;height:12px;border-radius:50%;background:{{ morDot }}"></span>
+        </span>
+      </button>
+    </div>
+
+    <p style="margin:20px 4px 0;display:flex;gap:10px;font-size:14px;line-height:1.45;color:#4B5675">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+      ¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.
+    </p>
+  </main>
+
+  <footer style="position:absolute;left:24px;right:24px;bottom:32px">
+    <a href="Giro.dc.html" aria-disabled="{{ nextDisabled }}" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:{{ nextBg }};color:{{ nextColor }};text-decoration:none;font-size:17px;font-weight:600">Siguiente</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { pick: 'fisica' };
+  card(on) {
+    return {
+      bg: on ? '#EEF1FD' : '#FFFFFF',
+      border: on ? '#2340C8' : '#DCE1EE',
+      tile: on ? '#2340C8' : '#F3F5FB',
+      icon: on ? '#FFFFFF' : '#2340C8',
+      dotBorder: on ? '#2340C8' : '#AEB6CC',
+      dot: on ? '#2340C8' : 'transparent'
+    };
+  }
+  renderVals() {
+    const f = this.card(this.state.pick === 'fisica');
+    const m = this.card(this.state.pick === 'moral');
+    const has = !!this.state.pick;
+    return {
+      fisChecked: this.state.pick === 'fisica' ? 'true' : 'false',
+      morChecked: this.state.pick === 'moral' ? 'true' : 'false',
+      fisBg: f.bg, fisBorder: f.border, fisTile: f.tile, fisIcon: f.icon, fisBorderDot: f.dotBorder, fisDot: f.dot,
+      morBg: m.bg, morBorder: m.border, morTile: m.tile, morIcon: m.icon, morBorderDot: m.dotBorder, morDot: m.dot,
+      nextDisabled: has ? 'false' : 'true',
+      nextBg: has ? '#2340C8' : '#DCE1EE',
+      nextColor: has ? '#FFFFFF' : '#4B5675',
+      pickFisica: () => this.setState({ pick: 'fisica' }),
+      pickMoral: () => this.setState({ pick: 'moral' })
+    };
+  }
+}
+</script>
+</body>
+</html>

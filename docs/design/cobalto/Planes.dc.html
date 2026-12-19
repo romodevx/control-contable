@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Planes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 20px">
+    <p style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;color:#4B5675">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2340C8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 2M9 2h6"></path></svg>
+      Prueba gratuita: quedan 7 días
+    </p>
+    <a href="Ajustes.dc.html" aria-label="Cerrar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid #DCE1EE">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+  </header>
+
+  <main style="padding:14px 16px 0">
+    <h1 style="margin:0 8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Tus impuestos claros, todo el año</h1>
+    <p style="margin:8px 8px 0;font-size:15px;line-height:1.45;color:#4B5675">Al terminar la prueba puedes consultar tu información, pero registrar movimientos requiere un plan.</p>
+
+    <div role="radiogroup" aria-label="Plan" style="display:flex;flex-direction:column;gap:10px;margin-top:16px">
+      <sc-for list="{{ plans }}" as="p" hint-placeholder-count="2">
+        <button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" style="display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:20px;background:{{ p.bg }};border:2px solid {{ p.border }};color:{{ p.ink }}">
+          <span aria-hidden="true" style="flex:none;width:24px;height:24px;border-radius:50%;border:2px solid {{ p.dotBorder }};display:flex;align-items:center;justify-content:center">
+            <span style="width:12px;height:12px;border-radius:50%;background:{{ p.dot }}"></span>
+          </span>
+          <span style="flex:1">
+            <span style="display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600">{{ p.name }}
+              <sc-if value="{{ p.hasTag }}" hint-placeholder-val="{{ true }}"><span style="height:22px;padding:0 8px;border-radius:11px;background:#F2A900;color:#0F1A3D;display:inline-flex;align-items:center;font-size:12px;font-weight:600">2 meses gratis</span></sc-if>
+            </span>
+            <span style="display:block;margin-top:2px;font-size:13px;color:{{ p.sub }}">{{ p.note }}</span>
+          </span>
+          <span style="text-align:right">
+            <span style="display:block;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.02em;line-height:1">{{ p.price }}</span>
+            <span style="display:block;margin-top:2px;font-size:13px;color:{{ p.sub }}">{{ p.per }}</span>
+          </span>
+        </button>
+      </sc-for>
+    </div>
+
+    <h2 style="margin:18px 8px 4px;font-size:14px;font-weight:600;color:#4B5675">Incluye</h2>
+    <ul style="list-style:none;margin:0 8px;padding:0">
+      <sc-for list="{{ perks }}" as="k" hint-placeholder-count="4">
+        <li style="display:flex;align-items:flex-start;gap:10px;padding:5px 0;font-size:15px;line-height:1.4">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2340C8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><path d="M5 12l5 5L20 7"></path></svg>
+          <span><strong style="font-weight:600">{{ k.title }}</strong> <span style="color:#4B5675">{{ k.body }}</span></span>
+        </li>
+      </sc-for>
+    </ul>
+  </main>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;padding:0 24px 22px;background:#F3F5FB">
+    <a href="Inicio.dc.html" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(35,64,200,.25)">Suscribirme</a>
+    <button type="button" style="display:flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:4px;font-size:15px;font-weight:600;color:#2340C8">Restaurar compras</button>
+    <p style="margin:2px 0 0;font-size:12px;line-height:1.45;color:#4B5675;text-align:center">{{ legal }} <a href="#" style="font-weight:600;color:#2340C8">Términos</a> · <a href="#" style="font-weight:600;color:#2340C8">Aviso de privacidad</a></p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { plan: 'mensual' };
+  renderVals() {
+    const defs = [
+      ['mensual', 'Mensual', 'Cancela cuando quieras', '$299', 'MXN al mes', false],
+      ['anual', 'Anual', 'Equivale a $249.17 al mes', '$2,990', 'MXN al año', true]
+    ];
+    const plan = this.state.plan;
+    return {
+      plans: defs.map(([key, name, note, price, per, hasTag]) => {
+        const on = plan === key;
+        return {
+          name, note, price, per, hasTag,
+          checked: on ? 'true' : 'false',
+          bg: on ? '#EEF1FD' : '#FFFFFF',
+          border: on ? '#2340C8' : '#DCE1EE',
+          ink: '#0F1A3D',
+          sub: '#4B5675',
+          dotBorder: on ? '#2340C8' : '#AEB6CC',
+          dot: on ? '#2340C8' : 'transparent',
+          pick: () => this.setState({ plan: key })
+        };
+      }),
+      perks: [
+        { title: 'Ingresos y gastos ilimitados,', body: 'sin el tope de la prueba.' },
+        { title: 'Estimado mensual de ISR e IVA', body: 'con la fecha límite de pago.' },
+        { title: 'Captura con IA:', body: '300 escaneos y 300 consultas de “¿Es deducible?” al mes.' },
+        { title: 'Recordatorios', body: 'antes de cada fecha de pago.' }
+      ],
+      legal: plan === 'anual'
+        ? 'Se cobra $2,990 MXN a tu cuenta de la tienda y se renueva cada año, salvo que canceles 24 horas antes. Cancela desde los ajustes de la tienda.'
+        : 'Se cobra $299 MXN a tu cuenta de la tienda y se renueva cada mes, salvo que canceles 24 horas antes. Cancela desde los ajustes de la tienda.'
+    };
+  }
+}
+</script>
+</body>
+</html>

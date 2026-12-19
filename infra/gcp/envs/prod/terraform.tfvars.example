@@ -1,0 +1,13 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Never commit real values.
+project_id          = "<prod-project-id>"
+registry_project_id = "<staging-project-id>"
+github_repository   = "<github-owner>/<repo-name>"
+github_repository_id       = "<numeric id: gh api repos/<owner>/<repo> -q .id>"
+github_repository_owner_id = "<numeric id: gh api repos/<owner>/<repo> -q .owner.id>"
+# alert_email          = "<address for security alerts>"
+# db_tier              = "db-custom-1-3840"
+# db_availability_type = "ZONAL"        # REGIONAL = HA, about 2x the database cost
+# api_min_instances    = 1
+# fcm_project_id       = "<firebase-project-id>"
+# create_workloads       = true   # only after runbook §4
+# db_bootstrap_public_ip = true   # only during runbook §3, then back to false

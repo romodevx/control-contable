@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Leyendo tu factura</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit;border:0;background:transparent;outline:none;text-align:right;min-width:0}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px 0 20px">
+    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;letter-spacing:-0.01em">Escanear factura</h1>
+    <a href="Capturar.dc.html" aria-label="Cerrar" style="width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#FFFFFF;border:1px solid #DCE1EE">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+    </a>
+  </header>
+
+  <section aria-label="Progreso de la lectura" style="margin:10px 16px 0;background:#14267F;border-radius:22px;padding:16px;color:#FFFFFF;display:flex;gap:16px">
+    <svg aria-hidden="true" width="86" height="116" viewBox="0 0 86 116" style="flex:none">
+      <path d="M4 2h78v104l-6.5 6-6.5-6-6.5 6-6.5-6-6.5 6-6.5-6-6.5 6-6.5-6-6.5 6-6.5-6-6.5 6L4 106z" fill="#FFFFFF"></path>
+      <circle cx="17" cy="16" r="6" fill="#2340C8"></circle>
+      <rect x="28" y="12" width="34" height="4" rx="2" fill="#0F1A3D"></rect>
+      <rect x="28" y="19" width="22" height="3" rx="1.5" fill="#AEB6CC"></rect>
+      <rect x="11" y="32" width="64" height="1" fill="#DCE1EE"></rect>
+      <rect x="11" y="40" width="36" height="3" rx="1.5" fill="#AEB6CC"></rect><rect x="59" y="40" width="16" height="3" rx="1.5" fill="#AEB6CC"></rect>
+      <rect x="11" y="49" width="28" height="3" rx="1.5" fill="#AEB6CC"></rect><rect x="61" y="49" width="14" height="3" rx="1.5" fill="#AEB6CC"></rect>
+      <rect x="11" y="58" width="40" height="3" rx="1.5" fill="#AEB6CC"></rect><rect x="57" y="58" width="18" height="3" rx="1.5" fill="#AEB6CC"></rect>
+      <rect x="11" y="70" width="64" height="1" fill="#DCE1EE"></rect>
+      <rect x="11" y="78" width="20" height="5" rx="2" fill="#0F1A3D"></rect><rect x="51" y="78" width="24" height="5" rx="2" fill="#0F1A3D"></rect>
+      <rect x="11" y="90" width="12" height="12" fill="none" stroke="#4B5675" stroke-width="1.5"></rect>
+      <rect x="2" y="44" width="82" height="3" rx="1.5" fill="#F2A900" opacity=".9"><animate attributeName="y" values="8;96;8" dur="2.4s" repeatCount="indefinite"></animate></rect>
+    </svg>
+    <div style="flex:1;min-width:0">
+      <p style="margin:0;display:flex;align-items:center;justify-content:space-between;gap:8px">
+        <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-0.01em">Leyendo tu factura…</span>
+      </p>
+      <p style="margin:4px 0 0;font-size:13px;color:#C9D2FF">factura_lumen.pdf · 248 KB</p>
+      <div role="progressbar" aria-label="Lectura de la factura" aria-valuemin="0" aria-valuemax="100" aria-valuenow="80" style="margin-top:10px;height:6px;border-radius:3px;background:rgba(255,255,255,.18)"><div style="width:80%;height:6px;border-radius:3px;background:#FFFFFF"></div></div>
+      <ul style="list-style:none;margin:10px 0 0;padding:0;font-size:13px;line-height:1.75">
+        <sc-for list="{{ steps }}" as="s" hint-placeholder-count="3">
+          <li style="display:flex;align-items:center;gap:6px;color:{{ s.color }}">
+            <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="{{ s.icon }}"></path></svg>{{ s.label }}
+          </li>
+        </sc-for>
+      </ul>
+    </div>
+  </section>
+
+  <p style="margin:10px 20px 0;display:flex;align-items:center;gap:6px;font-size:13px;color:#4B5675">
+    <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="#2340C8"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>
+    Usaste 3 de 10 escaneos este mes.
+  </p>
+
+  <section aria-labelledby="rev" style="margin:12px 16px 0">
+    <div style="display:flex;align-items:baseline;justify-content:space-between;padding:0 4px">
+      <h2 id="rev" style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:19px">Revisa lo que encontramos</h2>
+      <span style="font-size:12px;color:#4B5675">Confianza</span>
+    </div>
+    <div style="margin-top:8px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:0 14px 0 16px">
+      <sc-for list="{{ fields }}" as="f" hint-placeholder-count="7">
+        <div style="border-bottom:{{ f.line }};background:{{ f.bg }};margin:0 -14px 0 -16px;padding:0 14px 0 16px">
+          <div style="display:flex;align-items:center;gap:10px;height:42px">
+            <label for="{{ f.id }}" style="flex:none;width:112px;font-size:14px;color:#4B5675">{{ f.label }}</label>
+            <input id="{{ f.id }}" value="{{ f.value }}" aria-describedby="{{ f.hintId }}" style="flex:1;font-size:15px;font-weight:500;text-align:left">
+            <span style="flex:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border-radius:12px;background:{{ f.chipBg }};color:{{ f.chipColor }};font-size:12px;font-weight:600">
+              <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ f.chipIcon }}"></path></svg>{{ f.chip }}
+            </span>
+          </div>
+          <sc-if value="{{ f.flag }}" hint-placeholder-val="{{ false }}">
+            <p id="{{ f.hintId }}" style="margin:-4px 0 0;padding:0 0 10px;font-size:13px;line-height:1.4;color:#6B4700"><span style="font-weight:600">Revisa este dato.</span> No se leía bien el último carácter: compáralo con tu factura.</p>
+          </sc-if>
+        </div>
+      </sc-for>
+    </div>
+    <p style="margin:10px 4px 0;font-size:13px;line-height:1.4;color:#4B5675">Nada se guarda hasta que tú lo confirmes. Puedes corregir cualquier dato tocándolo.</p>
+  </section>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;padding:10px 16px 20px;background:#F3F5FB">
+    <a href="Capturar.dc.html" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(35,64,200,.25)">Usar estos datos</a>
+    <a href="Capturar.dc.html" style="display:flex;align-items:center;justify-content:center;height:44px;margin-top:4px;color:#2340C8;text-decoration:none;font-size:15px;font-weight:600">Capturar a mano</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const check = 'M5 12l5 5L20 7';
+    const dots = 'M6 12h.01M12 12h.01M18 12h.01';
+    const steps = [
+      ['Proveedor y fecha', true],
+      ['Montos e IVA', true],
+      ['Forma de pago', false]
+    ];
+    const rows = [
+      ['prov', 'Proveedor', 'Papelería Lumen', false],
+      ['rfc', 'RFC del proveedor', 'ABC010101AB1', true],
+      ['fecha', 'Fecha', '9 dic 2026', false],
+      ['sub', 'Subtotal', '$1,250.00', false],
+      ['iva', 'IVA 16 %', '$200.00', false],
+      ['total', 'Total', '$1,450.00', false],
+      ['pago', 'Forma de pago', 'Tarjeta de crédito', false]
+    ];
+    return {
+      steps: steps.map(([label, done]) => ({ label, icon: done ? check : dots, color: done ? '#FFFFFF' : '#C9D2FF' })),
+      fields: rows.map((r, i) => ({
+        id: r[0], label: r[1], value: r[2], flag: r[3],
+        hintId: r[3] ? 'hint-' + r[0] : '',
+        bg: r[3] ? '#FFF4D6' : 'transparent',
+        chip: r[3] ? 'Revisa' : 'Alta',
+        chipBg: r[3] ? '#F2A900' : '#E6F2EC',
+        chipColor: r[3] ? '#0F1A3D' : '#1F7A55',
+        chipIcon: r[3] ? 'M12 7v6M12 17h.01' : check,
+        line: i === rows.length - 1 ? '0' : '1px solid #DCE1EE'
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>
