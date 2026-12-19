@@ -17,7 +17,7 @@ T _$identity<T>(T value) => value;
 mixin _$TaxpayerUpdate {
 
 /// Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`.
-@JsonKey(includeIfNull: false, name: 'display_name') String? get displayName;@JsonKey(includeIfNull: false) RfcInput? get rfc;/// Set a confirmed SAT activity, or send null to clear it.
+@JsonKey(includeIfNull: false, name: 'display_name') String? get displayName;@JsonKey(includeIfNull: false) RfcInput? get rfc;/// Set a confirmed SAT activity, or send null to clear it. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
 @JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? get economicActivity;
 /// Create a copy of TaxpayerUpdate
 /// with the given fields replaced by the non-null parameter values.
@@ -237,7 +237,7 @@ class _TaxpayerUpdate implements TaxpayerUpdate {
 /// Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`.
 @override@JsonKey(includeIfNull: false, name: 'display_name') final  String? displayName;
 @override@JsonKey(includeIfNull: false) final  RfcInput? rfc;
-/// Set a confirmed SAT activity, or send null to clear it.
+/// Set a confirmed SAT activity, or send null to clear it. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
 @override@JsonKey(includeIfNull: false, name: 'economic_activity') final  EconomicActivitySelection? economicActivity;
 
 /// Create a copy of TaxpayerUpdate

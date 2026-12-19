@@ -24,6 +24,7 @@ compromised source or mirror, compromised provider response, and privileged load
 | **Tampering** | A compromised download, altered mirror, or hidden PDF text poisons the legal corpus. | Official sources only over TLS; pinned hashes in a manifest reviewed in a PR; yearly/DOF diff reviewed by CPA. Passage text is sent as delimited data. Displayed citation text comes from our database, never model output. Loader is idempotent and checks document and passage hashes. |
 | **Repudiation** | An advice result cannot be tied to the legal or prompt version used. | Immutable corpus versions; advice response carries `corpus_version`; AI usage ledger records corpus and prompt versions. Keep the source hashes, publication dates and retrieval metadata with each version. |
 | **Information disclosure** | Giro free text contains sensitive information about health, religion or third parties. | Never store or log raw giro text. Send it to Haiku only after explicit AI consent and keep it in memory for that request. Request ZDR under ADR-0015. A log-capture test must prove the text is absent from logs and traces. Persist only a SAT code and short user-confirmed label. |
+| **Information disclosure** | The suggestion idempotency ledger retains the raw giro request or suggestion response. | LG-2.4 must store only the idempotency key hash plus response metadata needed for replay/audit; never store the request body or raw giro text. The current AI idempotency ledger stores the key hash and claim metadata only, with no request or response body. Add a storage-level assertion to the LG-2.4 tests. |
 | **Information disclosure** | A confirmed activity label is disclosed in another taxpayer's advice prompt. | Label is scoped to the taxpayer owner by ownership checks and RLS, and sent only on that owner's consented advice request. It is never logged. |
 | **Denial of service / Elevation of cost** | Repeated suggestions or broad FTS queries consume provider budget or database resources. | Shared daily billed-call cap and per-minute limits, 300-character suggestion bound, catalog query bound, capped FTS candidates and statement timeout. Return 429 with `Retry-After`; activity suggestions have no separate success quota. |
 | **Information disclosure / over-trust** | A user interprets a citation or activity match as individualized legal advice. | Keep NG1 visible; show verbatim source text and an official link; allow `incierto`; use CPA-reviewed templates including “Valídalo con tu contador”. No model-generated prose is shown. |
@@ -32,7 +33,7 @@ compromised source or mirror, compromised provider response, and privileged load
 
 - CPA approves the rule-to-article map, activity hints, all user-facing wording and each active
   corpus version before the flag is enabled.
-- Contract, flag ON/OFF, RLS isolation, loader hash/idempotency and log-capture tests pass.
+- Contract, flag ON/OFF, RLS isolation, loader hash/idempotency (including no request-body persistence), and log-capture tests pass.
 - The synthetic eval reaches 100% citation validity, ≥0.9 retrieved-citation precision, ≥85%
   activity-link accuracy, and zero verdict upgrades or schema escapes under injection.
 - `module_legalgrounding` remains OFF until the launch gates and privacy-notice update are

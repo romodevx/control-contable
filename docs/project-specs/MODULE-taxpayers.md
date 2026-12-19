@@ -221,13 +221,22 @@ confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never st
 
 - Activity is optional during onboarding and editable later in Ajustes.
 - The catalog, picker and taxpayer activity field require `module_activity`.
-- With `module_activity` ON and current AI consent, onboarding may request suggestions from
-  `POST /v1/economic-activity-suggestions`; the user confirms or chooses another activity.
+- With `module_activity` ON, onboarding may request suggestions from
+  `POST /v1/economic-activity-suggestions` only when `module_aiassist` is also ON and current
+  AI consent exists; the user confirms or chooses another activity.
 - Without AI consent, the user can search the cursor-paginated
   `GET /v1/economic-activities` catalog. This picker makes no AI call.
 - `economic_activity: {code, label}` is optional on create and PATCH. PATCH `null` clears it.
   A code not in the current catalog is rejected with 422. The returned activity also includes
   the SAT description, source and `confirmed_at`.
+- When `module_activity` is OFF, any create or PATCH payload that includes
+  `economic_activity` (including `null`) returns `400 validation_failed` with a field error on
+  `economic_activity`, code `module_disabled`. Reads omit `economic_activity` entirely while
+  the flag is OFF, even if a value is stored. This is field-level behavior in the handler;
+  operation-level flag mapping cannot express it. LG-2.2 must implement and test these OFF-flag
+  write and read cases.
+- Amendment 2026-12-18 (LG-0 review): suggestions also require module_aiassist, since AI
+  consent lives there; the catalog and picker work without AI.
 - The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE
   RLS and ownership checks. They have a composite FK to the versioned catalog.
 

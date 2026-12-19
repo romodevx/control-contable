@@ -2,7 +2,10 @@
 
 package gen
 
-import "maps"
+import (
+	"maps"
+	"slices"
+)
 
 // ModulePlatform is the x-module of the always-on platform operations. They have
 // no feature flag, so the flag gate never hides them.
@@ -179,6 +182,19 @@ var routeModules = map[string]string{
 	"PUT /v1/taxpayers/{taxpayerId}/annual-inputs/{fiscalYear}":                       "module_annual",        // putAnnualInputs
 	"PUT /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}/filed-payments/{fiscalYear}": "module_annual",        // putFiledPayments
 	"PUT /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}/tax-inputs":                  "module_tax_engine",    // putTaxInputs
+}
+
+// routePrerequisites contains additional module flags required by a route.
+// It supports operations whose capability needs another module without
+// disabling the owning module's unrelated routes.
+var routePrerequisites = map[string][]string{
+	"POST /v1/economic-activity-suggestions": {"module_aiassist"}, // suggestEconomicActivities
+}
+
+// RoutePrerequisites returns a copy of the operation-specific requirements
+// for a matched route.
+func RoutePrerequisites(pattern string) []string {
+	return slices.Clone(routePrerequisites[pattern])
 }
 
 // RouteModule returns the x-module of a matched route, keyed by the pattern

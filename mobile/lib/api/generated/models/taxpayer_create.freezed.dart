@@ -19,7 +19,8 @@ mixin _$TaxpayerCreate {
 @JsonKey(name: 'person_type') PersonType get personType; RfcInput get rfc;/// Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`.
 @JsonKey(name: 'display_name') String get displayName;/// At least one regime; each code at most once (`regimes.N.regime_code` / `duplicate`).
  List<TaxpayerRegimeCreate> get regimes;/// Optional client-generated id (idempotent retries).
-@JsonKey(includeIfNull: false) Uuid? get id;@JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? get economicActivity;
+@JsonKey(includeIfNull: false) Uuid? get id;/// Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
+@JsonKey(includeIfNull: false, name: 'economic_activity') EconomicActivitySelection? get economicActivity;
 /// Create a copy of TaxpayerCreate
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -253,6 +254,7 @@ class _TaxpayerCreate implements TaxpayerCreate {
 
 /// Optional client-generated id (idempotent retries).
 @override@JsonKey(includeIfNull: false) final  Uuid? id;
+/// Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
 @override@JsonKey(includeIfNull: false, name: 'economic_activity') final  EconomicActivitySelection? economicActivity;
 
 /// Create a copy of TaxpayerCreate

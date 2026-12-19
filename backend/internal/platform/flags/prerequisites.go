@@ -37,7 +37,9 @@ var prerequisites = map[string][]string{
 	"module_reminders": {"module_taxpayers"},
 	// MODULE-aiassist §6: AI capture exists only for the income and expense flows.
 	"module_aiassist": {"module_expenses", "module_incomes"},
-	// LG-3 grounded advice and LG-2 suggestions require the AI module.
+	// LG-3 grounded advice requires AI for every module_legalgrounding route.
+	// LG-2 suggestions declare an operation-level x-prerequisites requirement
+	// in OpenAPI so module_activity's catalog remains available without AI.
 	"module_legalgrounding": {"module_aiassist"},
 }
 

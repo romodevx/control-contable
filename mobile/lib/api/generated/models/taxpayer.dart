@@ -29,7 +29,7 @@ abstract class Taxpayer with _$Taxpayer {
     required DateTime? archivedAt,
     @JsonKey(name: 'created_at') required DateTime createdAt,
 
-    /// Optional confirmed SAT economic activity for this taxpayer.
+    /// Optional confirmed SAT economic activity for this taxpayer. When `module_activity` is OFF, reads omit this field; writes that include it return `400 validation_failed` with field code `module_disabled`.
     @JsonKey(includeIfNull: false, name: 'economic_activity')
     TaxpayerEconomicActivity? economicActivity,
 

@@ -77,7 +77,10 @@ only downgrade to `incierto`.
   existing AI advisor behavior.
 - `module_activity` starts OFF and is not included in any preset. It gates the SAT activity
   catalog, picker, taxpayer activity field and suggestion operation. Suggestions also require
-  current AI consent and remain subject to the shared AI billed-call cap and per-minute limit.
+  `module_aiassist`, current AI consent and remain subject to the shared AI billed-call cap and
+  per-minute limit. The catalog and picker work without AI.
+- Amendment 2026-12-18 (LG-0 review): suggestions also require module_aiassist, since AI
+  consent lives there; the catalog and picker work without AI.
 - Corpus/catalog reads are rate-limited. Advice AI calls remain under the shared AI daily
   billed-call cap and per-minute limiter. Activity suggestions count against that same billed
   cap and limiter and have no separate success quota. Rules-only advice incurs no AI quota.

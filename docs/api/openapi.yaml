@@ -627,16 +627,18 @@ paths:
     post:
       tags: [AI Assist]
       operationId: suggestEconomicActivities
-      x-frozen: sha256:5f45734b70b7370fdf6ae93e0f7db2924ce58c4db60d5d935ebee13a685634fb
+      x-frozen: sha256:62b6b49be450b56caa41ca718310f87aa6325bebd203913d948160ef9221493e
       summary: Suggest SAT economic activities from a description
       description: >-
-        Requires AI consent to the current notice and `module_activity` ON. This
+        Requires AI consent to the current notice and both `module_activity` and
+        `module_aiassist` ON. This
         taxpayer-independent operation is available before onboarding creates a taxpayer.
         The 3–300 character description is processed in memory, never stored or logged, and
         sent only to Haiku 5.5 after consent. The response contains one to three suggestions;
         the user must confirm a choice. Calls count against the shared daily billed-call cap
         and per-minute limit, with no separate success quota. An idempotency key is required.
       x-module: module_activity
+      x-prerequisites: [module_aiassist]
       security:
         - bearerAuth: []
       parameters:
@@ -7431,7 +7433,7 @@ components:
         has_cfdi: { type: boolean }
         paid_on: { type: string, format: date }
     DeductibilityAdvice:
-      x-frozen: sha256:3cab00bc4ae1296b5d72b992c657f5b63d38a153884498399dcb6efd7f47e0f0
+      x-frozen: sha256:4a665a18563425ae75bc05968e4f74cc51c20aed83bc3f8e343b5ef56383c06a
       type: object
       required: [verdict, reasons, legal_basis, conditions, legend, source, suggested_category_code, quota]
       properties:
@@ -7440,6 +7442,7 @@ components:
         legal_basis:
           type: string
           maxLength: 200
+          deprecated: true
           x-deprecated-reason: Retained during the additive contract transition; verified citations and corpus_version replace this display in the legal-grounding release.
         conditions: { type: array, maxItems: 10, items: { type: string, maxLength: 300 } }
         legend: { type: string, maxLength: 500 }
@@ -7605,7 +7608,7 @@ components:
         accepted with the warning `rfc_check_digit_mismatch`. Never echoed back.
       examples: [GOMA800101AB6]
     Taxpayer:
-      x-frozen: sha256:0844d65065d77ab6aed56e4a79810820799be5376674c84b0cf178433a3941e4
+      x-frozen: sha256:a5edb3a6d4c4e4ccf838069f9ae455c553c564688189255aeeabad79742860fb
       type: object
       required: [id, person_type, display_name, rfc_masked, regimes, archived_at, created_at]
       properties:
@@ -7626,7 +7629,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/TaxpayerEconomicActivity'
             - type: 'null'
-          description: Optional confirmed SAT economic activity for this taxpayer.
+          description: Optional confirmed SAT economic activity for this taxpayer. When `module_activity` is OFF, reads omit this field; writes that include it return `400 validation_failed` with field code `module_disabled`.
         archived_at: { type: [string, 'null'], format: date-time }
         created_at: { type: string, format: date-time }
         warnings:
@@ -7661,7 +7664,7 @@ components:
           created_at: '2026-10-13T16:05:00Z'
           economic_activity: null
     TaxpayerCreate:
-      x-frozen: sha256:ee1771e43a32643daf5c495c587b973b0eb59fb835d1e591e0d086cad511f417
+      x-frozen: sha256:0a8fb4a348bc9929e383a5971927bd82d8b37daa737c2ef5858050d79110e0fe
       type: object
       required: [person_type, rfc, display_name, regimes]
       additionalProperties: false
@@ -7680,6 +7683,7 @@ components:
           items: { $ref: '#/components/schemas/TaxpayerRegimeCreate' }
         economic_activity:
           $ref: '#/components/schemas/EconomicActivitySelection'
+          description: Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
       examples:
         - person_type: fisica
           rfc: GOMA800101AB6
@@ -7689,7 +7693,7 @@ components:
               options: { deduction_mode: blind_35 }
               start_period: '2026-01'
     TaxpayerUpdate:
-      x-frozen: sha256:bbb621304ebe32e68daacdd6c6b920e528da5777a7562963765ddd6f2dcabeed
+      x-frozen: sha256:771dabaf6c6ff8e06926a1fbe31dc4b327dbc64c8054ee3e765a4c96fb4b23b3
       type: object
       minProperties: 1
       additionalProperties: false
@@ -7701,7 +7705,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/EconomicActivitySelection'
             - type: 'null'
-          description: Set a confirmed SAT activity, or send null to clear it.
+          description: Set a confirmed SAT activity, or send null to clear it. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
       examples:
         - display_name: Ana (negocio)
     TaxpayerList:

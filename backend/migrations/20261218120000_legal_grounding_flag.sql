@@ -1,3 +1,5 @@
+-- LG-0: register activity and legal-grounding modules. Operation-level AI
+-- requirement for suggestions is declared in OpenAPI and enforced by flagmap.
 -- +goose Up
 INSERT INTO feature_flags (key, description)
 VALUES

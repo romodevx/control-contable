@@ -71,7 +71,8 @@ func (h *AdviceHandler) GetDeductibilityAdvice(ctx context.Context, request gen.
 	cache := "no-store"
 	return gen.GetDeductibilityAdvice200JSONResponse{Body: gen.DeductibilityAdvice{
 		Verdict: gen.DeductibilityAdviceVerdict(result.Advice.Verdict), Reasons: result.Advice.Reasons,
-		LegalBasis: result.Advice.LegalBasis, Conditions: result.Advice.Conditions, Legend: result.Advice.Legend,
+		LegalBasis: result.Advice.LegalBasis, //nolint:staticcheck // SA1019: contract keeps this field required during the additive expand phase.
+		Conditions: result.Advice.Conditions, Legend: result.Advice.Legend,
 		Source: gen.DeductibilityAdviceSource(result.Source), SuggestedCategoryCode: result.SuggestedCategoryCode,
 		Quota: gen.AiQuotaState{Used: quota.Used, Limit: quota.Limit, ResetsAt: quota.ResetsAt, UpgradeRequired: quota.UpgradeRequired},
 	}, Headers: gen.GetDeductibilityAdvice200ResponseHeaders{CacheControl: &cache}}, nil

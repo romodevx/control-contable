@@ -25,7 +25,7 @@ abstract class AiAssistClient {
 
   /// Suggest SAT economic activities from a description.
   ///
-  /// Requires AI consent to the current notice and `module_activity` ON. This taxpayer-independent operation is available before onboarding creates a taxpayer. The 3–300 character description is processed in memory, never stored or logged, and sent only to Haiku 5.5 after consent. The response contains one to three suggestions; the user must confirm a choice. Calls count against the shared daily billed-call cap and per-minute limit, with no separate success quota. An idempotency key is required.
+  /// Requires AI consent to the current notice and both `module_activity` and `module_aiassist` ON. This taxpayer-independent operation is available before onboarding creates a taxpayer. The 3–300 character description is processed in memory, never stored or logged, and sent only to Haiku 5.5 after consent. The response contains one to three suggestions; the user must confirm a choice. Calls count against the shared daily billed-call cap and per-minute limit, with no separate success quota. An idempotency key is required.
   ///
   /// [idempotencyKey] - Opaque client-generated key reused for a retry of this request.
   @POST('/v1/economic-activity-suggestions')

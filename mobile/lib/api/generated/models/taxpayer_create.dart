@@ -27,6 +27,8 @@ abstract class TaxpayerCreate with _$TaxpayerCreate {
 
     /// Optional client-generated id (idempotent retries).
     @JsonKey(includeIfNull: false) Uuid? id,
+
+    /// Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
     @JsonKey(includeIfNull: false, name: 'economic_activity')
     EconomicActivitySelection? economicActivity,
   }) = _TaxpayerCreate;

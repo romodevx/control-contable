@@ -18,7 +18,7 @@ abstract class TaxpayerUpdate with _$TaxpayerUpdate {
     @JsonKey(includeIfNull: false, name: 'display_name') String? displayName,
     @JsonKey(includeIfNull: false) RfcInput? rfc,
 
-    /// Set a confirmed SAT activity, or send null to clear it.
+    /// Set a confirmed SAT activity, or send null to clear it. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
     @JsonKey(includeIfNull: false, name: 'economic_activity')
     EconomicActivitySelection? economicActivity,
   }) = _TaxpayerUpdate;
