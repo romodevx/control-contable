@@ -161,6 +161,72 @@ void main() {
     expect(find.byKey(CobaltoHeroCard.detailKey), findsNothing);
   });
 
+  testWidgets('a badge sits over the label and is read with the amount', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await _pump(
+      tester,
+      const CobaltoHeroCard(
+        label: _label,
+        amountCents: 766060,
+        badge: 'Incompleto',
+      ),
+    );
+
+    expect(find.text('Incompleto'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('Incompleto')).dy,
+      lessThan(tester.getTopLeft(find.text(_label)).dy),
+    );
+    expect(
+      find.bySemanticsLabel(
+        'A pagar este mes, Incompleto: 7,660 pesos con 60 centavos',
+      ),
+      findsOneWidget,
+    );
+    semantics.dispose();
+  });
+
+  testWidgets('notes show under the chips, in order', (tester) async {
+    await _pump(
+      tester,
+      const CobaltoHeroCard(
+        label: _label,
+        amountCents: 766060,
+        chips: [HeroChip(label: 'ISR', amountCents: 187500)],
+        notes: ['Primera nota.', 'Segunda nota.'],
+      ),
+    );
+
+    final chip = tester.getTopLeft(find.text('ISR')).dy;
+    final first = tester.getTopLeft(find.text('Primera nota.')).dy;
+    final second = tester.getTopLeft(find.text('Segunda nota.')).dy;
+    expect(chip, lessThan(first));
+    expect(first, lessThan(second));
+  });
+
+  testWidgets('the detail action can read another label', (tester) async {
+    await _pump(
+      tester,
+      CobaltoHeroCard(
+        label: _label,
+        amountCents: 766060,
+        onDetail: () {},
+        detailLabel: 'Completa tus datos',
+      ),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(CobaltoHeroCard.detailKey),
+        matching: find.text('Completa tus datos'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Detalle'), findsNothing);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('a large amount does not clip at 200% text '
         '(${brightness.name})', (tester) async {

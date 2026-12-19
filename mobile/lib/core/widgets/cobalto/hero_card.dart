@@ -25,7 +25,8 @@ class HeroChip {
 
 /// The Cobalto hero card (PLAN-redesign-cobalto RD-1.1): a deep cobalt
 /// block with [label], the server's total split into big pesos and small
-/// cents, and the [chips] that make it up.
+/// cents, and the [chips] that make it up. A [badge] ("Incompleto") sits
+/// over the label and is read with the amount; [notes] follow the chips.
 ///
 /// Every amount comes from the server in centavos and is only formatted
 /// here. Each amount is read as one phrase ("A pagar este mes: 7,660 pesos
@@ -38,6 +39,9 @@ class CobaltoHeroCard extends StatelessWidget {
     required this.amountCents,
     this.chips = const [],
     this.onDetail,
+    this.detailLabel,
+    this.badge,
+    this.notes = const [],
     super.key,
   });
 
@@ -59,11 +63,23 @@ class CobaltoHeroCard extends StatelessWidget {
   /// Opens the estimate detail; no "Detalle" action when `null`.
   final VoidCallback? onDetail;
 
+  /// The detail action's words; "Detalle" when `null`.
+  final String? detailLabel;
+
+  /// A status over the label ("Incompleto"); none when `null`.
+  final String? badge;
+
+  /// Short lines under the chips, top to bottom.
+  final List<String> notes;
+
   @override
   Widget build(BuildContext context) {
     final tokens = context.tokens;
     final colors = tokens.colors;
     final text = Theme.of(context).textTheme;
+    final badge = this.badge;
+    final heading = badge == null ? label : '$label, $badge';
+    final noteStyle = text.bodySmall?.copyWith(color: colors.heroMuted);
     return DecoratedBox(
       decoration: BoxDecoration(
         color: colors.heroBg,
@@ -81,12 +97,13 @@ class CobaltoHeroCard extends StatelessWidget {
           children: [
             Semantics(
               container: true,
-              label: '$label: ${spokenMoney(amountCents)}',
+              label: '$heading: ${spokenMoney(amountCents)}',
               excludeSemantics: true,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 spacing: AppSpacing.xs,
                 children: [
+                  if (badge != null) _Badge(text: badge),
                   Text(
                     label,
                     style: text.bodyMedium?.copyWith(color: colors.heroMuted),
@@ -112,11 +129,48 @@ class CobaltoHeroCard extends StatelessWidget {
                       foregroundColor: colors.heroText,
                       textStyle: text.labelLarge,
                     ),
-                    child: Text(AppLocalizations.of(context).cobaltoHeroDetail),
+                    child: Text(
+                      detailLabel ??
+                          AppLocalizations.of(context).cobaltoHeroDetail,
+                    ),
                   ),
               ],
             ),
+            for (final note in notes)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.xs),
+                child: Text(note, style: noteStyle),
+              ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A status on a tinted pill over the hero label.
+class _Badge extends StatelessWidget {
+  const new({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.tokens;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: tokens.colors.heroTint,
+        borderRadius: BorderRadius.circular(tokens.radii.control),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.xs,
+          vertical: AppSpacing.xxs,
+        ),
+        child: Text(
+          text,
+          style: Theme.of(context).textTheme.labelMedium
+              ?.copyWith(color: tokens.colors.heroText),
         ),
       ),
     );

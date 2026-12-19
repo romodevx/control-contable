@@ -64,6 +64,20 @@ const Map<String, Object?> ivaComponents612 = {
   'definitive_excluded_cents': 0,
 };
 
+/// Taxpayer-level IVA components (`totals.iva_components`, RD-3.1) as the
+/// server sends them.
+Map<String, Object?> taxpayerIvaComponents({
+  required int charged,
+  required int creditable,
+  int withheld = 0,
+  int excluded = 0,
+}) => {
+  'charged_collected_cents': charged,
+  'creditable_paid_cents': creditable,
+  'withheld_from_taxpayer_cents': withheld,
+  'definitive_excluded_cents': excluded,
+};
+
 /// A `RegimeEstimate` JSON.
 Map<String, Object?> regimeJson(
   String code, {
@@ -102,6 +116,7 @@ Map<String, Object?> estimateJson({
   int withholdingsToRemitCents = 0,
   int? totalPayableCents,
   String figuresFingerprint = fixtureFiguresFingerprint,
+  Map<String, Object?>? totalsIvaComponents,
 }) => {
   'taxpayer_id': fixtureTaxpayerId,
   'period': period,
@@ -126,6 +141,7 @@ Map<String, Object?> estimateJson({
         (ivaCents > 0 ? ivaCents : 0) +
             (isrCents > 0 ? isrCents : 0) +
             withholdingsToRemitCents,
+    'iva_components': ?totalsIvaComponents,
   },
   'parameter_set': {'fiscal_year': 2026, 'version': 1},
   'records_fingerprint':

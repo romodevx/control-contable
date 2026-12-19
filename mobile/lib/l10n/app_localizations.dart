@@ -5368,6 +5368,54 @@ abstract class AppLocalizations {
   /// **'Contribuyente'**
   String get cobaltoSettingsTaxpayer;
 
+  /// Cobalto Inicio hero: the label over the server's total to pay this month.
+  ///
+  /// In es, this message translates to:
+  /// **'A pagar este mes'**
+  String get cobaltoHomeHeroLabel;
+
+  /// Cobalto Inicio hero chip: ISR payable.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR'**
+  String get cobaltoHomeHeroIsr;
+
+  /// Cobalto Inicio hero chip: IVA payable.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get cobaltoHomeHeroIva;
+
+  /// Cobalto Inicio quick action: opens the new-income form.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ingreso'**
+  String get cobaltoHomeQuickIncome;
+
+  /// Cobalto Inicio quick action: opens the new-expense form (when scanning is not available).
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar gasto'**
+  String get cobaltoHomeQuickExpense;
+
+  /// Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes movimientos este mes'**
+  String get cobaltoHomeEmptyTitle;
+
+  /// Cobalto Inicio empty state body, above the quick actions.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.'**
+  String get cobaltoHomeEmptyBody;
+
+  /// Cobalto Inicio card when every regime is informational (no hero amount).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impuesto estimado este mes'**
+  String get cobaltoHomeInformationalTitle;
+
   /// Button and title to start invoice scanning.
   ///
   /// In es, this message translates to:
@@ -5769,6 +5817,102 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mejora tu plan o elige una categoría para consultar sin IA.'**
   String get aiAdviceQuotaUpgrade;
+
+  /// Cobalto Inicio "Este mes": income collected this month, before IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos cobrados (sin IVA)'**
+  String get cobaltoMonthIncome;
+
+  /// Cobalto Inicio "Este mes": expenses paid this month, before IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos pagados (sin IVA)'**
+  String get cobaltoMonthExpense;
+
+  /// Cobalto Inicio "Este mes": IVA charged and collected (server's totals.iva_components); never a rate.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA cobrado'**
+  String get cobaltoMonthIvaCharged;
+
+  /// Cobalto Inicio "Este mes": creditable IVA paid (server's totals.iva_components).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA pagado (acreditable)'**
+  String get cobaltoMonthIvaCreditable;
+
+  /// Screen-reader name of the IVA equation group.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se calcula tu IVA del mes'**
+  String get cobaltoIvaEquationTitle;
+
+  /// IVA equation: first line, IVA charged and collected.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que cobraste'**
+  String get cobaltoIvaEquationCharged;
+
+  /// IVA equation: minus the creditable IVA paid.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que pagaste en gastos'**
+  String get cobaltoIvaEquationCreditable;
+
+  /// IVA equation: minus the IVA withheld from the taxpayer (shown when > 0).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que te retuvieron'**
+  String get cobaltoIvaEquationWithheld;
+
+  /// IVA equation: minus the IVA already paid through a definitive withholding (625 platforms; shown when > 0).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA ya pagado por retención definitiva'**
+  String get cobaltoIvaEquationExcluded;
+
+  /// IVA equation result: the server's totals.iva when payable or zero.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA a pagar'**
+  String get cobaltoIvaEquationPayable;
+
+  /// IVA equation result: the server's totals.iva when in favor (absolute amount).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA a favor'**
+  String get cobaltoIvaEquationInFavor;
+
+  /// Screen-reader phrase of a subtracted IVA equation line.
+  ///
+  /// In es, this message translates to:
+  /// **'menos {line}'**
+  String cobaltoIvaEquationLess(String line);
+
+  /// Screen-reader phrase of the IVA equation result line.
+  ///
+  /// In es, this message translates to:
+  /// **'igual a {line}'**
+  String cobaltoIvaEquationEquals(String line);
+
+  /// IVA equation note: payable, only charged and creditable lines.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.'**
+  String get cobaltoIvaEquationPayableNote;
+
+  /// IVA equation note: payable, with withheld or definitive lines.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.'**
+  String get cobaltoIvaEquationPayableWithheldNote;
+
+  /// IVA equation note: in favor.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.'**
+  String get cobaltoIvaEquationInFavorNote;
 }
 
 class _AppLocalizationsDelegate

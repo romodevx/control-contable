@@ -4304,6 +4304,38 @@
   "@cobaltoSettingsTaxpayer": {
     "description": "Cobalto Ajustes tab row: the active taxpayer's settings."
   },
+  "cobaltoHomeHeroLabel": "A pagar este mes",
+  "@cobaltoHomeHeroLabel": {
+    "description": "Cobalto Inicio hero: the label over the server's total to pay this month."
+  },
+  "cobaltoHomeHeroIsr": "ISR",
+  "@cobaltoHomeHeroIsr": {
+    "description": "Cobalto Inicio hero chip: ISR payable."
+  },
+  "cobaltoHomeHeroIva": "IVA",
+  "@cobaltoHomeHeroIva": {
+    "description": "Cobalto Inicio hero chip: IVA payable."
+  },
+  "cobaltoHomeQuickIncome": "Agregar ingreso",
+  "@cobaltoHomeQuickIncome": {
+    "description": "Cobalto Inicio quick action: opens the new-income form."
+  },
+  "cobaltoHomeQuickExpense": "Agregar gasto",
+  "@cobaltoHomeQuickExpense": {
+    "description": "Cobalto Inicio quick action: opens the new-expense form (when scanning is not available)."
+  },
+  "cobaltoHomeEmptyTitle": "Aún no tienes movimientos este mes",
+  "@cobaltoHomeEmptyTitle": {
+    "description": "Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet."
+  },
+  "cobaltoHomeEmptyBody": "Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.",
+  "@cobaltoHomeEmptyBody": {
+    "description": "Cobalto Inicio empty state body, above the quick actions."
+  },
+  "cobaltoHomeInformationalTitle": "Sin impuesto estimado este mes",
+  "@cobaltoHomeInformationalTitle": {
+    "description": "Cobalto Inicio card when every regime is informational (no hero amount)."
+  },
   "aiScanAction": "Escanear factura",
   "@aiScanAction": {
     "description": "Button and title to start invoice scanning."
@@ -4572,5 +4604,79 @@
   "aiAdviceQuotaUpgrade": "Mejora tu plan o elige una categoría para consultar sin IA.",
   "@aiAdviceQuotaUpgrade": {
     "description": "Advice quota used up on a plan that can upgrade."
+  },
+  "cobaltoMonthIncome": "Ingresos cobrados (sin IVA)",
+  "@cobaltoMonthIncome": {
+    "description": "Cobalto Inicio \"Este mes\": income collected this month, before IVA."
+  },
+  "cobaltoMonthExpense": "Gastos pagados (sin IVA)",
+  "@cobaltoMonthExpense": {
+    "description": "Cobalto Inicio \"Este mes\": expenses paid this month, before IVA."
+  },
+  "cobaltoMonthIvaCharged": "IVA cobrado",
+  "@cobaltoMonthIvaCharged": {
+    "description": "Cobalto Inicio \"Este mes\": IVA charged and collected (server's totals.iva_components); never a rate."
+  },
+  "cobaltoMonthIvaCreditable": "IVA pagado (acreditable)",
+  "@cobaltoMonthIvaCreditable": {
+    "description": "Cobalto Inicio \"Este mes\": creditable IVA paid (server's totals.iva_components)."
+  },
+  "cobaltoIvaEquationTitle": "Cómo se calcula tu IVA del mes",
+  "@cobaltoIvaEquationTitle": {
+    "description": "Screen-reader name of the IVA equation group."
+  },
+  "cobaltoIvaEquationCharged": "IVA que cobraste",
+  "@cobaltoIvaEquationCharged": {
+    "description": "IVA equation: first line, IVA charged and collected."
+  },
+  "cobaltoIvaEquationCreditable": "IVA que pagaste en gastos",
+  "@cobaltoIvaEquationCreditable": {
+    "description": "IVA equation: minus the creditable IVA paid."
+  },
+  "cobaltoIvaEquationWithheld": "IVA que te retuvieron",
+  "@cobaltoIvaEquationWithheld": {
+    "description": "IVA equation: minus the IVA withheld from the taxpayer (shown when > 0)."
+  },
+  "cobaltoIvaEquationExcluded": "IVA ya pagado por retención definitiva",
+  "@cobaltoIvaEquationExcluded": {
+    "description": "IVA equation: minus the IVA already paid through a definitive withholding (625 platforms; shown when > 0)."
+  },
+  "cobaltoIvaEquationPayable": "IVA a pagar",
+  "@cobaltoIvaEquationPayable": {
+    "description": "IVA equation result: the server's totals.iva when payable or zero."
+  },
+  "cobaltoIvaEquationInFavor": "IVA a favor",
+  "@cobaltoIvaEquationInFavor": {
+    "description": "IVA equation result: the server's totals.iva when in favor (absolute amount)."
+  },
+  "cobaltoIvaEquationLess": "menos {line}",
+  "@cobaltoIvaEquationLess": {
+    "description": "Screen-reader phrase of a subtracted IVA equation line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoIvaEquationEquals": "igual a {line}",
+  "@cobaltoIvaEquationEquals": {
+    "description": "Screen-reader phrase of the IVA equation result line.",
+    "placeholders": {
+      "line": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoIvaEquationPayableNote": "Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.",
+  "@cobaltoIvaEquationPayableNote": {
+    "description": "IVA equation note: payable, only charged and creditable lines."
+  },
+  "cobaltoIvaEquationPayableWithheldNote": "Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.",
+  "@cobaltoIvaEquationPayableWithheldNote": {
+    "description": "IVA equation note: payable, with withheld or definitive lines."
+  },
+  "cobaltoIvaEquationInFavorNote": "Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.",
+  "@cobaltoIvaEquationInFavorNote": {
+    "description": "IVA equation note: in favor."
   }
 }

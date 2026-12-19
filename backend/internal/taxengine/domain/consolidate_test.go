@@ -185,3 +185,78 @@ func TestConsolidateIVAOverflowFails(t *testing.T) {
 
 	assert.ErrorIs(t, err, money.ErrOverflow)
 }
+
+func TestConsolidateIVAComponentsReconcileWithTaxpayerResult(t *testing.T) {
+	tests := []struct {
+		name       string
+		contribs   []domain.IVAContribution
+		priorFavor money.Cents
+		want       domain.IVAComponents
+		wantNet    money.Cents
+	}{
+		{
+			name:     "single regime",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimeBusiness, Components: tx612IVA}},
+			want:     tx612IVA, wantNet: 2_133_33,
+		},
+		{
+			name: "two regimes net per taxpayer",
+			contribs: []domain.IVAContribution{
+				{Regime: fiscal.RegimeBusiness, Components: tx612IVA},
+				{Regime: fiscal.RegimeRent, Components: tx606IVA},
+			},
+			want:    domain.IVAComponents{ChargedCollected: 8_000_00, CreditablePaid: 4_600_00, WithheldFromTaxpayer: 3_200_00},
+			wantNet: 200_00,
+		},
+		{
+			name: "IVA withheld by a persona moral",
+			contribs: []domain.IVAContribution{{Regime: "601", Components: domain.IVAComponents{
+				ChargedCollected: 1_000_00, WithheldFromTaxpayer: 106_67,
+			}}},
+			want: domain.IVAComponents{ChargedCollected: 1_000_00, WithheldFromTaxpayer: 106_67}, wantNet: 893_33,
+		},
+		{
+			name: "625 definitive exclusion",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimePlatforms, Components: domain.IVAComponents{
+				ChargedCollected: 4_800_00, DefinitiveExcluded: 2_400_00, WithheldFromTaxpayer: 2_400_00,
+			}}},
+			want: domain.IVAComponents{ChargedCollected: 4_800_00, DefinitiveExcluded: 2_400_00, WithheldFromTaxpayer: 2_400_00},
+		},
+		{
+			name:     "saldo a favor",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimeRent, Components: tx606IVA}},
+			want:     tx606IVA, wantNet: -1_933_33,
+		},
+		{
+			name:     "8 percent border rate",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimeBusiness, Components: domain.IVAComponents{ChargedCollected: 8_00}}},
+			want:     domain.IVAComponents{ChargedCollected: 8_00}, wantNet: 8_00,
+		},
+		{
+			name:     "zero percent rate",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimeBusiness}},
+		},
+		{
+			name:     "exempt",
+			contribs: []domain.IVAContribution{{Regime: fiscal.RegimeRent, ExemptBase: 25_000_00}},
+		},
+		{
+			name:       "prior balance in favor is disclosed but not applied",
+			contribs:   []domain.IVAContribution{{Regime: fiscal.RegimeBusiness, Components: tx612IVA}},
+			priorFavor: 500_00, want: tx612IVA, wantNet: 2_133_33,
+		},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := domain.ConsolidateIVA(tt.contribs, tt.priorFavor)
+
+			require.NoError(t, err)
+			assert.Equal(t, tt.want, got.Components)
+			assert.Equal(t, tt.wantNet, got.Result.Amount)
+			assert.Equal(t, got.Result.Amount,
+				got.Components.ChargedCollected-got.Components.DefinitiveExcluded-got.Components.CreditablePaid-got.Components.WithheldFromTaxpayer,
+				"components must reconcile to the taxpayer-level result")
+		})
+	}
+}
