@@ -5,6 +5,7 @@ import 'package:control_contable/core/forms/field_error.dart';
 import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/forms/form_scope.dart';
+import 'package:control_contable/core/forms/unsaved_changes.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -16,7 +17,8 @@ typedef InlineSave = Future<FieldError?> Function(String value);
 /// One value edited in place (house rule: 1–4 fields → an inline row, no
 /// dialog). Shows [label], [display] and an [editLabel] button; editing
 /// swaps them for the field, *Guardar* (never disabled; busy while saving)
-/// and *Cancelar* (also Esc). Enter saves.
+/// and *Cancelar* (also Esc). Enter saves. While open, the field joins the
+/// page's [UnsavedChangesScope], when there is one.
 class InlineTextEditor extends StatefulWidget {
   /// An editor of one text value.
   const new({
@@ -67,6 +69,14 @@ class InlineTextEditor extends StatefulWidget {
 class _InlineTextEditorState extends State<InlineTextEditor> {
   AppFormController? _form;
   AppFieldController? _field;
+  UnsavedChanges? _changes;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Kept for dispose, when the scope can no longer be looked up.
+    _changes = UnsavedChangesScope.maybeOf(context);
+  }
 
   void _open() {
     if (widget.canOpen?.call() == false) return;
@@ -77,6 +87,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
       validator: widget.validator,
       canonicalize: widget.canonicalize,
     );
+    _changes?.track(form);
     setState(() {
       _form = form;
       _field = field;
@@ -88,6 +99,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
 
   void _close() {
     final form = _form;
+    if (form != null) _changes?.untrack(form);
     setState(() {
       _form = null;
       _field = null;
@@ -107,6 +119,7 @@ class _InlineTextEditorState extends State<InlineTextEditor> {
 
   @override
   void dispose() {
+    if (_form case final form?) _changes?.untrack(form);
     _form?.dispose();
     super.dispose();
   }

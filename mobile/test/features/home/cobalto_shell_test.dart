@@ -133,7 +133,7 @@ void main() {
       await harness.pump(tester);
       await harness.tapSlot(tester, 'Ajustes');
 
-      await tester.tap(find.text('Contribuyente'));
+      await tester.tap(find.text('612 · Régimen 612'));
       await tester.pumpAndSettle();
 
       expect(harness.location, TaxpayersRoutes.settings(taxpayer().id));

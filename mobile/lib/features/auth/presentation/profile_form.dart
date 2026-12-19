@@ -7,7 +7,12 @@ import 'package:control_contable/core/forms/field_error.dart';
 import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/forms/server_field_errors.dart';
+import 'package:control_contable/core/forms/unsaved_changes.dart';
 import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:control_contable/core/widgets/cobalto/form_card.dart';
+import 'package:control_contable/core/widgets/cobalto/initials_avatar.dart';
 import 'package:control_contable/features/auth/data/profile_repository.dart';
 import 'package:control_contable/features/auth/presentation/auth_copy.dart';
 import 'package:control_contable/features/auth/presentation/delete_account_section.dart';
@@ -22,12 +27,20 @@ const int _nameMaxLength = 120;
 
 /// The account screen's content for [user]: the name (the one editable
 /// field), the email (read-only), the legal documents and the deletion.
+///
+/// [cobalto] lays the same fields out as Cobalto Perfil: the initials,
+/// a "Tus datos" card (name, email) and a "Seguridad y datos" card (legal
+/// documents, deletion). Under an [UnsavedChangesScope] the form joins it,
+/// so the page can ask before an unsaved name is dropped.
 class ProfileForm extends ConsumerStatefulWidget {
   /// The form prefilled from [user].
-  const new({required this.user, super.key});
+  const new({required this.user, this.cobalto = false, super.key});
 
   /// The profile as loaded.
   final User user;
+
+  /// Whether to use the Cobalto layout.
+  final bool cobalto;
 
   @override
   ConsumerState<ProfileForm> createState() => _ProfileFormState();
@@ -38,11 +51,15 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   AppFieldController? _nameField;
   ({String message, FormNoticeTone tone})? _notice;
 
+  UnsavedChanges? _changes;
+
   AppFieldController get _name => _nameField!;
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    _changes?.untrack(_form);
+    _changes = UnsavedChangesScope.maybeOf(context)?..track(_form);
     // The label and validator need the localized copy (not in initState).
     final l10n = AppLocalizations.of(context);
     _nameField ??= _form.textField(
@@ -56,6 +73,7 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
 
   @override
   void dispose() {
+    _changes?.untrack(_form);
     _form.dispose();
     super.dispose();
   }
@@ -65,6 +83,8 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
     _showNotice(null);
     try {
       await ref.read(profileRepositoryProvider).updateName(_name.value);
+      // Saved: leaving now drops nothing.
+      _name.markPristine();
       _showNotice((message: l10n.accountSaved, tone: FormNoticeTone.info));
     } on ApiValidationFailure catch (failure) {
       _showServerVerdict(failure.details, l10n);
@@ -97,6 +117,17 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final notice = _notice;
+    final name = AppTextField(
+      field: _name,
+      keyboardType: TextInputType.name,
+      textInputAction: TextInputAction.done,
+      autofillHints: const [AutofillHints.name],
+    );
+    final email = ReadOnlyValue(
+      label: l10n.authEmailLabel,
+      value: widget.user.email,
+      note: l10n.accountEmailReadOnly,
+    );
     return AppForm(
       controller: _form,
       onSave: _save,
@@ -104,19 +135,35 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
       children: [
         if (notice != null)
           FormNotice(message: notice.message, tone: notice.tone),
-        AppTextField(
-          field: _name,
-          keyboardType: TextInputType.name,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.name],
-        ),
-        ReadOnlyValue(
-          label: l10n.authEmailLabel,
-          value: widget.user.email,
-          note: l10n.accountEmailReadOnly,
-        ),
-        const LegalDocumentsSection(),
-        const DeleteAccountSection(),
+        if (widget.cobalto) ...[
+          Center(
+            child: CobaltoInitialsAvatar(
+              initials: initialsOf(
+                widget.user.name,
+                fallback: widget.user.email,
+              ),
+              background: context.tokens.colors.heroBg,
+              foreground: context.tokens.colors.heroText,
+            ),
+          ),
+          CobaltoFormCard(
+            title: l10n.cobaltoProfileDataCard,
+            children: [name, email],
+          ),
+          CobaltoFormCard(
+            title: l10n.cobaltoProfileSecurityCard,
+            children: const [
+              LegalDocumentsSection(),
+              SizedBox(height: AppSpacing.xs),
+              DeleteAccountSection(),
+            ],
+          ),
+        ] else ...[
+          name,
+          email,
+          const LegalDocumentsSection(),
+          const DeleteAccountSection(),
+        ],
       ],
     );
   }
