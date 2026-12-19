@@ -58,7 +58,15 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
       ? widget.initial
       : null;
 
-  void _back() => Navigator.of(context).maybePop();
+  /// Back to the previous screen; a deep link with no stack lands on the expenses
+  /// list (Movimientos with the redesign on) instead of doing nothing.
+  void _back() {
+    if (context.canPop()) {
+      context.pop();
+      return;
+    }
+    context.go(ExpensesRoutes.list);
+  }
 
   Future<void> _edit(Expense expense, ExpenseRef key) async {
     await context.push<void>(ExpensesRoutes.editOf(expense.id), extra: expense);

@@ -197,6 +197,33 @@ void main() {
       expect(find.text('No deducible'), findsOneWidget);
     });
 
+    testWidgets('flag ON: back on a deep link lands on the expenses list', (
+      tester,
+    ) async {
+      _seed(harness.expenses.expenses, deductible: false);
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        extraModules: {AppModule.redesignCobalto},
+        location: null,
+      );
+      final router = harness.container.read(appRouterProvider);
+      router.go(ExpensesRoutes.detailOf(_id));
+      await tester.pumpAndSettle();
+      expect(find.byType(ExpenseDetailScreen), findsOneWidget);
+
+      await tester.tap(
+        find.bySemanticsLabel(RegExp('Regresar|Atrás|Volver')).first,
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(ExpenseDetailScreen), findsNothing);
+      expect(
+        router.routerDelegate.currentConfiguration.uri.path,
+        ExpensesRoutes.list,
+      );
+    });
+
     testWidgets('flag ON: withheld amounts show as their own lines', (
       tester,
     ) async {
