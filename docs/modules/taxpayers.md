@@ -126,6 +126,55 @@ Step 2 returns `"rfc_masked":"GOMA******AB6"` and `"warnings":null`. Step 3 retu
 Step 4 returns the catalog reason as `message` and `details[0].code = incompatible`. The full
 RFC never appears in a response, an error or a log line.
 
+## Economic activity (giro) in the app (LG-2.5)
+
+The taxpayer's SAT activity (RMF Anexo 6) is optional. The design decisions are in
+[ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md) and
+[PLAN-ai-legal-grounding](../project-specs/PLAN-ai-legal-grounding.md). Only the SAT code and
+a short label confirmed by the user are stored (owner decision D1). The free-text answer to
+"¿A qué te dedicas?" is never sent with the taxpayer.
+
+| Where | Flags | What the app does |
+|---|---|---|
+| Onboarding step 2 "¿A qué te dedicas?" (between the person type and the RFC) | `module_activity` **and** `module_redesign_cobalto` | "Buscar en el catálogo del SAT" opens the catalog picker. With `module_aiassist` ON, a one-line description and "Sugerir con IA" also appear. Optional: "Siguiente" with nothing chosen, or "Omitir por ahora". |
+| Contribuyentes (Ajustes), "Actividad" card | `module_activity` **and** `module_redesign_cobalto` | Shows the label, the SAT description and the code. "Cambiar" or "Elegir actividad" opens the same picker. "Quitar" clears the activity. Archived taxpayers are read-only. |
+
+- **Catalog picker** (`listEconomicActivities`). It loads the whole catalog on open and
+  searches 350 ms after the last keystroke. The query is sent on one line, at most 80
+  characters. Each page holds 20 rows, and "Ver más" follows `next_cursor`. Each row shows the
+  SAT description and "Código SAT N". Failures shown in the picker: offline, `429` with the
+  `Retry-After` wait, and any other error, each with "Reintentar". It makes no AI call.
+- **AI suggestions** (`suggestEconomicActivities`).
+  - The app reads the consent from `GET /v1/me/ai-quota` first. Without consent it shows the
+    AI notice (`CobaltoAiConsent`, with the activity body) and sends nothing until the user
+    accepts. Declining leaves only the picker.
+  - The description is sent on one line. Line breaks, tabs, control, zero-width and bidi
+    characters become spaces, and the text is trimmed. Fewer than 3 characters sends nothing.
+    The text is cut at 300 characters.
+  - Every tap sends a fresh `Idempotency-Key`. The 1–3 answers show as chips: label, SAT
+    description and code.
+  - Errors are shown in Spanish: `400 no_match` ("descríbela de otra forma"), any other `400`
+    (one line, no special symbols), `409`, `429 rate_limited` and `quota_exhausted` (the
+    action stays off for the `Retry-After` wait, 60 s when the header is missing), `503`, and
+    offline.
+- **Choosing.** A chip or a picker row is confirmed with its short label, which the user can
+  edit (1–80 characters on one line). The label starts as the suggestion's label, or as the
+  SAT description cut at a whole word. The create sends `economic_activity: {code, label}`
+  only when an activity is chosen and the Giro is on. If the create answers `422
+  unknown_or_retired_activity` or `400 module_disabled` on `economic_activity`, the app goes
+  back to the Giro with a notice.
+- **Ajustes.** The card sends `PATCH {"economic_activity": {code, label}}`, or
+  `{"economic_activity": null}` for "Quitar". The generated `TaxpayerUpdate` drops null
+  fields, so the repository sends that clear body itself. A pick that is not saved yet joins
+  the page's unsaved-changes guard (RD-9): leaving or switching tabs asks first.
+- **Code:**
+  - application: `mobile/lib/features/taxpayers/application/activity_catalog_search.dart`
+    and `activity_suggestion.dart`;
+  - data: `data/economic_activity_repository.dart` and
+    `TaxpayersRepository.updateActivity`;
+  - presentation: `presentation/activity_step.dart`, `activity_picker.dart` and
+    `settings/activity_section.dart`.
+
 ## RFC handling
 
 Rules: [spec §2.2](../project-specs/MODULE-taxpayers.md#22-rfc-value-object-m2-04-table-driven-tdd).

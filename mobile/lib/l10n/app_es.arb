@@ -4960,9 +4960,9 @@
   "@cobaltoActivityTitle": {
     "description": "Giro step title (RD-10.3, module_activity)."
   },
-  "cobaltoActivityIntro": "Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.",
+  "cobaltoActivityIntro": "Descríbelo con tus palabras y te sugerimos tu actividad ante el SAT, o búscala en el catálogo.",
   "@cobaltoActivityIntro": {
-    "description": "Giro step intro. No AI claim: the activity API is wired later (LG-2.5)."
+    "description": "Giro step intro with module_aiassist ON (LG-2.5)."
   },
   "cobaltoActivityLabel": "Tu actividad",
   "@cobaltoActivityLabel": {
@@ -4972,17 +4972,211 @@
   "@cobaltoActivityHelp": {
     "description": "Giro step: helper text of the description field."
   },
-  "cobaltoActivityMatchesTitle": "Actividad identificada",
+  "cobaltoActivityMatchesTitle": "Sugerencias de la IA",
   "@cobaltoActivityMatchesTitle": {
-    "description": "Giro step: heading of the area where matching SAT activities will be listed."
-  },
-  "cobaltoActivityMatchesPending": "Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.",
-  "@cobaltoActivityMatchesPending": {
-    "description": "Giro step: placeholder of the activity list until LG-2.5 wires the catalog."
+    "description": "Giro step: heading of the 1–3 AI suggestion chips (LG-2.5)."
   },
   "cobaltoActivitySkip": "Omitir por ahora",
   "@cobaltoActivitySkip": {
     "description": "Giro step: skips the step; nothing is saved."
+  },
+  "cobaltoActivityIntroCatalog": "Busca tu actividad en el catálogo del SAT. Es opcional.",
+  "@cobaltoActivityIntroCatalog": {
+    "description": "Giro step intro with module_aiassist OFF: catalog only, no AI claim (LG-2.5)."
+  },
+  "activitySuggest": "Sugerir con IA",
+  "@activitySuggest": {
+    "description": "Giro step: posts the description for 1–3 AI suggestions (LG-2.5)."
+  },
+  "activitySuggesting": "Buscando tu actividad…",
+  "@activitySuggesting": {
+    "description": "Giro step: busy label of the AI suggestion action."
+  },
+  "activitySuggestionsHint": "Elige la que mejor te describa y revísala antes de seguir.",
+  "@activitySuggestionsHint": {
+    "description": "Giro step: helper under the AI suggestion chips."
+  },
+  "activityChosenTitle": "Tu actividad ante el SAT",
+  "@activityChosenTitle": {
+    "description": "Giro step and Ajustes: heading of the chosen SAT activity."
+  },
+  "activityCode": "Código SAT {code}",
+  "@activityCode": {
+    "description": "SAT activity code next to its description.",
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "activityLabelField": "Nombre corto",
+  "@activityLabelField": {
+    "description": "Field: the short user-confirmed label of the activity (stored, 1–80)."
+  },
+  "activityLabelHelp": "Así la verás en la app. Máximo 80 caracteres.",
+  "@activityLabelHelp": {
+    "description": "Helper of the short label field."
+  },
+  "activityLabelTooLong": "Usa máximo 80 caracteres.",
+  "@activityLabelTooLong": {
+    "description": "Error: the short label is longer than 80 characters."
+  },
+  "activityBrowse": "Buscar en el catálogo del SAT",
+  "@activityBrowse": {
+    "description": "Opens the SAT activity catalog picker."
+  },
+  "activityChooseOther": "¿No es correcto? Elegir otra",
+  "@activityChooseOther": {
+    "description": "Opens the catalog picker to replace the chosen activity."
+  },
+  "activityChangeLater": "Puedes cambiarla después en Ajustes.",
+  "@activityChangeLater": {
+    "description": "Giro step footnote."
+  },
+  "activityRejected": "Esa actividad ya no está en el catálogo del SAT. Elige otra o sigue sin ella.",
+  "@activityRejected": {
+    "description": "Onboarding notice: the server refused the chosen activity (422 unknown_or_retired_activity or module off)."
+  },
+  "activityPickerTitle": "Catálogo de actividades del SAT",
+  "@activityPickerTitle": {
+    "description": "Catalog picker sheet title."
+  },
+  "activityPickerSearch": "Buscar actividad",
+  "@activityPickerSearch": {
+    "description": "Catalog picker: search field label."
+  },
+  "activityPickerSearchHint": "Por ejemplo: diseño, panadería, consultoría",
+  "@activityPickerSearchHint": {
+    "description": "Catalog picker: search field helper."
+  },
+  "activityPickerClose": "Cerrar",
+  "@activityPickerClose": {
+    "description": "Catalog picker: closes without choosing."
+  },
+  "activityPickerMore": "Ver más",
+  "@activityPickerMore": {
+    "description": "Catalog picker: loads the next page (cursor)."
+  },
+  "activityPickerEmpty": "No encontramos actividades con esa búsqueda. Prueba con otra palabra.",
+  "@activityPickerEmpty": {
+    "description": "Catalog picker: no rows for the query."
+  },
+  "activityPickerLoading": "Cargando actividades…",
+  "@activityPickerLoading": {
+    "description": "Catalog picker: first page loading."
+  },
+  "activityPickerRateLimited": "Hiciste muchas búsquedas seguidas. Intenta de nuevo en {wait}.",
+  "@activityPickerRateLimited": {
+    "description": "Catalog picker: 429 with the Retry-After wait.",
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "activityPickerFailed": "No pudimos cargar el catálogo. Intenta de nuevo.",
+  "@activityPickerFailed": {
+    "description": "Catalog picker: any other failure."
+  },
+  "activityOffline": "Sin conexión. Revisa tu internet e intenta de nuevo.",
+  "@activityOffline": {
+    "description": "Activity catalog or suggestion: the server could not be reached."
+  },
+  "activityErrorTooShort": "Escribe al menos 3 letras para sugerir tu actividad.",
+  "@activityErrorTooShort": {
+    "description": "AI suggestion: description shorter than 3 characters (nothing sent)."
+  },
+  "activityErrorNoMatch": "No encontramos una actividad con esa descripción. Descríbela de otra forma o búscala en el catálogo.",
+  "@activityErrorNoMatch": {
+    "description": "AI suggestion: 400 no_match."
+  },
+  "activityErrorInvalid": "Escribe tu actividad en una sola línea, sin símbolos especiales.",
+  "@activityErrorInvalid": {
+    "description": "AI suggestion: 400 on the description (invisible characters)."
+  },
+  "activityErrorAlreadyProcessed": "Esta solicitud ya se procesó. Vuelve a intentarlo.",
+  "@activityErrorAlreadyProcessed": {
+    "description": "AI suggestion: 409 idempotency_conflict."
+  },
+  "activityErrorRateLimited": "Hiciste muchas solicitudes seguidas. Intenta de nuevo en {wait}.",
+  "@activityErrorRateLimited": {
+    "description": "AI suggestion: 429 rate_limited with the Retry-After wait.",
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "activityErrorQuota": "Llegaste al límite de consultas con IA. Busca tu actividad en el catálogo o intenta de nuevo en {wait}.",
+  "@activityErrorQuota": {
+    "description": "AI suggestion: 429 quota_exhausted (shared daily cap) with the Retry-After wait.",
+    "placeholders": {
+      "wait": {
+        "type": "String"
+      }
+    }
+  },
+  "activityErrorUnavailable": "La sugerencia con IA no está disponible ahora. Busca tu actividad en el catálogo.",
+  "@activityErrorUnavailable": {
+    "description": "AI suggestion: 503 upstream_unavailable."
+  },
+  "activityErrorConsentSave": "No pudimos guardar tu aceptación. Intenta de nuevo.",
+  "@activityErrorConsentSave": {
+    "description": "AI suggestion: the consent could not be saved."
+  },
+  "activityErrorUnexpected": "No pudimos sugerir tu actividad. Intenta de nuevo.",
+  "@activityErrorUnexpected": {
+    "description": "AI suggestion: any other failure."
+  },
+  "activityWaitSeconds": "{count, plural, =1{1 segundo} other{{count} segundos}}",
+  "@activityWaitSeconds": {
+    "description": "A Retry-After wait under a minute.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "activityWaitMinutes": "{count, plural, =1{1 minuto} other{{count} minutos}}",
+  "@activityWaitMinutes": {
+    "description": "A Retry-After wait in whole minutes (rounded up).",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "aiActivityPrivacyBody": "Para sugerir tu actividad enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.",
+  "@aiActivityPrivacyBody": {
+    "description": "AI notice body for the giro suggestion (LG-2.5), worded as the advice notice; pending CPA/lawyer sign-off (LG-4.4)."
+  },
+  "activitySettingsTitle": "Actividad",
+  "@activitySettingsTitle": {
+    "description": "Ajustes (Contribuyentes): card of the taxpayer's SAT activity (module_activity)."
+  },
+  "activitySettingsNone": "Sin actividad registrada.",
+  "@activitySettingsNone": {
+    "description": "Ajustes: the taxpayer has no activity."
+  },
+  "activitySettingsChoose": "Elegir actividad",
+  "@activitySettingsChoose": {
+    "description": "Ajustes: opens the catalog picker when there is no activity."
+  },
+  "activitySettingsChange": "Cambiar",
+  "@activitySettingsChange": {
+    "description": "Ajustes: opens the catalog picker to change the activity."
+  },
+  "activitySettingsRemove": "Quitar",
+  "@activitySettingsRemove": {
+    "description": "Ajustes: clears the activity (PATCH economic_activity null)."
+  },
+  "activitySettingsSaved": "Actividad guardada",
+  "@activitySettingsSaved": {
+    "description": "Ajustes toast: activity saved."
+  },
+  "activitySettingsRemoved": "Actividad quitada",
+  "@activitySettingsRemoved": {
+    "description": "Ajustes toast: activity cleared."
   },
   "cobaltoAnnualTitle": "Anual {year}",
   "@cobaltoAnnualTitle": {

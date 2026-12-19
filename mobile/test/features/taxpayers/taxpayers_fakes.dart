@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
 import 'package:control_contable/api/generated/models/field_error.dart' as api;
 import 'package:control_contable/api/generated/models/income_basis.dart';
 import 'package:control_contable/api/generated/models/person_type.dart';
@@ -12,6 +13,8 @@ import 'package:control_contable/api/generated/models/tax_input_def_kind.dart';
 import 'package:control_contable/api/generated/models/tax_input_value.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/taxpayer_create.dart';
+import 'package:control_contable/api/generated/models/taxpayer_economic_activity.dart';
+import 'package:control_contable/api/generated/models/taxpayer_economic_activity_source.dart';
 import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
 import 'package:control_contable/api/generated/models/treatment.dart';
 import 'package:control_contable/api/generated/models/warning.dart';
@@ -353,6 +356,32 @@ class FakeTaxpayersRepository implements TaxpayersRepository {
     await listGate?.future;
     _call('list', '');
     return List.of(taxpayers);
+  }
+
+  /// Every activity write (`null` clears), in order.
+  final List<EconomicActivitySelection?> activityWrites = [];
+
+  @override
+  Future<Taxpayer> updateActivity({
+    required String taxpayerId,
+    required EconomicActivitySelection? activity,
+  }) async {
+    activityWrites.add(activity);
+    _call('updateActivity', activity?.code ?? 'null');
+    return _replace(
+      taxpayerId,
+      (t) => t.copyWith(
+        economicActivity: activity == null
+            ? null
+            : TaxpayerEconomicActivity(
+                code: activity.code,
+                satDescription: 'Actividad ${activity.code} del SAT',
+                label: activity.label,
+                source: TaxpayerEconomicActivitySource.manual,
+                confirmedAt: DateTime.utc(2026, 12, 19),
+              ),
+      ),
+    );
   }
 
   @override
