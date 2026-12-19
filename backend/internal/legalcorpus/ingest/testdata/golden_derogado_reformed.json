@@ -1,0 +1,22 @@
+{
+  "code": "CFF",
+  "text": "Artículo 10. Se deroga.\nArtículo 11. (Reformado DOF 18-12-2026). El texto reformado conserva su nota y fecha de vigencia.\n",
+  "passages": [
+    {
+      "passage_key": "CFF:10",
+      "reference": "Artículo 10",
+      "ordinal": 1,
+      "text": "Artículo 10. Se deroga.",
+      "normalized_text": "articulo 10. se deroga.",
+      "content_sha256": "d257bf75730ec2cf79d08cd751721cdea89e919be5b6b001047049a65f43e99a"
+    },
+    {
+      "passage_key": "CFF:11",
+      "reference": "Artículo 11",
+      "ordinal": 2,
+      "text": "Artículo 11. (Reformado DOF 18-12-2026). El texto reformado conserva su nota y fecha de vigencia.",
+      "normalized_text": "articulo 11. (reformado dof 18-12-2026). el texto reformado conserva su nota y fecha de vigencia.",
+      "content_sha256": "0d062ca1afad65206fdaa7375695e08893cc559a20af20217e154bf648d0066b"
+    }
+  ]
+}

@@ -154,7 +154,8 @@ and `golden_rmf_reglas_anexos` (RMF regla and Anexos 3/7 keys). Each fixture ass
 passage keys, normalized text, and SHA-256. A golden update must fail CI unless the explicit
 `LEGALCORPUS_GOLDEN_UPDATE=1` opt-in is set; updates require a reviewed diff and CPA approval,
 and update mode is unavailable in ordinary CI. The loader accepts `official_url` hosts only
-from `sat.gob.mx`, `omawww.sat.gob.mx`, `dof.gob.mx`, and `diputados.gob.mx`, including their
+from `sat.gob.mx`, `www.sat.gob.mx`, `omawww.sat.gob.mx`, `dof.gob.mx`, `www.dof.gob.mx`,
+`diputados.gob.mx` and `www.diputados.gob.mx`, including their
 subdomains only when explicitly listed by the loader allow-list; redirects are checked too.
 
 ### Access matrix (LG-1.1/LG-2.2)

@@ -1,0 +1,22 @@
+{
+  "code": "DOF",
+  "text": "TRANSITORIOS\nPrimero. El presente Decreto entrará en vigor al día siguiente.\nSegundo. Las obligaciones iniciadas continuarán vigentes.\n",
+  "passages": [
+    {
+      "passage_key": "DOF:TRANSITORIO:PRIMERO",
+      "reference": "Transitorio PRIMERO",
+      "ordinal": 1,
+      "text": "Primero. El presente Decreto entrará en vigor al día siguiente.",
+      "normalized_text": "primero. el presente decreto entrara en vigor al dia siguiente.",
+      "content_sha256": "ba2e5635416ae70da2aed6d5e5b3a51bf23e1e2c6430aa636c5bd2bb90441e7d"
+    },
+    {
+      "passage_key": "DOF:TRANSITORIO:SEGUNDO",
+      "reference": "Transitorio SEGUNDO",
+      "ordinal": 2,
+      "text": "Segundo. Las obligaciones iniciadas continuarán vigentes.",
+      "normalized_text": "segundo. las obligaciones iniciadas continuaran vigentes.",
+      "content_sha256": "655672b5a91462b63f8caae0b52ad7a8af904ad04a4143b3209ac9c87175e462"
+    }
+  ]
+}
