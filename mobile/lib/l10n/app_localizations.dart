@@ -6207,6 +6207,132 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Preguntar a la IA'**
   String get cobaltoAdviceAsk;
+
+  /// Ajustes account card, read by screen readers: opens Mi cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi cuenta: {name}, {email}'**
+  String cobaltoSettingsAccountLabel(String name, String email);
+
+  /// Ajustes heading of the taxpayers card and the Contribuyentes page title.
+  ///
+  /// In es, this message translates to:
+  /// **'Contribuyentes'**
+  String get cobaltoSettingsTaxpayers;
+
+  /// Ajustes: badge on the taxpayer the app is showing.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get cobaltoSettingsActive;
+
+  /// Ajustes taxpayer row: the taxpayer holds no regime in effect.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin régimen vigente'**
+  String get cobaltoSettingsNoRegime;
+
+  /// Ajustes taxpayer row: the taxpayer is archived.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivado'**
+  String get cobaltoSettingsArchived;
+
+  /// Ajustes heading of the account card (plan, reminders, AI, privacy).
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get cobaltoSettingsAccountSection;
+
+  /// Ajustes row: the user's plan status, read-only (plans screen deferred to M7).
+  ///
+  /// In es, this message translates to:
+  /// **'Plan'**
+  String get cobaltoSettingsPlan;
+
+  /// Ajustes plan status: the free trial is running.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba gratuita'**
+  String get cobaltoPlanTrial;
+
+  /// Ajustes plan status: a store plan is active.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción activa'**
+  String get cobaltoPlanPro;
+
+  /// Ajustes plan status: access granted without a store plan.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso otorgado'**
+  String get cobaltoPlanComp;
+
+  /// Ajustes plan status: trial over and no plan; reads only.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo consulta: tu prueba terminó'**
+  String get cobaltoPlanReadOnly;
+
+  /// Ajustes Recordatorios row subtitle; the settings open on their page.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos antes de tus fechas de pago'**
+  String get cobaltoSettingsRemindersHint;
+
+  /// Ajustes row: the AI assistant usage, read-only.
+  ///
+  /// In es, this message translates to:
+  /// **'Asistente con IA'**
+  String get cobaltoSettingsAi;
+
+  /// Ajustes AI row: scans used of the current allowance.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste {used} de {limit} escaneos'**
+  String cobaltoSettingsAiQuota(int used, int limit);
+
+  /// Ajustes row: opens the current privacy notice.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de privacidad'**
+  String get cobaltoSettingsPrivacy;
+
+  /// Leaving a Cobalto settings page with unsaved changes: confirmation title.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios?'**
+  String get cobaltoDiscardChangesTitle;
+
+  /// Mi cuenta (Cobalto): heading of the name and email card.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get cobaltoProfileDataCard;
+
+  /// Mi cuenta (Cobalto): heading of the legal documents and account deletion card.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad y datos'**
+  String get cobaltoProfileSecurityCard;
+
+  /// Contribuyentes (Cobalto): screen-reader name of the taxpayer tabs.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige contribuyente'**
+  String get cobaltoTaxpayerTabs;
+
+  /// Recordatorios (Cobalto): heading of the reminder settings card.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo y cuándo te avisamos'**
+  String get cobaltoRemindersHow;
+
+  /// Ajustes plan status: the free trial runs, with the whole days left (server's trial_days_left).
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{Prueba gratuita · queda 1 día} other{Prueba gratuita · quedan {days} días}}'**
+  String cobaltoPlanTrialDays(int days);
 }
 
 class _AppLocalizationsDelegate

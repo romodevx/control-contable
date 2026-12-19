@@ -73,6 +73,10 @@ scope.
 | Inline "¿Es deducible?": once the advice answers, the card shows two legends (the stored/catalog one and the advice's own, both required by §8.1); decide whether to show one when the texts match | RD-6.3 | open (RD-6) | product-owner |
 | Inline advice shows the server `legal_basis` string as "Fundamento: …" (as the old sheet did); the corpus citation UI ("Fundamento" with the law source) arrives with LG-3 | RD-6.3 | open (RD-6) | flutter (after LG-3) |
 | The post-scan review banner in the form (`AiDraftReview`: "Leído de la factura" chip and low-confidence notes) keeps its old look under Cobalto; restyle together with the amber field highlight item of AI-2 | RD-6 | open (RD-6) | flutter |
+| Ajustes Recordatorios row: the artboard's switch and "Te avisamos el día N" status. RD-9.1 shows a static hint and opens Recordatorios (turning on needs the OS-permission flow, and watching the settings from the tab would keep them from being read again on each visit) | RD-9.1 | open (RD-9) | product-owner + flutter |
+| Ajustes plan row shows `GET /v1/me` access read-only (trial days left, pro, comp, read-only); "Ver planes" comes with the M7 Planes screen | RD-9.1 | open (RD-9) | frontend-sr |
+| Recordatorios "Tu próximo pago" hero (date tile + "Pago mensual de …") not drawn: RD-9.4 restyles only the existing settings and "Próximos vencimientos" list | RD-9.4 | open (RD-9) | product-owner |
+| Mi cuenta / Contribuyentes unsaved-changes guard exists only in the Cobalto look (the old look had none); the old look retires with the flag | RD-9.2, RD-9.3 | open (RD-9) | flutter |
 
 ## AI-assisted capture (AI-4)
 
