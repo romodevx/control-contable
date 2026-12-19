@@ -21,6 +21,16 @@ func TestModuleKeys_isASortedSetOfValidKeys(t *testing.T) {
 	}
 }
 
+func TestModuleKeys_registersLegalGroundingAndActivitySeparately(t *testing.T) {
+	keys := flagtest.ModuleKeys()
+	assert.Contains(t, keys, "module_activity")
+	assert.Contains(t, keys, "module_legalgrounding")
+	assert.NotContains(t, flagtest.DemoCoreKeys(), "module_activity")
+	assert.NotContains(t, flagtest.DemoCoreKeys(), "module_legalgrounding")
+	assert.NotContains(t, flagtest.DemoMonetizationKeys(), "module_activity")
+	assert.NotContains(t, flagtest.DemoMonetizationKeys(), "module_legalgrounding")
+}
+
 // Every module the prerequisite graph names is a registered flag: a module
 // declared in code but missing from the registry fails here, not in a count.
 func TestModuleKeys_holdsEveryModuleOfThePrerequisiteGraph(t *testing.T) {

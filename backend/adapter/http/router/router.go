@@ -189,7 +189,7 @@ func (g *registrar) HandleFunc(pattern string, handler func(http.ResponseWriter,
 	if limiter, ok := g.opts.OperationLimits[route.Operation.OperationID]; ok {
 		next = limit(limiter, g.opts.ClientKey, g.opts.Logger, next)
 	}
-	g.mux.Handle(pattern, flaggate.Wrap(g.opts.Flags, module, next))
+	g.mux.Handle(pattern, flaggate.WrapWithPrerequisites(g.opts.Flags, module, gen.RoutePrerequisites(pattern), next))
 }
 
 // authenticator returns the authenticator of the one security scheme route

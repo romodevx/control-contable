@@ -22,6 +22,8 @@ void main() {
       'module_history',
       'module_reminders',
       'module_aiassist',
+      'module_activity',
+      'module_legalgrounding',
       'module_annual',
     ]);
   });

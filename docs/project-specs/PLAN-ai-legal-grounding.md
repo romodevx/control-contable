@@ -1,6 +1,6 @@
 # PLAN — Epic LG: legal grounding of the advisor and the taxpayer's giro
 
-Status: **draft, waiting for owner approval** (2026-12-18)
+Status: **approved** (owner, 2026-12-18)
 Epic branch: `epic/LG-legal-grounding`, created from `dev` **after** `epic/AI-ai-assisted-capture`
 merges. LG-1 and the non-AI parts of LG-2 may start earlier from `dev` (§4).
 Decision record: [ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md).
@@ -113,7 +113,9 @@ Advice (AI path) ──▶ rules catalog ──▶ curated rule_legal_refs ─�
   - `aiassist` gains a grounded classifier prompt (`prompt_version` bumped) and the activity
     suggestion use case.
 - **Flags:**
-  - `module_activity`: catalog, picker and taxpayer field; needs no AI.
+  - `module_activity`: catalog, picker and taxpayer field; these work without AI. The suggestion
+    operation keeps `module_activity` in the flagmap and declares `module_aiassist` as an
+    operation prerequisite, because AI consent and the shared quota live there.
   - `module_legalgrounding`: citations and the activity link; requires `module_aiassist`.
   - Both start OFF.
 
@@ -125,7 +127,7 @@ once the producer ships.
 | Operation | Change |
 |---|---|
 | `GET /v1/economic-activities?q=&cursor=&limit=` (new, `listEconomicActivities`) | Cursor-paginated `{items:[{code, description, group, subgroup}], next_cursor}`. `q` is 0–80 characters (FTS). Rate-limited, 404 when `module_activity` is OFF. |
-| `POST /v1/economic-activity-suggestions` (new) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when the flag is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
+| `POST /v1/economic-activity-suggestions` (new, `suggestEconomicActivities`) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when either `module_activity` or `module_aiassist` is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
 | `createTaxpayer`, `updateTaxpayer` | Optional `economic_activity: {code, label}`. `null` on PATCH clears it. `422` when the code is unknown or not in the current catalog. |
 | `Taxpayer` schema | Optional, nullable `economic_activity: {code, sat_description, label, source: manual\|ai\|csf, confirmed_at}`. |
 | `DeductibilityAdvice` | Optional additions: `citations[]: {id, document (LISR\|LIVA\|CFF\|RLISR\|RLIVA\|RCFF\|RMF\|RMF_ANEXO_3\|RMF_ANEXO_7), reference, excerpt ≤ 600, official_url, published_on, origin: rule\|retrieved}` (≤ 6); `corpus_version` (nullable); `activity_link: related\|unrelated\|unclear\|not_evaluated`. `legal_basis` is kept and later deprecated (expand → contract, `x-deprecated-reason`). |
@@ -185,7 +187,7 @@ cannot write.
 | LG-1.5 | `rule_legal_refs` seed for every catalog rule, plus a CI test that every key resolves in each approved or active version | backend-sr + CPA | 1.2 | no | 1 d + CPA |
 | **LG-2** | **Taxpayer activity (giro)** | | LG-0 | partly | **5–7 d** |
 | LG-2.1 | Anexo 6 catalog ingest (SAT compiled text, nine modifications) and `activity_category_hints` seed | backend-sr + CPA | 1.1 | no | 1 d |
-| LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |
+| LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests; reject create/PATCH `economic_activity` with `module_disabled` and omit it on reads when `module_activity` is OFF | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |
 | LG-2.3 | `GET /v1/economic-activities` search, cursor pagination | backend-sr | 2.1 | no | 0.5 d |
 | LG-2.4 | Suggestion endpoint: consent, billed cap, idempotency, FTS top 30, enum-constrained Haiku call, label sanitization, ledger `kind=activity`, log-capture test (the free text never appears) | backend-sr | 2.3 | **yes** | 1–1.5 d |
 | LG-2.5 | Mobile: step 2 "¿A qué te dedicas?" (Cobalto design), picker, chips, Ajustes row, widget tests with flag ON/OFF and consent yes/no | frontend-sr | 0.2 (2.4 for AI) | AI part: yes | 1.5–2 d |

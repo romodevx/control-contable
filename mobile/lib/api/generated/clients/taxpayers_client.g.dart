@@ -48,6 +48,42 @@ class _TaxpayersClient implements TaxpayersClient {
   }
 
   @override
+  Future<EconomicActivityPage> listEconomicActivities({
+    int? limit = 50,
+    String? q,
+    String? cursor,
+  }) async {
+    final _extra = <String, dynamic>{};
+    final queryParameters = <String, dynamic>{
+      r'limit': limit,
+      r'q': q,
+      r'cursor': cursor,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{};
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<EconomicActivityPage>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/v1/economic-activities',
+            queryParameters: queryParameters,
+            data: _data,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late EconomicActivityPage _value;
+    try {
+      _value = EconomicActivityPage.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<TaxpayerList> listTaxpayers({bool? includeArchived = false}) async {
     final _extra = <String, dynamic>{};
     final queryParameters = <String, dynamic>{

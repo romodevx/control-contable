@@ -16,10 +16,11 @@ import (
 
 // Operation is one OpenAPI operation and the module (feature flag) that owns it.
 type Operation struct {
-	ID     string // operationId
-	Method string // upper-case HTTP method
-	Path   string
-	Module string // x-module: "platform" or a module_<name> flag key
+	ID            string // operationId
+	Method        string // upper-case HTTP method
+	Path          string
+	Module        string   // x-module: "platform" or a module_<name> flag key
+	Prerequisites []string // operation-specific module requirements (x-prerequisites)
 }
 
 // Route is the net/http ServeMux pattern ("METHOD /path") the generated
@@ -49,8 +50,9 @@ type specDocument struct {
 }
 
 type specOperation struct {
-	OperationID string `yaml:"operationId"`
-	Module      string `yaml:"x-module"`
+	OperationID   string   `yaml:"operationId"`
+	Module        string   `yaml:"x-module"`
+	Prerequisites []string `yaml:"x-prerequisites"`
 }
 
 // ParseOperations reads an OpenAPI document and returns its operations sorted by
@@ -121,7 +123,15 @@ func parseOperation(method, path string, node *yaml.Node) (Operation, error) {
 	if err := errors.Join(errs...); err != nil {
 		return Operation{}, err
 	}
-	return Operation{ID: raw.OperationID, Method: method, Path: path, Module: raw.Module}, nil
+	for _, prerequisite := range raw.Prerequisites {
+		if !flags.ValidKey(prerequisite) {
+			errs = append(errs, fmt.Errorf("%s (%s): x-prerequisites contains invalid module key %q", where, raw.OperationID, prerequisite))
+		}
+	}
+	if err := errors.Join(errs...); err != nil {
+		return Operation{}, err
+	}
+	return Operation{ID: raw.OperationID, Method: method, Path: path, Module: raw.Module, Prerequisites: slices.Clone(raw.Prerequisites)}, nil
 }
 
 func sortedKeys[V any](m map[string]V) []string {
@@ -137,7 +147,10 @@ var fileTemplate = template.Must(template.New("flagmap").Parse(`// Code generate
 
 package {{.Package}}
 
-import "maps"
+import (
+	"maps"
+	"slices"
+)
 
 // ModulePlatform is the x-module of the always-on platform operations. They have
 // no feature flag, so the flag gate never hides them.
@@ -168,6 +181,23 @@ var routeModules = map[string]string{
 {{- range .Routes}}
 	{{printf "%q" .Route}}: {{printf "%q" .Module}}, // {{.ID}}
 {{- end}}
+}
+
+// routePrerequisites contains additional module flags required by a route.
+// It supports operations whose capability needs another module without
+// disabling the owning module's unrelated routes.
+var routePrerequisites = map[string][]string{
+{{- range .Routes}}
+{{- if .Prerequisites}}
+	{{printf "%q" .Route}}: { {{- range .Prerequisites}}{{printf "%q" .}}, {{- end}} }, // {{.ID}}
+{{- end}}
+{{- end}}
+}
+
+// RoutePrerequisites returns a copy of the operation-specific requirements
+// for a matched route.
+func RoutePrerequisites(pattern string) []string {
+	return slices.Clone(routePrerequisites[pattern])
 }
 
 // RouteModule returns the x-module of a matched route, keyed by the pattern

@@ -18,6 +18,11 @@ _Taxpayer _$TaxpayerFromJson(Map<String, dynamic> json) => _Taxpayer(
       ? null
       : DateTime.parse(json['archived_at'] as String),
   createdAt: DateTime.parse(json['created_at'] as String),
+  economicActivity: json['economic_activity'] == null
+      ? null
+      : TaxpayerEconomicActivity.fromJson(
+          json['economic_activity'] as Map<String, dynamic>,
+        ),
   warnings: (json['warnings'] as List<dynamic>?)
       ?.map((e) => Warning.fromJson(e as Map<String, dynamic>))
       .toList(),
@@ -31,6 +36,7 @@ Map<String, dynamic> _$TaxpayerToJson(_Taxpayer instance) => <String, dynamic>{
   'regimes': instance.regimes,
   'archived_at': instance.archivedAt?.toIso8601String(),
   'created_at': instance.createdAt.toIso8601String(),
+  'economic_activity': ?instance.economicActivity,
   'warnings': ?instance.warnings,
 };
 

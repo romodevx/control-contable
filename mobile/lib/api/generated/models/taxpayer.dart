@@ -5,6 +5,7 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 import 'person_type.dart';
+import 'taxpayer_economic_activity.dart';
 import 'taxpayer_regime.dart';
 import 'uuid.dart';
 import 'warning.dart';
@@ -27,6 +28,10 @@ abstract class Taxpayer with _$Taxpayer {
     @JsonKey(includeIfNull: true, name: 'archived_at')
     required DateTime? archivedAt,
     @JsonKey(name: 'created_at') required DateTime createdAt,
+
+    /// Optional confirmed SAT economic activity for this taxpayer. When `module_activity` is OFF, reads omit this field; writes that include it return `400 validation_failed` with field code `module_disabled`.
+    @JsonKey(includeIfNull: false, name: 'economic_activity')
+    TaxpayerEconomicActivity? economicActivity,
 
     /// Non-blocking notices about the input just written (`rfc_check_digit_mismatch`, `regime_combination_needs_cpa_review`). Present only on `createTaxpayer` (201 and 200) and `updateTaxpayer` responses, and only when non-empty; never stored, never on reads.
     @JsonKey(includeIfNull: false) List<Warning>? warnings,

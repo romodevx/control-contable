@@ -20,8 +20,9 @@ import (
 var _ flaggate.Checker = (*flags.Service)(nil)
 
 const (
-	devicesModule = "module_reminders"
-	testRequestID = "req-123"
+	devicesModule  = "module_reminders"
+	activityModule = "module_activity"
+	testRequestID  = "req-123"
 )
 
 // staticFlags is the gate input: module -> ON.
@@ -89,6 +90,20 @@ func TestWrap(t *testing.T) {
 			assert.Equal(t, http.StatusNoContent, rec.Code)
 		})
 	}
+}
+
+func TestWrapWithPrerequisites_keepsActivityCatalogIndependentOfAI(t *testing.T) {
+	flags := staticFlags{activityModule: true}
+	var hit bool
+
+	activity := serve(flaggate.Wrap(flags, activityModule, reached(&hit)))
+	assert.Equal(t, http.StatusNoContent, activity.Code, "catalog and picker work without AI")
+	assert.True(t, hit)
+
+	hit = false
+	suggestion := serve(flaggate.WrapWithPrerequisites(flags, activityModule, []string{"module_aiassist"}, reached(&hit)))
+	assertNotFoundEnvelope(t, suggestion)
+	assert.False(t, hit, "suggestion handler must not run without AI")
 }
 
 type failingReader struct{}

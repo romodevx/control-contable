@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.18.0
+  version: 0.19.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -581,6 +581,126 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
+  /v1/economic-activities:
+    get:
+      tags: [Taxpayers]
+      operationId: listEconomicActivities
+      x-frozen: sha256:e118ce6d5fb27078055432efa10a105f95cb8e006291ff2c60634ea86e8012d4
+      summary: Search the SAT economic-activity catalog
+      description: >-
+        Searches the current version of the SAT RMF Anexo 6 catalog. `q` is optional and is
+        between 0 and 80 characters; results use an opaque cursor and are rate-limited. When
+        `module_activity` is OFF, this operation answers 404.
+      x-module: module_activity
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema: { type: string, minLength: 0, maxLength: 80 }
+        - name: cursor
+          in: query
+          required: false
+          schema: { type: string, minLength: 1, maxLength: 512 }
+        - name: limit
+          in: query
+          required: false
+          schema: { type: integer, minimum: 1, maximum: 100, default: 50 }
+      responses:
+        '200':
+          description: SAT activities matching the query.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EconomicActivityPage' }
+              example:
+                items:
+                  - { code: '621', description: Servicios profesionales y técnicos, group: Servicios, subgroup: Profesionales }
+                next_cursor: null
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
+  /v1/economic-activity-suggestions:
+    post:
+      tags: [AI Assist]
+      operationId: suggestEconomicActivities
+      x-frozen: sha256:62b6b49be450b56caa41ca718310f87aa6325bebd203913d948160ef9221493e
+      summary: Suggest SAT economic activities from a description
+      description: >-
+        Requires AI consent to the current notice and both `module_activity` and
+        `module_aiassist` ON. This
+        taxpayer-independent operation is available before onboarding creates a taxpayer.
+        The 3–300 character description is processed in memory, never stored or logged, and
+        sent only to Haiku 5.5 after consent. The response contains one to three suggestions;
+        the user must confirm a choice. Calls count against the shared daily billed-call cap
+        and per-minute limit, with no separate success quota. An idempotency key is required.
+      x-module: module_activity
+      x-prerequisites: [module_aiassist]
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          description: Opaque client-generated key reused for a retry of this request.
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EconomicActivitySuggestionRequest' }
+            example: { description: Diseño y desarrollo de sitios web para pequeños negocios }
+      responses:
+        '200':
+          description: Suggested SAT activities for user confirmation.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/EconomicActivitySuggestions' }
+              example:
+                suggestions:
+                  - { code: '621', sat_description: Servicios profesionales y técnicos, label: Desarrollo de sitios web, confidence: 0.91 }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403':
+          description: AI processing requires consent to the current AI notice.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: consent_required, message: Accept the current AI notice before processing., request_id: req_01J9Z6Q4X8 } }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409':
+          description: This Idempotency-Key was already used in the last 24 hours; send a new key to make another suggestion request.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: idempotency_conflict, message: This key was already used. Send a new key to try again., request_id: req_01J9Z6Q4X8 } }
+        '429':
+          description: Rate limit exceeded or the shared AI billed-call cap is exhausted.
+          headers:
+            Cache-Control: { $ref: '#/components/headers/NoStore' }
+            Retry-After: { description: Whole seconds until another request can be admitted., required: true, schema: { type: integer, minimum: 1 } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              examples:
+                rateLimited:
+                  value: { error: { code: rate_limited, message: Too many requests., request_id: req_01J9Z6Q4X8 } }
+                quotaExhausted:
+                  value: { error: { code: quota_exhausted, message: AI quota exhausted., request_id: req_01J9Z6Q4X8 } }
+        '500': { $ref: '#/components/responses/InternalError' }
+        '503':
+          description: AI provider unavailable; manual catalog search remains available.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ErrorResponse' }
+              example: { error: { code: upstream_unavailable, message: Service temporarily unavailable., request_id: req_01J9Z6Q4X8 } }
   /v1/taxpayers:
     get:
       tags: [Taxpayers]
@@ -615,7 +735,7 @@ paths:
     post:
       tags: [Taxpayers]
       operationId: createTaxpayer
-      x-frozen: sha256:3063bf884ca64b228994f774a7ea612a43234c78fa3dbce74d0615db0cc115ef
+      x-frozen: sha256:6be3ae66d2ef0f7af9ca1551c62769978d30a7bc7b982941dc3aa1861026cfd7
       summary: Create a taxpayer with its regimes and options in one transaction (onboarding)
       description: >-
         Onboarding order (OD-3): person type, then RFC and display name, then regimes, then
@@ -645,6 +765,7 @@ paths:
 
         `FieldError.code` values beyond JSON Schema keywords: `rfc` → `rfc_length_mismatch`,
         `rfc_format`, `rfc_date`, `rfc_generic`;
+        `economic_activity.code` → `unknown_or_retired_activity` (422);
         `regimes.N.regime_code` → `not_for_person_type`, `duplicate` (same code twice in the
         body); `regimes.N.options.<key>` → `unknown_option`, `invalid_option`, `required`;
         `regimes.N.start_period` → `out_of_range` (allowed `2026-01`, the first fiscal year
@@ -792,8 +913,9 @@ paths:
                     error: { code: conflict, message: The request conflicts with the current state., request_id: req_01J9Z6Q4X8 }
         '422':
           description: >-
-            Two regimes in the body overlap in time and are incompatible, or the user already
-            has 10 taxpayers (archived included).
+            Two regimes in the body overlap in time and are incompatible, the user already
+            has 10 taxpayers (archived included), or `economic_activity.code` is unknown or
+            retired in the current SAT catalog.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
@@ -811,6 +933,14 @@ paths:
                 taxpayerLimitReached:
                   value:
                     error: { code: taxpayer_limit_reached, message: You have reached the maximum of 10 taxpayers., request_id: req_01J9Z6Q4X8 }
+                activityUnavailable:
+                  value:
+                    error:
+                      code: business_rule_violation
+                      message: The economic activity is not in the current catalog.
+                      request_id: req_01J9Z6Q4X8
+                      details:
+                        - { field: economic_activity.code, code: unknown_or_retired_activity, message: Choose an activity from the current SAT catalog. }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
   /v1/taxpayers/{taxpayerId}:
@@ -840,14 +970,16 @@ paths:
     patch:
       tags: [Taxpayers]
       operationId: updateTaxpayer
-      x-frozen: sha256:3973a485b90cebb7257a9891609193455114dc7b909faaeb35fc73ef810a5dc9
+      x-frozen: sha256:0400ffbcdcf434090b23f558c44c4b9f024302991df17d3f31d01f0a6b9f97e8
       summary: Rename a taxpayer or correct its RFC (person type is immutable)
       description: >-
         `display_name` is trimmed and NFC-normalized (1–80 characters). `rfc` corrects a
         mistyped RFC of the same person type (OQ-1): it is normalized and validated as in
         `createTaxpayer` (same `details[].code` values; a check-digit mismatch is accepted with
         the `rfc_check_digit_mismatch` warning), re-encrypted, re-hashed and checked
-        for uniqueness in the caller's account. `person_type` or any other field answers
+        for uniqueness in the caller's account. `economic_activity` selects an activity from
+        the current SAT catalog; `null` clears it. Unknown or retired activity codes answer
+        `422` (`unknown_or_retired_activity`). `person_type` or any other field answers
         `400` (`additionalProperties`). A read-only user gets `402`; an archived taxpayer
         `422 business_rule_violation` (`taxpayer_archived`).
       x-module: module_taxpayers
@@ -898,19 +1030,29 @@ paths:
               example:
                 error: { code: rfc_already_registered, message: This RFC is already registered in your account., request_id: req_01J9Z6Q4X8 }
         '422':
-          description: The taxpayer is archived; unarchive it first.
+          description: The taxpayer is archived or the economic activity code is not in the current SAT catalog.
           headers:
             Cache-Control: { $ref: '#/components/headers/NoStore' }
           content:
             application/json:
               schema: { $ref: '#/components/schemas/ErrorResponse' }
-              example:
-                error:
-                  code: business_rule_violation
-                  message: This taxpayer is archived. Unarchive it to make changes.
-                  request_id: req_01J9Z6Q4X8
-                  details:
-                    - { field: taxpayerId, code: taxpayer_archived, message: Unarchive the taxpayer first. }
+              examples:
+                activityUnavailable:
+                  value:
+                    error:
+                      code: business_rule_violation
+                      message: The economic activity is not in the current catalog.
+                      request_id: req_01J9Z6Q4X8
+                      details:
+                        - { field: economic_activity.code, code: unknown_or_retired_activity, message: Choose an activity from the current SAT catalog. }
+                taxpayerArchived:
+                  value:
+                    error:
+                      code: business_rule_violation
+                      message: This taxpayer is archived. Unarchive it to make changes.
+                      request_id: req_01J9Z6Q4X8
+                      details:
+                        - { field: taxpayerId, code: taxpayer_archived, message: Unarchive the taxpayer first. }
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
     delete:
@@ -5462,7 +5604,7 @@ paths:
     post:
       tags: [AI Assist]
       operationId: getDeductibilityAdvice
-      x-frozen: sha256:e6bbb9cadd455596c390606275f22f46424e4f9333c38dc78a1bb2200dc8d1b6
+      x-frozen: sha256:4928969ba32c5645c3f3a98b9cf134693c0c9018edd34f05c3a59534a5f4b3b3
       summary: Get rules-first deductibility advice
       description: >-
         Requires `module_aiassist`; flag OFF or taxpayer not owned by caller answers 404.
@@ -5510,6 +5652,10 @@ paths:
                 source: rules
                 suggested_category_code: servicios_profesionales
                 quota: { used: 0, limit: 10, resets_at: null, upgrade_required: false }
+                citations:
+                  - { id: LISR:27:I, document: LISR, reference: 'Artículo 27, fracción I', excerpt: 'Ser estrictamente indispensables para los fines de la actividad del contribuyente.', official_url: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf', published_on: '2026-11-13', origin: rule }
+                corpus_version: '2026.1'
+                activity_link: related
         '400':
           description: Request validation failed.
           headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
@@ -7287,18 +7433,166 @@ components:
         has_cfdi: { type: boolean }
         paid_on: { type: string, format: date }
     DeductibilityAdvice:
-      x-frozen: sha256:a951bd4c0dd86a6646b64409f3000d0661618aea9555322488d4ded293a68f22
+      x-frozen: sha256:3cab00bc4ae1296b5d72b992c657f5b63d38a153884498399dcb6efd7f47e0f0
       type: object
       required: [verdict, reasons, legal_basis, conditions, legend, source, suggested_category_code, quota]
       properties:
         verdict: { type: string, enum: [deducible, parcial, no_deducible, incierto] }
         reasons: { type: array, maxItems: 10, items: { type: string, maxLength: 500 } }
-        legal_basis: { type: string, maxLength: 200 }
+        legal_basis:
+          type: string
+          maxLength: 200
+          x-deprecated-reason: Retained during the additive contract transition; verified citations and corpus_version replace this display in the legal-grounding release.
         conditions: { type: array, maxItems: 10, items: { type: string, maxLength: 300 } }
         legend: { type: string, maxLength: 500 }
         source: { type: string, enum: [rules, rules_ai] }
         suggested_category_code: { type: [string, 'null'], maxLength: 40 }
         quota: { $ref: '#/components/schemas/AiQuotaState' }
+        citations:
+          type: array
+          maxItems: 6
+          description: Optional, verified legal citations. The server renders these from its selected corpus version.
+          items: { $ref: '#/components/schemas/LegalCitation' }
+        corpus_version:
+          type: [string, 'null']
+          maxLength: 32
+          description: Immutable legal corpus version used for this answer, or null when none is active.
+        activity_link:
+          oneOf:
+            - $ref: '#/components/schemas/ActivityLink'
+            - type: 'null'
+          description: Whether the expense appears related to the taxpayer's activity; this can only downgrade a verdict.
+    LegalCitation:
+      x-frozen: sha256:570b4f71e523c870e952317e665c78a5619470a039f6073bb16cd6795a32366a
+      type: object
+      required: [id, document, reference, excerpt, official_url, published_on, origin]
+      additionalProperties: false
+      properties:
+        id: { type: string, minLength: 1, maxLength: 128 }
+        document: { $ref: '#/components/schemas/LegalDocumentCode' }
+        reference: { type: string, minLength: 1, maxLength: 128 }
+        excerpt: { type: string, minLength: 1, maxLength: 600 }
+        official_url: { type: string, format: uri, pattern: '^https://' }
+        published_on: { type: string, format: date }
+        origin: { type: string, enum: [rule, retrieved] }
+      examples:
+        - { id: LISR:27:I, document: LISR, reference: 'Artículo 27, fracción I', excerpt: 'Ser estrictamente indispensables para los fines de la actividad del contribuyente, salvo que se trate de donativos no onerosos ni remunerativos.', official_url: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf', published_on: '2026-11-13', origin: rule }
+    LegalDocumentCode:
+      x-frozen: sha256:0072c9237c0d9e42b2e840d8de4f0d72d9e4716ccba3b84666e6ab04b72fb53a
+      type: string
+      enum: [LISR, LIVA, CFF, RLISR, RLIVA, RCFF, RMF, RMF_ANEXO_3, RMF_ANEXO_7]
+    ActivityLink:
+      x-frozen: sha256:4179ffb2febdcca1e4df72d43ffd78f31e30999a84aad372ed6d0e06b7bb3ec8
+      type: string
+      enum: [related, unrelated, unclear, not_evaluated]
+    EconomicActivityCode:
+      x-frozen: sha256:418e985903ec2eac46b9a93bb20358ad98c451fbedffccdc238aef69291f9cbc
+      type: string
+      minLength: 1
+      maxLength: 12
+      pattern: '^[0-9A-Z]+$'
+      examples: ['621']
+    EconomicActivitySelection:
+      x-frozen: sha256:0b07ce019f8758e2ce4796ed706aa4281fcecd6c7b6b639771b764529262f7b6
+      type: object
+      required: [code, label]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/EconomicActivityCode' }
+        label:
+          type: string
+          minLength: 1
+          maxLength: 80
+          description: >-
+            Short user-confirmed label; trimmed and NFC-normalized. Control, format (including
+            zero-width or bidi controls), line and paragraph separators answer `400
+            validation_failed` with field code `invisible_characters`. Raw giro free text is
+            never stored.
+      examples:
+        - { code: '621', label: Desarrollo de sitios web }
+    TaxpayerEconomicActivity:
+      x-frozen: sha256:6ae5ecb3ad0afe3faf1a3feddb192a207228815dc02655cf0f109a77b3441ee7
+      type: object
+      required: [code, sat_description, label, source, confirmed_at]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/EconomicActivityCode' }
+        sat_description: { type: string, minLength: 1, maxLength: 500 }
+        label: { type: string, minLength: 1, maxLength: 80 }
+        source: { type: string, enum: [manual, ai, csf] }
+        confirmed_at: { type: string, format: date-time }
+      examples:
+        - { code: '621', sat_description: Servicios profesionales y técnicos, label: Desarrollo de sitios web, source: manual, confirmed_at: '2026-12-18T18:00:00Z' }
+    EconomicActivity:
+      x-frozen: sha256:14702d1cdd3d833a21f71edfd71463771b0b3e285172017fec88b27449825c2e
+      type: object
+      required: [code, description, group, subgroup]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/EconomicActivityCode' }
+        description: { type: string, minLength: 1, maxLength: 500 }
+        group: { type: string, minLength: 1, maxLength: 120 }
+        subgroup: { type: string, minLength: 1, maxLength: 120 }
+      examples:
+        - { code: '621', description: Servicios profesionales y técnicos, group: Servicios, subgroup: Profesionales }
+    EconomicActivityPage:
+      x-frozen: sha256:26c1ae72969b82af3c0dce193d8625cfc674b4ae7a63298bcca452e722ffddfd
+      type: object
+      required: [items, next_cursor]
+      additionalProperties: false
+      properties:
+        items:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/EconomicActivity' }
+        next_cursor: { type: [string, 'null'], maxLength: 512 }
+      examples:
+        - items:
+            - { code: '621', description: Servicios profesionales y técnicos, group: Servicios, subgroup: Profesionales }
+          next_cursor: null
+    EconomicActivitySuggestionRequest:
+      x-frozen: sha256:603d288d1b2ded69ce76937cbacfe29fee0a1d5f02a6a1b2c6ee967b4c9cbc00
+      type: object
+      required: [description]
+      additionalProperties: false
+      properties:
+        description:
+          type: string
+          minLength: 3
+          maxLength: 300
+          description: >-
+            Temporary giro description; trimmed and NFC-normalized. Control, format
+            (including zero-width or bidi controls), line and paragraph separators answer
+            `400 validation_failed` with field code `invisible_characters`. Processed in
+            memory and never stored or logged.
+      examples:
+        - { description: Diseño y desarrollo de sitios web para pequeños negocios }
+    EconomicActivitySuggestion:
+      x-frozen: sha256:dd87e7fc9d25acd239463a3c6702803e44bd8c845844a25736c1e0ab3f8b5572
+      type: object
+      required: [code, sat_description, label, confidence]
+      additionalProperties: false
+      properties:
+        code: { $ref: '#/components/schemas/EconomicActivityCode' }
+        sat_description: { type: string, minLength: 1, maxLength: 500 }
+        label: { type: string, minLength: 1, maxLength: 80 }
+        confidence: { type: number, minimum: 0, maximum: 1 }
+      examples:
+        - { code: '621', sat_description: Servicios profesionales y técnicos, label: Desarrollo de sitios web, confidence: 0.91 }
+    EconomicActivitySuggestions:
+      x-frozen: sha256:755f5a1c3da24090ffdd144b19acd78aa015ce3b1e5f1949c9cb4c6d16cdc2c9
+      type: object
+      required: [suggestions]
+      additionalProperties: false
+      properties:
+        suggestions:
+          type: array
+          minItems: 1
+          maxItems: 3
+          items: { $ref: '#/components/schemas/EconomicActivitySuggestion' }
+      examples:
+        - suggestions:
+            - { code: '621', sat_description: Servicios profesionales y técnicos, label: Desarrollo de sitios web, confidence: 0.91 }
     RfcInput:
       x-frozen: sha256:fd37fdbdaecba3f8606df31b502d5391862219c4ff10dd2a013a199cf66b6c4c
       type: string
@@ -7313,7 +7607,7 @@ components:
         accepted with the warning `rfc_check_digit_mismatch`. Never echoed back.
       examples: [GOMA800101AB6]
     Taxpayer:
-      x-frozen: sha256:8a3a3e636fd3b1ed1341e0fc3bea588c15cfab20430107dce9363deb4b2537f6
+      x-frozen: sha256:a5edb3a6d4c4e4ccf838069f9ae455c553c564688189255aeeabad79742860fb
       type: object
       required: [id, person_type, display_name, rfc_masked, regimes, archived_at, created_at]
       properties:
@@ -7330,6 +7624,11 @@ components:
           type: array
           description: Every regime the taxpayer holds or held (ended ones carry `end_period`), ordered by `start_period`, then code.
           items: { $ref: '#/components/schemas/TaxpayerRegime' }
+        economic_activity:
+          oneOf:
+            - $ref: '#/components/schemas/TaxpayerEconomicActivity'
+            - type: 'null'
+          description: Optional confirmed SAT economic activity for this taxpayer. When `module_activity` is OFF, reads omit this field; writes that include it return `400 validation_failed` with field code `module_disabled`.
         archived_at: { type: [string, 'null'], format: date-time }
         created_at: { type: string, format: date-time }
         warnings:
@@ -7362,8 +7661,9 @@ components:
               end_period: null
           archived_at: null
           created_at: '2026-10-13T16:05:00Z'
+          economic_activity: null
     TaxpayerCreate:
-      x-frozen: sha256:1081c81037427430775b018aa632ff4cd1e1a36e3d4aa1daeba25936b3b859ea
+      x-frozen: sha256:0a8fb4a348bc9929e383a5971927bd82d8b37daa737c2ef5858050d79110e0fe
       type: object
       required: [person_type, rfc, display_name, regimes]
       additionalProperties: false
@@ -7380,6 +7680,9 @@ components:
           maxItems: 16
           description: At least one regime; each code at most once (`regimes.N.regime_code` / `duplicate`).
           items: { $ref: '#/components/schemas/TaxpayerRegimeCreate' }
+        economic_activity:
+          $ref: '#/components/schemas/EconomicActivitySelection'
+          description: Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
       examples:
         - person_type: fisica
           rfc: GOMA800101AB6
@@ -7389,7 +7692,7 @@ components:
               options: { deduction_mode: blind_35 }
               start_period: '2026-01'
     TaxpayerUpdate:
-      x-frozen: sha256:000d3393686a810062f912118ea73d3d6bc89d6a3b346d85689932225afc0cf6
+      x-frozen: sha256:771dabaf6c6ff8e06926a1fbe31dc4b327dbc64c8054ee3e765a4c96fb4b23b3
       type: object
       minProperties: 1
       additionalProperties: false
@@ -7397,6 +7700,11 @@ components:
       properties:
         display_name: { type: string, minLength: 1, maxLength: 80, description: 'Trimmed and NFC-normalized; no invisible characters (control, format such as zero-width or bidi controls, line or paragraph separators; a zero-width joiner inside an emoji sequence is allowed): `400 validation_failed`, field code `invisible_characters`.' }
         rfc: { $ref: '#/components/schemas/RfcInput' }
+        economic_activity:
+          oneOf:
+            - $ref: '#/components/schemas/EconomicActivitySelection'
+            - type: 'null'
+          description: Set a confirmed SAT activity, or send null to clear it. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
       examples:
         - display_name: Ana (negocio)
     TaxpayerList:

@@ -108,6 +108,19 @@ func TestFlagMapMatchesContract(t *testing.T) {
 	assert.False(t, ok, "an undeclared operationId must not resolve to a module")
 }
 
+func TestSuggestionRouteRequiresAIAssistWithoutGatingTheCatalog(t *testing.T) {
+	assert.Equal(t, []string{"module_aiassist"}, gen.RoutePrerequisites("POST /v1/economic-activity-suggestions"))
+	assert.Empty(t, gen.RoutePrerequisites("GET /v1/economic-activities"), "catalog must work without AI")
+	assert.Equal(t, "module_activity", mustOperationModule(t, "suggestEconomicActivities"))
+}
+
+func mustOperationModule(t *testing.T, operationID string) string {
+	t.Helper()
+	module, ok := gen.OperationModule(operationID)
+	require.True(t, ok)
+	return module
+}
+
 // TestFlagMapCoversStrictServer ties the map to the interface the composition
 // root implements: every strict handler has exactly one gated entry.
 func TestFlagMapCoversStrictServer(t *testing.T) {
