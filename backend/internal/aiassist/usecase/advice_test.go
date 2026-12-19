@@ -20,6 +20,7 @@ import (
 
 func TestAdvisorRulesOnlyDoesNotUseConsentIdempotencyOrProvider(t *testing.T) {
 	base := extractionDeps()
+	base.Quota = newCostQuotaService(t, &memoryLedger{globalCost: 20_000_000}, base.Clock)
 	category := "services"
 	base.Consent = consentFunc(func(context.Context, string) (string, bool, error) {
 		t.Fatal("rules-only must not check consent")

@@ -24,9 +24,11 @@ var _ usecase.IdempotencyStore = Store{}
 func New() Store { return Store{} }
 
 type consentRow struct {
-	UserID     string    `gorm:"column:user_id;primaryKey"`
-	Version    string    `gorm:"column:version;primaryKey"`
-	AcceptedAt time.Time `gorm:"column:accepted_at"`
+	// ai_consents has no primary key; active rows use a partial unique index.
+	UserID      string     `gorm:"column:user_id"`
+	Version     string     `gorm:"column:version"`
+	AcceptedAt  time.Time  `gorm:"column:accepted_at"`
+	WithdrawnAt *time.Time `gorm:"column:withdrawn_at"`
 }
 
 func (consentRow) TableName() string { return "ai_consents" }
@@ -47,7 +49,7 @@ func (Store) HasAccepted(ctx context.Context, userID string, version domain.Cons
 		return false, err
 	}
 	var count int64
-	if err := db.Model(&consentRow{}).Where("user_id = ? AND version = ?", userID, version).Count(&count).Error; err != nil {
+	if err := db.Model(&consentRow{}).Where("user_id = ? AND version = ? AND withdrawn_at IS NULL", userID, version).Count(&count).Error; err != nil {
 		return false, fmt.Errorf("aiassist store: check consent: %w", err)
 	}
 	return count > 0, nil
@@ -59,9 +61,22 @@ func (Store) Accept(ctx context.Context, userID string, version domain.ConsentVe
 	if err != nil {
 		return err
 	}
-	row := consentRow{UserID: userID, Version: string(version)}
-	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
+	const query = `INSERT INTO ai_consents (user_id, version) VALUES (?, ?) ON CONFLICT (user_id, version) WHERE withdrawn_at IS NULL DO NOTHING`
+	if err := db.Exec(query, userID, string(version)).Error; err != nil {
 		return fmt.Errorf("aiassist store: accept consent: %w", err)
+	}
+	return nil
+}
+
+// Withdraw marks all currently active consent rows for this user, preserving each row.
+func (Store) Withdraw(ctx context.Context, userID string, at time.Time) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Model(&consentRow{}).Where("user_id = ? AND withdrawn_at IS NULL", userID).
+		Update("withdrawn_at", at).Error; err != nil {
+		return fmt.Errorf("aiassist store: withdraw consent: %w", err)
 	}
 	return nil
 }
@@ -159,6 +174,33 @@ func (Store) CountBilledSince(ctx context.Context, userID string, since time.Tim
 		return 0, fmt.Errorf("aiassist store: count billed usage: %w", err)
 	}
 	return int(count), nil
+}
+
+// CostSince sums this user's metered integer micro-USD values from since onward.
+func (Store) CostSince(ctx context.Context, userID string, since time.Time) (int64, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	if err := db.Model(&usageRow{}).Where("user_id = ? AND created_at >= ?", userID, since).
+		Select("COALESCE(SUM(cost_micro_usd), 0)").Scan(&total).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: sum user cost: %w", err)
+	}
+	return total, nil
+}
+
+// GlobalCostOn reads the global aggregate for one America/Mexico_City calendar day.
+func (Store) GlobalCostOn(ctx context.Context, day time.Time) (int64, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var total int64
+	if err := db.Raw("SELECT COALESCE((SELECT cost_micro_usd FROM ai_daily_spend WHERE day = ?), 0)", day.Format("2006-01-02")).Scan(&total).Error; err != nil {
+		return 0, fmt.Errorf("aiassist store: sum global cost: %w", err)
+	}
+	return total, nil
 }
 
 // Insert appends one metadata-only usage entry.

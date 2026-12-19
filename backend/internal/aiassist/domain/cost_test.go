@@ -21,3 +21,26 @@ func TestCostMicroUSD(t *testing.T) {
 		})
 	}
 }
+
+func TestCostReservationMicroUSD(t *testing.T) {
+	prices := PriceTable{
+		"cache-write-higher": {Input: 100_000, Output: 500_000, CacheWrite: 125_000},
+		"input-higher":       {Input: 150_000, Output: 500_000, CacheWrite: 125_000},
+	}
+	tests := []struct {
+		name  string
+		model string
+		want  int64
+	}{
+		{name: "reserves cache-write-priced input and max output", model: "cache-write-higher", want: 13_012},
+		{name: "reserves regular input and max output", model: "input-higher", want: 15_512},
+		{name: "unknown model has no estimate", model: "unknown"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := CostReservationMicroUSD(tt.model, prices, 100_000, 1_024); got != tt.want {
+				t.Fatalf("CostReservationMicroUSD() = %d, want %d", got, tt.want)
+			}
+		})
+	}
+}

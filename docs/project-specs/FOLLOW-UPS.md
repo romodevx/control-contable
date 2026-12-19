@@ -31,15 +31,22 @@ the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
 ## AI-assisted capture (AI-4)
 
+The enforceable per-user and global daily application USD ceilings are implemented and
+closed. The separate Anthropic Console monthly spend limit remains an owner action.
+
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
-| Turn `event=ai_metering_failed` into a metric with an alert (a billed call that was not metered undercounts quota and the daily cap) | AI-2 code-review gate minor | open | devops-sr |
-| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
-| Log ERROR (not WARN) at startup when `module_aiassist` can be ON and `ANTHROPIC_API_KEY` is missing in a shared environment, so alerting fires; today each request answers 503 with no ERROR | AI-3 security gate L1 | open-unblocked | backend-sr + devops-sr |
+| Set the Anthropic Console monthly spend limit before provider use in a shared environment | OQ-AI1 | blocked-on-owner | owner |
+| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | done (AI-4.1: DELETE endpoint, retained audit rows, RLS update scope) | backend-sr + product-owner |
+| Missing provider key startup ERROR, `ai_metering_failed` ERROR alert event, provider circuit breaker, and advice 400/401/503 OpenAPI coverage | AI-4.2 | done | backend-sr + qa-sr |
 | The billed daily cap counts only usage rows with tokens > 0; a call that timed out after the provider began billing is recorded with zero tokens. Review with the USD cost ceilings | AI-3 security gate I1 | open | backend-sr + security |
 | Rules-only advice (category chosen, no AI) spends the shared per-minute AI bucket, so fast category changes can 429 the next scan. Consider a separate bucket for rules-only requests | AI-3 security gate I2 / code review | open | backend-sr |
-| Integration contract tests for `getDeductibilityAdvice` 400 and 503, and 401 against OpenAPI (today unit-level only) | AI-3 QA gate LOW #3 | open-unblocked | qa-sr |
+| Shared circuit may be tripped by one user's 429s or timeouts at low traffic; count failures across at least two users or use a failure ratio | AI-4 security gate L1 | open | backend-sr + security |
+| In-flight requests can overshoot daily cost caps, and metering failures leave billed cost uncounted; alert on `ai_metering_failed` and `ai_global_cost_cap_reached` | AI-4 security gate L2 | open | backend-sr + devops-sr |
+| Trial accounts can exhaust the $20 global cap at about 40 accounts spending $0.50 each; consider a smaller trial cap or trial share | AI-4 security gate L3 (owner decision) | open | owner + product-owner |
+| Restrict `cc_app` INSERT on `ai_consents` to `(user_id, version)` and on `ai_usage` to omit `created_at` | AI-4 security gate I2/I3 | open | db-sr + security |
+| Align `seedAISpend` database `now()` with the application clock in cap integration tests | AI-4 QA LOW 4 | open | qa-sr |
+| Add Linux CI goldens; current goldens run only on macOS | AI-4 review RD | open | devops-sr + qa-sr |
 | CPA review of the advisor's fixed reason/condition wording and its verdict mapping (AI-4.4) | PLAN AI-4.4 | blocked-on-owner | qa-sr + owner |
 
 ## Subscriptions (M7)

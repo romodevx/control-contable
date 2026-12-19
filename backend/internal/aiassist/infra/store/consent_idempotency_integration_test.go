@@ -54,6 +54,43 @@ func TestStoreConsentAndIdempotencyUseCallerTransactionAnd24HourWindow(t *testin
 	require.True(t, claim(now.Add(24*time.Hour)))
 }
 
+func TestStoreWithdrawConsentPreservesHistoryAndAllowsReacceptance(t *testing.T) {
+	e := newEnv(t)
+	now := time.Date(2026, 12, 18, 10, 0, 0, 0, time.UTC)
+	version := domain.ConsentVersion("2026-12-v2")
+
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Accept(ctx, userA, version)
+	}))
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Withdraw(ctx, userA, now)
+	}))
+
+	var accepted bool
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		accepted, err = e.store.HasAccepted(ctx, userA, version)
+		return err
+	}))
+	require.False(t, accepted)
+
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Accept(ctx, userA, version)
+	}))
+	require.NoError(t, e.txm.ReadOnly(t.Context(), userA, func(ctx context.Context) error {
+		var err error
+		accepted, err = e.store.HasAccepted(ctx, userA, version)
+		return err
+	}))
+	require.True(t, accepted)
+
+	var rows int
+	require.NoError(t, pgtest.AsUser(t.Context(), e.app, userA, func(tx *sql.Tx) error {
+		return tx.QueryRowContext(t.Context(), `SELECT count(*) FROM ai_consents WHERE user_id = $1 AND version = $2`, userA, version).Scan(&rows)
+	}))
+	require.Equal(t, 2, rows, "withdrawal and reacceptance preserve both audit records")
+}
+
 func TestStoreClaimConcurrentSameKeyHasOneWinner(t *testing.T) {
 	e := newEnv(t)
 	now := time.Date(2026, 12, 12, 10, 0, 0, 0, time.UTC)

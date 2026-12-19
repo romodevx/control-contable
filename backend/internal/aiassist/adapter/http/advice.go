@@ -92,7 +92,7 @@ func adviceError(ctx context.Context, err error, now time.Time) gen.GetDeductibi
 		code, message, status, retry = gen.ErrorCodeQuotaExhausted, "AI quota exhausted.", 429, quotaRetryAfter(err, now)
 	case errors.As(err, &limited):
 		code, message, status, retry = gen.ErrorCodeRateLimited, "Too many requests.", 429, max(int((limited.RetryAfter+time.Second-1)/time.Second), 1)
-	case errors.Is(err, domain.ErrUnavailable):
+	case errors.Is(err, usecase.ErrGlobalCostCapReached), errors.Is(err, domain.ErrUnavailable):
 		code, message, status = gen.ErrorCodeUpstreamUnavailable, "Service temporarily unavailable.", 503
 	default:
 		return nil

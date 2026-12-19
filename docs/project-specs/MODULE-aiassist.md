@@ -73,6 +73,16 @@ legend. With multiple regimes, use the regime selected on the form.
 - A classification with confidence below `0.6` is still a successful advice call: it consumes
   advice success quota and returns `incierto`.
 
+### 2.3.1 AI consent withdrawal
+
+`DELETE /v1/me/ai-consent` withdraws the authenticated user's active AI consent and returns
+`204` when consent was withdrawn or was already inactive. Consent records remain as an audit
+trail; accepting the current notice again creates a new active record. Provider-backed scans
+and advice require active consent, while XML imports and rules-only advice remain available.
+Consent is checked once before each provider call, so a withdrawal during an in-flight call does
+not stop that call. During a rolling deploy, old instances ignore `withdrawn_at` until they have
+been replaced; complete the deploy before announcing consent withdrawal.
+
 ### 2.4a Configuration (env, 12-factor)
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default
@@ -85,7 +95,15 @@ MTok; the API refuses to start if a configured model has no price), and the quot
 the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
 (default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
 `2026-12-v2`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
-concurrent AI calls per user per process). `AI_MAX_CONCURRENT_DECODES` bounds full image
+concurrent AI calls per user per process), `AI_USER_DAILY_COST_CAP_MICRO_USD` (default
+500000; $0.50 per user per Mexico City day), and `AI_GLOBAL_DAILY_COST_CAP_MICRO_USD`
+(default 20000000; $20 per Mexico City day across users). Cost caps are positive integer
+micro-USD. The pre-call reservation estimates 100,000 input tokens at the higher of input
+or cache-write price plus the configured 1,024-token output maximum; extraction reserves
+both primary and escalation calls up front. With default model prices, extraction reserves
+273,252 micro-USD (Haiku 13,012 + Sonnet 260,240), and advice reserves 13,012 micro-USD.
+See the [AI runbook](../runbooks/aiassist.md) for estimates and refusal responses.
+`AI_MAX_CONCURRENT_DECODES` bounds full image
 decodes process-wide and waits honor request cancellation. Across N application instances,
 the in-process per-user concurrency bound is N×this configured value.
 
@@ -99,8 +117,14 @@ the in-process per-user concurrency bound is N×this configured value.
 - A per-user PostgreSQL advisory transaction lock serializes the pre-provider count. Usage is
   inserted after the provider call, so in-flight requests can overshoot by at most the number
   of requests in flight; for trial, that overshoot is permanent because its count is lifetime.
-  AI-2.2 must add a per-user AI rate limit (at most 2 concurrent/burst requests per user) on
-  extraction and advice endpoints via `platform/ratelimit` (ADR-0005) to bound this overshoot.
+  The per-user AI limiter bounds concurrent requests. Dollar reservations use the same
+  in-flight window: overshoot is bounded per active user by `AI_MAX_INFLIGHT_PER_USER` per
+  API instance, or N times that setting with N instances. Aggregate global overshoot scales
+  with concurrently active users. This race is accepted; there is no global lock.
+- Before each billed operation, today's cost plus its reservation is checked against both
+  daily ceilings. User-ceiling refusal is `429 rate_limited` with `Retry-After`; the global
+  ceiling is the existing `503 upstream_unavailable`. Rules-only advice and XML import
+  skip the cost checks because they make no provider call.
 - Failures and unreadable documents do not consume quota. Manual forms remain available.
 - Exhaustion answers `429 quota_exhausted` in the shared error envelope (no extra fields:
   the envelope is frozen). The client then reads `GET /v1/me/ai-quota`, whose `resets_at` is
@@ -210,8 +234,17 @@ provider endpoint.
   separate user-facing counter.
 - **Concurrency (AI-2.2):** ship a per-user concurrency limiter in the same story as extraction;
   test requests arriving near the limit.
-- **Metering resilience (AI-4.x):** alert on the metering-failure ERROR log and stop/circuit
-  new provider calls after N consecutive metering failures; select N during implementation.
+- **Circuit breaker (AI-4.2):** provider failures (`ErrUnavailable` or provider misconfiguration
+  while the request context remains alive) count consecutively. At `AI_CIRCUIT_FAILURE_THRESHOLD`
+  (default `5`) failures, the shared provider circuit opens for `AI_CIRCUIT_COOLDOWN` (default
+  `1m`). It admits a single half-open probe after cooldown; success closes it and failure
+  reopens it. User-caused errors and cancelled request contexts do not count. Opening emits
+  `ai_circuit_opened` at ERROR with the failure count; closing emits `ai_circuit_closed` at INFO.
+- **Cost caps (AI-4.3):** provider calls must fit both the per-user and global daily billed-cost
+  ceilings, configured by `AI_USER_DAILY_COST_CAP_MICRO_USD` (default `500000`, USD $0.50) and
+  `AI_GLOBAL_DAILY_COST_CAP_MICRO_USD` (default `20000000`, USD $20). Refusals emit
+  `ai_global_cost_cap_reached` at ERROR. In-flight reservations can overshoot the ceilings;
+  alert on `ai_metering_failed` and global cap events.
 - **Consent (AI-2.2 and AI-3.2):** before any provider call, check server-side that the user
   consented to the current privacy-notice version. This covers scans and advice because the
   advice description is sent to the provider.
@@ -301,7 +334,20 @@ No document content or extracted values are stored. Partial index `(user_id, kin
 quota count, advisory lock and insertion are defined in
 [ADR-0016](../adr/0016-ai-metering-and-quotas.md).
 
-### 8.3 Consent and idempotency records (AI-2.2a)
+### 8.3 `ai_daily_spend`
+
+Global rollup keyed by the `America/Mexico_City` calendar date, with only `cost_micro_usd`
+and `updated_at`; it contains no user data, but keeps ENABLE + FORCE RLS like every table (cc_app may only SELECT; only the owner-run trigger writes). A
+`SECURITY DEFINER` trigger owned by `cc_owner` adds each positive `ai_usage` insert. The
+trigger skips zero-cost rows. Account deletion can cascade-delete `ai_usage`, but does not
+reverse this rollup because the provider spend already occurred. `cc_app` has SELECT only.
+Inspect the latest seven days with:
+
+```sql
+SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 7;
+```
+
+### 8.4 Consent and idempotency records (AI-2.2a)
 
 The first-scan notice says: “Para leer tu documento lo enviamos a Anthropic, un proveedor de
 inteligencia artificial en Estados Unidos. No lo guardamos en nuestros servidores. El proveedor

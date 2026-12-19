@@ -31,6 +31,7 @@ import (
 
 // aiQuotaWiring is the quota module's composition root input.
 type aiQuotaWiring struct {
+	env        config.Environment
 	config     config.AI
 	tx         tx.Manager
 	clock      clock.Clock
@@ -49,6 +50,15 @@ type aiQuotaModule struct {
 	userLimits        map[string]router.Limiter
 }
 
+// 100,000 tokens conservatively covers document vision/PDF input and advice context.
+// Output uses anthropicai.MaxOutputTokens; extraction also reserves the escalation attempt.
+const aiInputReservationTokens int64 = 100_000
+
+func aiassistCostReservation(extractModel, escalationModel string, prices domain.PriceTable) int64 {
+	return domain.CostReservationMicroUSD(extractModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens) +
+		domain.CostReservationMicroUSD(escalationModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens)
+}
+
 func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if w.tx == nil || w.clock == nil || w.logger == nil {
 		return aiQuotaModule{}, fmt.Errorf("%w: quota wiring", aiassistusecase.ErrMissingQuotaDependency)
@@ -57,6 +67,13 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		if _, ok := w.config.Prices[model]; !ok {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
+	}
+	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
+	if w.config.UserDailyCostCapMicroUSD < scanReservation {
+		return aiQuotaModule{}, fmt.Errorf("AI_USER_DAILY_COST_CAP_MICRO_USD (%d) must be at least the scan reservation (%d micro-USD)", w.config.UserDailyCostCapMicroUSD, scanReservation)
+	}
+	if w.config.GlobalDailyCostCapMicroUSD < w.config.UserDailyCostCapMicroUSD {
+		return aiQuotaModule{}, fmt.Errorf("AI_GLOBAL_DAILY_COST_CAP_MICRO_USD (%d) must be at least AI_USER_DAILY_COST_CAP_MICRO_USD (%d)", w.config.GlobalDailyCostCapMicroUSD, w.config.UserDailyCostCapMicroUSD)
 	}
 	perMinute := ratelimit.PerWindow("user_ai_document_extraction", w.config.PerMinuteCallLimit, time.Minute)
 	if err := perMinute.Validate(); err != nil {
@@ -67,7 +84,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	accessPolicy := access.NewPolicy(w.tx, accessgorm.NewStore(), accessgorm.NewStore(), w.clock)
 	store := aiassiststore.New()
-	consent, err := aiassistusecase.NewConsentService(w.tx, store, w.config.ConsentVersion)
+	consent, err := aiassistusecase.NewConsentService(w.tx, store, w.config.ConsentVersion, w.clock)
 	if err != nil {
 		return aiQuotaModule{}, err
 	}
@@ -76,6 +93,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		TrialScanLimit: w.config.TrialScanLimit, TrialAdviceLimit: w.config.TrialAdviceLimit,
 		PaidScanLimit: w.config.PaidScanLimit, PaidAdviceLimit: w.config.PaidAdviceLimit,
 		TrialDailyCallLimit: w.config.TrialDailyCallLimit, PaidDailyCallLimit: w.config.PaidDailyCallLimit,
+		UserDailyCostCapMicroUSD: w.config.UserDailyCostCapMicroUSD, GlobalDailyCostCapMicroUSD: w.config.GlobalDailyCostCapMicroUSD,
+		ScanReservationMicroUSD:   scanReservation,
+		AdviceReservationMicroUSD: domain.CostReservationMicroUSD(w.config.ExtractModel, aiPrices(w.config.Prices), aiInputReservationTokens, anthropicai.MaxOutputTokens),
 	}, w.clock, w.logger)
 	if err != nil {
 		return aiQuotaModule{}, err
@@ -85,14 +105,19 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		reader = anthropicai.New(w.config)
 	}
 	if w.reader == nil && w.config.APIKey.Reveal() == "" {
-		w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured")
+		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
+			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env)))
 		reader = unavailableDocumentReader{}
+	}
+	breaker, err := aiassistusecase.NewCircuitBreaker(w.config.CircuitFailureThreshold, w.config.CircuitCooldown, w.clock, w.logger)
+	if err != nil {
+		return aiQuotaModule{}, err
 	}
 	inFlight := aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser)
 	extractor, err := aiassistusecase.NewExtractor(aiassistusecase.ExtractorDependencies{
 		Tx: w.tx, Inspector: upload.Inspector{Decodes: upload.NewDecodeSemaphore(w.config.MaxConcurrentDecodes)}, XML: cfdixml.Parser{}, Consent: consent,
 		Idempotency: store, Limiter: inFlight,
-		Quota: quota, Reader: reader, Catalog: categoryCodeAdapter{reader: w.categories},
+		Quota: quota, Reader: aiassistusecase.CircuitDocumentReader{Provider: reader, Breaker: breaker}, Catalog: categoryCodeAdapter{reader: w.categories},
 		RFCs: taxpayerRFCAdapter{queries: w.taxpayers}, ExtractModel: w.config.ExtractModel,
 		EscalationModel: w.config.EscalationModel, ProviderTimeout: w.config.RequestTimeout, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
@@ -103,6 +128,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if !ok {
 		classifier = unavailableCategoryClassifier{}
 	}
+	classifier = aiassistusecase.CircuitCategoryClassifier{Provider: classifier, Breaker: breaker}
 	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
 		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
 		Quota: quota, Classifier: classifier, Model: w.config.ExtractModel,
@@ -122,6 +148,22 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
 		},
 	}, nil
+}
+
+// aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
+// WARN locally where running without a key is normal.
+func aiKeyMissingLogLevel(env config.Environment) slog.Level {
+	if env == config.EnvStaging || env == config.EnvProduction {
+		return slog.LevelError
+	}
+	return slog.LevelWarn
+}
+
+func aiKeyMissingSeverity(env config.Environment) string {
+	if aiKeyMissingLogLevel(env) == slog.LevelWarn {
+		return "WARN"
+	}
+	return "ERROR"
 }
 
 type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }

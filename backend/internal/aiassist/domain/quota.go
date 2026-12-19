@@ -42,13 +42,17 @@ const (
 
 // QuotaPolicy contains limits supplied by runtime configuration.
 type QuotaPolicy struct {
-	Location            *time.Location
-	TrialScanLimit      int
-	TrialAdviceLimit    int
-	PaidScanLimit       int
-	PaidAdviceLimit     int
-	TrialDailyCallLimit int
-	PaidDailyCallLimit  int
+	Location                   *time.Location
+	TrialScanLimit             int
+	TrialAdviceLimit           int
+	PaidScanLimit              int
+	PaidAdviceLimit            int
+	TrialDailyCallLimit        int
+	PaidDailyCallLimit         int
+	UserDailyCostCapMicroUSD   int64
+	GlobalDailyCostCapMicroUSD int64
+	ScanReservationMicroUSD    int64
+	AdviceReservationMicroUSD  int64
 }
 
 // DailyCallLimit returns the shared billed-call cap for an entitlement.

@@ -14,6 +14,8 @@ type QuotaLedger interface {
 	LockUser(ctx context.Context, userID string) error
 	CountOK(ctx context.Context, userID string, kind domain.Kind, since *time.Time) (int, error)
 	CountBilledSince(ctx context.Context, userID string, since time.Time) (int, error)
+	CostSince(ctx context.Context, userID string, since time.Time) (int64, error)
+	GlobalCostOn(ctx context.Context, day time.Time) (int64, error)
 	Insert(ctx context.Context, row UsageRecord) error
 }
 
@@ -21,6 +23,7 @@ type QuotaLedger interface {
 type ConsentStore interface {
 	HasAccepted(ctx context.Context, userID string, version domain.ConsentVersion) (bool, error)
 	Accept(ctx context.Context, userID string, version domain.ConsentVersion) error
+	Withdraw(ctx context.Context, userID string, at time.Time) error
 }
 
 // ConsentReader reads the configured consent version inside the caller's transaction.
