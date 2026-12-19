@@ -20,10 +20,26 @@ import (
 )
 
 func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
-	cfg := config.AI{ExtractModel: "claude-haiku-5-5", EscalationModel: "unpriced", Prices: config.DefaultAIPrices()}
-	_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.Default()})
-	require.ErrorContains(t, err, "AI_PRICES")
-	require.ErrorContains(t, err, "unpriced")
+	for _, tc := range []struct {
+		name       string
+		extract    string
+		escalation string
+		userCap    int64
+		globalCap  int64
+		want       string
+	}{
+		{name: "unpriced extract", extract: "unpriced", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
+		{name: "unpriced escalation", extract: "claude-haiku-5-5", escalation: "unpriced", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
+		{name: "user cap below scan reservation", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 273_251, globalCap: 20_000_000, want: "AI_USER_DAILY_COST_CAP_MICRO_USD"},
+		{name: "global cap below user cap", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 499_999, want: "AI_GLOBAL_DAILY_COST_CAP_MICRO_USD"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := config.AI{ExtractModel: tc.extract, EscalationModel: tc.escalation, Prices: config.DefaultAIPrices(),
+				UserDailyCostCapMicroUSD: tc.userCap, GlobalDailyCostCapMicroUSD: tc.globalCap, PerMinuteCallLimit: 6}
+			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.Default()})
+			require.ErrorContains(t, err, tc.want)
+		})
+	}
 }
 
 func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T) {
@@ -31,7 +47,8 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	cfg := config.AI{
 		ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
 		Prices: config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
-		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
+		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
+		MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}
 	module, err := newAIQuotaModule(aiQuotaWiring{
 		config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil)),

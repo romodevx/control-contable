@@ -87,6 +87,22 @@ func CostMicroUSD(usage Usage, prices PriceTable) int64 {
 	return (numerator + 999_999) / 1_000_000
 }
 
+// CostReservationMicroUSD estimates one bounded call with integer pricing. The
+// input estimate is charged at the higher of normal-input and cache-write price.
+func CostReservationMicroUSD(model string, prices PriceTable, inputTokens, maxOutputTokens int64) int64 {
+	price, ok := prices[model]
+	if !ok || inputTokens < 0 || maxOutputTokens < 0 {
+		return 0
+	}
+	usage := Usage{Model: model, OutputTokens: maxOutputTokens}
+	if price.CacheWrite > price.Input {
+		usage.CacheCreationTokens = inputTokens
+	} else {
+		usage.InputTokens = inputTokens
+	}
+	return CostMicroUSD(usage, prices)
+}
+
 var (
 	// ErrUnsupportedFile means the bytes are not a supported document.
 	ErrUnsupportedFile = errors.New("aiassist: unsupported file")

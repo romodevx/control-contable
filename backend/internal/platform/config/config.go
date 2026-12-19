@@ -195,6 +195,15 @@ func parseIntInRange(lookup Lookup, key string, fallback, minValue, maxValue int
 	return n, nil
 }
 
+func parseInt64InRange(lookup Lookup, key string, fallback, minValue, maxValue int64) (int64, error) {
+	raw := valueOr(lookup, key, strconv.FormatInt(fallback, 10))
+	n, err := strconv.ParseInt(raw, 10, 64)
+	if err != nil || n < minValue || n > maxValue {
+		return 0, fmt.Errorf("%s %q is not an integer in [%d, %d]", key, raw, minValue, maxValue)
+	}
+	return n, nil
+}
+
 func valueOr(lookup Lookup, key, fallback string) string {
 	if v, ok := lookup(key); ok && v != "" {
 		return v

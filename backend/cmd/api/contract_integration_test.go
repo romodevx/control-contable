@@ -86,10 +86,13 @@ type contractWiring struct {
 	recordWiring
 	taxEngineClock clock.Clock
 	aiReader       aiassistusecase.DocumentReader
+	aiCostCaps     *aiCostCaps
 	// wrapApp, when set, replaces the cc_app pool every module uses (the
 	// performance test traces its statements).
 	wrapApp func(t *testing.T, app *sql.DB) *sql.DB
 }
+
+type aiCostCaps struct{ user, global int64 }
 
 // newAppTx is the shared cc_app unit of work over app (appTx in run()).
 func newAppTx(t testing.TB, app *sql.DB) *pgdb.TxManager {
@@ -129,6 +132,10 @@ func withAIReader(reader aiassistusecase.DocumentReader) contractOption {
 	return func(w *contractWiring) { w.aiReader = reader }
 }
 
+func withAICostCaps(user, global int64) contractOption {
+	return func(w *contractWiring) { w.aiCostCaps = &aiCostCaps{user: user, global: global} }
+}
+
 func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) contractEnv {
 	t.Helper()
 	pg := pgtest.NewDatabase(t)
@@ -163,8 +170,13 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 		tx: appTx, taxpayers: records.taxpayers.queries, holidays: holidays.taxEngine, clock: wiring.taxEngineClock,
 	})
 	require.NoError(t, err)
+	cfg := contractConfig()
+	if wiring.aiCostCaps != nil {
+		cfg.AI.UserDailyCostCapMicroUSD = wiring.aiCostCaps.user
+		cfg.AI.GlobalDailyCostCapMicroUSD = wiring.aiCostCaps.global
+	}
 	return contractEnv{
-		handler: newHandlerWithAll(t, contractConfig(), db, svc, auth, records, taxEngine, logger, wiring.aiReader),
+		handler: newHandlerWithAll(t, cfg, db, svc, auth, records, taxEngine, logger, wiring.aiReader),
 		store:   flagsgorm.NewStore(owner),
 		flags:   svc,
 		logs:    logs,
