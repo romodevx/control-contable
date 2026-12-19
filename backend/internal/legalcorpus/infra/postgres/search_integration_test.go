@@ -72,6 +72,34 @@ func TestLookupByKeyOnlyReadsActiveVersion(t *testing.T) {
 	}
 }
 
+func TestActiveVersionExcludesDraftAndRetiredReleases(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	seedVersion(t, owner, 2027, "2027.0", "active", nil)
+	seedVersion(t, owner, 2028, "2028.0", "draft", nil)
+	seedVersion(t, owner, 2026, "2026.0", "retired", nil)
+	txm, err := pgdb.NewTxManager(db.Connect(t, pgtest.RoleApp))
+	require.NoError(t, err)
+	var activeVersion string
+	var active bool
+	repo, err := NewRepository(domain.MaxSearchResults)
+	require.NoError(t, err)
+	for _, year := range []int{2026, 2027, 2028} {
+		require.NoError(t, txm.ReadOnly(t.Context(), searchUser, func(ctx context.Context) error {
+			var lookupErr error
+			activeVersion, active, lookupErr = repo.ActiveVersion(ctx, year)
+			return lookupErr
+		}))
+		if year == 2027 {
+			assert.True(t, active)
+			assert.Equal(t, "2027.0", activeVersion)
+			continue
+		}
+		assert.False(t, active, "year %d must exclude non-active releases", year)
+		assert.Empty(t, activeVersion)
+	}
+}
+
 func TestLookupByKeyChoosesDeterministicDocumentForDuplicateKey(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)

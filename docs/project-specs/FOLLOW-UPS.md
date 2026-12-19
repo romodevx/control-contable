@@ -107,7 +107,6 @@ closed. The separate Anthropic Console monthly spend limit remains an owner acti
 | Shared circuit may be tripped by one user's 429s or timeouts at low traffic; count failures across at least two users or use a failure ratio | AI-4 security gate L1 | open | backend-sr + security |
 | In-flight requests can overshoot daily cost caps, and metering failures leave billed cost uncounted; alert on `ai_metering_failed` and `ai_global_cost_cap_reached` | AI-4 security gate L2 | open | backend-sr + devops-sr |
 | Trial accounts can exhaust the $20 global cap at about 40 accounts spending $0.50 each; consider a smaller trial cap or trial share | AI-4 security gate L3 (owner decision) | open | owner + product-owner |
-| Add zalgo combining-mark labels and labels steered to contain URLs to the LG-4.2 stored-label injection suite | LG-2.4 security review L3 | open | qa-sr + security |
 | Restrict `cc_app` INSERT on `ai_consents` to `(user_id, version)` and on `ai_usage` to omit `created_at` | AI-4 security gate I2/I3 | open | db-sr + security |
 | Align `seedAISpend` database `now()` with the application clock in cap integration tests | AI-4 QA LOW 4 | open | qa-sr |
 | Add Linux CI goldens; current goldens run only on macOS | AI-4 review RD | open | devops-sr + qa-sr |
@@ -207,4 +206,3 @@ Recorded so nobody re-opens them by accident. Act only on the trigger.
 | LG-2.5 test gaps: widget-level 403→accept flow, the POST create body asserted on the Dio wire (as PATCH is), and an Ajustes Actividad golden (LG-2.5 QA) | LG-2.5 | open | flutter |
 | Grounded advice copy: a downgraded `incierto` can show the rules' positive reasons next to the uncertainty line; the CPA reviews the wording at LG-4.4 (with the LG-3.4 "Fundamento", version-stamp and activity-link strings, marked in `app_es.arb`) | LG-3.4 | open (LG-4.4) | product-owner + CPA |
 | The API startup check requires `AI_EXTRACT_MODEL` to be a Haiku model (`backend/cmd/api/aiassist.go`; owner decision: Haiku only for grounded advice). Changing the extraction model means revisiting that decision and the check; documented in [MODULE-aiassist §2.4a](MODULE-aiassist.md) | LG-3.3 | open (owner decision recorded) | backend-sr |
-| LG-3 test gaps for LG-4 (LG-3 QA): a contract test of the rules path with `module_legalgrounding` ON; a store integration test that writes and reads `ai_usage.corpus_version`; a draft/retired exclusion test for `ActiveVersion` | LG-3 | open (LG-4) | qa-sr + backend-sr |
