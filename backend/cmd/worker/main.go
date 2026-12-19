@@ -90,8 +90,21 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_worker"); err != nil {
 		return err
+	}
+	if !cfg.SubscriptionsDatabaseURL.IsZero() {
+		subscriptionPool, err := pgdb.Open(cfg.SubscriptionsDatabaseURL.Reveal())
+		if err != nil {
+			return fmt.Errorf("open subscriptions database: %w", err)
+		}
+		defer closeDatabase(subscriptionPool, logger)
+		checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
+		err = pgdb.CheckRuntimeRoleAs(checkCtx, subscriptionPool, "cc_webhook")
+		cancel()
+		if err != nil {
+			return fmt.Errorf("refusing to start: subscriptions database role: %w", err)
+		}
 	}
 	reg, err := newRegistry(jobWiring{
 		pool: pool, logger: logger, push: push, reminderKeys: keys, outbox: outbox, resealKeys: resealKeys,
@@ -223,13 +236,13 @@ func newRunner(pool *sql.DB, reg *worker.Registry, logger *slog.Logger, opts ...
 // BYPASSRLS role); the same check as the API's. Outside dev a database that is
 // down at boot keeps the worker from starting (fail closed). Dev is not
 // checked, so the local stack can start before its database.
-func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB) error {
+func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB, expectedRole string) error {
 	if env == config.EnvDev {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
-	if err := pgdb.CheckRuntimeRole(ctx, pool); err != nil {
+	if err := pgdb.CheckRuntimeRoleAs(ctx, pool, expectedRole); err != nil {
 		return fmt.Errorf("refusing to start: runtime database role: %w", err)
 	}
 	return nil

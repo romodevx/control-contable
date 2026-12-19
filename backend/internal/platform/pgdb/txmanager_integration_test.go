@@ -545,6 +545,12 @@ func TestCheckRuntimeRole(t *testing.T) {
 			assert.NoError(t, pgdb.CheckRuntimeRole(t.Context(), database.Connect(t, role)))
 		})
 	}
+	t.Run("checks the expected pool identity", func(t *testing.T) {
+		err := pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleApp), "cc_webhook")
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "expected runtime role cc_webhook, got cc_app")
+		assert.NoError(t, pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleWebhook), "cc_webhook"))
+	})
 	t.Run("the schema owner is refused", func(t *testing.T) {
 		err := pgdb.CheckRuntimeRole(t.Context(), database.Connect(t, pgtest.RoleOwner))
 		require.ErrorIs(t, err, pgdb.ErrPrivilegedRole)

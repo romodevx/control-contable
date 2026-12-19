@@ -43,14 +43,15 @@ var environments = []Environment{EnvDev, EnvStaging, EnvProduction}
 
 // Variable and secret names.
 const (
-	keyAppEnv      = "APP_ENV"
-	keyPort        = "PORT"
-	keyLogLevel    = "LOG_LEVEL"
-	keyRateRPS     = "RATE_LIMIT_RPS"
-	keyRateBurst   = "RATE_LIMIT_BURST"
-	keyProxyHops   = "TRUSTED_PROXY_HOPS"
-	keyReqTimeout  = "REQUEST_TIMEOUT"
-	secretDatabase = "DATABASE_URL"
+	keyAppEnv                   = "APP_ENV"
+	keyPort                     = "PORT"
+	keyLogLevel                 = "LOG_LEVEL"
+	keyRateRPS                  = "RATE_LIMIT_RPS"
+	keyRateBurst                = "RATE_LIMIT_BURST"
+	keyProxyHops                = "TRUSTED_PROXY_HOPS"
+	keyReqTimeout               = "REQUEST_TIMEOUT"
+	secretDatabase              = "DATABASE_URL"
+	secretSubscriptionsDatabase = "SUBSCRIPTIONS_DATABASE_URL"
 )
 
 const (
@@ -82,11 +83,12 @@ type RateLimit struct {
 
 // Config is the validated process configuration.
 type Config struct {
-	Env         Environment
-	HTTPAddr    string // listen address, ":<PORT>"
-	LogLevel    slog.Level
-	DatabaseURL Secret
-	RateLimit   RateLimit
+	Env                      Environment
+	HTTPAddr                 string // listen address, ":<PORT>"
+	LogLevel                 slog.Level
+	DatabaseURL              Secret
+	SubscriptionsDatabaseURL Secret
+	RateLimit                RateLimit
 	// TrustedProxyHops is how many reverse proxies append to X-Forwarded-For
 	// in front of the server; 0 trusts only the TCP peer address.
 	TrustedProxyHops int
@@ -132,6 +134,9 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 			errs = append(errs, err)
 		}
 	}
+	if cfg.SubscriptionsDatabaseURL, err = optionalDatabaseSecret(lookup, cfg.Env, secretSubscriptionsDatabase); err != nil {
+		errs = append(errs, err)
+	}
 	if cfg.AI, err = LoadAI(ctx, lookup, secrets); err != nil {
 		errs = append(errs, err)
 	}
@@ -139,6 +144,18 @@ func Load(ctx context.Context, lookup Lookup, secrets SecretSource) (Config, err
 		return Config{}, fmt.Errorf("config: %w", errors.Join(errs...))
 	}
 	return cfg, nil
+}
+
+func optionalDatabaseSecret(lookup Lookup, env Environment, name string) (Secret, error) {
+	raw, ok := lookup(name)
+	if !ok || raw == "" {
+		return Secret{}, nil
+	}
+	secret := NewSecret(raw)
+	if err := RequireVerifiedDatabaseTLS(env, name, secret); err != nil {
+		return Secret{}, err
+	}
+	return secret, nil
 }
 
 // ParseEnvironment reads and validates APP_ENV, for binaries that do not load a full

@@ -196,6 +196,8 @@ WHERE $1 = ANY (roles) AND tablename <> 'users' AND policyname LIKE '%\_purge\_%
 	} {
 		want = append(want, target+" DELETE", target+" SELECT")
 	}
+	// revenuecat_events (M7-1.1) is purged by its own definer functions on the same role.
+	want = append(want, "revenuecat_events DELETE", "revenuecat_events SELECT")
 	assert.Equal(t, want, policies)
 
 	writes := queryStrings(t, owner, `

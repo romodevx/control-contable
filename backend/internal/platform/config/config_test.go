@@ -225,6 +225,25 @@ func TestLoad_errors(t *testing.T) {
 	}
 }
 
+func TestLoad_optionalSubscriptionsDatabaseURL(t *testing.T) {
+	lookup := lookupFrom(map[string]string{
+		"APP_ENV": "dev", "DATABASE_URL": dbURL,
+		"SUBSCRIPTIONS_DATABASE_URL": "postgres://cc_webhook@localhost/db?sslmode=disable",
+	})
+	cfg, err := config.Load(context.Background(), lookup, config.NewEnvSecrets(lookup))
+	require.NoError(t, err)
+	assert.Equal(t, "postgres://cc_webhook@localhost/db?sslmode=disable", cfg.SubscriptionsDatabaseURL.Reveal())
+}
+
+func TestLoad_subscriptionsDatabaseRequiresVerifiedTLSOutsideDev(t *testing.T) {
+	lookup := lookupFrom(map[string]string{
+		"APP_ENV": "production", "TRUSTED_PROXY_HOPS": "0", "SUBSCRIPTIONS_DATABASE_URL": "postgres://cc_webhook@localhost/db?sslmode=require",
+	})
+	_, err := config.Load(context.Background(), lookup, stubSecrets{})
+	require.Error(t, err)
+	assert.Contains(t, err.Error(), "SUBSCRIPTIONS_DATABASE_URL")
+}
+
 func TestEnvSecrets(t *testing.T) {
 	tests := []struct {
 		name    string
