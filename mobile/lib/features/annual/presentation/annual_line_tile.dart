@@ -58,10 +58,14 @@ class AnnualLineTile extends StatelessWidget {
         regimeLabel: regime == null ? null : l10n.estimateRegimeCode(regime),
         needsCpaReview: line.needsCpaReview,
       ),
-      dependsOnMissingInputs: dependsOnMissingInputs && line.source != _records,
+      dependsOnMissingInputs:
+          dependsOnMissingInputs && !isAnnualRecordsLine(line),
     );
   }
 }
+
+/// Whether [line] is a plain sum of the records (never marked incomplete).
+bool isAnnualRecordsLine(AnnualBreakdownLine line) => line.source == _records;
 
 /// Where an annual figure comes from, in words; `null` for a source this
 /// app version does not know.

@@ -3821,6 +3821,140 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cobaltoAdviceAsk => 'Preguntar a la IA';
 
   @override
+  String get cobaltoLoginTagline => 'Tus impuestos del mes, claros y a tiempo.';
+
+  @override
+  String get cobaltoLoginHeading => 'Entra a tu cuenta';
+
+  @override
+  String get cobaltoLoginEncrypted => 'Tu información viaja cifrada';
+
+  @override
+  String get cobaltoRegisterTitle => 'Crea tu cuenta';
+
+  @override
+  String get cobaltoRegisterCard => 'Tus datos de acceso';
+
+  @override
+  String get cobaltoVerifyTitle => 'Confirma tu correo';
+
+  @override
+  String get cobaltoOnboardingTitle => 'Alta de contribuyente';
+
+  @override
+  String get cobaltoPersonTypeHint =>
+      '¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.';
+
+  @override
+  String get cobaltoIdentityCard => 'Datos del contribuyente';
+
+  @override
+  String get cobaltoRegimesCard => 'Regímenes ante el SAT';
+
+  @override
+  String get cobaltoActivityTitle => '¿A qué te dedicas?';
+
+  @override
+  String get cobaltoActivityIntro =>
+      'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.';
+
+  @override
+  String get cobaltoActivityLabel => 'Tu actividad';
+
+  @override
+  String get cobaltoActivityHelp =>
+      'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.';
+
+  @override
+  String get cobaltoActivityMatchesTitle => 'Actividad identificada';
+
+  @override
+  String get cobaltoActivityMatchesPending =>
+      'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.';
+
+  @override
+  String get cobaltoActivitySkip => 'Omitir por ahora';
+
+  @override
+  String cobaltoAnnualTitle(String year) {
+    return 'Anual $year';
+  }
+
+  @override
+  String get cobaltoAnnualSubtitle => 'ISR + IVA de cada mes';
+
+  @override
+  String get cobaltoAnnualChart =>
+      'Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.';
+
+  @override
+  String get cobaltoAnnualEstimated => 'Estimado';
+
+  @override
+  String cobaltoAnnualMonthDue(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Estimado · vence el $dateString';
+  }
+
+  @override
+  String get cobaltoAnnualMonthNoFigure => 'Sin estimado';
+
+  @override
+  String get cobaltoAnnualYearTaxes => 'Impuestos del año';
+
+  @override
+  String get cobaltoAnnualYearTaxesNote =>
+      'Suma de tus estimados mensuales. No es la declaración anual.';
+
+  @override
+  String get cobaltoAnnualMonths => 'Por mes';
+
+  @override
+  String cobaltoAnnualDeclarationBody(String year) {
+    return 'La preparamos con tus movimientos de $year.';
+  }
+
+  @override
+  String get cobaltoAnnualDeclarationChip => 'Se presenta en abril';
+
+  @override
+  String cobaltoAnnualDetailTitle(String year) {
+    return 'Declaración anual $year';
+  }
+
+  @override
+  String get cobaltoAnnualLinesTitle => 'Paso a paso';
+
+  @override
+  String get cobaltoFiledPaymentsTitle => 'Pagos presentados';
+
+  @override
+  String cobaltoFiledPaymentsSubtitle(String year, String code) {
+    return 'ISR mensual $year · régimen $code';
+  }
+
+  @override
+  String cobaltoDeductionsSubtitle(String year) {
+    return '$year · bajan tu ISR anual';
+  }
+
+  @override
+  String get cobaltoDeductionFormCard => 'Datos de la deducción';
+
+  @override
+  String get cobaltoDeductionSave => 'Guardar deducción';
+
+  @override
+  String cobaltoSalarySubtitle(String year) {
+    return '$year · si también recibiste sueldo';
+  }
+
+  @override
+  String get cobaltoSalaryList => 'Tus constancias';
+
+  @override
   String cobaltoSettingsAccountLabel(String name, String email) {
     return 'Mi cuenta: $name, $email';
   }

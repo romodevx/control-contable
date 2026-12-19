@@ -128,7 +128,8 @@ void main() {
 
       expect(harness.session.status, SessionStatus.signedOut);
       expect(harness.repository.loggedOut, isNotEmpty);
-      expect(find.text('Iniciar sesión'), findsWidgets);
+      // RD-10: with the redesign ON the login screen is the Cobalto one.
+      expect(find.text('Entra a tu cuenta'), findsOneWidget);
     });
 
     final rows = {

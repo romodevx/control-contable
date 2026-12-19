@@ -6208,6 +6208,228 @@ abstract class AppLocalizations {
   /// **'Preguntar a la IA'**
   String get cobaltoAdviceAsk;
 
+  /// Cobalto Login: the brand's tagline under the app name.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus impuestos del mes, claros y a tiempo.'**
+  String get cobaltoLoginTagline;
+
+  /// Cobalto Login: heading over the email and password fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra a tu cuenta'**
+  String get cobaltoLoginHeading;
+
+  /// Cobalto Login footer: the connection to the API is TLS-encrypted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu información viaja cifrada'**
+  String get cobaltoLoginEncrypted;
+
+  /// Cobalto Registro header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get cobaltoRegisterTitle;
+
+  /// Cobalto Registro: heading of the card with name, email and password.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos de acceso'**
+  String get cobaltoRegisterCard;
+
+  /// Cobalto VerificarCorreo header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo'**
+  String get cobaltoVerifyTitle;
+
+  /// Cobalto onboarding header title (Alta artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de contribuyente'**
+  String get cobaltoOnboardingTitle;
+
+  /// Cobalto Alta: hint under the two person type choices.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.'**
+  String get cobaltoPersonTypeHint;
+
+  /// Cobalto onboarding identity step: heading of the card with display name and RFC.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del contribuyente'**
+  String get cobaltoIdentityCard;
+
+  /// Cobalto Regímenes: heading of the card with the regime list.
+  ///
+  /// In es, this message translates to:
+  /// **'Regímenes ante el SAT'**
+  String get cobaltoRegimesCard;
+
+  /// Giro step title (RD-10.3, module_activity).
+  ///
+  /// In es, this message translates to:
+  /// **'¿A qué te dedicas?'**
+  String get cobaltoActivityTitle;
+
+  /// Giro step intro. No AI claim: the activity API is wired later (LG-2.5).
+  ///
+  /// In es, this message translates to:
+  /// **'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.'**
+  String get cobaltoActivityIntro;
+
+  /// Giro step: label of the free-text description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu actividad'**
+  String get cobaltoActivityLabel;
+
+  /// Giro step: helper text of the description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.'**
+  String get cobaltoActivityHelp;
+
+  /// Giro step: heading of the area where matching SAT activities will be listed.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad identificada'**
+  String get cobaltoActivityMatchesTitle;
+
+  /// Giro step: placeholder of the activity list until LG-2.5 wires the catalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.'**
+  String get cobaltoActivityMatchesPending;
+
+  /// Giro step: skips the step; nothing is saved.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir por ahora'**
+  String get cobaltoActivitySkip;
+
+  /// Anual tab header (RD-8.1): the fiscal year shown.
+  ///
+  /// In es, this message translates to:
+  /// **'Anual {year}'**
+  String cobaltoAnnualTitle(String year);
+
+  /// Anual tab header subtitle: the bars are each month's estimated ISR plus IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR + IVA de cada mes'**
+  String get cobaltoAnnualSubtitle;
+
+  /// Anual: what a screen reader hears for the month bars (the bars themselves are skipped; the month list carries every figure).
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.'**
+  String get cobaltoAnnualChart;
+
+  /// Anual bars legend and DetalleAnual hero badge: every figure is an estimate (no paid ledger yet, plan Q3).
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado'**
+  String get cobaltoAnnualEstimated;
+
+  /// Anual: under the highlighted month's amount.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado · vence el {date}'**
+  String cobaltoAnnualMonthDue(DateTime date);
+
+  /// Anual: the highlighted month has no figure (no regime or no records).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin estimado'**
+  String get cobaltoAnnualMonthNoFigure;
+
+  /// Anual: label of the year total (server sum of the monthly estimates).
+  ///
+  /// In es, this message translates to:
+  /// **'Impuestos del año'**
+  String get cobaltoAnnualYearTaxes;
+
+  /// Anual: under the year total; it is not the annual return.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma de tus estimados mensuales. No es la declaración anual.'**
+  String get cobaltoAnnualYearTaxesNote;
+
+  /// Anual: heading of the list of months.
+  ///
+  /// In es, this message translates to:
+  /// **'Por mes'**
+  String get cobaltoAnnualMonths;
+
+  /// Anual: the annual-return card body.
+  ///
+  /// In es, this message translates to:
+  /// **'La preparamos con tus movimientos de {year}.'**
+  String cobaltoAnnualDeclarationBody(String year);
+
+  /// Anual: chip on the annual-return card; the estimate opens any time (plan §6).
+  ///
+  /// In es, this message translates to:
+  /// **'Se presenta en abril'**
+  String get cobaltoAnnualDeclarationChip;
+
+  /// DetalleAnual header title and the annual breakdown header subtitle (RD-8.2).
+  ///
+  /// In es, this message translates to:
+  /// **'Declaración anual {year}'**
+  String cobaltoAnnualDetailTitle(String year);
+
+  /// Annual breakdown (Cobalto): heading of the card of computation steps.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso a paso'**
+  String get cobaltoAnnualLinesTitle;
+
+  /// PagosPresentados header title (RD-8.3).
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos presentados'**
+  String get cobaltoFiledPaymentsTitle;
+
+  /// PagosPresentados header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR mensual {year} · régimen {code}'**
+  String cobaltoFiledPaymentsSubtitle(String year, String code);
+
+  /// DeduccionesPersonales header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{year} · bajan tu ISR anual'**
+  String cobaltoDeductionsSubtitle(String year);
+
+  /// NuevaDeduccion: heading of the card of fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la deducción'**
+  String get cobaltoDeductionFormCard;
+
+  /// NuevaDeduccion primary action.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar deducción'**
+  String get cobaltoDeductionSave;
+
+  /// ConstanciasSueldo header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{year} · si también recibiste sueldo'**
+  String cobaltoSalarySubtitle(String year);
+
+  /// ConstanciasSueldo: heading above the list of constancias.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus constancias'**
+  String get cobaltoSalaryList;
+
   /// Ajustes account card, read by screen readers: opens Mi cuenta.
   ///
   /// In es, this message translates to:

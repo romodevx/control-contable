@@ -1,5 +1,4 @@
 import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
 import 'package:control_contable/api/generated/models/disclaimer.dart';
 import 'package:control_contable/api/generated/models/disclaimer_code.dart';
 import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
@@ -68,11 +67,7 @@ class AnnualView extends StatelessWidget {
       ),
       for (final section in estimate.sections)
         AnnualSectionCard(
-          key: ValueKey(
-            section.kind == AnnualSectionKind.explanation
-                ? 'annual-section-explanation-${section.regimes.join('-')}'
-                : 'annual-section-${section.kind.json}',
-          ),
+          key: annualSectionKeyOf(section),
           section: section,
           taxpayerId: estimate.taxpayerId,
           fiscalYear: estimate.fiscalYear,

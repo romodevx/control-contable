@@ -117,13 +117,15 @@ class AnnualHarness {
   final List<Uri> openedUrls = [];
 
   /// Boots the app with `module_annual` [enabled] (with its prerequisites)
-  /// and opens [location] (the annual estimate by default) on top of home.
+  /// and opens [location] (the annual estimate by default) on top of home,
+  /// in the Cobalto look when [redesign].
   Future<void> pump(
     WidgetTester tester, {
     bool enabled = true,
     String? location = AnnualRoutes.estimate,
     Brightness brightness = Brightness.light,
     Object? reply,
+    bool redesign = false,
   }) async {
     if (reply != null) repository.fallback = reply;
     taxpayers.taxpayers.add(
@@ -136,6 +138,7 @@ class AnnualHarness {
         AppModule.taxpayers,
         AppModule.taxEngine,
         if (enabled) AppModule.annual,
+        if (redesign) AppModule.redesignCobalto,
       },
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(taxpayers),

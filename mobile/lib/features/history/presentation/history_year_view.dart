@@ -1,20 +1,16 @@
-import 'dart:async';
-
 import 'package:control_contable/api/generated/models/disclaimer.dart';
 import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
 import 'package:control_contable/api/generated/models/history_month.dart';
 import 'package:control_contable/api/generated/models/history_year.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/history/presentation/history_month_labels.dart';
+import 'package:control_contable/features/history/presentation/history_month_opener.dart';
 import 'package:control_contable/features/history/presentation/history_month_tile.dart';
 import 'package:control_contable/features/history/presentation/history_states.dart';
 import 'package:control_contable/features/history/presentation/history_year_totals.dart';
 import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
 import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/semantics.dart';
-import 'package:go_router/go_router.dart';
 
 /// A loaded fiscal year, in reading order (MODULE-history §6): the strong
 /// CPA banner, the year totals, the mandatory legend, the warnings, every
@@ -37,46 +33,30 @@ class HistoryYearView extends StatefulWidget {
   State<HistoryYearView> createState() => _HistoryYearViewState();
 }
 
-class _HistoryYearViewState extends State<HistoryYearView> {
-  /// The month just returned from, announced when its re-read arrives.
-  String? _returnedFrom;
-
+class _HistoryYearViewState extends State<HistoryYearView>
+    with HistoryMonthOpener<HistoryYearView> {
   HistoryYear get year => widget.year;
+
+  @override
+  HistoryYear get shownYear => widget.year;
+
+  @override
+  VoidCallback get readYearAgain => widget.onReturn;
 
   @override
   void didUpdateWidget(HistoryYearView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (!identical(oldWidget.year, widget.year)) _announceReturn();
-  }
-
-  /// Announces the state of the month returned from, once.
-  void _announceReturn() {
-    final period = _returnedFrom;
-    _returnedFrom = null;
-    if (period == null) return;
-    final month = year.months.where((m) => m.period == period).firstOrNull;
-    if (month == null) return;
-    final state = HistoryMonthLabels(context, month).returnState;
-    if (state == null) return;
-    final view = View.of(context);
-    final direction = Directionality.of(context);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted) return;
-      unawaited(
-        // Polite by default: it never interrupts.
-        SemanticsService.sendAnnouncement(view, state, direction),
-      );
-    });
+    announceReturnOnNewYear(oldWidget.year);
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_isEmpty) {
+    if (isHistoryYearEmpty(year)) {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.md,
         children: [
-          HistoryEmpty(onOpen: _open),
+          HistoryEmpty(onOpen: openFromYear),
           EstimateLegend(text: year.legend),
         ],
       );
@@ -108,11 +88,11 @@ class _HistoryYearViewState extends State<HistoryYearView> {
               HistoryMonthTile(
                 key: ValueKey('history-month-${month.period}'),
                 month: month,
-                onOpen: () => _open(
+                onOpen: () => openFromYear(
                   TaxEngineRoutes.estimateOf(month.period),
                   announcing: month.period,
                 ),
-                onOpenRecords: _open,
+                onOpenRecords: openFromYear,
               ),
           ],
         ),
@@ -121,30 +101,19 @@ class _HistoryYearViewState extends State<HistoryYearView> {
     );
   }
 
-  /// A year with nothing to show (§7): no month has records and no month
-  /// has a figure. `has_records` counts only the enabled record modules
-  /// (§3) while every figure comes from all the records, so with a record
-  /// module off a month can have a figure and no records: it is shown.
-  bool get _isEmpty =>
-      year.months.every((month) => !month.hasRecords && !_hasFigure(month));
-
-  static bool _hasFigure(HistoryMonth month) {
-    final tax = month.tax;
-    return tax != null &&
-        (tax.totalPayableRoundedCents != 0 || tax.ivaInFavorCents != 0);
-  }
-
   Iterable<Disclaimer> _bySeverity(DisclaimerSeverity severity) =>
       year.disclaimers.where((d) => d.severity == severity);
+}
 
-  /// Opens [location] (a month's estimate, M5-25, whose regimes lead to
-  /// the breakdown, M5-26; or one of its record lists), then reads the
-  /// year again (US-H2) and, for a month, announces its new state.
-  void _open(String location, {String? announcing}) => unawaited(
-    context.push<void>(location).whenComplete(() {
-      if (!mounted) return;
-      _returnedFrom = announcing;
-      widget.onReturn();
-    }),
-  );
+/// A year with nothing to show (§7): no month has records and no month
+/// has a figure. `has_records` counts only the enabled record modules
+/// (§3) while every figure comes from all the records, so with a record
+/// module off a month can have a figure and no records: it is shown.
+bool isHistoryYearEmpty(HistoryYear year) =>
+    year.months.every((month) => !month.hasRecords && !_hasFigure(month));
+
+bool _hasFigure(HistoryMonth month) {
+  final tax = month.tax;
+  return tax != null &&
+      (tax.totalPayableRoundedCents != 0 || tax.ivaInFavorCents != 0);
 }
