@@ -51,6 +51,7 @@ scope.
 | A Cobalto flag flip mid-session keeps only the top location, not the pushed stack under it (back from the reopened screen has no parent); reopen as home plus a push of the kept location | RD-2 code and QA reviews | done (RD-4: the new router starts at home and pushes the kept location; back test in `cobalto_shell_test`) | flutter |
 | Movimientos search (artboard magnifier): no search endpoint or client index; not built in RD-4 | RD-4 | deferred | product-owner + backend-sr |
 | Movimientos has no regime filter (the old lists' chips); with several regimes held the tab lists them all, as the artboard does. Decide whether Cobalto needs one | RD-4 | open | product-owner |
+| Old income/expense list month card sums `PeriodTotals.amount_cents + iva_cents` on the client (no server total on PeriodTotals); add `total_cents` to PeriodTotals or retire the old lists with the flag | RD-4.4 code review | open | backend-sr + flutter |
 | Cobalto bottom navigation slots are 44 px tall (iOS target), below Android's 48 dp (found by RD-4's target check, scoped to the tab) | RD-4 | open | flutter |
 
 ## AI-assisted capture (AI-4)
