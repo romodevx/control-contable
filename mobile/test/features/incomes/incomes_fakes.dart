@@ -189,6 +189,10 @@ class FakeIncomesRepository implements IncomesRepository {
   /// Thrown by every call of the named operation while set.
   final Map<String, Exception> failAlways = {};
 
+  /// Thrown by the next list call for a later page (one with a cursor),
+  /// then cleared: the first page loads, the next one fails.
+  Exception? failNextPage;
+
   /// Every create body, retries included.
   final List<IncomeCreate> creates = [];
 
@@ -241,6 +245,11 @@ class FakeIncomesRepository implements IncomesRepository {
   }) async {
     await listGate?.future;
     _call('list', '$period ${regime ?? '*'} ${cursor ?? '-'}');
+    if (cursor != null && failNextPage != null) {
+      final failure = failNextPage!;
+      failNextPage = null;
+      throw failure;
+    }
     final month = [
       for (final i in incomes)
         if (!deleted.contains(i.id) &&

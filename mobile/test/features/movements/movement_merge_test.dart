@@ -145,6 +145,45 @@ void main() {
       expect(_ids(second), ['i1', 'e1', 'i2', 'i3', 'e2']);
     });
 
+    test('a same-day tie across an income page edge: date, then income '
+        'before expense, then id; no skip, no duplicate', () {
+      final incomesPage1 = [_in(13, 'i3'), _in(8, 'i2')];
+      final incomesPage2 = [_in(8, 'i1'), _in(5, 'i0')];
+      final expenses = [_out(8, 'e2'), _out(8, 'e1'), _out(5, 'e0')];
+
+      final first = _merge(incomesPage1, expenses, incomesHaveMore: true);
+      // The expenses of 8 oct wait: page 2 may hold an income of 8 oct.
+      expect(_ids(first), ['i3', 'i2']);
+      expect(first.needsIncomes, isTrue);
+      expect(first.needsExpenses, isFalse);
+
+      final all = _merge([...incomesPage1, ...incomesPage2], expenses);
+      expect(_ids(all), ['i3', 'i2', 'i1', 'e2', 'e1', 'i0', 'e0']);
+      expect(_ids(all).take(2), _ids(first));
+      expect(
+        all.items,
+        [...incomesPage1, ...incomesPage2, ...expenses]
+          ..sort(compareNewestFirst),
+      );
+      expect(all.needsIncomes, isFalse);
+      expect(all.needsExpenses, isFalse);
+    });
+
+    test('a same-day tie across an expense page edge keeps the income '
+        'first and the expenses by id', () {
+      final incomes = [_in(8, 'i1')];
+      final expensesPage1 = [_out(8, 'e3')];
+      final expensesPage2 = [_out(8, 'e2'), _out(8, 'e1')];
+
+      final first = _merge(incomes, expensesPage1, expensesHaveMore: true);
+      expect(_ids(first), ['i1', 'e3']);
+      expect(first.needsExpenses, isTrue);
+
+      final all = _merge(incomes, [...expensesPage1, ...expensesPage2]);
+      expect(_ids(all), ['i1', 'e3', 'e2', 'e1']);
+      expect(all.needsExpenses, isFalse);
+    });
+
     test('is linear: every item is compared at most once', () {
       var comparisons = 0;
       final incomes = [for (var d = 28; d > 0; d -= 2) _in(d, 'i$d')];

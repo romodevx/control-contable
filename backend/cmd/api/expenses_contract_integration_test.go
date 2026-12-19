@@ -189,6 +189,8 @@ func TestContract_expenses(t *testing.T) {
 			assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 			created := decodeExpense(t, rec)
 			assert.Equal(t, clientExpenseID(1), created.Id.String())
+			require.NotNil(t, created.TotalCents)
+			assert.EqualValues(t, 58000, *created.TotalCents, "subtotal plus IVA before withholdings")
 			assert.Equal(t, expenseTaxpayerA, created.TaxpayerId.String())
 			assert.True(t, created.Deductible)
 			assert.Equal(t, gen.DeductibleSource("category_default"), created.DeductibleSource)
@@ -328,6 +330,8 @@ func TestContract_expenses(t *testing.T) {
 			assert.Nil(t, e.Description, "null clears the description")
 			assert.False(t, e.Deductible)
 			assert.Equal(t, gen.DeductibleSource("user"), e.DeductibleSource)
+			require.NotNil(t, e.TotalCents)
+			assert.EqualValues(t, 58000, *e.TotalCents, "subtotal plus IVA before withholdings")
 			assert.Contains(t, env.logs.String(), "expense.updated")
 
 			rec = serve(update, http.MethodPatch, target, `{"deductible":null}`, ana)

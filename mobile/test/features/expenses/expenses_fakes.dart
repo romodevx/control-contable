@@ -244,6 +244,10 @@ class FakeExpensesRepository implements ExpensesRepository {
   /// Thrown by every call of the named operation while set.
   final Map<String, Exception> failAlways = {};
 
+  /// Thrown by the next list call for a later page (one with a cursor),
+  /// then cleared: the first page loads, the next one fails.
+  Exception? failNextPage;
+
   /// Thrown by the restore of the named expense id while set.
   final Map<String, Exception> failRestoreOf = {};
 
@@ -287,6 +291,11 @@ class FakeExpensesRepository implements ExpensesRepository {
     String? cursor,
   }) async {
     _call('list', '$period ${regime ?? '*'} ${cursor ?? '-'}');
+    if (cursor != null && failNextPage != null) {
+      final failure = failNextPage!;
+      failNextPage = null;
+      throw failure;
+    }
     final month = [
       for (final e in expenses)
         if (!deleted.contains(e.id) &&
