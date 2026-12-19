@@ -23,8 +23,16 @@ scope.
 
 - A corpus version identifies an immutable set for one fiscal year and one DOF update (for
   example `2027.0`, then `2027.1`).
-- A version moves `draft → approved → active → retired`; CPA approval is required before it
-  becomes active. Retired versions remain available for audit.
+- The version prefix is its four-digit fiscal year. A version moves only one step at a time:
+  `draft → approved → active → retired`; CPA approval is required before it becomes active
+  and is recorded as `approved_at` plus an `approved_by` CPA reference. Approval and activation
+  run as `cc_owner` (an owner-approved deploy step); `cc_legal_loader` has no UPDATE on
+  `corpus_versions`, so a load can never approve itself. Readers must filter on
+  `status = 'active'` (cc_app can read draft rows). Retired versions
+  remain available for audit. Only an empty draft may be deleted.
+- Documents and passages may be inserted, updated or deleted only while their version is
+  `draft`. The database enforces this for every writer, including the loader. Version identity
+  and approval metadata cannot be rewritten after creation/approval.
 - Each document records its code, official publisher, DOF date, effective date, official URL,
   source SHA-256 and retrieval timestamp. Only official public sources are accepted.
 - At most one version is active for each fiscal year. Advice selects the active version for
@@ -35,7 +43,15 @@ scope.
 
 - A passage key is stable within a document (article/fracción/inciso for laws and regulations;
   regla for the RMF), for example `LISR:27:I`.
-- Passage text is stored with its normalized search form, ordinal and SHA-256. Full-text
+- A `rule_legal_refs` row stores the stable `passage_key`, not a passage row ID. It resolves
+  against the documents and passages in the selected corpus version at read time. There is no
+  passage foreign key because passage IDs vary by release. LG-1.5 adds a CI check that every
+  curated key resolves in every approved or active version.
+- Passage text is stored with its normalized search form, ordinal and SHA-256. The ingest CLI
+  (LG-1.2) produces `normalized_text` by lowercasing, folding accents in the style of
+  `unaccent`, collapsing each whitespace run to one ASCII space and trimming the result. The
+  database stores the CLI output as-is and builds its search vector from it; the golden loader
+  test pins this rule. Full-text
   search uses PostgreSQL's Spanish configuration and a GIN index.
 - `PassageSearch` returns a bounded, ranked candidate set. Primary citations come from the
   CPA-reviewed `rule_legal_refs` map; retrieval may add at most two relevant passages.
@@ -87,9 +103,13 @@ only downgrade to `incierto`.
 
 ## 6. Data access and privacy
 
-Corpus, legal-document, passage, rule-reference and economic-activity catalog tables contain
-public reference data and have no RLS. The application database role is SELECT-only; a
-dedicated loader role writes them. Taxpayer activity stays in `taxpayers` under its existing
+Corpus tables (`corpus_versions`, `corpus_documents`, `corpus_passages`, and
+`rule_legal_refs`) and the economic-activity catalog contain public reference data and have
+no `user_id`. They follow the repository's catalog-table convention: ENABLE + FORCE RLS,
+explicit SELECT policies for `cc_app`, and write policies only for `cc_legal_loader` (with a
+migration-only `cc_owner` policy because FORCE also applies to the owner). `cc_app` is
+SELECT-only; the NOLOGIN loader can write corpus tables and has no grants on user tables.
+Taxpayer activity stays in `taxpayers` under its existing
 ENABLE + FORCE RLS and ownership checks. The raw free-text answer to “¿A qué te dedicas?” is
 sent to Haiku only after AI consent, held in memory for the request, and never stored or
 logged. Only the SAT code and a short user-confirmed label persist. The label is sent only on

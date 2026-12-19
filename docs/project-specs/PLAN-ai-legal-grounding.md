@@ -147,9 +147,9 @@ cannot write.
 | Table | Content |
 |---|---|
 | `legal_corpus_versions` | `version` PK, `fiscal_year`, `status` (`draft\|approved\|active\|retired`), `manifest_sha256`, `approved_at`, `approved_by` (CPA reference, not PII). Partial unique index: one `active` version per fiscal year. |
-| `legal_documents` | `(version, code)` PK, `title`, `publisher` (DOF/Diputados/SAT), `dof_date`, `effective_from`, `source_url`, `sha256`, `retrieved_at` |
-| `legal_passages` | `(version, passage_key)` PK, `document_code`, `reference`, `text`, `text_norm`, `tsv tsvector GENERATED … to_tsvector('spanish', text_norm) STORED`, `sha256`, `ordinal`. GIN index on `tsv`. |
-| `rule_legal_refs` | `(regime_code, person_type, category_code, passage_key)`, CPA-reviewed seed |
+| `corpus_documents` | `(version, code)` PK, `title`, `publisher` (DOF/Diputados/SAT), `dof_date`, `effective_from`, `source_url`, `sha256`, `retrieved_at` |
+| `corpus_passages` | `(version, passage_key)` PK, `document_code`, `reference`, `text`, `text_norm`, `tsv tsvector GENERATED … to_tsvector('spanish', text_norm) STORED`, `sha256`, `ordinal`. GIN index on `tsv`. |
+| `rule_legal_refs` | `(regime_code, person_type, category_code, passage_key)`, CPA-reviewed seed; the key has no passage-row FK and resolves within the selected corpus version |
 | `economic_activities` | `(catalog_version, code)` PK, `group_name`, `subgroup_name`, `description`, `includes`, `tsv` + GIN index |
 | `activity_category_hints` | `(catalog_version, group_name, category_code)`, CPA-reviewed |
 
@@ -180,11 +180,11 @@ cannot write.
 | LG-0.1 | MODULE-legalcorpus spec, MODULE-taxpayers §activity, PRD (giro, corpus, NG1 wording), STRIDE (§6), ADR-0017 accepted | pm, security, architect | — | no | 0.5 d |
 | LG-0.2 | OpenAPI changes (§3), lint, Dart client regeneration. Advice fields are frozen against the AI epic's contract. | architect | 0.1 | advice part: yes | 0.5 d |
 | **LG-1** | **Official corpus and retrieval (no AI)** | | LG-0.1 | no | **5–7 d** |
-| LG-1.1 | Migrations: corpus tables, loader role, grants test | db-sr | 0.1 | no | 0.5 d |
-| LG-1.2 | Ingest CLI: fetch with pinned hashes, split LISR/LIVA/CFF and the reglamentos into artículo/fracción and the RMF into reglas, write the manifest. Golden split tests on synthetic and official snippets. Measure corpus size in tokens. | backend-sr | 1.1 | no | 2–3 d |
+| LG-1.1 | Migrations: corpus tables, loader role, grants test, database-enforced draft-only document/passage writes and forward-only version lifecycle | db-sr | 0.1 | no | 0.5 d |
+| LG-1.2 | Ingest CLI: fetch with pinned hashes, split LISR/LIVA/CFF and the reglamentos into artículo/fracción and the RMF into reglas, write the manifest. Golden split and `normalized_text` tests (lowercase, unaccent-style accent folding, whitespace collapse) on synthetic and official snippets. Measure corpus size in tokens. | backend-sr | 1.1 | no | 2–3 d |
 | LG-1.3 | Loader (official SAT/DOF/Diputados URL host allow-list incl. redirect validation), version lifecycle, startup check, rules-only fallback reason | backend-sr | 1.1 | no | 1 d |
-| LG-1.4 | `PassageSearch` FTS repository, normalization (ADR-0004), EXPLAIN ANALYZE, p95 ≤ 50 ms test | backend-sr | 1.1 | no | 0.5–1 d |
-| LG-1.5 | `rule_legal_refs` seed for every catalog rule, plus a CI test that every key resolves in each approved or active version | backend-sr + CPA | 1.2 | no | 1 d + CPA |
+| LG-1.4 | `PassageSearch` FTS repository using the CLI-produced `normalized_text` stored as-is, EXPLAIN ANALYZE, p95 ≤ 50 ms test | backend-sr | 1.1 | no | 0.5–1 d |
+| LG-1.5 | `rule_legal_refs` seed for every catalog rule, plus a CI test that every stable key resolves in every approved or active version | backend-sr + CPA | 1.2 | no | 1 d + CPA |
 | **LG-2** | **Taxpayer activity (giro)** | | LG-0 | partly | **5–7 d** |
 | LG-2.1 | Anexo 6 catalog ingest (SAT compiled text, nine modifications) and `activity_category_hints` seed | backend-sr + CPA | 1.1 | no | 1 d |
 | LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests; reject create/PATCH `economic_activity` with `module_disabled` and omit it on reads when `module_activity` is OFF; test invisible characters after trim+NFC; `source` is server-derived, never client-supplied | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |

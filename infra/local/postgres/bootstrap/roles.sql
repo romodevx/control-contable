@@ -18,6 +18,11 @@
 --               functions (WH-08 withholding_backfill_users; M9 due_reminder_users), which
 --               cc_worker may EXECUTE: the worker itself never sees a row outside a user's
 --               context. Same membership posture as cc_auth_definer.
+--   cc_legal_loader
+--               NOLOGIN, NOBYPASSRLS. Loads the immutable public legal corpus while a
+--               corpus version is draft; database triggers prevent later edits. cc_owner
+--               may SET ROLE to it but never inherits its privileges. No runtime role is a
+--               member.
 --   cc_reseal_definer
 --               NOLOGIN, NOBYPASSRLS. Owns only the key re-seal SECURITY DEFINER functions
 --               (ADR-0012: reseal_pending_*, key_usage), which cc_worker may EXECUTE. Its
@@ -43,6 +48,8 @@ CREATE ROLE cc_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPL
 GRANT cc_worker_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
 GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Runtime roles fail fast instead of piling up on locks or idle transactions.
 ALTER ROLE cc_app     SET statement_timeout = '15s';
