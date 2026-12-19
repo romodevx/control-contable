@@ -1,9 +1,13 @@
 // Command corpusload loads a reviewed legal corpus draft and runs owner-only lifecycle steps.
+//
+// It needs APP_ENV and DATABASE_URL_OWNER. In staging and production a write
+// (load, approve, activate, retire) is refused without -confirm-production and
+// prints its target host/database first; read-only commands need no flag
+// (cmd/internal/ownerdb).
 package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,8 +15,7 @@ import (
 	"os"
 	"strings"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
-
+	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/filesystem"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
@@ -28,10 +31,9 @@ func main() {
 
 func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire|verify-refs -version YYYY.N")
+		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire|verify-refs -version YYYY.N [-confirm-production] (APP_ENV and DATABASE_URL_OWNER set)")
 	}
 	cmd := args[0]
-	const ownerDatabaseSecret = "DATABASE_URL_OWNER" //nolint:gosec // G101: secret name, not a credential
 	fs := flag.NewFlagSet("corpusload "+cmd, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	dir := fs.String("dir", "", "directory containing manifest.json, source snapshots and passage JSONL")
@@ -39,6 +41,7 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	cpa := fs.String("cpa-reference", "", "CPA approval reference")
 	contentDigest := fs.String("content-digest", "", "canonical content digest signed by the CPA")
 	dry := fs.Bool("dry-run", false, "print passage diff against active version without writing")
+	confirmProduction := fs.Bool(ownerdb.ConfirmFlag, false, "required for load, approve, activate and retire when APP_ENV is staging or production")
 	allowLowConfidence := fs.Bool("allow-low-confidence", false, "allow CPA approval of low-confidence rule refs")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
@@ -73,23 +76,22 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	} else if *version == "" {
 		return errors.New("-version is required")
 	}
+	access := ownerdb.Write
+	if *dry || cmd == "verify-refs" {
+		access = ownerdb.Read
+	}
+	db, err := ownerdb.Open(ctx, lookup, access, *confirmProduction, out)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
 	var data loader.Dataset
-	var err error
 	if cmd == "load" {
 		data, err = filesystem.ReadDataset(*dir)
 		if err != nil {
 			return err
 		}
 	}
-	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, ownerDatabaseSecret)
-	if err != nil {
-		return fmt.Errorf("%s: %w", ownerDatabaseSecret, err)
-	}
-	db, err := sql.Open("pgx", dsn.Reveal())
-	if err != nil {
-		return fmt.Errorf("open database: %w", err)
-	}
-	defer db.Close()
 	if cmd == "load" {
 		if *dry {
 			diff, err := postgres.CompareActive(ctx, db, data)

@@ -108,7 +108,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), clock.NewSystem().Now().Year(), flagSvc.Enabled(ctx, "module_legalgrounding"))
+	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), corpusProbeYear(clock.NewSystem()), flagSvc.Enabled(ctx, "module_legalgrounding"))
 	if corpusFallback.Reason != "" {
 		attrs := []slog.Attr{slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear)}
 		if corpusFallback.Err != nil {
@@ -495,3 +495,7 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, logger *slog.
 	}
 	return nil
 }
+
+// corpusProbeYear is the fiscal year the startup corpus probe checks: the
+// America/Mexico_City calendar year (clock.Location), whatever zone c reports in.
+func corpusProbeYear(c clock.Clock) int { return c.Now().In(clock.Location()).Year() }

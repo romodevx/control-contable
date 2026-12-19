@@ -1,9 +1,13 @@
 // Command activityload manages reviewed, versioned economic activity catalog datasets.
+//
+// It needs APP_ENV and DATABASE_URL_OWNER. In staging and production a write
+// (load, approve, activate, retire) is refused without -confirm-production and
+// prints its target host/database first; read-only commands need no flag
+// (cmd/internal/ownerdb).
 package main
 
 import (
 	"context"
-	"database/sql"
 	"errors"
 	"flag"
 	"fmt"
@@ -11,8 +15,7 @@ import (
 	"os"
 	"strings"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
-
+	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
 	"github.com/romodevx/control-contable/backend/internal/activitycatalog/adapter/filesystem"
 	"github.com/romodevx/control-contable/backend/internal/activitycatalog/adapter/postgres"
 	"github.com/romodevx/control-contable/backend/internal/activitycatalog/loader"
@@ -28,7 +31,7 @@ func main() {
 
 func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: activityload load|diff -dir <dataset> | approve|activate|retire|verify -version YYYY.N")
+		return errors.New("usage: activityload load|diff -dir <dataset> | approve|activate|retire|verify -version YYYY.N [-confirm-production] (APP_ENV and DATABASE_URL_OWNER set)")
 	}
 	action := args[0]
 	fs := flag.NewFlagSet("activityload "+action, flag.ContinueOnError)
@@ -38,6 +41,7 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	cpa := fs.String("cpa-reference", "", "CPA approval reference")
 	digest := fs.String("content-digest", "", "digest reviewed by the CPA")
 	dry := fs.Bool("dry-run", false, "validate and print a deterministic diff summary without writing")
+	confirmProduction := fs.Bool(ownerdb.ConfirmFlag, false, "required for load, approve, activate and retire when APP_ENV is staging or production")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -51,6 +55,15 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 		if *version != "" || *cpa != "" || *digest != "" {
 			return errors.New("lifecycle options are not supported for load or diff")
 		}
+		access := ownerdb.Write
+		if action == "diff" || *dry {
+			access = ownerdb.Read
+		}
+		db, err := ownerdb.Open(ctx, lookup, access, *confirmProduction, out)
+		if err != nil {
+			return err
+		}
+		defer db.Close()
 		data, err := filesystem.ReadDataset(*dir)
 		if err != nil {
 			return err
@@ -59,11 +72,6 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 		if err != nil {
 			return err
 		}
-		db, err := openDB(ctx, lookup)
-		if err != nil {
-			return err
-		}
-		defer db.Close()
 		if action == "diff" || *dry {
 			diff, err := postgres.Diff(ctx, db, data)
 			if err != nil {
@@ -89,25 +97,16 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	} else if *cpa != "" || *digest != "" {
 		return errors.New("CPA options are supported only for approve")
 	}
-	db, err := openDB(ctx, lookup)
+	access := ownerdb.Write
+	if action == "verify" {
+		access = ownerdb.Read
+	}
+	db, err := ownerdb.Open(ctx, lookup, access, *confirmProduction, out)
 	if err != nil {
 		return err
 	}
 	defer db.Close()
 	return postgres.Lifecycle(ctx, db, action, *version, *cpa, *digest)
-}
-
-func openDB(ctx context.Context, lookup config.Lookup) (*sql.DB, error) {
-	const ownerDatabaseSecret = "DATABASE_URL_OWNER" //nolint:gosec // G101: secret name, not a credential
-	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, ownerDatabaseSecret)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", ownerDatabaseSecret, err)
-	}
-	db, err := sql.Open("pgx", dsn.Reveal())
-	if err != nil {
-		return nil, fmt.Errorf("open database: %w", err)
-	}
-	return db, nil
 }
 
 func printDatasetSummary(out io.Writer, d loader.Dataset, digest string, diff loader.Diff) error {
