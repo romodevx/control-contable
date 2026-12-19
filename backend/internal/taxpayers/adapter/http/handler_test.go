@@ -9,11 +9,13 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/oapi-codegen/nullable"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
 	"github.com/romodevx/control-contable/backend/internal/platform/principal"
 	taxpayershttp "github.com/romodevx/control-contable/backend/internal/taxpayers/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
@@ -387,6 +389,61 @@ func TestUpdateTaxpayer_passesOnlyTheFieldsSent(t *testing.T) {
 	assert.Equal(t, usecase.UpdateInput{DisplayName: &name}, tp.update)
 	require.NotNil(t, got.Body.Warnings)
 	assert.Len(t, *got.Body.Warnings, 1)
+}
+
+func TestUpdateTaxpayer_economicActivityPatchPreservesPresence(t *testing.T) {
+	tests := []struct {
+		name      string
+		field     nullable.Nullable[gen.EconomicActivitySelection]
+		wantSet   bool
+		wantClear bool
+	}{
+		{name: "omitted"},
+		{name: "null", field: nullable.NewNullNullable[gen.EconomicActivitySelection](), wantSet: true, wantClear: true},
+		{name: "object", field: nullable.NewNullableWithValue(gen.EconomicActivitySelection{Code: "621", Label: "Diseño"}), wantSet: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			h, tp, _ := newHandler()
+			tp.taxpayer = sampleTaxpayer(t)
+			_, err := h.UpdateTaxpayer(signedIn(t), gen.UpdateTaxpayerRequestObject{
+				TaxpayerId: uuid.MustParse(taxpayerID), Body: &gen.TaxpayerUpdate{EconomicActivity: tt.field},
+			})
+			require.NoError(t, err)
+			assert.Equal(t, tt.wantClear, tp.update.ClearEconomicActivity)
+			if tt.name == "object" {
+				require.NotNil(t, tp.update.EconomicActivity)
+				assert.Equal(t, usecase.EconomicActivityInput{Code: "621", Label: "Diseño"}, *tp.update.EconomicActivity)
+			} else {
+				assert.Nil(t, tp.update.EconomicActivity)
+			}
+			if !tt.wantSet {
+				assert.False(t, tp.update.ClearEconomicActivity)
+			}
+		})
+	}
+}
+
+func TestEconomicActivityFlagOffRejectsWritesAndOmitsReads(t *testing.T) {
+	h, tp, _ := newHandler()
+	h.SetActivityFlag(flagtest.Static{"module_activity": false})
+	taxpayer := sampleTaxpayer(t)
+	taxpayer.EconomicActivity = &usecase.TaxpayerEconomicActivity{Code: "621", SATDescription: "Servicios", Label: "Diseño", Source: "manual", ConfirmedAt: created}
+	tp.taxpayer = taxpayer
+
+	_, err := h.UpdateTaxpayer(signedIn(t), gen.UpdateTaxpayerRequestObject{
+		TaxpayerId: uuid.MustParse(taxpayerID),
+		Body:       &gen.TaxpayerUpdate{EconomicActivity: nullable.NewNullableWithValue(gen.EconomicActivitySelection{Code: "621", Label: "Diseño"})},
+	})
+	require.Error(t, err)
+	appErr, ok := errors.AsType[*apperr.Error](err)
+	require.True(t, ok)
+	require.Len(t, appErr.Fields, 1)
+	assert.Equal(t, apperr.FieldError{Field: "economic_activity", Code: "module_disabled", Message: "This feature is currently unavailable."}, appErr.Fields[0])
+
+	resp, err := h.GetTaxpayer(signedIn(t), gen.GetTaxpayerRequestObject{TaxpayerId: uuid.MustParse(taxpayerID)})
+	require.NoError(t, err)
+	assert.Nil(t, resp.(gen.GetTaxpayer200JSONResponse).Body.EconomicActivity)
 }
 
 func TestDeleteTaxpayer_confirmDefaultsToFalseAndAnswers204(t *testing.T) {

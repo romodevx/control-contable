@@ -233,8 +233,7 @@ confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never st
   `economic_activity` (including `null`) returns `400 validation_failed` with a field error on
   `economic_activity`, code `module_disabled`. Reads omit `economic_activity` entirely while
   the flag is OFF, even if a value is stored. This is field-level behavior in the handler;
-  operation-level flag mapping cannot express it. LG-2.2 must implement and test these OFF-flag
-  write and read cases.
+  operation-level flag mapping cannot express it.
 - Amendment 2026-12-18 (LG-0 review): suggestions also require module_aiassist, since AI
   consent lives there; the catalog and picker work without AI.
 - The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE

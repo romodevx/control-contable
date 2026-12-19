@@ -16,7 +16,11 @@ import (
 // on the unit of work in ctx (pgdb.Conn), as cc_app: RLS shows only the
 // context user's rows. It never begins, commits or rolls back, and never
 // sets session state (P0-30 D-3): the use case owns the transaction.
-type Store struct{}
+type Store struct {
+	// columns is what Find and List read: every taxpayer column the use
+	// cases see, or only the profile columns for a worker (NewProfileStore).
+	columns string
+}
 
 var (
 	_ usecase.TaxpayerStore = Store{}
@@ -24,36 +28,77 @@ var (
 )
 
 // NewStore returns a Store. It holds no pool.
-func NewStore() Store { return Store{} }
+func NewStore() Store { return Store{columns: taxpayerColumns} }
+
+// NewProfileStore returns a Store whose reads leave out the economic activity:
+// the columns cc_worker may read (worker grants are column-level), for jobs
+// that need only the taxpayer profile and regimes.
+func NewProfileStore() Store { return Store{columns: profileColumns} }
+
+// ActiveActivity resolves a code only when its catalog version is active.
+func (Store) ActiveActivity(ctx context.Context, code string) (string, string, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", "", false, err
+	}
+	var row struct {
+		Version     string
+		Description string
+	}
+	err = db.Raw(`SELECT c.id AS version, a.description FROM economic_activities a
+		JOIN economic_activity_catalogs c ON c.id=a.catalog_version AND c.status='active' WHERE a.code=? LIMIT 1`, code).Scan(&row).Error
+	if err != nil {
+		return "", "", false, translate("find active economic activity", err)
+	}
+	if row.Version == "" {
+		return "", "", false, nil
+	}
+	return row.Version, row.Description, true, nil
+}
 
 // newTaxpayerRow is exactly the columns cc_app may INSERT.
 type newTaxpayerRow struct {
-	ID                 string `gorm:"column:id"`
-	UserID             string `gorm:"column:user_id"`
-	PersonType         string `gorm:"column:person_type"`
-	DisplayName        string `gorm:"column:display_name"`
-	RFCEncrypted       []byte `gorm:"column:rfc_encrypted"`
-	RFCKeyID           int16  `gorm:"column:rfc_key_id"`
-	RFCHash            []byte `gorm:"column:rfc_hash"`
-	RFCMasked          string `gorm:"column:rfc_masked"`
-	RFCCheckDigitValid bool   `gorm:"column:rfc_check_digit_valid"`
+	ID                             string     `gorm:"column:id"`
+	UserID                         string     `gorm:"column:user_id"`
+	PersonType                     string     `gorm:"column:person_type"`
+	DisplayName                    string     `gorm:"column:display_name"`
+	RFCEncrypted                   []byte     `gorm:"column:rfc_encrypted"`
+	RFCKeyID                       int16      `gorm:"column:rfc_key_id"`
+	RFCHash                        []byte     `gorm:"column:rfc_hash"`
+	RFCMasked                      string     `gorm:"column:rfc_masked"`
+	RFCCheckDigitValid             bool       `gorm:"column:rfc_check_digit_valid"`
+	EconomicActivityCatalogVersion *string    `gorm:"column:economic_activity_catalog_version"`
+	EconomicActivityCode           *string    `gorm:"column:economic_activity_code"`
+	EconomicActivityLabel          *string    `gorm:"column:economic_activity_label"`
+	EconomicActivitySource         *string    `gorm:"column:economic_activity_source"`
+	EconomicActivityConfirmedAt    *time.Time `gorm:"column:economic_activity_confirmed_at"`
 }
 
 func (newTaxpayerRow) TableName() string { return "taxpayers" }
 
 // taxpayerRow is what the use cases read: never the RFC ciphertext or hash.
 type taxpayerRow struct {
-	ID          string     `gorm:"column:id"`
-	PersonType  string     `gorm:"column:person_type"`
-	DisplayName string     `gorm:"column:display_name"`
-	RFCMasked   string     `gorm:"column:rfc_masked"`
-	ArchivedAt  *time.Time `gorm:"column:archived_at"`
-	CreatedAt   time.Time  `gorm:"column:created_at"`
+	ID                             string     `gorm:"column:id"`
+	PersonType                     string     `gorm:"column:person_type"`
+	DisplayName                    string     `gorm:"column:display_name"`
+	RFCMasked                      string     `gorm:"column:rfc_masked"`
+	ArchivedAt                     *time.Time `gorm:"column:archived_at"`
+	CreatedAt                      time.Time  `gorm:"column:created_at"`
+	EconomicActivityCatalogVersion *string    `gorm:"column:economic_activity_catalog_version"`
+	EconomicActivityCode           *string    `gorm:"column:economic_activity_code"`
+	EconomicActivityDescription    *string    `gorm:"column:economic_activity_description"`
+	EconomicActivityLabel          *string    `gorm:"column:economic_activity_label"`
+	EconomicActivitySource         *string    `gorm:"column:economic_activity_source"`
+	EconomicActivityConfirmedAt    *time.Time `gorm:"column:economic_activity_confirmed_at"`
 }
 
 func (taxpayerRow) TableName() string { return "taxpayers" }
 
-var taxpayerColumns = []string{"id", "person_type", "display_name", "rfc_masked", "archived_at", "created_at"}
+const profileColumns = `id, person_type, display_name, rfc_masked, archived_at, created_at`
+
+const taxpayerColumns = profileColumns + `,
+	economic_activity_catalog_version, economic_activity_code, economic_activity_label, economic_activity_source, economic_activity_confirmed_at,
+	(SELECT a.description FROM economic_activities a WHERE a.catalog_version = taxpayers.economic_activity_catalog_version AND a.code = taxpayers.economic_activity_code) AS economic_activity_description`
 
 func (r taxpayerRow) toStored() usecase.StoredTaxpayer {
 	t := usecase.StoredTaxpayer{
@@ -62,6 +107,10 @@ func (r taxpayerRow) toStored() usecase.StoredTaxpayer {
 	}
 	if r.ArchivedAt != nil {
 		t.ArchivedAt = *r.ArchivedAt
+	}
+	if r.EconomicActivityCode != nil {
+		t.EconomicActivity = &usecase.StoredEconomicActivity{CatalogVersion: *r.EconomicActivityCatalogVersion, Code: *r.EconomicActivityCode,
+			Description: *r.EconomicActivityDescription, Label: *r.EconomicActivityLabel, Source: *r.EconomicActivitySource, ConfirmedAt: *r.EconomicActivityConfirmedAt}
 	}
 	return t
 }
@@ -106,6 +155,13 @@ func (Store) Insert(ctx context.Context, t usecase.NewTaxpayer) error {
 		RFCEncrypted: t.RFC.Ciphertext, RFCKeyID: t.RFC.KeyID, RFCHash: t.RFC.Hash, RFCMasked: t.RFC.Masked,
 		RFCCheckDigitValid: t.RFC.CheckDigitValid,
 	}
+	if activity := t.EconomicActivity; activity != nil {
+		row.EconomicActivityCatalogVersion = &activity.CatalogVersion
+		row.EconomicActivityCode = &activity.Code
+		row.EconomicActivityLabel = &activity.Label
+		row.EconomicActivitySource = &activity.Source
+		row.EconomicActivityConfirmedAt = &activity.ConfirmedAt
+	}
 	return translate("insert taxpayer", db.Create(&row).Error)
 }
 
@@ -124,12 +180,12 @@ func (Store) ExistsRFCHash(ctx context.Context, userID string, hash []byte) (boo
 }
 
 // Find implements usecase.TaxpayerStore.
-func (Store) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.StoredTaxpayer, error) {
+func (s Store) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.StoredTaxpayer, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return usecase.StoredTaxpayer{}, err
 	}
-	query := db.Select(taxpayerColumns).Where("id = ?", id).Limit(1)
+	query := db.Select(s.columns).Where("id = ?", id).Limit(1)
 	if locking, ok := lockClause(lock, ""); ok {
 		query = query.Clauses(locking)
 	}
@@ -144,12 +200,12 @@ func (Store) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.St
 }
 
 // List implements usecase.TaxpayerStore.
-func (Store) List(ctx context.Context, includeArchived bool) ([]usecase.StoredTaxpayer, error) {
+func (s Store) List(ctx context.Context, includeArchived bool) ([]usecase.StoredTaxpayer, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return nil, err
 	}
-	query := db.Select(taxpayerColumns).Order("created_at, id")
+	query := db.Select(s.columns).Order("created_at, id")
 	if !includeArchived {
 		query = query.Where("archived_at IS NULL")
 	}
@@ -179,6 +235,19 @@ func (Store) ReplaceRFC(ctx context.Context, id string, rfc usecase.SealedRFC) e
 		"rfc_masked":            rfc.Masked,
 		"rfc_check_digit_valid": rfc.CheckDigitValid,
 	})
+}
+
+// SetEconomicActivity atomically replaces or clears the activity columns.
+func (Store) SetEconomicActivity(ctx context.Context, id string, activity *usecase.StoredEconomicActivity) error {
+	columns := map[string]any{"economic_activity_catalog_version": nil, "economic_activity_code": nil, "economic_activity_label": nil, "economic_activity_source": nil, "economic_activity_confirmed_at": nil}
+	if activity != nil {
+		columns["economic_activity_catalog_version"] = activity.CatalogVersion
+		columns["economic_activity_code"] = activity.Code
+		columns["economic_activity_label"] = activity.Label
+		columns["economic_activity_source"] = activity.Source
+		columns["economic_activity_confirmed_at"] = activity.ConfirmedAt
+	}
+	return updateTaxpayer(ctx, "set economic activity", id, columns)
 }
 
 // SetArchivedAt implements usecase.TaxpayerStore.

@@ -21,8 +21,7 @@ var pendingOperations = map[string]string{
 	"getSubscription":          "M7-06",
 	"syncSubscription":         "M7-06",
 	"receiveRevenueCatWebhook": "M7-05",
-	// LG-2 activity catalog and AI suggestions are implemented in later LG stories.
-	"listEconomicActivities":    "LG-2.3",
+	// LG-2.4 AI suggestions.
 	"suggestEconomicActivities": "LG-2.4",
 }
 

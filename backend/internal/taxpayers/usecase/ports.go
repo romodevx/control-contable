@@ -70,11 +70,18 @@ type RFCProtector interface {
 
 // NewTaxpayer is the row Create inserts.
 type NewTaxpayer struct {
-	ID          string
-	UserID      string
-	PersonType  domain.PersonType
-	DisplayName domain.DisplayName
-	RFC         SealedRFC
+	ID               string
+	UserID           string
+	PersonType       domain.PersonType
+	DisplayName      domain.DisplayName
+	RFC              SealedRFC
+	EconomicActivity *StoredEconomicActivity
+}
+
+// StoredEconomicActivity is the activity value as loaded from the taxpayer row.
+type StoredEconomicActivity struct {
+	CatalogVersion, Code, Description, Label, Source string
+	ConfirmedAt                                      time.Time
 }
 
 // StoredTaxpayer is a taxpayers row as the use cases read it: no RFC
@@ -85,8 +92,9 @@ type StoredTaxpayer struct {
 	DisplayName string
 	RFCMasked   string
 	// ArchivedAt is the zero time while the taxpayer is active.
-	ArchivedAt time.Time
-	CreatedAt  time.Time
+	ArchivedAt       time.Time
+	CreatedAt        time.Time
+	EconomicActivity *StoredEconomicActivity
 }
 
 // Archived reports whether the taxpayer is archived.
@@ -115,12 +123,20 @@ type TaxpayerStore interface {
 	// ReplaceRFC rewrites the five rfc_* columns together (OQ-1);
 	// ErrRFCAlreadyRegistered, ErrTaxpayerNotFound.
 	ReplaceRFC(ctx context.Context, id string, rfc SealedRFC) error
+	// SetEconomicActivity replaces or clears all activity columns atomically.
+	SetEconomicActivity(ctx context.Context, id string, activity *StoredEconomicActivity) error
 	// SetArchivedAt archives (non-zero at) or unarchives (zero at);
 	// ErrTaxpayerNotFound.
 	SetArchivedAt(ctx context.Context, id string, at time.Time) error
 	// Delete hard-deletes the taxpayer; its regimes (and, from M3 on, its
 	// records) cascade. It reports whether a row was deleted.
 	Delete(ctx context.Context, id string) (bool, error)
+}
+
+// EconomicActivityCatalog resolves codes only in the currently active SAT
+// catalog. Version is the catalog UUID persisted with the taxpayer.
+type EconomicActivityCatalog interface {
+	ActiveActivity(ctx context.Context, code string) (version, description string, found bool, err error)
 }
 
 // HeldRegime is a taxpayer_regimes row with its catalog name, treatment

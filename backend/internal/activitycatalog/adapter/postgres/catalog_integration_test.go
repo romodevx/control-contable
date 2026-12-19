@@ -262,6 +262,28 @@ func TestCatalog_grantsRLSAndActiveOnlySearch(t *testing.T) {
 	require.Len(t, results, 2)
 	assert.Equal(t, "101010", results[0].Code)
 	assert.Equal(t, "101011", results[1].Code)
+	var first, second activitydomain.ActivityPage
+	require.NoError(t, txm.ReadOnly(t.Context(), activityTestUser, func(ctx context.Context) error {
+		var e error
+		first, e = repo.SearchPage(ctx, "café y cultivo", "", 1)
+		return e
+	}))
+	require.Len(t, first.Items, 1)
+	require.NotEmpty(t, first.NextCursor)
+	require.NoError(t, txm.ReadOnly(t.Context(), activityTestUser, func(ctx context.Context) error {
+		var e error
+		second, e = repo.SearchPage(ctx, "café y cultivo", first.NextCursor, 1)
+		return e
+	}))
+	require.Len(t, second.Items, 1)
+	assert.Equal(t, []string{"101010", "101011"}, []string{first.Items[0].Code, second.Items[0].Code}, "equal FTS ranks continue by code")
+	var empty activitydomain.ActivityPage
+	require.NoError(t, txm.ReadOnly(t.Context(), activityTestUser, func(ctx context.Context) error {
+		var e error
+		empty, e = repo.SearchPage(ctx, "", "", 1)
+		return e
+	}))
+	assert.Equal(t, "101010", empty.Items[0].Code, "empty queries use code order")
 }
 
 func TestCatalog_searchUsesGINIndex(t *testing.T) {
