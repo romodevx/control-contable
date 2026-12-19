@@ -329,6 +329,8 @@ func TestQuotaServiceGlobalCapRefusalLogsOncePerMexicoCityDay(t *testing.T) {
 		require.ErrorIs(t, err, usecase.ErrGlobalCostCapReached)
 	}
 	require.Equal(t, 1, strings.Count(logs.String(), "ai_global_cost_cap_reached"))
+	require.Contains(t, logs.String(), `"level":"ERROR"`)
+	require.Contains(t, logs.String(), `"severity":"ERROR"`)
 	clk.now = now.Add(time.Minute)
 	_, err = service.Run(context.Background(), userID, domain.KindAdvice, "global-cap-next-day", func(context.Context) (usecase.ProviderResult, error) {
 		t.Fatal("provider must not run after global cap refusal")

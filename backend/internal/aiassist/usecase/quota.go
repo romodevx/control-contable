@@ -223,7 +223,7 @@ func (s *QuotaService) check(ctx context.Context, userID string, kind domain.Kin
 				// The per-user limiter bounds outstanding reservations per active user per
 				// instance. Aggregate global overshoot scales with active users; there is no global lock.
 				if s.shouldLogGlobalCapRefusal() {
-					s.logger.WarnContext(ctx, "AI global daily cost cap reached", slog.String("event", "ai_global_cost_cap_reached"), slog.String("severity", "ERROR"))
+					s.logger.ErrorContext(ctx, "AI global daily cost cap reached", slog.String("event", "ai_global_cost_cap_reached"), slog.String("severity", "ERROR"))
 				}
 				return apperr.Wrap(ErrGlobalCostCapReached, apperr.CodeUpstreamUnavailable, "The AI provider is temporarily unavailable.")
 			}

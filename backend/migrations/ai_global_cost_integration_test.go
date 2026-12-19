@@ -23,7 +23,7 @@ func TestAIGlobalCostTriggerAggregatesAcrossUsersByMexicoCityDay(t *testing.T) {
 	seedUsers(t, app, userA, userB)
 	location, err := time.LoadLocation("America/Mexico_City")
 	require.NoError(t, err)
-	now := time.Now().In(location)
+	now := time.Date(2026, time.December, 18, 12, 0, 0, 0, location)
 	day := now.Format("2006-01-02")
 
 	for _, row := range []struct {
@@ -82,7 +82,7 @@ func TestAIGlobalCostTableIsReadOnlyToApp(t *testing.T) {
 	seedUsers(t, app, userA)
 	location, err := time.LoadLocation("America/Mexico_City")
 	require.NoError(t, err)
-	now := time.Now().In(location)
+	now := time.Date(2026, time.December, 18, 12, 0, 0, 0, location)
 	day := now.Format("2006-01-02")
 	_, err = execAsUser(t, app, userA, `INSERT INTO ai_usage
 (user_id, kind, model, input_tokens, output_tokens, cost_micro_usd, outcome, created_at)

@@ -36,7 +36,7 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			cfg := config.AI{ExtractModel: tc.extract, EscalationModel: tc.escalation, Prices: config.DefaultAIPrices(),
 				UserDailyCostCapMicroUSD: tc.userCap, GlobalDailyCostCapMicroUSD: tc.globalCap, PerMinuteCallLimit: 6}
-			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.Default()})
+			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)), logger: slog.Default()})
 			require.ErrorContains(t, err, tc.want)
 		})
 	}
@@ -51,7 +51,7 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 		MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}
 	module, err := newAIQuotaModule(aiQuotaWiring{
-		config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Now()), logger: slog.New(slog.NewTextHandler(&logs, nil)),
+		config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)), logger: slog.New(slog.NewTextHandler(&logs, nil)),
 		limits: &ratelimitpg.Store{}, taxpayers: aiTaxpayerQueriesStub{}, categories: categoryCodeReaderStub{}, rules: adviceRulesStub{},
 	})
 	require.NoError(t, err)
@@ -76,6 +76,11 @@ func TestAIMissingKeySeverity(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env))
+			severity := "ERROR"
+			if tc.want == slog.LevelWarn {
+				severity = "WARN"
+			}
+			require.Equal(t, severity, aiKeyMissingSeverity(tc.env))
 		})
 	}
 }

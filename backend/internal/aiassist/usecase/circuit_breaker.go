@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"sync"
 	"time"
 
@@ -30,14 +31,19 @@ type CircuitBreaker struct {
 	open       bool
 	probe      bool
 	generation uint64
+	logger     *slog.Logger
 }
 
 // NewCircuitBreaker constructs a breaker with a consecutive failure threshold.
-func NewCircuitBreaker(threshold int, cooldown time.Duration, clk clock.Clock) (*CircuitBreaker, error) {
+func NewCircuitBreaker(threshold int, cooldown time.Duration, clk clock.Clock, loggers ...*slog.Logger) (*CircuitBreaker, error) {
 	if threshold < 1 || cooldown <= 0 || clk == nil {
 		return nil, errors.New("aiassist: invalid circuit breaker configuration")
 	}
-	return &CircuitBreaker{threshold: threshold, cooldown: cooldown, clock: clk}, nil
+	logger := slog.Default()
+	if len(loggers) > 0 && loggers[0] != nil {
+		logger = loggers[0]
+	}
+	return &CircuitBreaker{threshold: threshold, cooldown: cooldown, clock: clk, logger: logger}, nil
 }
 
 // Do runs call unless the circuit is open or its half-open probe is in flight.
@@ -97,6 +103,7 @@ func (b *CircuitBreaker) settle(ctx context.Context, isProbe bool, generation ui
 		if isProbe || b.failures >= b.threshold {
 			b.open, b.openedAt = true, b.clock.Now()
 			b.generation++
+			b.logger.ErrorContext(context.WithoutCancel(ctx), "AI provider circuit opened", slog.String("event", "ai_circuit_opened"), slog.String("severity", "ERROR"), slog.Int("failure_count", b.failures))
 		}
 	case err == nil || ctx.Err() == nil:
 		// The provider answered: it is reachable.
@@ -104,6 +111,7 @@ func (b *CircuitBreaker) settle(ctx context.Context, isProbe bool, generation ui
 		if b.open {
 			b.open = false
 			b.generation++
+			b.logger.InfoContext(context.WithoutCancel(ctx), "AI provider circuit closed", slog.String("event", "ai_circuit_closed"))
 		}
 	}
 	// A caller that gave up tells us nothing; a cancelled probe leaves the circuit

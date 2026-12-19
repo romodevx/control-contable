@@ -1,8 +1,10 @@
 package usecase
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"log/slog"
 	"sync"
 	"testing"
 	"time"
@@ -13,8 +15,9 @@ import (
 )
 
 func TestCircuitBreakerOpenHalfOpenClose(t *testing.T) {
+	var logs bytes.Buffer
 	clk := &breakerTestClock{now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)}
-	breaker, err := NewCircuitBreaker(2, time.Minute, clk)
+	breaker, err := NewCircuitBreaker(2, time.Minute, clk, slog.New(slog.NewJSONHandler(&logs, nil)))
 	require.NoError(t, err)
 	providerErr := fmt.Errorf("%w: HTTP 529", domain.ErrUnavailable)
 	call := func(err error) func(context.Context) error { return func(context.Context) error { return err } }
@@ -24,6 +27,10 @@ func TestCircuitBreakerOpenHalfOpenClose(t *testing.T) {
 	clk.Advance(time.Minute)
 	require.NoError(t, breaker.Do(context.Background(), call(nil)))
 	require.NoError(t, breaker.Do(context.Background(), call(nil)))
+	require.Contains(t, logs.String(), `"event":"ai_circuit_opened"`)
+	require.Contains(t, logs.String(), `"severity":"ERROR"`)
+	require.Contains(t, logs.String(), `"failure_count":2`)
+	require.Contains(t, logs.String(), `"event":"ai_circuit_closed"`)
 }
 
 func TestCircuitBreakerConcurrentHalfOpenAllowsOneProbe(t *testing.T) {
