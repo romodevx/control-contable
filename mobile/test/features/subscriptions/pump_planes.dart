@@ -4,6 +4,7 @@ import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
 import 'package:control_contable/core/purchases/plan_offer.dart';
 import 'package:control_contable/core/purchases/purchases_gateway.dart';
+import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
 import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
@@ -34,6 +35,9 @@ class PlanesHarness {
   /// The device's store.
   StorePlatform platform = StorePlatform.playStore;
 
+  /// What the device kept of an unsynced purchase.
+  final InMemoryPendingPurchaseStore pending = InMemoryPendingPurchaseStore();
+
   /// Boots signed in with [modules] and pushes Planes over home.
   Future<void> pump(
     WidgetTester tester, {
@@ -52,6 +56,7 @@ class PlanesHarness {
         purchasesGatewayProvider.overrideWithValue(store),
         storePlatformProvider.overrideWithValue(platform),
         subscriptionsRepositoryProvider.overrideWithValue(server),
+        pendingPurchaseStoreProvider.overrideWithValue(pending),
         ...overrides,
       ],
     );

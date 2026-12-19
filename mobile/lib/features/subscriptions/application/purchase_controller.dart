@@ -4,13 +4,13 @@ import 'dart:math';
 import 'package:control_contable/api/generated/models/access_level.dart';
 import 'package:control_contable/api/generated/models/subscription_status.dart';
 import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/purchases/plan_offer.dart';
 import 'package:control_contable/core/purchases/purchases_gateway.dart';
 import 'package:control_contable/core/purchases/purchases_identity.dart';
 import 'package:control_contable/core/session/session.dart';
 import 'package:control_contable/features/auth/application/profile.dart';
 import 'package:control_contable/features/subscriptions/application/subscription_status.dart';
+import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
 import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -80,8 +80,12 @@ class PurchaseFlow {
   /// Increments with each notice.
   final int serial;
 
-  /// Whether an operation is running (the actions are off).
+  /// Whether an operation is running (a progress shows).
   bool get busy => step == PurchaseStep.inStore || step == PurchaseStep.syncing;
+
+  /// Whether a new purchase or restore may start: never over a running,
+  /// pending or unsynced one.
+  bool get canStart => step == PurchaseStep.idle;
 
   PurchaseFlow _at(PurchaseStep step) =>
       PurchaseFlow(step: step, notice: notice, serial: serial);
@@ -103,14 +107,28 @@ final purchaseKeyFactoryProvider = Provider<String Function()>(
 /// Each sync attempt (a purchase or restore the store completed, a resume
 /// while pending) gets one Idempotency-Key, reused when that sync is
 /// retried, so a retry of a sync that did reach the server is answered
-/// from its stored status. Kept alive across Planes visits so a pending
-/// purchase is still synced on resume; reset when the session changes.
+/// from its stored status. A new purchase or restore starts only from
+/// [PurchaseStep.idle]: while one is pending or its sync failed, the only
+/// way on is the retry (or a resume), so the key of a charged purchase is
+/// never replaced.
+///
+/// Kept alive across Planes visits so a pending purchase is still synced
+/// on resume, and kept on the device ([pendingPurchaseStoreProvider]) so it
+/// is synced again when Planes opens after the app was killed. A session
+/// change drops whatever is in flight (its results are ignored).
 class PurchaseController extends Notifier<PurchaseFlow> {
   /// The key of the current sync attempt; `null` when there is none.
   String? _syncKey;
 
+  /// The user of the current attempt.
+  String? _userId;
+
   /// Whether the current attempt is a restore (its result reads so).
   bool _restoring = false;
+
+  /// Bumped by every session change: an operation started under an older
+  /// value is stale and its results are dropped.
+  int _generation = 0;
 
   @override
   PurchaseFlow build() {
@@ -120,6 +138,7 @@ class PurchaseController extends Notifier<PurchaseFlow> {
       session.removeListener(_reset);
       lifecycle.dispose();
     });
+    unawaited(Future.microtask(_recover));
     return const PurchaseFlow();
   }
 
@@ -134,63 +153,101 @@ class PurchaseController extends Notifier<PurchaseFlow> {
   /// Repeats a failed sync with its Idempotency-Key.
   Future<void> retrySync() async {
     if (state.step != PurchaseStep.syncFailed) return;
-    await _sync();
+    await _sync(_generation);
   }
+
+  bool _stale(int generation) => !ref.mounted || generation != _generation;
 
   Future<void> _run(
     Future<PurchaseOutcome> Function(PurchasesGateway gateway) operation, {
     required bool restoring,
   }) async {
-    if (state.busy) return;
+    if (state.step != PurchaseStep.idle) return;
+    final generation = _generation;
     _restoring = restoring;
     state = state._at(PurchaseStep.inStore);
     final PurchaseOutcome outcome;
     try {
       final userId = await ref.read(profileProvider.selectAsync((me) => me.id));
-      if (!ref.mounted) return;
+      if (_stale(generation)) return;
+      _userId = userId;
       await ref.read(purchasesIdentityProvider).ensureUser(userId);
       outcome = await operation(ref.read(purchasesGatewayProvider));
     } on Exception {
-      if (ref.mounted) _tell(PurchaseNotice.failed);
+      if (!_stale(generation)) _tell(PurchaseNotice.failed);
       return;
     }
-    if (!ref.mounted) return;
+    if (_stale(generation)) return;
     switch (outcome) {
       case PurchaseSucceeded():
-        await _syncNewAttempt();
+        await _syncNewAttempt(generation);
       case PurchaseCancelled():
         _tell(PurchaseNotice.cancelled);
       case PurchasePending():
-        state = state._at(PurchaseStep.pending);
+        _keepPending();
       case PurchaseFailed(:final reason):
         _tell(_noticeOf(reason));
     }
   }
 
-  /// A pending purchase may have been approved or charged meanwhile.
+  /// A purchase kept on the device for this user (the app was killed while
+  /// it was unsynced) is synced again: with its key after a failed sync, a
+  /// new attempt while the store was pending.
+  Future<void> _recover() async {
+    final generation = _generation;
+    try {
+      final kept = await ref.read(pendingPurchaseStoreProvider).read();
+      if (kept == null || _stale(generation)) return;
+      final userId = await ref.read(profileProvider.selectAsync((me) => me.id));
+      if (_stale(generation) || state.step != PurchaseStep.idle) return;
+      if (kept.userId != userId) return;
+      _userId = userId;
+      _restoring = false;
+      if (kept.syncKey case final key?) {
+        _syncKey = key;
+        await _sync(generation);
+      } else {
+        await _syncNewAttempt(generation);
+      }
+    } on Exception {
+      // Nothing kept can be read: the webhook still delivers the purchase.
+    }
+  }
+
+  /// A pending purchase may have been approved or charged meanwhile; a
+  /// failed sync may go through now (same key).
   void _onResume() {
-    if (state.step == PurchaseStep.pending) unawaited(_syncNewAttempt());
+    switch (state.step) {
+      case PurchaseStep.pending:
+        unawaited(_syncNewAttempt(_generation));
+      case PurchaseStep.syncFailed:
+        unawaited(_sync(_generation));
+      case PurchaseStep.idle || PurchaseStep.inStore || PurchaseStep.syncing:
+        break;
+    }
   }
 
-  Future<void> _syncNewAttempt() {
+  Future<void> _syncNewAttempt(int generation) {
     _syncKey = ref.read(purchaseKeyFactoryProvider)();
-    return _sync();
+    return _sync(generation);
   }
 
-  Future<void> _sync() async {
+  Future<void> _sync(int generation) async {
     final key = _syncKey;
-    if (key == null) return;
+    if (key == null || _stale(generation)) return;
     state = state._at(PurchaseStep.syncing);
     final SubscriptionStatus status;
     try {
       status = await ref
           .read(subscriptionsRepositoryProvider)
           .sync(idempotencyKey: key);
-    } on ApiFailure {
-      if (ref.mounted) state = state._at(PurchaseStep.syncFailed);
+    } on Exception {
+      if (_stale(generation)) return;
+      state = state._at(PurchaseStep.syncFailed);
+      _keep(syncKey: key);
       return;
     }
-    if (!ref.mounted) return;
+    if (_stale(generation)) return;
     _syncKey = null;
     _refreshAccess();
     final active = _grantsAccess(status);
@@ -200,8 +257,25 @@ class PurchaseController extends Notifier<PurchaseFlow> {
       _tell(PurchaseNotice.activated);
     } else {
       // The store charged; our server will see it (sync on resume, webhook).
-      state = state._at(PurchaseStep.pending);
+      _keepPending();
     }
+  }
+
+  void _keepPending() {
+    state = state._at(PurchaseStep.pending);
+    _keep(syncKey: null);
+  }
+
+  /// Keeps the unsynced purchase on the device (best effort).
+  void _keep({required String? syncKey}) {
+    final userId = _userId;
+    if (userId == null) return;
+    unawaited(
+      ref
+          .read(pendingPurchaseStoreProvider)
+          .write((userId: userId, syncKey: syncKey))
+          .catchError((Object _) {}),
+    );
   }
 
   /// Everything the app learned about access is stale now.
@@ -212,14 +286,22 @@ class PurchaseController extends Notifier<PurchaseFlow> {
     ref.read(readOnlyAccessProvider.notifier).forget();
   }
 
-  /// Another account (or none): nothing of this flow applies any more.
+  /// Another account (or none): nothing of this flow applies any more. The
+  /// device keeps an unsynced purchase for its user's next session.
   void _reset() {
+    _generation++;
     _syncKey = null;
+    _userId = null;
     state = const PurchaseFlow();
   }
 
-  void _tell(PurchaseNotice notice) =>
-      state = state._told(notice, step: PurchaseStep.idle);
+  /// Ends the operation with [notice]: nothing unsynced is left.
+  void _tell(PurchaseNotice notice) {
+    state = state._told(notice, step: PurchaseStep.idle);
+    unawaited(
+      ref.read(pendingPurchaseStoreProvider).clear().catchError((Object _) {}),
+    );
+  }
 
   static bool _grantsAccess(SubscriptionStatus status) =>
       status.access.access == AccessLevel.pro ||

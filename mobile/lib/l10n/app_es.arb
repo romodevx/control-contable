@@ -5751,5 +5751,9 @@
   "registerTrialNote": "Prueba gratis 7 días. Sin tarjeta.",
   "@registerTrialNote": {
     "description": "Registro subtitle (owner product copy, RD-10 follow-up), only with module_subscriptions."
+  },
+  "plansLegalFailed": "No pudimos cargar los términos y el aviso de privacidad. Reintenta para poder suscribirte.",
+  "@plansLegalFailed": {
+    "description": "Planes: the legal documents failed to load; buying stays off until the Términos and Aviso links are shown (store review)."
   }
 }

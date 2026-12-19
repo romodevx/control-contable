@@ -6,6 +6,7 @@ import 'package:control_contable/core/purchases/purchases_gateway.dart';
 import 'package:control_contable/core/session/refresh_token_store.dart';
 import 'package:control_contable/features/auth/data/auth_repository.dart';
 import 'package:control_contable/features/auth/data/profile_repository.dart';
+import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
 import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:control_contable/features/subscriptions/presentation/planes_screen.dart';
 import 'package:flutter/material.dart';
@@ -51,6 +52,9 @@ Future<void> _pump(WidgetTester tester, GoldenCase golden) async {
       storePlatformProvider.overrideWithValue(StorePlatform.playStore),
       subscriptionsRepositoryProvider.overrideWithValue(
         FakeSubscriptionsRepository(),
+      ),
+      pendingPurchaseStoreProvider.overrideWithValue(
+        InMemoryPendingPurchaseStore(),
       ),
     ],
   );

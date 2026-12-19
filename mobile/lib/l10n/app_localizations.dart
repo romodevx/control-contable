@@ -7197,6 +7197,12 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Prueba gratis 7 días. Sin tarjeta.'**
   String get registerTrialNote;
+
+  /// Planes: the legal documents failed to load; buying stays off until the Términos and Aviso links are shown (store review).
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los términos y el aviso de privacidad. Reintenta para poder suscribirte.'**
+  String get plansLegalFailed;
 }
 
 class _AppLocalizationsDelegate

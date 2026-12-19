@@ -15,6 +15,7 @@ import 'package:control_contable/features/auth/presentation/legal_document_link.
 import 'package:control_contable/features/subscriptions/application/plans_offering.dart';
 import 'package:control_contable/features/subscriptions/application/purchase_controller.dart';
 import 'package:control_contable/features/subscriptions/domain/plan_pricing.dart';
+import 'package:control_contable/features/subscriptions/presentation/manage_subscription_link.dart';
 import 'package:control_contable/features/subscriptions/presentation/plan_card.dart';
 import 'package:control_contable/features/subscriptions/presentation/purchase_feedback.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -415,29 +416,44 @@ class _Terms extends ConsumerWidget {
   }
 }
 
-/// Términos y condiciones · Aviso de privacidad, at their current versions.
+/// Términos y condiciones · Aviso de privacidad, at their current versions
+/// (store review asks for both next to the purchase). The app has no static
+/// copy of their URLs, so while they load a progress shows, and if they
+/// fail a retry; *Suscribirme* stays off until they show ([_Actions]).
 class _LegalLinks extends ConsumerWidget {
   const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final documents = ref.watch(legalDocumentsProvider).value;
-    if (documents == null) return const SizedBox.shrink();
-    return Wrap(
-      alignment: WrapAlignment.center,
-      children: [
-        LegalDocumentLink(label: l10n.plansTerms, document: documents.terms),
-        LegalDocumentLink(
-          label: l10n.plansPrivacy,
-          document: documents.privacyNotice,
+    return switch (ref.watch(legalDocumentsProvider)) {
+      AsyncData(value: final documents) => Wrap(
+        alignment: WrapAlignment.center,
+        children: [
+          LegalDocumentLink(label: l10n.plansTerms, document: documents.terms),
+          LegalDocumentLink(
+            label: l10n.plansPrivacy,
+            document: documents.privacyNotice,
+          ),
+        ],
+      ),
+      AsyncError() => _Message(
+        l10n.plansLegalFailed,
+        action: OutlinedButton(
+          onPressed: () => ref.invalidate(legalDocumentsProvider),
+          child: Text(l10n.plansRetry),
         ),
-      ],
-    );
+      ),
+      _ => const Center(child: CircularProgressIndicator()),
+    };
   }
 }
 
-/// *Suscribirme* (with a plan to buy) and *Restaurar compras*.
+/// *Suscribirme* (with a plan to buy) and *Restaurar compras*; a store
+/// plan gets *Administrar suscripción* instead of *Suscribirme*, granted
+/// access (`comp`) nothing to buy. *Suscribirme* needs the legal links on
+/// screen; neither action starts over a running, pending or unsynced
+/// purchase (the notice's *Reintentar* is the way on then).
 class _Actions extends ConsumerWidget {
   const new({required this.selected, required this.flow});
 
@@ -448,8 +464,12 @@ class _Actions extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final controller = ref.read(purchaseControllerProvider.notifier);
+    final level = ref.watch(readOnlyAccessProvider)
+        ? AccessLevel.readOnly
+        : ref.watch(profileProvider).value?.access.access;
+    final linksShown = ref.watch(legalDocumentsProvider).hasValue;
     final plan = selected;
-    final idle = !flow.busy;
+    final canStart = flow.canStart;
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.xl,
@@ -461,9 +481,18 @@ class _Actions extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: AppSpacing.xxs,
         children: [
-          if (plan != null)
+          if (level == AccessLevel.pro)
             FilledButton(
-              onPressed: idle
+              onPressed: () =>
+                  unawaited(openSubscriptionManagement(context, ref)),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(AppSizes.control),
+              ),
+              child: Text(l10n.cobaltoSettingsManage),
+            )
+          else if (plan != null && level != AccessLevel.comp)
+            FilledButton(
+              onPressed: canStart && linksShown
                   ? () => unawaited(controller.purchase(plan))
                   : null,
               style: FilledButton.styleFrom(
@@ -479,7 +508,7 @@ class _Actions extends ConsumerWidget {
                   : Text(l10n.plansSubscribe),
             ),
           TextButton(
-            onPressed: idle ? () => unawaited(controller.restore()) : null,
+            onPressed: canStart ? () => unawaited(controller.restore()) : null,
             child: Text(l10n.plansRestore),
           ),
         ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:control_contable/api/generated/models/access_level.dart';
 import 'package:control_contable/core/access/read_only_access.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/purchases/plan_offer.dart';
@@ -18,6 +19,8 @@ Future<void> _tap(WidgetTester tester, String text) async {
 }
 
 void main() {
+  _reviewFixes();
+
   late PlanesHarness harness;
 
   setUp(() => harness = PlanesHarness());
@@ -286,6 +289,171 @@ void main() {
     });
   });
 }
+
+void _reviewFixes() {
+  late PlanesHarness harness;
+
+  setUp(() => harness = PlanesHarness());
+
+  bool enabled(WidgetTester tester, String label) {
+    final button = tester.widget<ButtonStyleButton>(
+      find.ancestor(
+        of: find.text(label),
+        matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+      ),
+    );
+    return button.onPressed != null;
+  }
+
+  group('review fixes (PR #332)', () {
+    testWidgets('pending: no second purchase or restore can start', (
+      tester,
+    ) async {
+      harness.store.purchaseOutcome = const PurchasePending();
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+
+      expect(enabled(tester, 'Suscribirme'), isFalse);
+      expect(enabled(tester, 'Restaurar compras'), isFalse);
+    });
+
+    testWidgets('sync failed: only Reintentar, with the charged key', (
+      tester,
+    ) async {
+      harness.server
+        ..syncErrors.add(const ApiUnreachable())
+        ..statusAfterSync = subscriptionStatus();
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+
+      expect(enabled(tester, 'Suscribirme'), isFalse);
+      expect(enabled(tester, 'Restaurar compras'), isFalse);
+      final controller = harness.app.container.read(
+        purchaseControllerProvider.notifier,
+      );
+      await controller.restore();
+      await tester.pumpAndSettle();
+      expect(harness.store.calls.where((c) => c == 'restore'), isEmpty);
+
+      await _tap(tester, 'Reintentar');
+      expect(harness.server.syncKeys.toSet(), hasLength(1));
+      expect(find.text('¡Listo! Tu plan está activo.'), findsOneWidget);
+    });
+
+    testWidgets('a sync that throws anything ends in the failed state', (
+      tester,
+    ) async {
+      harness.server.syncErrors.add(const FormatException('bad body'));
+      await harness.pump(tester);
+
+      await _tap(tester, 'Suscribirme');
+
+      expect(find.text(_syncFailed), findsOneWidget);
+    });
+
+    testWidgets('signing out mid-purchase drops its result: no sync', (
+      tester,
+    ) async {
+      harness.store.gate = Completer<void>();
+      await harness.pump(tester);
+      await tester.ensureVisible(find.text('Suscribirme'));
+      await tester.tap(find.text('Suscribirme'));
+      await tester.pump();
+
+      await harness.app.session.end();
+      harness.store.gate!.complete();
+      await tester.pumpAndSettle();
+
+      expect(harness.server.syncKeys, isEmpty);
+      expect(harness.pending.saved, isNull);
+    });
+
+    testWidgets('legal documents failing: no purchase until the links load', (
+      tester,
+    ) async {
+      harness.app.repository.documentsError = const ApiUnreachable();
+      await harness.pump(tester);
+
+      expect(find.text(_legalFailed), findsOneWidget);
+      expect(enabled(tester, 'Suscribirme'), isFalse);
+      expect(find.textContaining('Se cobra'), findsOneWidget);
+
+      harness.app.repository.documentsError = null;
+      await _tap(tester, 'Reintentar');
+
+      expect(find.text('Términos y condiciones'), findsOneWidget);
+      expect(enabled(tester, 'Suscribirme'), isTrue);
+    });
+
+    testWidgets('a store plan: Administrar instead of Suscribirme', (
+      tester,
+    ) async {
+      harness.app.profile.access = proAccess;
+      harness.server.status = subscriptionStatus(
+        plan: storePlan(
+          managementUrl: 'https://play.google.com/store/account/subscriptions',
+        ),
+      );
+      await harness.pump(tester);
+
+      expect(find.text('Suscribirme'), findsNothing);
+      await _tap(tester, 'Administrar suscripción');
+      expect(harness.app.opened.single.host, 'play.google.com');
+    });
+
+    testWidgets('granted access (comp): nothing to buy', (tester) async {
+      harness.app.profile.access = proAccess.copyWith(access: AccessLevel.comp);
+      await harness.pump(tester);
+
+      expect(find.text('Suscribirme'), findsNothing);
+      expect(find.text('Administrar suscripción'), findsNothing);
+    });
+
+    testWidgets('a charge whose sync failed survives an app kill: reopening '
+        'Planes retries it with the same key', (tester) async {
+      harness.server.syncErrors.add(const ApiUnreachable());
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+      final key = harness.server.syncKeys.single;
+      expect(harness.pending.saved?.syncKey, key);
+
+      // A new process: a fresh app, the same device store.
+      final next = PlanesHarness()
+        ..pending.saved = harness.pending.saved
+        ..server.statusAfterSync = subscriptionStatus();
+      await next.pump(tester);
+
+      expect(next.server.syncKeys, [key]);
+      expect(next.pending.saved, isNull);
+    });
+
+    testWidgets('a pending purchase survives an app kill too', (tester) async {
+      harness.store.purchaseOutcome = const PurchasePending();
+      await harness.pump(tester);
+      await _tap(tester, 'Suscribirme');
+      expect(harness.pending.saved?.syncKey, isNull);
+      expect(harness.pending.saved?.userId, harness.app.profile.user.id);
+
+      final next = PlanesHarness()..pending.saved = harness.pending.saved;
+      await next.pump(tester);
+
+      expect(next.server.syncKeys, hasLength(1));
+      expect(find.text(_pending), findsOneWidget);
+    });
+
+    testWidgets("another user's kept purchase is ignored", (tester) async {
+      harness.pending.saved = (userId: 'someone-else', syncKey: 'k');
+      await harness.pump(tester);
+
+      expect(harness.server.syncKeys, isEmpty);
+      expect(enabled(tester, 'Suscribirme'), isTrue);
+    });
+  });
+}
+
+const String _legalFailed =
+    'No pudimos cargar los términos y el aviso de privacidad. Reintenta '
+    'para poder suscribirte.';
 
 const String _syncFailed =
     'La tienda confirmó tu compra, pero no pudimos activarla todavía. '

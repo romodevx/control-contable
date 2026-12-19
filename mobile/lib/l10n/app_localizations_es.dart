@@ -4444,6 +4444,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get registerTrialNote => 'Prueba gratis 7 días. Sin tarjeta.';
+
+  @override
+  String get plansLegalFailed =>
+      'No pudimos cargar los términos y el aviso de privacidad. Reintenta para poder suscribirte.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
