@@ -7433,7 +7433,7 @@ components:
         has_cfdi: { type: boolean }
         paid_on: { type: string, format: date }
     DeductibilityAdvice:
-      x-frozen: sha256:4a665a18563425ae75bc05968e4f74cc51c20aed83bc3f8e343b5ef56383c06a
+      x-frozen: sha256:3cab00bc4ae1296b5d72b992c657f5b63d38a153884498399dcb6efd7f47e0f0
       type: object
       required: [verdict, reasons, legal_basis, conditions, legend, source, suggested_category_code, quota]
       properties:
