@@ -65,9 +65,14 @@ func isTxManagerCall(n ast.Node) bool {
 // module: a port that joins its caller's transaction (CheckRegime, the
 // access policy, the estimate's profile read) works only through the same
 // manager (tx.ErrForeignTransaction otherwise), so a module building its own
-// would fail at the first nested call instead of at wiring.
+// would fail at the first nested call instead of at wiring. The only other
+// manager is module_subscriptions' own over the cc_webhook pool (ADR-0019 D4): a
+// different role whose units never nest in a cc_app one.
 func TestCompositionRoot_opensOneAppUnitOfWork(t *testing.T) {
-	assert.Equal(t, []txManagerCall{{file: "main.go", function: "run"}}, txManagerCalls(t))
+	assert.Equal(t, []txManagerCall{
+		{file: "main.go", function: "run"},
+		{file: "subscriptions.go", function: "newIngestor"},
+	}, txManagerCalls(t))
 }
 
 // A module wired without the shared unit of work fails at boot.

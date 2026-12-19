@@ -187,7 +187,8 @@ func TestIngest_FiftyParallelSyncsAndEvents(t *testing.T) {
 				_, err := s.SyncUser(t.Context(), userA, domain.PurposeSync)
 				return err
 			}
-			_, err := i.IngestEvent(t.Context(), renewal(fmt.Sprintf("evt-%02d", n), userA, t0.Add(-time.Hour)), [32]byte{byte(n)})
+			id := fmt.Sprintf("evt-%02d", n)
+			_, err := i.IngestEvent(t.Context(), renewal(id, userA, t0.Add(-time.Hour)), sha256.Sum256([]byte(id)))
 			return err
 		})
 	}
