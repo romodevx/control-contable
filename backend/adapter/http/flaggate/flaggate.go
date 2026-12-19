@@ -31,16 +31,32 @@ type Checker interface {
 // Wrap gates next behind module's flag: OFF answers the 404 envelope and next
 // never runs. Platform routes (gen.ModulePlatform) are never gated.
 func Wrap(flags Checker, module string, next http.Handler) http.Handler {
+	return WrapWithPrerequisites(flags, module, nil, next)
+}
+
+// WrapWithPrerequisites gates next behind its owning module and any
+// operation-specific module requirements. A missing requirement uses the
+// same indistinguishable 404 as an OFF owning module.
+func WrapWithPrerequisites(flags Checker, module string, prerequisites []string, next http.Handler) http.Handler {
 	if module == gen.ModulePlatform {
 		return next
 	}
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !flags.Enabled(r.Context(), module) {
+		if !flags.Enabled(r.Context(), module) || !prerequisitesEnabled(flags, r, prerequisites) {
 			WriteNotFound(w, r)
 			return
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+func prerequisitesEnabled(flags Checker, r *http.Request, prerequisites []string) bool {
+	for _, prerequisite := range prerequisites {
+		if !flags.Enabled(r.Context(), prerequisite) {
+			return false
+		}
+	}
+	return true
 }
 
 // WriteNotFound writes the standard 404 ErrorResponse, the same answer for a

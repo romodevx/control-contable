@@ -4,6 +4,7 @@
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 
+import 'economic_activity_selection.dart';
 import 'person_type.dart';
 import 'rfc_input.dart';
 import 'taxpayer_regime_create.dart';
@@ -26,6 +27,10 @@ abstract class TaxpayerCreate with _$TaxpayerCreate {
 
     /// Optional client-generated id (idempotent retries).
     @JsonKey(includeIfNull: false) Uuid? id,
+
+    /// Optional SAT activity selection. When `module_activity` is OFF, a write that includes this field returns `400 validation_failed` with field code `module_disabled`; reads omit the field.
+    @JsonKey(includeIfNull: false, name: 'economic_activity')
+    EconomicActivitySelection? economicActivity,
   }) = _TaxpayerCreate;
 
   factory TaxpayerCreate.fromJson(Map<String, Object?> json) =>

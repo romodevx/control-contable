@@ -15,6 +15,12 @@ func TestPrerequisites_declaresTheTaxEngineOnTaxpayers(t *testing.T) {
 	assert.Equal(t, []string{"module_taxpayers"}, flags.Prerequisites()["module_tax_engine"])
 }
 
+func TestPrerequisites_declaresLegalGroundingOnAIAssistOnly(t *testing.T) {
+	graph := flags.Prerequisites()
+	assert.Equal(t, []string{"module_aiassist"}, graph["module_legalgrounding"])
+	assert.NotContains(t, graph, "module_activity")
+}
+
 // MODULE-incomes §6 and MODULE-expenses §6 (M3-10, M4-11): both record
 // modules live under /v1/taxpayers/{taxpayerId}, so each is implied OFF when
 // module_taxpayers is OFF. Neither requires the other.

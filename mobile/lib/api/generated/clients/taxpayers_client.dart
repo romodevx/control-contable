@@ -5,6 +5,7 @@
 import 'package:dio/dio.dart';
 import 'package:retrofit/retrofit.dart';
 
+import '../models/economic_activity_page.dart';
 import '../models/period.dart';
 import '../models/person_type.dart';
 import '../models/regime_code.dart';
@@ -32,6 +33,16 @@ abstract class TaxpayersClient {
     @Query('person_type') required PersonType personType,
   });
 
+  /// Search the SAT economic-activity catalog.
+  ///
+  /// Searches the current version of the SAT RMF Anexo 6 catalog. `q` is optional and is between 0 and 80 characters; results use an opaque cursor and are rate-limited. When `module_activity` is OFF, this operation answers 404.
+  @GET('/v1/economic-activities')
+  Future<EconomicActivityPage> listEconomicActivities({
+    @Query('limit') int? limit = 50,
+    @Query('q') String? q,
+    @Query('cursor') String? cursor,
+  });
+
   /// Taxpayers managed by the user (feeds the active-taxpayer switcher).
   ///
   /// The caller's taxpayers ordered by `created_at`, then `id`. Archived taxpayers are left out unless `include_archived=true`. At most 10 exist per user (OD-2), so the list is not paginated.
@@ -48,7 +59,7 @@ abstract class TaxpayersClient {
   ///
   /// Order of checks: schema (400) → access policy (`402 entitlement_required` for a read-only user) → idempotent retry → cap → business rules. Retrying with a client `id` the caller already owns answers `200` with the existing taxpayer, even at the cap or for a read-only user; an `id` that exists outside the caller's scope answers `409 conflict`. The cap is 10 taxpayers per user for every plan, archived included, counted under a row lock so concurrent creates cannot overshoot (`422 taxpayer_limit_reached`, not 402: paying does not lift it).
   ///
-  /// `FieldError.code` values beyond JSON Schema keywords: `rfc` → `rfc_length_mismatch`, `rfc_format`, `rfc_date`, `rfc_generic`; `regimes.N.regime_code` → `not_for_person_type`, `duplicate` (same code twice in the body); `regimes.N.options.<key>` → `unknown_option`, `invalid_option`, `required`; `regimes.N.start_period` → `out_of_range` (allowed `2026-01`, the first fiscal year with tax parameters, … the current month, America/Mexico_City).
+  /// `FieldError.code` values beyond JSON Schema keywords: `rfc` → `rfc_length_mismatch`, `rfc_format`, `rfc_date`, `rfc_generic`; `economic_activity.code` → `unknown_or_retired_activity` (422); `regimes.N.regime_code` → `not_for_person_type`, `duplicate` (same code twice in the body); `regimes.N.options.<key>` → `unknown_option`, `invalid_option`, `required`; `regimes.N.start_period` → `out_of_range` (allowed `2026-01`, the first fiscal year with tax parameters, … the current month, America/Mexico_City).
   ///
   /// Regime compatibility (`regime_compatibility`): an overlapping pair the catalog marks not allowed answers `422 invalid_regime_combination`; an overlapping pair whose verdict still needs CPA review is allowed and the response carries one warning per such pair, `{code: regime_combination_needs_cpa_review, field: regimes.N.regime_code}` (N = the later of the two in the body), with the pair's `reason` as `message`.
   @POST('/v1/taxpayers')
@@ -60,7 +71,7 @@ abstract class TaxpayersClient {
 
   /// Rename a taxpayer or correct its RFC (person type is immutable).
   ///
-  /// `display_name` is trimmed and NFC-normalized (1–80 characters). `rfc` corrects a mistyped RFC of the same person type (OQ-1): it is normalized and validated as in `createTaxpayer` (same `details[].code` values; a check-digit mismatch is accepted with the `rfc_check_digit_mismatch` warning), re-encrypted, re-hashed and checked for uniqueness in the caller's account. `person_type` or any other field answers `400` (`additionalProperties`). A read-only user gets `402`; an archived taxpayer `422 business_rule_violation` (`taxpayer_archived`).
+  /// `display_name` is trimmed and NFC-normalized (1–80 characters). `rfc` corrects a mistyped RFC of the same person type (OQ-1): it is normalized and validated as in `createTaxpayer` (same `details[].code` values; a check-digit mismatch is accepted with the `rfc_check_digit_mismatch` warning), re-encrypted, re-hashed and checked for uniqueness in the caller's account. `economic_activity` selects an activity from the current SAT catalog; `null` clears it. Unknown or retired activity codes answer `422` (`unknown_or_retired_activity`). `person_type` or any other field answers `400` (`additionalProperties`). A read-only user gets `402`; an archived taxpayer `422 business_rule_violation` (`taxpayer_archived`).
   @PATCH('/v1/taxpayers/{taxpayerId}')
   Future<Taxpayer> updateTaxpayer({
     @Path('taxpayerId') required Uuid taxpayerId,

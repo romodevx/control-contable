@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposed** |
+| Status | **Accepted** |
 | Date | 2026-12-18 |
 | Related | [PLAN-ai-legal-grounding.md](../project-specs/PLAN-ai-legal-grounding.md), ADR-0015 (LLM provider) and ADR-0016 (AI metering), both on `epic/AI-ai-assisted-capture`; [ADR-0004](0004-domain-unicode-normalization.md), [ADR-0011](0011-access-and-authorization.md), [MODULE-expenses](../project-specs/MODULE-expenses.md) §2.2, design `docs/design/cobalto/Giro.dc.html`, `Capturar.dc.html`, `Ajustes.dc.html` |
 | Owner | architect |

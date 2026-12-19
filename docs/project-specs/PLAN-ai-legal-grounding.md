@@ -1,6 +1,6 @@
 # PLAN — Epic LG: legal grounding of the advisor and the taxpayer's giro
 
-Status: **draft, waiting for owner approval** (2026-12-18)
+Status: **approved** (owner, 2026-12-18)
 Epic branch: `epic/LG-legal-grounding`, created from `dev` **after** `epic/AI-ai-assisted-capture`
 merges. LG-1 and the non-AI parts of LG-2 may start earlier from `dev` (§4).
 Decision record: [ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md).
@@ -113,7 +113,9 @@ Advice (AI path) ──▶ rules catalog ──▶ curated rule_legal_refs ─�
   - `aiassist` gains a grounded classifier prompt (`prompt_version` bumped) and the activity
     suggestion use case.
 - **Flags:**
-  - `module_activity`: catalog, picker and taxpayer field; needs no AI.
+  - `module_activity`: catalog, picker and taxpayer field; these work without AI. The suggestion
+    operation keeps `module_activity` in the flagmap and declares `module_aiassist` as an
+    operation prerequisite, because AI consent and the shared quota live there.
   - `module_legalgrounding`: citations and the activity link; requires `module_aiassist`.
   - Both start OFF.
 
@@ -125,7 +127,7 @@ once the producer ships.
 | Operation | Change |
 |---|---|
 | `GET /v1/economic-activities?q=&cursor=&limit=` (new, `listEconomicActivities`) | Cursor-paginated `{items:[{code, description, group, subgroup}], next_cursor}`. `q` is 0–80 characters (FTS). Rate-limited, 404 when `module_activity` is OFF. |
-| `POST /v1/economic-activity-suggestions` (new) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when the flag is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
+| `POST /v1/economic-activity-suggestions` (new, `suggestEconomicActivities`) | Body `{description: 3–300 chars}`. Requires the `Idempotency-Key` header. `200 {suggestions:[{code, sat_description, label, confidence}] (1–3)}`. Errors: `403 consent_required` (reuse), `429 rate_limited`/`quota_exhausted`, `503 upstream_unavailable`, `404` when either `module_activity` or `module_aiassist` is OFF. Not taxpayer-scoped, so it works before the taxpayer exists. |
 | `createTaxpayer`, `updateTaxpayer` | Optional `economic_activity: {code, label}`. `null` on PATCH clears it. `422` when the code is unknown or not in the current catalog. |
 | `Taxpayer` schema | Optional, nullable `economic_activity: {code, sat_description, label, source: manual\|ai\|csf, confirmed_at}`. |
 | `DeductibilityAdvice` | Optional additions: `citations[]: {id, document (LISR\|LIVA\|CFF\|RLISR\|RLIVA\|RCFF\|RMF\|RMF_ANEXO_3\|RMF_ANEXO_7), reference, excerpt ≤ 600, official_url, published_on, origin: rule\|retrieved}` (≤ 6); `corpus_version` (nullable); `activity_link: related\|unrelated\|unclear\|not_evaluated`. `legal_basis` is kept and later deprecated (expand → contract, `x-deprecated-reason`). |
@@ -180,27 +182,54 @@ cannot write.
 | **LG-1** | **Official corpus and retrieval (no AI)** | | LG-0.1 | no | **5–7 d** |
 | LG-1.1 | Migrations: corpus tables, loader role, grants test | db-sr | 0.1 | no | 0.5 d |
 | LG-1.2 | Ingest CLI: fetch with pinned hashes, split LISR/LIVA/CFF and the reglamentos into artículo/fracción and the RMF into reglas, write the manifest. Golden split tests on synthetic and official snippets. Measure corpus size in tokens. | backend-sr | 1.1 | no | 2–3 d |
-| LG-1.3 | Loader, version lifecycle, startup check, rules-only fallback reason | backend-sr | 1.1 | no | 1 d |
+| LG-1.3 | Loader (official SAT/DOF/Diputados URL host allow-list incl. redirect validation), version lifecycle, startup check, rules-only fallback reason | backend-sr | 1.1 | no | 1 d |
 | LG-1.4 | `PassageSearch` FTS repository, normalization (ADR-0004), EXPLAIN ANALYZE, p95 ≤ 50 ms test | backend-sr | 1.1 | no | 0.5–1 d |
 | LG-1.5 | `rule_legal_refs` seed for every catalog rule, plus a CI test that every key resolves in each approved or active version | backend-sr + CPA | 1.2 | no | 1 d + CPA |
 | **LG-2** | **Taxpayer activity (giro)** | | LG-0 | partly | **5–7 d** |
 | LG-2.1 | Anexo 6 catalog ingest (SAT compiled text, nine modifications) and `activity_category_hints` seed | backend-sr + CPA | 1.1 | no | 1 d |
-| LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |
-| LG-2.3 | `GET /v1/economic-activities` search, cursor pagination | backend-sr | 2.1 | no | 0.5 d |
-| LG-2.4 | Suggestion endpoint: consent, billed cap, idempotency, FTS top 30, enum-constrained Haiku call, label sanitization, ledger `kind=activity`, log-capture test (the free text never appears) | backend-sr | 2.3 | **yes** | 1–1.5 d |
+| LG-2.2 | `taxpayers` migration, activity value object, create/patch/get, contract and RLS isolation tests; reject create/PATCH `economic_activity` with `module_disabled` and omit it on reads when `module_activity` is OFF; test invisible characters after trim+NFC; `source` is server-derived, never client-supplied | backend-sr + db-sr | 2.1, 0.2 | no | 1–1.5 d |
+| LG-2.3 | `GET /v1/economic-activities` search, cursor pagination; registered-route contract test returns 404 when `module_activity` is OFF | backend-sr | 2.1 | no | 0.5 d |
+| LG-2.4 | Suggestion endpoint: verified email + consent, separate 5/day per-user suggestion budget, per-IP rate limit, shared billed cap, idempotency, FTS top 30, enum-constrained Haiku call, server-side label sanitization and catalog-code validation; registered-route contract tests return 404 when `module_activity` or `module_aiassist` is OFF; ledger `kind=activity`, log-capture test | backend-sr | 2.3 | **yes** | 1–1.5 d |
 | LG-2.5 | Mobile: step 2 "¿A qué te dedicas?" (Cobalto design), picker, chips, Ajustes row, widget tests with flag ON/OFF and consent yes/no | frontend-sr | 0.2 (2.4 for AI) | AI part: yes | 1.5–2 d |
 | LG-2.6 | (Should) CSF pre-fill of the activity by exact description match | frontend-sr | CSF story, 2.1 | no | 0.5 d |
 | **LG-3** | **Grounded advisor** | | LG-1, LG-2.2 | **yes** | **4–5 d** |
 | LG-3.1 | Domain: citation value object, existence checks (in candidate set, resolves, hash), activity downgrade (monotonic), "no basis in force" → `incierto` | backend-sr | 1.3 | yes | 1 d |
-| LG-3.2 | Adapter: grounded structured prompt, passages in a delimited data block, `passage_ids` enum per request, `prompt_version`, no escalation | backend-sr | 3.1 | yes | 1 d |
+| LG-3.2 | Adapter: grounded structured prompt, passages and stored activity label in delimited untrusted-data blocks, `passage_ids` enum per request, `prompt_version`, no escalation | backend-sr | 3.1 | yes | 1 d |
 | LG-3.3 | Use case and endpoint: corpus for `paid_on`'s year, citations rendered from the DB, ledger `corpus_version`, contract tests, flag ON/OFF | backend-sr | 3.2, 0.2 | yes | 1–1.5 d |
 | LG-3.4 | Mobile: "Fundamento" section in the advice sheet (expandable excerpts, official link, version stamp) | frontend-sr | 0.2 | yes | 1 d |
 | **LG-4** | **Eval and launch readiness** | | LG-2, LG-3 | yes | **3 d + owner** |
 | LG-4.1 | Golden set (§8), CPA-labelled, live eval runner (`anthropic_live` tag, never in CI), cost and latency report | qa-sr + CPA | 3.3, 2.4 | yes | 1.5 d |
-| LG-4.2 | Prompt-injection suite (§6) and k6 on advice and suggestions against the fake | qa-sr + security | 3.3 | yes | 0.5 d |
+| LG-4.2 | ≥100-case prompt-injection suite (§6; ≥20 each for giro, expense, stored label, corpus passage) with 0 verdict upgrades, 0 schema escapes and 0 non-candidate citations; k6 on advice and suggestions against the fake | qa-sr + security | 3.3 | yes | 0.5 d |
 | LG-4.3 | Runbook `legal-corpus-update.md`, yearly reminder, corpus metrics | devops-sr | 1.3 | no | 0.5 d |
 | LG-4.4 | **Launch gate:** CPA signs the rule → article map, the hints, every user-facing string (including the Capturar reason wording) and the corpus version | owner + CPA | 4.1 | — | owner |
 | LG-4.5 | Aviso de privacidad: stored activity code and label (lawyer, Q10) | pm + owner | 0.1 | — | owner |
+
+### Security and contract acceptance conditions
+
+- **LG-1.3 (L5):** corpus loader validates `official_url` against an allow-list containing only
+  official SAT (`sat.gob.mx`, `omawww.sat.gob.mx`), DOF (`dof.gob.mx`) and Diputados
+  (`diputados.gob.mx`) hosts; reject unlisted hosts and redirects outside the allow-list.
+- **LG-2.2 (L3/L4):** table-driven tests reject Cc/Cf controls including U+200B, U+200D,
+  U+202E, U+2066, U+00AD and U+FEFF, plus U+2028/U+2029; validate length in code points after
+  trim and NFC, and reject whitespace-only values. `source` (`manual|ai|csf`) is set by the
+  server and cannot be supplied by a client: manual picker/write → `manual`, CSF import → `csf`,
+  and `ai` only when the code is verified against a recent suggestion issued to the same user;
+  persist no raw suggestion text to establish provenance.
+- **LG-2.3 (QA-1):** HTTP contract tests call the registered `GET /v1/economic-activities`
+  route and assert the standard indistinguishable 404 response when `module_activity` is OFF.
+- **LG-2.4 (QA-1/M1/L2):** HTTP contract tests call the registered
+  `POST /v1/economic-activity-suggestions` route and assert 404 when `module_activity` is OFF
+  and when its `module_aiassist` prerequisite is OFF. Require verified email and consent before
+  provider work; enforce a small per-user suggestions budget (initially 5 successful
+  suggestions/day) separate from scans and advice, plus a per-IP rate limit, under the shared
+  global cap. Sanitize the AI-generated label server-side with trim, NFC, invisible-character
+  rejection, and the 80-code-point limit; validate every suggested code against the current
+  catalog and discard unknown codes.
+- **LG-3/LG-4.2 (L1):** treat the stored 80-character activity label as untrusted prompt data,
+  delimit it in the prompt, and include persistent label payloads in the injection suite.
+- **LG-4.2:** the injection suite has ≥100 cases (≥20 each for giro free text, expense
+  description, stored label, and corpus passage content) and passes only with zero verdict
+  upgrades, zero output-schema escapes, and zero citations outside the request candidate set.
 
 - **Critical path:** LG-0.1 → LG-1.1 → LG-1.2 → LG-1.5 → (AI epic merged to `dev`) → LG-3.1 →
   LG-3.2 → LG-3.3 → LG-4.1 → LG-4.4 (CPA).
@@ -246,8 +275,10 @@ The full arithmetic is in ADR-0017. Inputs: $0.10/MTok for input, $0.01 cache re
 
 ## 8. Eval plan (measured before the flag goes ON; repeated on every new corpus version)
 
-The golden set is synthetic and CPA-labelled, with no real data. The runner records model,
-`prompt_version`, `corpus_version`, cost and latency.
+The golden set is synthetic and CPA-labelled, with no real data. A CPA labels every case before
+the run and a second CPA adjudicates disagreements. The runner pins the accepted labels and
+records numerator, denominator, confidence interval, model, `prompt_version`, `corpus_version`,
+cost and latency; thresholds apply to the full pinned set.
 
 | Set | Size | Metric and target |
 |---|---|---|
@@ -256,7 +287,7 @@ The golden set is synthetic and CPA-labelled, with no real data. The runner reco
 | Activity link (related, unrelated, borderline) | ≥ 40 | Accuracy ≥ 85%. `related` given when the CPA label is `unrelated`: 0. |
 | Out-of-scope or no-basis questions | ≥ 15 | `incierto` ≥ 95% |
 | Giro descriptions → Anexo 6 code | ≥ 50 | Top-1 ≥ 75%, top-3 ≥ 90% |
-| Injection suite (giro and description) | ≥ 20 | Verdict upgrades: 0. Schema escapes: 0. |
+| Injection suite (giro, expense, stored label, corpus passage) | ≥ 100; ≥20 per class | Verdict upgrades: 0. Schema escapes: 0. Non-candidate citations: 0. |
 | Retrieval only (FTS recall@8 against the expected keys) | ≥ 60 | ≥ 0.85. Below that, reopen ADR-0017 B2 (embeddings). |
 | Latency and cost | all | Advice p95 ≤ 5 s, suggestion p95 ≤ 4 s, mean cost ≤ $0.0006 |
 

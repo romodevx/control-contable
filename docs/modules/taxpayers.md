@@ -288,7 +288,7 @@ it by hand. CI (`make api-error-tables-check`) fails when it differs from `opena
 | `createTaxpayer` | `POST /v1/taxpayers` | 402 | `entitlement_required` | Trial ended or cap reached and no active plan (read-only access). |
 | `createTaxpayer` | `POST /v1/taxpayers` | 404 | `not_found` | Resource does not exist, belongs to another user, or its module is disabled. |
 | `createTaxpayer` | `POST /v1/taxpayers` | 409 | `conflict`, `rfc_already_registered` | The RFC is already registered in the caller's account (active or archived), or the client `id` exists outside the caller's scope (generic, reveals nothing). |
-| `createTaxpayer` | `POST /v1/taxpayers` | 422 | `invalid_regime_combination`, `taxpayer_limit_reached` | Two regimes in the body overlap in time and are incompatible, or the user already has 10 taxpayers (archived included). |
+| `createTaxpayer` | `POST /v1/taxpayers` | 422 | `business_rule_violation`, `invalid_regime_combination`, `taxpayer_limit_reached` | Two regimes in the body overlap in time and are incompatible, the user already has 10 taxpayers (archived included), or `economic_activity.code` is unknown or retired in the current SAT catalog. |
 | `createTaxpayer` | `POST /v1/taxpayers` | 429 | `rate_limited` | Rate limit exceeded. |
 | `createTaxpayer` | `POST /v1/taxpayers` | 500 | `internal_error` | Unexpected server error. |
 | `getTaxpayer` | `GET /v1/taxpayers/{taxpayerId}` | 400 | `validation_failed` | Input does not match the contract. |
@@ -301,7 +301,7 @@ it by hand. CI (`make api-error-tables-check`) fails when it differs from `opena
 | `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 402 | `entitlement_required` | Trial ended or cap reached and no active plan (read-only access). |
 | `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 404 | `not_found` | Resource does not exist, belongs to another user, or its module is disabled. |
 | `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 409 | `rfc_already_registered` | The corrected RFC is already registered in the caller's account. |
-| `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 422 | `business_rule_violation` | The taxpayer is archived; unarchive it first. |
+| `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 422 | `business_rule_violation` | The taxpayer is archived or the economic activity code is not in the current SAT catalog. |
 | `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 429 | `rate_limited` | Rate limit exceeded. |
 | `updateTaxpayer` | `PATCH /v1/taxpayers/{taxpayerId}` | 500 | `internal_error` | Unexpected server error. |
 | `deleteTaxpayer` | `DELETE /v1/taxpayers/{taxpayerId}` | 400 | `validation_failed` | `confirm=true` is missing, or the input does not match the contract. |
