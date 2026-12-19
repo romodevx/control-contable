@@ -16,8 +16,10 @@ import (
 )
 
 // The module flags the migrations seed, all OFF (flagtest.ModuleKeys).
-// demo_full holds every one.
 var seededKeys = flagtest.ModuleKeys()
+
+// demoFull is every product module (flagtest.DemoFullKeys).
+var demoFull = flagtest.DemoFullKeys()
 
 var demoCore = flagtest.DemoCoreKeys()
 
@@ -107,7 +109,7 @@ func TestStoreApplyPresetTurnsItsFlagsONAndTheRestOFF(t *testing.T) {
 
 	result, err = store.ApplyPreset(t.Context(), "demo_full")
 	require.NoError(t, err)
-	assert.Equal(t, seededKeys, enabledKeys(result))
+	assert.Equal(t, demoFull, enabledKeys(result))
 }
 
 func TestStoreApplyPresetLeavesUnchangedRowsUntouched(t *testing.T) {
@@ -166,7 +168,7 @@ func TestStorePresetsListsEachPresetWithItsFlags(t *testing.T) {
 	assert.Equal(t, demoCore, presets[0].Flags, "flags ordered by key")
 	assert.NotEmpty(t, presets[0].Description)
 	assert.Equal(t, "demo_full", presets[1].Name)
-	assert.Equal(t, seededKeys, presets[1].Flags)
+	assert.Equal(t, demoFull, presets[1].Flags)
 	assert.Equal(t, "demo_monetization", presets[2].Name)
 	assert.Contains(t, presets[2].Flags, "module_subscriptions")
 }

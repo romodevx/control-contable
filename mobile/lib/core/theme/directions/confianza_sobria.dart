@@ -43,6 +43,8 @@ const _light = AppColors(
   legendBg: Color(0xFFFFF4D6),
   legendText: Color(0xFF5C3F00),
   error: Color(0xFFB42318),
+  // No Capturar button in this direction; the ring follows the primary.
+  captureRing: Color(0xFF1D4E89),
 );
 
 const _dark = AppColors(
@@ -67,6 +69,7 @@ const _dark = AppColors(
   legendBg: Color(0xFF2B2310),
   legendText: Color(0xFFF2D58A),
   error: Color(0xFFFF8A80),
+  captureRing: Color(0xFF8DB8EC),
 );
 
 /// "A · Confianza sobria": institutional ink blue, serif amounts, small
