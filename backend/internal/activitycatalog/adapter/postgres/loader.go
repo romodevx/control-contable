@@ -9,7 +9,6 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/activitycatalog/domain"
 	"github.com/romodevx/control-contable/backend/internal/activitycatalog/loader"
 	"github.com/romodevx/control-contable/backend/migrations"
 )
@@ -37,11 +36,11 @@ func Load(ctx context.Context, db *sql.DB, d loader.Dataset) error {
 	if _, err := tx.ExecContext(ctx, "SET LOCAL ROLE cc_legal_loader"); err != nil {
 		return fmt.Errorf("set loader role: %w", err)
 	}
-	var id, status string
+	var id string
 	var stored sql.NullString
-	err = tx.QueryRowContext(ctx, `SELECT id::text,status,content_digest FROM economic_activity_catalogs WHERE version=$1 FOR UPDATE`, d.Manifest.Version).Scan(&id, &status, &stored)
+	err = tx.QueryRowContext(ctx, `SELECT id::text,content_digest FROM economic_activity_catalogs WHERE version=$1 FOR UPDATE`, d.Manifest.Version).Scan(&id, &stored)
 	if err == nil {
-		if status != "draft" || !stored.Valid || stored.String != digest {
+		if !stored.Valid || stored.String != digest {
 			return ErrChangedVersion
 		}
 		actual, e := digestStoredCatalog(ctx, tx, id)
@@ -144,6 +143,9 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpa, expectedDi
 	}
 	switch action {
 	case "approve":
+		if status != "draft" {
+			return errors.New("only a draft activity catalog can be approved")
+		}
 		if err := loader.ValidateCPAReference(cpa); err != nil {
 			return err
 		}
@@ -181,8 +183,8 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpa, expectedDi
 			return fmt.Errorf("activate activity catalog: %w", err)
 		}
 	case "retire":
-		if status != "active" {
-			return errors.New("only an active activity catalog can be retired")
+		if status != "active" && status != "approved" {
+			return errors.New("only an approved or active activity catalog can be retired")
 		}
 		if _, err := tx.ExecContext(ctx, `UPDATE economic_activity_catalogs SET status='retired' WHERE id=$1`, id); err != nil {
 			return err
@@ -206,8 +208,6 @@ func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpa, expectedDi
 	}
 	return nil
 }
-
-var _ domain.ActivitySearch = Repository{}
 
 // Diff compares the proposed dataset with the currently active catalog.
 func Diff(ctx context.Context, db *sql.DB, d loader.Dataset) (loader.Diff, error) {

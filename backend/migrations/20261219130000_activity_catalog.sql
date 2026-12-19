@@ -31,7 +31,7 @@ CREATE UNIQUE INDEX economic_activity_catalogs_one_active ON economic_activity_c
 CREATE TRIGGER economic_activity_catalogs_set_updated_at BEFORE UPDATE ON economic_activity_catalogs
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- The only permitted transition is draft -> approved -> active -> retired.
+-- Permitted transitions are draft -> approved -> active -> retired, or approved -> retired.
 -- Approval evidence and the content digest are write-once.
 -- +goose StatementBegin
 CREATE FUNCTION enforce_economic_activity_catalog_lifecycle() RETURNS trigger LANGUAGE plpgsql AS $$
@@ -54,6 +54,7 @@ BEGIN
   IF NEW.status IS DISTINCT FROM OLD.status AND NOT (
     (OLD.status = 'draft' AND NEW.status = 'approved') OR
     (OLD.status = 'approved' AND NEW.status = 'active') OR
+    (OLD.status = 'approved' AND NEW.status = 'retired') OR
     (OLD.status = 'active' AND NEW.status = 'retired')
   ) THEN RAISE EXCEPTION 'invalid activity catalog status transition: % -> %', OLD.status, NEW.status; END IF;
   IF NEW.status = 'approved' AND (NEW.content_digest IS NULL OR NEW.approved_at IS NULL OR NEW.approved_by IS NULL OR btrim(NEW.approved_by) = '') THEN
@@ -70,13 +71,12 @@ $$;
 CREATE TRIGGER economic_activity_catalogs_lifecycle BEFORE INSERT OR UPDATE OR DELETE ON economic_activity_catalogs
   FOR EACH ROW EXECUTE FUNCTION enforce_economic_activity_catalog_lifecycle();
 
--- Immutable accent folding for a generated vector; mirrors the corpus's lowercase,
--- accent-folded text before PostgreSQL Spanish stemming.
+-- One SQL counterpart to kernel/textnorm.NormalizeText for the generated vector.
 -- +goose StatementBegin
 CREATE FUNCTION activity_catalog_normalize(input text) RETURNS text LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE AS $$
-  SELECT btrim(regexp_replace(translate(lower(input),
-    'áéíóúüñàèìòùäëïöÿçÁÉÍÓÚÜÑÀÈÌÒÙÄËÏÖŸÇ',
-    'aeiouunaiouuaeiycaeiouunaiouuaeiyc'), '\s+', ' ', 'g'))
+  SELECT btrim(regexp_replace(
+    regexp_replace(normalize(lower(input), NFD), U&'[\0300-\036f]', '', 'g'),
+    '[[:space:]]+', ' ', 'g'))
 $$;
 -- +goose StatementEnd
 
@@ -138,8 +138,10 @@ CREATE POLICY economic_activity_catalogs_owner ON economic_activity_catalogs TO 
 CREATE POLICY economic_activities_owner ON economic_activities TO cc_owner USING (true) WITH CHECK (true);
 CREATE POLICY activity_category_hints_owner ON activity_category_hints TO cc_owner USING (true) WITH CHECK (true);
 CREATE POLICY economic_activity_catalogs_app_read ON economic_activity_catalogs FOR SELECT TO cc_app USING (status = 'active');
+-- Constant child-table policy leaves the GIN index usable; search joins the active catalog.
 CREATE POLICY economic_activities_app_read ON economic_activities FOR SELECT TO cc_app USING (true);
-CREATE POLICY activity_category_hints_app_read ON activity_category_hints FOR SELECT TO cc_app USING (true);
+CREATE POLICY activity_category_hints_app_read ON activity_category_hints FOR SELECT TO cc_app
+  USING (EXISTS (SELECT 1 FROM economic_activity_catalogs c WHERE c.id=catalog_version AND c.status='active'));
 CREATE POLICY economic_activity_catalogs_loader_write ON economic_activity_catalogs TO cc_legal_loader USING (true) WITH CHECK (true);
 CREATE POLICY economic_activities_loader_write ON economic_activities TO cc_legal_loader USING (true) WITH CHECK (true);
 CREATE POLICY activity_category_hints_loader_write ON activity_category_hints TO cc_legal_loader USING (true) WITH CHECK (true);

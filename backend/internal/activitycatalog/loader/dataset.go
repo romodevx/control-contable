@@ -4,7 +4,6 @@ package loader
 import (
 	"crypto/sha256"
 	"encoding/hex"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"math"
@@ -13,6 +12,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/romodevx/control-contable/backend/internal/kernel/contentdigest"
 )
 
 var (
@@ -162,10 +163,5 @@ func ContentDigest(d Dataset) (string, error) {
 		}
 		return copyData.Hints[i].GroupName < copyData.Hints[j].GroupName
 	})
-	b, err := json.Marshal(copyData)
-	if err != nil {
-		return "", err
-	}
-	h := sha256.Sum256(b)
-	return hex.EncodeToString(h[:]), nil
+	return contentdigest.JSON(copyData)
 }

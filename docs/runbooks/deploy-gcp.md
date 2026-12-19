@@ -504,3 +504,7 @@ DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload activate -version <year
 
 Use `retire -version <version>` only when retiring without a replacement. A shared-environment
 load remains an owner-approved deploy step.
+
+If a catalog was approved but never activated and should be replaced, retire it first, then load
+the corrected dataset under a new version. Approved catalogs cannot return to draft, and catalog
+versions are never reused; retirement preserves the approval record and history.

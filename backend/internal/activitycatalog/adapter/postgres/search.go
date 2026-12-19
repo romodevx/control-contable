@@ -13,6 +13,8 @@ import (
 // Repository searches the active economic activity catalog with PostgreSQL FTS.
 type Repository struct{ maximumResults int }
 
+var _ activitydomain.ActivitySearch = Repository{}
+
 // NewRepository returns a search adapter with a bounded result cap of 1–30.
 func NewRepository(maximumResults int) (Repository, error) {
 	if maximumResults < 1 || maximumResults > activitydomain.MaxSearchResults {
@@ -22,8 +24,9 @@ func NewRepository(maximumResults int) (Repository, error) {
 }
 
 var activitySearchStatement = `WITH matches AS MATERIALIZED (
-  SELECT catalog_version,code,tsv FROM economic_activities
-  WHERE tsv @@ replace(plainto_tsquery('spanish',?::text)::text,' & ',' | ')::tsquery
+  SELECT a.catalog_version,a.code,a.tsv FROM economic_activities a
+  JOIN economic_activity_catalogs active_catalog ON active_catalog.id=a.catalog_version AND active_catalog.status='active'
+  WHERE a.tsv @@ replace(plainto_tsquery('spanish',?::text)::text,' & ',' | ')::tsquery
 )
 SELECT a.code,a.group_name,a.subgroup_name,a.description,a.includes
 FROM matches m JOIN economic_activities a USING(catalog_version,code)
