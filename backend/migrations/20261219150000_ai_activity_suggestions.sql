@@ -18,6 +18,11 @@ ALTER TABLE ai_idempotency_keys VALIDATE CONSTRAINT ai_idempotency_keys_kind_act
 ALTER TABLE ai_idempotency_keys DROP CONSTRAINT ai_idempotency_keys_kind_check;
 
 -- +goose Down
+-- Rollback is data-losing for activity suggestions: these transient-feature
+-- usage and key rows cannot remain after the kind constraint is narrowed.
+DELETE FROM ai_idempotency_keys WHERE kind = 'activity';
+DELETE FROM ai_usage WHERE kind = 'activity';
+
 ALTER TABLE ai_idempotency_keys
   ADD CONSTRAINT ai_idempotency_keys_kind_check
   CHECK (kind IN ('extract', 'advise')) NOT VALID;

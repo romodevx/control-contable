@@ -668,16 +668,30 @@ func (l *memoryLedger) CountOK(_ context.Context, user string, kind domain.Kind,
 	}
 	return count, nil
 }
-func (l *memoryLedger) CountBilledSince(_ context.Context, _ string, since time.Time) (int, error) {
+func (l *memoryLedger) CountBilledSince(_ context.Context, user string, since time.Time) (int, error) {
 	l.mu.Lock()
-	defer l.mu.Unlock()
 	count := 0
 	for i := range l.rows {
 		if i >= len(l.times) || !l.times[i].Before(since) {
 			count++
 		}
 	}
+	l.mu.Unlock()
+	l.unlockUser(user)
 	return count, nil
+}
+
+func (l *memoryLedger) unlockUser(user string) {
+	l.locksMu.Lock()
+	lock := l.locks[user]
+	wasLocked := l.locked[user]
+	if l.locked != nil {
+		l.locked[user] = false
+	}
+	l.locksMu.Unlock()
+	if wasLocked {
+		lock.Unlock()
+	}
 }
 func (l *memoryLedger) CostSince(_ context.Context, _ string, since time.Time) (int64, error) {
 	l.mu.Lock()

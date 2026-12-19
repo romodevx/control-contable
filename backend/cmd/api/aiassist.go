@@ -171,8 +171,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		adviceHandler:             aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
 		activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggester, w.clock),
 		userLimits: map[string]router.Limiter{
-			"createDocumentExtraction": w.limits.Bucket(perMinute),
-			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
+			"createDocumentExtraction":  w.limits.Bucket(perMinute),
+			"getDeductibilityAdvice":    w.limits.Bucket(perMinute),
+			"suggestEconomicActivities": w.limits.Bucket(perMinute),
 		},
 		operationLimits: map[string]router.Limiter{
 			"suggestEconomicActivities": w.limits.Bucket(activityPerMinute),

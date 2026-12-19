@@ -60,6 +60,7 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.NotNil(t, module.adviceHandler)
 	require.Contains(t, module.userLimits, "createDocumentExtraction")
 	require.Contains(t, module.userLimits, "getDeductibilityAdvice")
+	require.Contains(t, module.userLimits, "suggestEconomicActivities")
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
 }
 

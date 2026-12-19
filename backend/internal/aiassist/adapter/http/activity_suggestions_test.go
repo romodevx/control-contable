@@ -86,3 +86,18 @@ func TestActivitySuggestionHandlerMapsRateLimitWithRetryAfter(t *testing.T) {
 	require.Equal(t, gen.ErrorCodeRateLimited, got.Body.Error.Code)
 	require.Equal(t, 2, got.Headers.RetryAfter)
 }
+
+func TestActivitySuggestionHandlerMapsInvalidDescriptionToValidationError(t *testing.T) {
+	handler := aiassisthttp.NewActivitySuggestionHandler(&activitySuggestorFake{err: usecase.ErrInvalidActivitySuggestionInput}, clock.NewSystem())
+	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
+	response, err := handler.SuggestEconomicActivities(ctx, gen.SuggestEconomicActivitiesRequestObject{
+		Body:   &gen.EconomicActivitySuggestionRequest{Description: "ab"},
+		Params: gen.SuggestEconomicActivitiesParams{IdempotencyKey: "key"},
+	})
+	require.NoError(t, err)
+	badRequest, ok := response.(gen.SuggestEconomicActivities400JSONResponse)
+	require.True(t, ok)
+	require.Equal(t, gen.ErrorCodeValidationFailed, badRequest.Body.Error.Code)
+	require.NotNil(t, badRequest.Body.Error.Details)
+	require.Equal(t, "description", (*badRequest.Body.Error.Details)[0].Field)
+}

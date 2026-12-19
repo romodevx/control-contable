@@ -13,6 +13,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
 )
 
 const (
@@ -22,6 +23,9 @@ const (
 
 // ErrInvalidActivitySuggestion marks an AI response with no usable catalog-backed result.
 var ErrInvalidActivitySuggestion = errors.New("aiassist: invalid activity suggestion")
+
+// ErrInvalidActivitySuggestionInput marks invalid client-provided description text.
+var ErrInvalidActivitySuggestionInput = errors.New("aiassist: invalid activity suggestion input")
 
 // ErrNoActivityMatch means catalog or model validation produced no usable activity.
 var ErrNoActivityMatch = errors.New("aiassist: no matching activity")
@@ -106,8 +110,11 @@ func NewActivitySuggester(deps ActivitySuggestionDependencies) (*ActivitySuggest
 // Suggest returns active catalog suggestions without storing or logging the description.
 func (s *ActivitySuggester) Suggest(ctx context.Context, request ActivitySuggestionRequest) (ActivitySuggestionResult, error) {
 	description := strings.TrimSpace(request.Description)
-	if !utf8.ValidString(description) || utf8.RuneCountInString(description) < 3 || utf8.RuneCountInString(description) > 300 {
-		return ActivitySuggestionResult{}, ErrInvalidActivitySuggestion
+	if !utf8.ValidString(description) || utf8.RuneCountInString(description) < 3 || utf8.RuneCountInString(description) > 300 || usertext.HasInvisible(description) {
+		const message = "La descripción debe tener entre 3 y 300 caracteres y no incluir caracteres invisibles."
+		return ActivitySuggestionResult{}, apperr.Wrap(ErrInvalidActivitySuggestionInput, apperr.CodeValidationFailed, message).WithFields(apperr.FieldError{
+			Field: "description", Code: "invalid_description", Message: message,
+		})
 	}
 	if request.UserID == "" || request.IdempotencyKey == "" {
 		return ActivitySuggestionResult{}, ErrInvalidActivitySuggestion
@@ -248,7 +255,16 @@ func (s *ActivitySuggester) claim(ctx context.Context, request ActivitySuggestio
 }
 
 func (s *ActivitySuggester) releaseClaim(ctx context.Context, request ActivitySuggestionRequest) {
-	_ = s.deps.Tx.ReadWrite(context.WithoutCancel(ctx), request.UserID, func(readCtx context.Context) error {
+	releaseCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), idempotencyReleaseTimeout)
+	defer cancel()
+	err := s.deps.Tx.ReadWrite(releaseCtx, request.UserID, func(readCtx context.Context) error {
 		return s.deps.Idempotency.Release(readCtx, request.UserID, string(aiDomain.KindActivity), idempotencyHash(request.IdempotencyKey))
 	})
+	if err != nil {
+		s.deps.Logger.ErrorContext(releaseCtx, "AI activity suggestion idempotency release failed",
+			slog.String("event", "ai_activity_suggestion_idempotency_release_failed"),
+			slog.String("user_id", request.UserID), slog.String("request_id", request.RequestID),
+			slog.String("error", "release failed"),
+		)
+	}
 }

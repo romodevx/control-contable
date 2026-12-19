@@ -81,6 +81,8 @@ func activitySuggestionError(ctx context.Context, err error, now time.Time) gen.
 		code, message, status, retry = gen.ErrorCodeRateLimited, "Too many requests.", 429, max(int((limited.RetryAfter+time.Second-1)/time.Second), 1)
 	case errors.Is(err, usecase.ErrNoActivityMatch):
 		return activitySuggestionNoMatch(ctx)
+	case errors.Is(err, usecase.ErrInvalidActivitySuggestionInput):
+		return activitySuggestionInvalidDescription(ctx)
 	case errors.Is(err, usecase.ErrGlobalCostCapReached), errors.Is(err, domain.ErrUnavailable), errors.Is(err, usecase.ErrInvalidActivitySuggestion):
 		code, message, status = gen.ErrorCodeUpstreamUnavailable, "Service temporarily unavailable.", 503
 	default:
@@ -105,6 +107,17 @@ func activitySuggestionNoMatch(ctx context.Context) gen.SuggestEconomicActivitie
 	cache := "no-store"
 	body := errorResponse(ctx, gen.ErrorCodeValidationFailed, "Describe la actividad de otra manera para encontrar coincidencias.")
 	details := []gen.FieldError{{Field: "description", Code: "no_match", Message: "Describe la actividad de otra manera para encontrar coincidencias."}}
+	body.Error.Details = &details
+	return gen.SuggestEconomicActivities400JSONResponse{BadRequestJSONResponse: gen.BadRequestJSONResponse{
+		Body: body, Headers: gen.BadRequestResponseHeaders{CacheControl: &cache},
+	}}
+}
+
+func activitySuggestionInvalidDescription(ctx context.Context) gen.SuggestEconomicActivitiesResponseObject {
+	cache := "no-store"
+	const message = "La descripción debe tener entre 3 y 300 caracteres y no incluir caracteres invisibles."
+	body := errorResponse(ctx, gen.ErrorCodeValidationFailed, message)
+	details := []gen.FieldError{{Field: "description", Code: "invalid_description", Message: message}}
 	body.Error.Details = &details
 	return gen.SuggestEconomicActivities400JSONResponse{BadRequestJSONResponse: gen.BadRequestJSONResponse{
 		Body: body, Headers: gen.BadRequestResponseHeaders{CacheControl: &cache},

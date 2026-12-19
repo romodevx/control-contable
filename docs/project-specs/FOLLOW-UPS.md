@@ -44,6 +44,7 @@ closed. The separate Anthropic Console monthly spend limit remains an owner acti
 | Shared circuit may be tripped by one user's 429s or timeouts at low traffic; count failures across at least two users or use a failure ratio | AI-4 security gate L1 | open | backend-sr + security |
 | In-flight requests can overshoot daily cost caps, and metering failures leave billed cost uncounted; alert on `ai_metering_failed` and `ai_global_cost_cap_reached` | AI-4 security gate L2 | open | backend-sr + devops-sr |
 | Trial accounts can exhaust the $20 global cap at about 40 accounts spending $0.50 each; consider a smaller trial cap or trial share | AI-4 security gate L3 (owner decision) | open | owner + product-owner |
+| Add zalgo combining-mark labels and labels steered to contain URLs to the LG-4.2 stored-label injection suite | LG-2.4 security review L3 | open | qa-sr + security |
 | Restrict `cc_app` INSERT on `ai_consents` to `(user_id, version)` and on `ai_usage` to omit `created_at` | AI-4 security gate I2/I3 | open | db-sr + security |
 | Align `seedAISpend` database `now()` with the application clock in cap integration tests | AI-4 QA LOW 4 | open | qa-sr |
 | Add Linux CI goldens; current goldens run only on macOS | AI-4 review RD | open | devops-sr + qa-sr |

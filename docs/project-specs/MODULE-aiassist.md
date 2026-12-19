@@ -318,12 +318,16 @@ With the flag OFF, client scan/advice controls are hidden.
 - `POST /v1/economic-activity-suggestions` (LG-2.4) requires the verified-email bearer
   account, current consent, and an idempotency key. It searches at most 30 active SAT activity
   candidates, constrains Haiku output to those codes, sanitizes the returned label through the
-  taxpayer activity value object, and uses the database description. Empty FTS results or no
+  taxpayer activity value object. `sat_description` is copied from the matched active SAT catalog
+  row in the database; the model supplies only the separate user-facing `label`. Empty FTS results or no
   model code surviving validation return `400 validation_failed` with `description/no_match`,
   asking the user in Spanish to describe the activity differently; empty FTS results do not call
   the provider. Provider failures/timeouts return `503`. This operation uses the shared
   billed-call cap, per-minute and per-IP limits, and writes `kind=activity` metering rows, with
-  no separate success quota. Reusing a key within 24 hours returns `409 idempotency_conflict`;
+  no separate success quota. A failure after a billed `no_match` releases its idempotency key, so
+  retrying that key can incur another billed call; the shared per-user and per-IP per-minute
+  limits and shared daily billed-call cap bound repeated attempts. Reusing a key after a successful
+  response within 24 hours returns `409 idempotency_conflict`;
   only user, key hash, kind and timestamp are retained. Descriptions and suggestions are never
   stored or replayed.
 - Extracted RFCs are returned in the draft because they pre-fill the form; the existing
