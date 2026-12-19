@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:control_contable/api/generated/models/taxpayer.dart';
+import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/forms/form_leave_guard.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/forms/unsaved_changes.dart';
@@ -12,6 +14,7 @@ import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/cobalto/segmented_filter.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
+import 'package:control_contable/features/taxpayers/presentation/settings/activity_section.dart';
 import 'package:control_contable/features/taxpayers/presentation/settings/data_section.dart';
 import 'package:control_contable/features/taxpayers/presentation/settings/manage_section.dart';
 import 'package:control_contable/features/taxpayers/presentation/settings/regimes_section.dart';
@@ -27,7 +30,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// (PLAN-redesign-cobalto RD-9.3): a back header, one tab per taxpayer
 /// when there are several (it opens on [taxpayerId]), and the same three
 /// sections as cards. Leaving (back control, system back) or switching
-/// tabs with a name or RFC typed but not saved asks first.
+/// tabs with a name or RFC typed but not saved asks first. With
+/// `module_activity` on as well, an "Actividad" card shows the taxpayer's
+/// SAT activity (LG-2.5); a pick not saved yet asks first too.
 class TaxpayerSettingsScreen extends ConsumerStatefulWidget {
   /// The settings of the taxpayer [taxpayerId].
   const new({required this.taxpayerId, super.key});
@@ -70,6 +75,7 @@ class _TaxpayerSettingsScreenState
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final cobalto = watchRedesign(ref);
+    final activity = cobalto && ref.useFlag(AppModule.activity);
     final list = ref.watch(taxpayersProvider);
     final shownId = cobalto ? _shownId : widget.taxpayerId;
     final body = switch (list) {
@@ -78,6 +84,7 @@ class _TaxpayerSettingsScreenState
           key: ValueKey(taxpayer.id),
           taxpayer: taxpayer,
           cobalto: cobalto,
+          activity: activity,
           tabs: cobalto && value.length > 1
               ? _TaxpayerTabs(
                   taxpayers: value,
@@ -167,12 +174,16 @@ class _Sections extends StatelessWidget {
   const new({
     required this.taxpayer,
     required this.cobalto,
+    this.activity = false,
     this.tabs,
     super.key,
   });
 
   final Taxpayer taxpayer;
   final bool cobalto;
+
+  /// Whether the "Actividad" card shows (`module_activity`, Cobalto only).
+  final bool activity;
   final Widget? tabs;
 
   @override
@@ -198,6 +209,12 @@ class _Sections extends StatelessWidget {
               title: l10n.settingsDataTitle,
               children: [DataSection(taxpayer: taxpayer)],
             ),
+            if (activity)
+              CobaltoFormCard(
+                key: const ValueKey('activity-card'),
+                title: l10n.activitySettingsTitle,
+                children: [ActivitySection(taxpayer: taxpayer)],
+              ),
             CobaltoFormCard(
               title: l10n.settingsRegimesTitle,
               children: [RegimesSection(taxpayer: taxpayer)],

@@ -15,8 +15,8 @@ import 'package:flutter/material.dart';
 /// and *Cerrar sesión*. Each part shows while its module is on.
 ///
 /// Plans are M7: the plan status is read-only, with no "Ver planes" until
-/// then. The AI on/off switch and the giro ("Actividad") are not built
-/// (§6, §7).
+/// then. The AI on/off switch is not built (§6); the giro ("Actividad")
+/// lives on each taxpayer's Contribuyentes page (LG-2.5).
 class SettingsTab extends StatelessWidget {
   /// Creates the tab.
   const new({super.key});

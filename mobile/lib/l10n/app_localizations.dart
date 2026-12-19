@@ -6274,10 +6274,10 @@ abstract class AppLocalizations {
   /// **'¿A qué te dedicas?'**
   String get cobaltoActivityTitle;
 
-  /// Giro step intro. No AI claim: the activity API is wired later (LG-2.5).
+  /// Giro step intro with module_aiassist ON (LG-2.5).
   ///
   /// In es, this message translates to:
-  /// **'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.'**
+  /// **'Descríbelo con tus palabras y te sugerimos tu actividad ante el SAT, o búscala en el catálogo.'**
   String get cobaltoActivityIntro;
 
   /// Giro step: label of the free-text description field.
@@ -6292,23 +6292,269 @@ abstract class AppLocalizations {
   /// **'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.'**
   String get cobaltoActivityHelp;
 
-  /// Giro step: heading of the area where matching SAT activities will be listed.
+  /// Giro step: heading of the 1–3 AI suggestion chips (LG-2.5).
   ///
   /// In es, this message translates to:
-  /// **'Actividad identificada'**
+  /// **'Sugerencias de la IA'**
   String get cobaltoActivityMatchesTitle;
-
-  /// Giro step: placeholder of the activity list until LG-2.5 wires the catalog.
-  ///
-  /// In es, this message translates to:
-  /// **'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.'**
-  String get cobaltoActivityMatchesPending;
 
   /// Giro step: skips the step; nothing is saved.
   ///
   /// In es, this message translates to:
   /// **'Omitir por ahora'**
   String get cobaltoActivitySkip;
+
+  /// Giro step intro with module_aiassist OFF: catalog only, no AI claim (LG-2.5).
+  ///
+  /// In es, this message translates to:
+  /// **'Busca tu actividad en el catálogo del SAT. Es opcional.'**
+  String get cobaltoActivityIntroCatalog;
+
+  /// Giro step: posts the description for 1–3 AI suggestions (LG-2.5).
+  ///
+  /// In es, this message translates to:
+  /// **'Sugerir con IA'**
+  String get activitySuggest;
+
+  /// Giro step: busy label of the AI suggestion action.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscando tu actividad…'**
+  String get activitySuggesting;
+
+  /// Giro step: helper under the AI suggestion chips.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige la que mejor te describa y revísala antes de seguir.'**
+  String get activitySuggestionsHint;
+
+  /// Giro step and Ajustes: heading of the chosen SAT activity.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu actividad ante el SAT'**
+  String get activityChosenTitle;
+
+  /// SAT activity code next to its description.
+  ///
+  /// In es, this message translates to:
+  /// **'Código SAT {code}'**
+  String activityCode(String code);
+
+  /// Field: the short user-confirmed label of the activity (stored, 1–80).
+  ///
+  /// In es, this message translates to:
+  /// **'Nombre corto'**
+  String get activityLabelField;
+
+  /// Helper of the short label field.
+  ///
+  /// In es, this message translates to:
+  /// **'Así la verás en la app. Máximo 80 caracteres.'**
+  String get activityLabelHelp;
+
+  /// Error: the short label is longer than 80 characters.
+  ///
+  /// In es, this message translates to:
+  /// **'Usa máximo 80 caracteres.'**
+  String get activityLabelTooLong;
+
+  /// Opens the SAT activity catalog picker.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar en el catálogo del SAT'**
+  String get activityBrowse;
+
+  /// Opens the catalog picker to replace the chosen activity.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No es correcto? Elegir otra'**
+  String get activityChooseOther;
+
+  /// Giro step footnote.
+  ///
+  /// In es, this message translates to:
+  /// **'Puedes cambiarla después en Ajustes.'**
+  String get activityChangeLater;
+
+  /// Onboarding notice: the server refused the chosen activity (422 unknown_or_retired_activity or module off).
+  ///
+  /// In es, this message translates to:
+  /// **'Esa actividad ya no está en el catálogo del SAT. Elige otra o sigue sin ella.'**
+  String get activityRejected;
+
+  /// Catalog picker sheet title.
+  ///
+  /// In es, this message translates to:
+  /// **'Catálogo de actividades del SAT'**
+  String get activityPickerTitle;
+
+  /// Catalog picker: search field label.
+  ///
+  /// In es, this message translates to:
+  /// **'Buscar actividad'**
+  String get activityPickerSearch;
+
+  /// Catalog picker: search field helper.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: diseño, panadería, consultoría'**
+  String get activityPickerSearchHint;
+
+  /// Catalog picker: closes without choosing.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get activityPickerClose;
+
+  /// Catalog picker: loads the next page (cursor).
+  ///
+  /// In es, this message translates to:
+  /// **'Ver más'**
+  String get activityPickerMore;
+
+  /// Catalog picker: no rows for the query.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos actividades con esa búsqueda. Prueba con otra palabra.'**
+  String get activityPickerEmpty;
+
+  /// Catalog picker: first page loading.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando actividades…'**
+  String get activityPickerLoading;
+
+  /// Catalog picker: 429 with the Retry-After wait.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchas búsquedas seguidas. Intenta de nuevo en {wait}.'**
+  String activityPickerRateLimited(String wait);
+
+  /// Catalog picker: any other failure.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar el catálogo. Intenta de nuevo.'**
+  String get activityPickerFailed;
+
+  /// Activity catalog or suggestion: the server could not be reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e intenta de nuevo.'**
+  String get activityOffline;
+
+  /// AI suggestion: description shorter than 3 characters (nothing sent).
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe al menos 3 letras para sugerir tu actividad.'**
+  String get activityErrorTooShort;
+
+  /// AI suggestion: 400 no_match.
+  ///
+  /// In es, this message translates to:
+  /// **'No encontramos una actividad con esa descripción. Descríbela de otra forma o búscala en el catálogo.'**
+  String get activityErrorNoMatch;
+
+  /// AI suggestion: 400 on the description (invisible characters).
+  ///
+  /// In es, this message translates to:
+  /// **'Escribe tu actividad en una sola línea, sin símbolos especiales.'**
+  String get activityErrorInvalid;
+
+  /// AI suggestion: 409 idempotency_conflict.
+  ///
+  /// In es, this message translates to:
+  /// **'Esta solicitud ya se procesó. Vuelve a intentarlo.'**
+  String get activityErrorAlreadyProcessed;
+
+  /// AI suggestion: 429 rate_limited with the Retry-After wait.
+  ///
+  /// In es, this message translates to:
+  /// **'Hiciste muchas solicitudes seguidas. Intenta de nuevo en {wait}.'**
+  String activityErrorRateLimited(String wait);
+
+  /// AI suggestion: 429 quota_exhausted (shared daily cap) with the Retry-After wait.
+  ///
+  /// In es, this message translates to:
+  /// **'Llegaste al límite de consultas con IA. Busca tu actividad en el catálogo o intenta de nuevo en {wait}.'**
+  String activityErrorQuota(String wait);
+
+  /// AI suggestion: 503 upstream_unavailable.
+  ///
+  /// In es, this message translates to:
+  /// **'La sugerencia con IA no está disponible ahora. Busca tu actividad en el catálogo.'**
+  String get activityErrorUnavailable;
+
+  /// AI suggestion: the consent could not be saved.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos guardar tu aceptación. Intenta de nuevo.'**
+  String get activityErrorConsentSave;
+
+  /// AI suggestion: any other failure.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos sugerir tu actividad. Intenta de nuevo.'**
+  String get activityErrorUnexpected;
+
+  /// A Retry-After wait under a minute.
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 segundo} other{{count} segundos}}'**
+  String activityWaitSeconds(int count);
+
+  /// A Retry-After wait in whole minutes (rounded up).
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 minuto} other{{count} minutos}}'**
+  String activityWaitMinutes(int count);
+
+  /// AI notice body for the giro suggestion (LG-2.5), worded as the advice notice; pending CPA/lawyer sign-off (LG-4.4).
+  ///
+  /// In es, this message translates to:
+  /// **'Para sugerir tu actividad enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.'**
+  String get aiActivityPrivacyBody;
+
+  /// Ajustes (Contribuyentes): card of the taxpayer's SAT activity (module_activity).
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad'**
+  String get activitySettingsTitle;
+
+  /// Ajustes: the taxpayer has no activity.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin actividad registrada.'**
+  String get activitySettingsNone;
+
+  /// Ajustes: opens the catalog picker when there is no activity.
+  ///
+  /// In es, this message translates to:
+  /// **'Elegir actividad'**
+  String get activitySettingsChoose;
+
+  /// Ajustes: opens the catalog picker to change the activity.
+  ///
+  /// In es, this message translates to:
+  /// **'Cambiar'**
+  String get activitySettingsChange;
+
+  /// Ajustes: clears the activity (PATCH economic_activity null).
+  ///
+  /// In es, this message translates to:
+  /// **'Quitar'**
+  String get activitySettingsRemove;
+
+  /// Ajustes toast: activity saved.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad guardada'**
+  String get activitySettingsSaved;
+
+  /// Ajustes toast: activity cleared.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad quitada'**
+  String get activitySettingsRemoved;
 
   /// Anual tab header (RD-8.1): the fiscal year shown.
   ///

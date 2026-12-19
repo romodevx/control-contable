@@ -4,8 +4,10 @@ import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/router/app_router.dart';
 import 'package:control_contable/core/time/clock.dart';
+import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/taxpayers/application/client_id.dart';
 import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
 import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/pump_app.dart';
+import 'activity_fakes.dart';
 import 'taxpayers_fakes.dart';
 
 /// The client id every onboarding test creates with.
@@ -30,6 +33,13 @@ final Taxpayer existingTaxpayer = taxpayer(
 class OnboardingHarness {
   final FakeTaxpayersRepository repository = FakeTaxpayersRepository();
 
+  /// The SAT activity catalog and AI suggestions (LG-2.5).
+  final FakeEconomicActivityRepository activities =
+      FakeEconomicActivityRepository();
+
+  /// The AI consent (accepted unless a test says otherwise).
+  final FakeConsentAiRepository ai = FakeConsentAiRepository();
+
   /// The device's active-taxpayer id.
   final InMemoryActiveTaxpayerStore store = InMemoryActiveTaxpayerStore();
 
@@ -38,7 +48,8 @@ class OnboardingHarness {
 
   /// Boots the app with `module_taxpayers` [enabled] (plus [alsoEnabled])
   /// and opens [location] (the onboarding by default) on top of home. The
-  /// server holds [taxpayers] (one existing taxpayer by default).
+  /// server holds [taxpayers] (one existing taxpayer by default); [newId]
+  /// makes client ids and Idempotency-Keys ([testClientId] by default).
   Future<void> pump(
     WidgetTester tester, {
     bool enabled = true,
@@ -46,6 +57,7 @@ class OnboardingHarness {
     String? location = TaxpayersRoutes.onboarding,
     Brightness brightness = Brightness.light,
     List<Taxpayer>? taxpayers,
+    String Function()? newId,
   }) async {
     repository.taxpayers.addAll(taxpayers ?? [existingTaxpayer]);
     await pumpControlContableApp(
@@ -54,7 +66,9 @@ class OnboardingHarness {
       enabledModules: {if (enabled) AppModule.taxpayers, ...alsoEnabled},
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(repository),
-        clientIdProvider.overrideWithValue(() => testClientId),
+        clientIdProvider.overrideWithValue(newId ?? () => testClientId),
+        economicActivityRepositoryProvider.overrideWithValue(activities),
+        aiAssistRepositoryProvider.overrideWithValue(ai),
         clockProvider.overrideWithValue(() => DateTime.utc(2026, 10, 13, 18)),
         activeTaxpayerStoreProvider.overrideWithValue(store),
       ],

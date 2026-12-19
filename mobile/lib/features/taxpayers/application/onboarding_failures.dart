@@ -51,6 +51,10 @@ enum OnboardingNotice {
   /// A `400` on a regime code.
   regimeRejected,
 
+  /// The chosen SAT activity was refused (no longer in the catalog, or the
+  /// module went off): choose another or skip.
+  activityRejected,
+
   /// A `400` on a regime's start month (before 2026-01, or after the
   /// server's current month).
   startPeriodRejected,

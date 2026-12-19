@@ -14,9 +14,13 @@ import 'pump_onboarding.dart';
 import 'taxpayers_fakes.dart';
 
 const Set<AppModule> _cobalto = {AppModule.redesignCobalto};
+
+/// The Giro with its AI description (LG-2.5: the description field
+/// exists only with `module_aiassist`; cobalto_giro_test covers the rest).
 const Set<AppModule> _withActivity = {
   AppModule.redesignCobalto,
   AppModule.activity,
+  AppModule.aiAssist,
 };
 const _question = '¿Persona física o persona moral?';
 const _giro = '¿A qué te dedicas?';
@@ -152,7 +156,7 @@ void main() {
       expect(find.byType(ActivityStep), findsOneWidget);
       expect(find.text(_giro), findsOneWidget);
       expect(find.text('Paso 2 de 5'), findsOneWidget);
-      expect(find.byKey(const ValueKey('activity-matches')), findsOneWidget);
+      expect(find.byKey(const ValueKey('activity-browse')), findsOneWidget);
 
       await _describe(tester, 'Diseño gráfico');
       await tapText(tester, 'Siguiente');
@@ -200,7 +204,7 @@ void main() {
           as Map<String, dynamic>;
     }
 
-    testWidgets('the description is not sent with the taxpayer: the create '
+    testWidgets('a description typed but nothing chosen: the create '
         'payload is exactly the one without a Giro', (tester) async {
       final sent = await createAna(
         tester,
