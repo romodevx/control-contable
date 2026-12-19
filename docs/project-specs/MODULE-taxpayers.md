@@ -246,6 +246,9 @@ confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never st
   consent lives there; the catalog and picker work without AI.
 - The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE
   RLS and ownership checks. They have a composite FK to the versioned catalog.
+- The server currently records `economic_activity_source='manual'` for user-confirmed picks.
+  The `ai` CHECK value remains reserved for LG-2.5, which will set it when a user confirms a
+  suggestion; clients cannot supply the source.
 
 LG-2.1 supplies the catalog through `activityload`. Dataset directories contain a strict
 `manifest.json`, exact `source.snapshot`, code-sorted `activities.jsonl`, and group/category-sorted `hints.jsonl`; the

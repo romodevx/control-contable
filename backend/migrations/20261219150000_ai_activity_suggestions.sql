@@ -2,6 +2,8 @@
 -- Suggestion descriptions and responses remain transient and are never persisted.
 
 -- +goose Up
+SET LOCAL lock_timeout = '5s';
+
 ALTER TABLE ai_usage
   ADD CONSTRAINT ai_usage_kind_activity_check
   CHECK (kind IN ('extract', 'advise', 'activity')) NOT VALID;
