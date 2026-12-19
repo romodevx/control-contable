@@ -2,14 +2,17 @@
 
 ## LG-3 implementation handoff (2026-12-19)
 
-The grounded classifier adapter defines prompt version `legal-grounded-advice-v1`, puts the
-expense, stored activity label and candidate passages in independently delimited per-request
-untrusted blocks, and constrains passage IDs to the request's JSON-schema enum. It accepts only
-Haiku model names. The HTTP adapter can serialize the frozen optional `citations`,
-`corpus_version` and `activity_link` fields, and the usage ledger supports an optional corpus
-version stamp. The advice use case and API wiring still need to retrieve rule/search candidates,
-invoke this adapter, validate and render citations from the active corpus, and honor
-`module_legalgrounding`; these additions are not enabled by this handoff.
+LG-3.3 is implemented behind `module_legalgrounding` (which requires `module_aiassist`). The
+rules-only path resolves curated category/regime references for `paid_on`'s fiscal year and
+renders active passage citations without calling a model. The AI path reads the taxpayer's
+confirmed activity label and searches the combined expense/activity text against the active
+fiscal-year corpus, capped at eight passages. The grounded Haiku classifier receives those
+passages and the allowed category codes; the use case accepts only candidate IDs whose content
+hash still matches an active passage. It renders citations from DB fields, places curated
+references first, de-duplicates and caps the response at six citations. A verdict with no active
+legal basis becomes `incierto`; `unrelated` or `unclear` activity only downgrades it. AI usage
+records carry `legal-grounded-advice-v1` and the active corpus version. With the flag OFF the
+legacy advice result and provider path are preserved.
 
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-11 · MoSCoW: **Must** ·
 Depends on: M2 (`module_taxpayers`), M3 (`module_incomes`), M4 (`module_expenses`)

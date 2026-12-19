@@ -51,17 +51,22 @@ type AdviceResult struct {
 
 // AdvisorDependencies wires deductibility advice without importing expenses.
 type AdvisorDependencies struct {
-	Tx          tx.Manager
-	Rules       AdviceRules
-	Consent     ConsentReader
-	Idempotency IdempotencyStore
-	Limiter     *InFlightLimiter
-	Quota       *QuotaService
-	Classifier  CategoryClassifier
-	Model       string
-	Prices      domain.PriceTable
-	Clock       clock.Clock
-	Logger      *slog.Logger
+	Tx                 tx.Manager
+	Rules              AdviceRules
+	Consent            ConsentReader
+	Idempotency        IdempotencyStore
+	Limiter            *InFlightLimiter
+	Quota              *QuotaService
+	Classifier         CategoryClassifier
+	GroundedClassifier GroundedClassifier
+	GroundingFlag      GroundingFlag
+	Activity           TaxpayerActivity
+	RuleRefs           RuleLegalRefs
+	Passages           PassageReader
+	Model              string
+	Prices             domain.PriceTable
+	Clock              clock.Clock
+	Logger             *slog.Logger
 }
 
 // Advisor coordinates rules-only and consented AI classification advice.
@@ -89,6 +94,9 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 		return AdviceResult{}, adviceFieldError("Idempotency-Key", "required", "This header is required.")
 	}
 	if request.CategoryCode != nil {
+		if a.groundingEnabled(ctx) {
+			return a.groundedRulesOnly(ctx, request)
+		}
 		return a.rulesOnly(ctx, request)
 	}
 	if request.Description == "" {
@@ -101,6 +109,9 @@ func (a *Advisor) Advise(ctx context.Context, request AdviceRequest) (AdviceResu
 	if len(codes) == 0 {
 		// Nothing to classify into: never bill a call that can only fail.
 		return a.uncertainResult(ctx, request.UserID)
+	}
+	if a.groundingEnabled(ctx) {
+		return a.groundedAI(ctx, request, codes)
 	}
 	if err := a.requireConsent(ctx, request.UserID); err != nil {
 		return AdviceResult{}, err

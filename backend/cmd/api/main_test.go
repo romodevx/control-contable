@@ -149,7 +149,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		if len(readers) > 0 {
 			reader = readers[0]
 		}
-		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger,
+		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger, flags: f,
 			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader,
 			rules: adviceRulesAdapter{expenses: records.expenses.expenses}})
 		require.NoError(t, err)

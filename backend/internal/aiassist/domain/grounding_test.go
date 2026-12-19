@@ -38,3 +38,26 @@ func TestNoBasisInForceDowngradesVerdict(t *testing.T) {
 		t.Errorf("With candidates = %q, want deducible", got)
 	}
 }
+
+func TestGroundingCitationRequiresCandidateActiveResolutionAndHashMatch(t *testing.T) {
+	citation := domain.GroundingCitation{ID: "LISR:27:I", ContentHash: "candidate-hash"}
+	if !citation.ValidFor(true, true, "candidate-hash") {
+		t.Fatal("matching candidate resolved in active version should be accepted")
+	}
+	for _, tc := range []struct {
+		name      string
+		candidate bool
+		active    bool
+		hash      string
+	}{
+		{name: "outside candidate set", candidate: false, active: true, hash: "candidate-hash"},
+		{name: "not active", candidate: true, active: false, hash: "candidate-hash"},
+		{name: "content changed", candidate: true, active: true, hash: "different-hash"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if citation.ValidFor(tc.candidate, tc.active, tc.hash) {
+				t.Fatal("invalid selected passage must be rejected")
+			}
+		})
+	}
+}

@@ -48,6 +48,17 @@ type AdviceVerdict string
 // ActivityLink is the structured model's assessment of expense relevance.
 type ActivityLink string
 
+// GroundingCitation binds a model-selected passage to candidate text and its active DB row.
+type GroundingCitation struct {
+	ID          string
+	ContentHash string
+}
+
+// ValidFor accepts only a request candidate that still resolves to identical active content.
+func (c GroundingCitation) ValidFor(isCandidate, resolvesInActiveVersion bool, storedHash string) bool {
+	return c.ID != "" && c.ContentHash != "" && isCandidate && resolvesInActiveVersion && c.ContentHash == storedHash
+}
+
 const (
 	// ActivityRelated means the expense appears related to the taxpayer's activity.
 	ActivityRelated ActivityLink = "related"

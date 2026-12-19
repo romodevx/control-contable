@@ -120,6 +120,25 @@ func (r Repository) LookupByKey(ctx context.Context, fiscalYear int, passageKey 
 		PublishedOn: row.PublishedOn, Version: row.Version}, true, nil
 }
 
+// ActiveVersion returns the active release identifier for a fiscal year.
+func (Repository) ActiveVersion(ctx context.Context, fiscalYear int) (string, bool, error) {
+	if fiscalYear < domain.MinFiscalYear || fiscalYear > domain.MaxFiscalYear {
+		return "", false, domain.ErrInvalidYear
+	}
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", false, err
+	}
+	var row struct {
+		Version string `gorm:"column:version"`
+	}
+	err = db.Raw(`SELECT version FROM corpus_versions WHERE status='active' AND fiscal_year=? LIMIT 1`, fiscalYear).Scan(&row).Error
+	if err != nil {
+		return "", false, fmt.Errorf("legalcorpus active version: query version: %w", err)
+	}
+	return row.Version, row.Version != "", nil
+}
+
 type searchRow struct {
 	PassageKey   string  `gorm:"column:passage_key"`
 	Reference    string  `gorm:"column:reference"`
