@@ -83,6 +83,7 @@ export 'models/taxpayer_create.dart';
 export 'models/taxpayer_update.dart';
 export 'models/taxpayer_list.dart';
 export 'models/positive_cents.dart';
+export 'models/document_total_cents.dart';
 export 'models/business_date.dart';
 export 'models/counterparty_kind.dart';
 export 'models/operation_kind.dart';

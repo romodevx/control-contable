@@ -241,3 +241,10 @@ request does not change; the schemas now say what the server already did.
 Version: **0.12.0**, a minor bump. Removing request members and response fields is breaking
 for a client that sent or read them; pre-release with no store build, the minor bump is the
 version signal ([CONTRACT.md](../api/CONTRACT.md), "Changing a frozen node").
+
+## Amendment 3 (RD-4.4, 2026-12-19)
+
+`Income` and `Expense` responses expose required read-only `total_cents`, computed as
+`amount_cents + iva_cents` before either withholding. Neither record carries another tax
+component. The total is computed from stored integer cents in the HTTP presenter and is not
+persisted; checked addition guards corrupt stored values. The additive contract bump is 0.20.0.
