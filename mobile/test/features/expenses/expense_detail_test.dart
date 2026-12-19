@@ -207,8 +207,8 @@ void main() {
         extraModules: {AppModule.redesignCobalto},
         location: null,
       );
-      final router = harness.container.read(appRouterProvider);
-      router.go(ExpensesRoutes.detailOf(_id));
+      final router = harness.container.read(appRouterProvider)
+        ..go(ExpensesRoutes.detailOf(_id));
       await tester.pumpAndSettle();
       expect(find.byType(ExpenseDetailScreen), findsOneWidget);
 

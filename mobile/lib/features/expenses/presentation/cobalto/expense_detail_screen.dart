@@ -58,7 +58,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
       ? widget.initial
       : null;
 
-  /// Back to the previous screen; a deep link with no stack lands on the expenses
+  /// Back to the previous screen; with no stack it lands on the expenses
   /// list (Movimientos with the redesign on) instead of doing nothing.
   void _back() {
     if (context.canPop()) {
