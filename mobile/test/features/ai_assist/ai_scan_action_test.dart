@@ -15,8 +15,15 @@ import 'package:control_contable/api/generated/models/document_draft_fields.dart
 import 'package:control_contable/api/generated/models/document_draft_source.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
+import 'package:control_contable/core/theme/app_theme.dart';
+import 'package:control_contable/core/theme/design_direction.dart';
+import 'package:control_contable/core/theme/directions/cobalto.dart'
+    as cobalto_theme;
+import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
+import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +37,7 @@ class _FakeRepository implements AiAssistRepository {
   int quotaCalls = 0;
   int uploadCalls = 0;
   int consentCalls = 0;
+  final consentVersions = <String>[];
   bool delayUpload = false;
 
   @override
@@ -48,6 +56,7 @@ class _FakeRepository implements AiAssistRepository {
   @override
   Future<void> acceptConsent(String version) async {
     consentCalls++;
+    consentVersions.add(version);
   }
 
   @override
@@ -124,6 +133,9 @@ base class _LocalPlatformFile extends PlatformFile {
   Stream<Uint8List> readAsByteStream() => const Stream.empty();
 }
 
+/// The Cobalto direction (RD-6).
+const DesignDirection cobaltoDirection = cobalto_theme.cobalto;
+
 const _draft = DocumentDraft(
   source: DocumentDraftSource.ai,
   direction: DocumentDraftDirection.expense,
@@ -158,14 +170,20 @@ void main() {
     FilePickerPlatform.instance = originalFilePicker;
   });
 
-  Future<void> pumpAction(WidgetTester tester) async {
+  Future<void> pumpAction(WidgetTester tester, {bool cobalto = false}) async {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           aiAssistRepositoryProvider.overrideWithValue(repository),
           moduleEnabledProvider(AppModule.aiAssist).overrideWith((ref) => true),
+          moduleEnabledProvider(AppModule.redesignCobalto)
+              .overrideWith((ref) => cobalto),
         ],
         child: MaterialApp(
+          theme: buildAppTheme(
+            (cobalto ? cobaltoDirection : confianzaSobria).light,
+            Brightness.light,
+          ),
           locale: const Locale('es', 'MX'),
           localizationsDelegates: AppLocalizations.localizationsDelegates,
           supportedLocales: AppLocalizations.supportedLocales,
@@ -257,5 +275,60 @@ void main() {
     await tester.pump();
     expect(repository.quotaCalls, 1);
     tester.binding.platformDispatcher.clearTextScaleFactorTestValue();
+  });
+
+  group('RD-6.2 redesign flag', () {
+    testWidgets('ON: the Cobalto notice records the version, then the '
+        'Cobalto review fills the form', (tester) async {
+      await pumpAction(tester, cobalto: true);
+      await tester.tap(find.text('Escanear factura'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir foto'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CobaltoAiConsent), findsOneWidget);
+      expect(repository.uploadCalls, 0);
+
+      await tester.tap(find.text('Aceptar y continuar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CobaltoScanSheet), findsOneWidget);
+      expect(repository.consentVersions, ['v1']);
+
+      await tester.ensureVisible(find.text('Usar datos'));
+      await tester.tap(find.text('Usar datos'));
+      await tester.pumpAndSettle();
+      expect(appliedDrafts, 1);
+      expect(repository.uploadCalls, 1);
+    });
+
+    testWidgets('ON: declining sends nothing', (tester) async {
+      await pumpAction(tester, cobalto: true);
+      await tester.tap(find.text('Escanear factura'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir foto'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(CobaltoAiConsent), findsNothing);
+      expect(repository.consentCalls, 0);
+      expect(repository.uploadCalls, 0);
+    });
+
+    testWidgets('OFF: the sheets of the old look', (tester) async {
+      await pumpAction(tester);
+      await tester.tap(find.text('Escanear factura'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Elegir foto'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Aviso de privacidad'), findsOneWidget);
+      expect(find.byType(CobaltoAiConsent), findsNothing);
+      await tester.tap(find.text('Aceptar y continuar'));
+      await tester.pumpAndSettle();
+      expect(find.byType(CobaltoScanSheet), findsNothing);
+      expect(repository.consentVersions, ['v1']);
+    });
   });
 }
