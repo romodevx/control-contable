@@ -53,8 +53,4 @@ func (notBuilt) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCatW
 	return nil, errNotBuilt
 }
 
-func (notBuilt) SuggestEconomicActivities(context.Context, gen.SuggestEconomicActivitiesRequestObject) (gen.SuggestEconomicActivitiesResponseObject, error) {
-	return nil, errNotBuilt
-}
-
 // M10 module_aiassist: quota, extraction and advice are built in AI-1.4, AI-2.2 and AI-3.2.

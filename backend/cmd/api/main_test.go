@@ -142,7 +142,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem())}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem()), activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggestionStub{}, clock.NewSystem())}
 	if records.taxpayers.tx != nil {
 		var err error
 		var reader aiassistusecase.DocumentReader
@@ -162,6 +162,12 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 }
 
 type quotaStateStub struct{}
+
+type activitySuggestionStub struct{}
+
+func (activitySuggestionStub) Suggest(context.Context, aiassistusecase.ActivitySuggestionRequest) (aiassistusecase.ActivitySuggestionResult, error) {
+	return aiassistusecase.ActivitySuggestionResult{Suggestions: []aiassistusecase.ActivitySuggestion{}}, nil
+}
 
 type extractionStub struct{}
 

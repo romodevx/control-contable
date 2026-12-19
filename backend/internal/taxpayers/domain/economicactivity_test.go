@@ -39,3 +39,11 @@ func TestNewEconomicActivity_normalizesAndRejectsInvisibleCharacters(t *testing.
 		})
 	}
 }
+
+func TestSanitizeEconomicActivityLabelUsesValueObjectRules(t *testing.T) {
+	label, err := domain.SanitizeEconomicActivityLabel("  Disen\u0303o web  ")
+	require.NoError(t, err)
+	require.Equal(t, "Diseño web", label)
+	_, err = domain.SanitizeEconomicActivityLabel("Diseño\u200b web")
+	require.ErrorIs(t, err, domain.ErrActivityInvisible)
+}

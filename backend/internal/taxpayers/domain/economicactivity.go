@@ -29,18 +29,27 @@ func NewEconomicActivity(code, rawLabel string) (EconomicActivity, error) {
 			return EconomicActivity{}, ErrInvalidActivity
 		}
 	}
+	label, err := SanitizeEconomicActivityLabel(rawLabel)
+	if err != nil {
+		return EconomicActivity{}, err
+	}
+	return EconomicActivity{code: code, label: label}, nil
+}
+
+// SanitizeEconomicActivityLabel applies the same normalization and rejection rules as the value object.
+func SanitizeEconomicActivityLabel(rawLabel string) (string, error) {
 	if !utf8.ValidString(rawLabel) {
-		return EconomicActivity{}, ErrInvalidActivity
+		return "", ErrInvalidActivity
 	}
 	label := norm.NFC.String(strings.TrimSpace(rawLabel))
 	length := utf8.RuneCountInString(label)
 	if length == 0 || length > MaxEconomicActivityLabelLength {
-		return EconomicActivity{}, ErrInvalidActivity
+		return "", ErrInvalidActivity
 	}
 	if usertext.HasInvisible(label) {
-		return EconomicActivity{}, ErrActivityInvisible
+		return "", ErrActivityInvisible
 	}
-	return EconomicActivity{code: code, label: label}, nil
+	return label, nil
 }
 
 // Code returns the selected catalog code.

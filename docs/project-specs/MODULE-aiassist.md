@@ -315,6 +315,17 @@ With the flag OFF, client scan/advice controls are hidden.
    resets_at, upgrade_required, consent: {current_version, accepted}}`.
 4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated
    acceptance is idempotent. Extraction and advice require this consent before provider use.
+- `POST /v1/economic-activity-suggestions` (LG-2.4) requires the verified-email bearer
+  account, current consent, and an idempotency key. It searches at most 30 active SAT activity
+  candidates, constrains Haiku output to those codes, sanitizes the returned label through the
+  taxpayer activity value object, and uses the database description. Empty FTS results or no
+  model code surviving validation return `400 validation_failed` with `description/no_match`,
+  asking the user in Spanish to describe the activity differently; empty FTS results do not call
+  the provider. Provider failures/timeouts return `503`. This operation uses the shared
+  billed-call cap, per-minute and per-IP limits, and writes `kind=activity` metering rows, with
+  no separate success quota. Reusing a key within 24 hours returns `409 idempotency_conflict`;
+  only user, key hash, kind and timestamp are retained. Descriptions and suggestions are never
+  stored or replayed.
 - Extracted RFCs are returned in the draft because they pre-fill the form; the existing
   warning `rfc_check_digit_mismatch` is reused for a check-digit mismatch.
 
@@ -325,8 +336,8 @@ client from the contract (ADR-0003); add contract tests for each endpoint.
 
 User-scoped table with RLS ENABLE + FORCE and per-user policies:
 
-`id, user_id, kind (extract|advise), model, input_tokens, output_tokens,`
-`cache_read_tokens, cost_micro_usd, outcome (ok|not_readable|refused|error), request_id,`
+`id, user_id, kind (extract|advise|activity), model, input_tokens, output_tokens,`
+`cache_read_tokens, cost_micro_usd, prompt_version, outcome (ok|not_readable|refused|error), request_id,`
 `created_at`. No `taxpayer_id`: quota is per user, and a taxpayer foreign key would have to
 cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 
@@ -355,9 +366,12 @@ no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado segú
 It links to the privacy notice. **This text awaits lawyer review before production.** The active
 consent version is `2026-12-v2` so prior acceptance of the previous wording is requested again.
 
-`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores only the
-SHA-256 digest of a client key for 24 hours; request content, raw keys and generated drafts are
-never persisted. Both tables use RLS ENABLE + FORCE and cascade only when the account is deleted.
+`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores the
+SHA-256 digest of a client key for 24 hours. AI extraction and advice retain their documented
+idempotency metadata; activity suggestions retain only the user's key digest, kind and creation
+time to reject reuse with `409 idempotency_conflict`. Suggestion responses, raw keys, request
+descriptions, prompts and extraction drafts are never persisted. Both tables use RLS ENABLE +
+FORCE and cascade only when the account is deleted.
 
 The AI-2.2a pre-release contract change adds consent state to `getAiQuota`, adds
 `PUT /v1/me/ai-consent`, and documents consent-required and idempotency-conflict responses.
