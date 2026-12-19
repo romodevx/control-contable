@@ -77,3 +77,25 @@ func TestSharedBudgetIsOneBucketAcrossRoles(t *testing.T) {
 	require.NoError(t, err)
 	require.True(t, allowed, "the sweep share is separate")
 }
+
+// TestBudgetStoreIsSharedWithoutAnySecret: the API (cc_app) and the worker (cc_worker)
+// build their budget stores with NewBudgetStore, which needs no process secret (the
+// worker has no email pepper), and still spend from one reserved share.
+func TestBudgetStoreIsSharedWithoutAnySecret(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	at := time.Date(2026, 12, 19, 12, 0, 0, 0, time.UTC)
+	clock := func() time.Time { return at }
+	apiStore, err := rcv2.NewBudgetStore(db.Connect(t, pgtest.RoleApp), clock)
+	require.NoError(t, err)
+	workerStore, err := rcv2.NewBudgetStore(db.Connect(t, pgtest.RoleWorker), clock)
+	require.NoError(t, err)
+	api, worker := rcv2.NewSharedBudget(apiStore), rcv2.NewSharedBudget(workerStore)
+	for i := range rcv2.SharedBudgetPolicies()["reserved"].Burst {
+		allowed, _, err := api.Take(t.Context(), rcv2.PurposeWebhook)
+		require.NoError(t, err)
+		require.Truef(t, allowed, "api take %d", i+1)
+	}
+	allowed, _, err := worker.Take(t.Context(), rcv2.PurposeReconcile)
+	require.NoError(t, err)
+	require.False(t, allowed, "one reserved share across processes")
+}

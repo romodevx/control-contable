@@ -48,18 +48,19 @@ var (
 	errDevOnlyBaseURL = errors.New("a RevenueCat base URL override is allowed only when APP_ENV=dev")
 )
 
-// Purpose identifies which protected RevenueCat workload is spending a token.
-type Purpose string
+// Purpose identifies which protected RevenueCat workload is spending a token. It is
+// the domain's ReadPurpose, so *Client is the use cases' customer source as is.
+type Purpose = domain.ReadPurpose
 
 const (
 	// PurposeWebhook uses the reserved webhook/reconcile share.
-	PurposeWebhook Purpose = "webhook"
+	PurposeWebhook = domain.PurposeWebhook
 	// PurposeSync uses the app synchronization share.
-	PurposeSync Purpose = "sync"
+	PurposeSync = domain.PurposeSync
 	// PurposeReconcile uses the reserved webhook/reconcile share.
-	PurposeReconcile Purpose = "reconcile"
+	PurposeReconcile = domain.PurposeReconcile
 	// PurposeSweep uses the bounded daily sweep share.
-	PurposeSweep Purpose = "sweep"
+	PurposeSweep = domain.PurposeSweep
 )
 
 // Budget is implemented by the shared Postgres RevenueCat limiter.
@@ -295,7 +296,7 @@ func (c *Client) getJSON(ctx context.Context, path string, purpose Purpose, targ
 			}
 			if !allowed {
 				c.releaseProbe(generation)
-				return fmt.Errorf("revenuecat shared budget: retry after %s", wait)
+				return fmt.Errorf("revenuecat shared budget: %w", &domain.BudgetSpentError{RetryAfter: wait})
 			}
 		}
 		req, reqErr := http.NewRequestWithContext(ctx, http.MethodGet, requestURL.String(), nil)
