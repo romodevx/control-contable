@@ -5368,6 +5368,54 @@ abstract class AppLocalizations {
   /// **'Contribuyente'**
   String get cobaltoSettingsTaxpayer;
 
+  /// Cobalto Inicio hero: the label over the server's total to pay this month.
+  ///
+  /// In es, this message translates to:
+  /// **'A pagar este mes'**
+  String get cobaltoHomeHeroLabel;
+
+  /// Cobalto Inicio hero chip: ISR payable.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR'**
+  String get cobaltoHomeHeroIsr;
+
+  /// Cobalto Inicio hero chip: IVA payable.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get cobaltoHomeHeroIva;
+
+  /// Cobalto Inicio quick action: opens the new-income form.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ingreso'**
+  String get cobaltoHomeQuickIncome;
+
+  /// Cobalto Inicio quick action: opens the new-expense form (when scanning is not available).
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar gasto'**
+  String get cobaltoHomeQuickExpense;
+
+  /// Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes movimientos este mes'**
+  String get cobaltoHomeEmptyTitle;
+
+  /// Cobalto Inicio empty state body, above the quick actions.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.'**
+  String get cobaltoHomeEmptyBody;
+
+  /// Cobalto Inicio card when every regime is informational (no hero amount).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impuesto estimado este mes'**
+  String get cobaltoHomeInformationalTitle;
+
   /// Button and title to start invoice scanning.
   ///
   /// In es, this message translates to:

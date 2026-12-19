@@ -2,6 +2,7 @@ import 'package:control_contable/core/router/app_router.dart';
 import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
 import 'package:control_contable/features/home/presentation/cobalto/annual_tab.dart';
 import 'package:control_contable/features/home/presentation/cobalto/cobalto_shell.dart';
+import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
 import 'package:control_contable/features/home/presentation/cobalto/movements_tab.dart';
 import 'package:control_contable/features/home/presentation/cobalto/settings_tab.dart';
 import 'package:control_contable/features/home/presentation/home_screen.dart';
@@ -34,7 +35,7 @@ abstract final class CobaltoTabRoutes {
 GoRoute _tabRoot(CobaltoNavSlot slot) => switch (slot) {
   CobaltoNavSlot.inicio => GoRoute(
     path: AppRoutes.home,
-    builder: (context, state) => const HomeScreen(),
+    builder: (context, state) => const InicioTab(),
   ),
   CobaltoNavSlot.movimientos => GoRoute(
     path: CobaltoTabRoutes.movements,

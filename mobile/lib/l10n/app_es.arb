@@ -4304,6 +4304,38 @@
   "@cobaltoSettingsTaxpayer": {
     "description": "Cobalto Ajustes tab row: the active taxpayer's settings."
   },
+  "cobaltoHomeHeroLabel": "A pagar este mes",
+  "@cobaltoHomeHeroLabel": {
+    "description": "Cobalto Inicio hero: the label over the server's total to pay this month."
+  },
+  "cobaltoHomeHeroIsr": "ISR",
+  "@cobaltoHomeHeroIsr": {
+    "description": "Cobalto Inicio hero chip: ISR payable."
+  },
+  "cobaltoHomeHeroIva": "IVA",
+  "@cobaltoHomeHeroIva": {
+    "description": "Cobalto Inicio hero chip: IVA payable."
+  },
+  "cobaltoHomeQuickIncome": "Agregar ingreso",
+  "@cobaltoHomeQuickIncome": {
+    "description": "Cobalto Inicio quick action: opens the new-income form."
+  },
+  "cobaltoHomeQuickExpense": "Agregar gasto",
+  "@cobaltoHomeQuickExpense": {
+    "description": "Cobalto Inicio quick action: opens the new-expense form (when scanning is not available)."
+  },
+  "cobaltoHomeEmptyTitle": "Aún no tienes movimientos este mes",
+  "@cobaltoHomeEmptyTitle": {
+    "description": "Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet."
+  },
+  "cobaltoHomeEmptyBody": "Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.",
+  "@cobaltoHomeEmptyBody": {
+    "description": "Cobalto Inicio empty state body, above the quick actions."
+  },
+  "cobaltoHomeInformationalTitle": "Sin impuesto estimado este mes",
+  "@cobaltoHomeInformationalTitle": {
+    "description": "Cobalto Inicio card when every regime is informational (no hero amount)."
+  },
   "aiScanAction": "Escanear factura",
   "@aiScanAction": {
     "description": "Button and title to start invoice scanning."

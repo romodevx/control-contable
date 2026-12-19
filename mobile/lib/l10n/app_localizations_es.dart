@@ -3333,6 +3333,31 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cobaltoSettingsTaxpayer => 'Contribuyente';
 
   @override
+  String get cobaltoHomeHeroLabel => 'A pagar este mes';
+
+  @override
+  String get cobaltoHomeHeroIsr => 'ISR';
+
+  @override
+  String get cobaltoHomeHeroIva => 'IVA';
+
+  @override
+  String get cobaltoHomeQuickIncome => 'Agregar ingreso';
+
+  @override
+  String get cobaltoHomeQuickExpense => 'Agregar gasto';
+
+  @override
+  String get cobaltoHomeEmptyTitle => 'Aún no tienes movimientos este mes';
+
+  @override
+  String get cobaltoHomeEmptyBody =>
+      'Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.';
+
+  @override
+  String get cobaltoHomeInformationalTitle => 'Sin impuesto estimado este mes';
+
+  @override
   String get aiScanAction => 'Escanear factura';
 
   @override
