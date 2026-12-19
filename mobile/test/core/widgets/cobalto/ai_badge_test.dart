@@ -35,6 +35,24 @@ void main() {
     semantics.dispose();
   });
 
+  testWidgets('on the hero its wash is the heroTint token', (tester) async {
+    await pumpCobalto(tester, const _OnHero());
+
+    final wash = tester.widget<DecoratedBox>(
+      find
+          .descendant(
+            of: find.byType(CobaltoAiBadge),
+            matching: find.byType(DecoratedBox),
+          )
+          .first,
+    );
+    final context = tester.element(find.byType(CobaltoAiBadge));
+    expect(
+      (wash.decoration as BoxDecoration).color,
+      context.tokens.colors.heroTint,
+    );
+  });
+
   testWidgets('it is not a control: no tap action', (tester) async {
     final semantics = tester.ensureSemantics();
     await pumpCobalto(tester, const CobaltoAiBadge());

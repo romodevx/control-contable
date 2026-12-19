@@ -4,9 +4,6 @@ import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// Opacity of the white wash behind the badge on the hero (artboard).
-const double _heroWashOpacity = 0.14;
-
 /// Sparkle icon size at text ×1; it grows with the text.
 const double _iconSize = 12;
 
@@ -29,9 +26,7 @@ class CobaltoAiBadge extends StatelessWidget {
     final colors = tokens.colors;
     final l10n = AppLocalizations.of(context);
     final foreground = onHero ? colors.heroText : colors.legendText;
-    final background = onHero
-        ? colors.heroText.withValues(alpha: _heroWashOpacity)
-        : colors.legendBg;
+    final background = onHero ? colors.heroTint : colors.legendBg;
     return Semantics(
       label: l10n.cobaltoAiBadgeSpoken,
       excludeSemantics: true,

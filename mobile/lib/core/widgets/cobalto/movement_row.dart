@@ -137,9 +137,9 @@ class CobaltoMovementRow extends StatelessWidget {
       title,
       ?subtitle,
       if (isIncome)
-        l10n.cobaltoMovementIncomeAmount(pesos)
+        l10n.cobaltoMovementIncomeSpoken(pesos)
       else
-        l10n.cobaltoMovementExpenseAmount(pesos),
+        l10n.cobaltoMovementExpenseSpoken(pesos),
       if (hasReceipt) l10n.cobaltoMovementReceipt,
     ].join('. ');
   }

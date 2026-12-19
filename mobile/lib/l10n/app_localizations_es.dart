@@ -3234,12 +3234,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cobaltoMovementExpense => 'Gasto';
 
   @override
-  String cobaltoMovementIncomeAmount(String amount) {
+  String cobaltoMovementIncomeSpoken(String amount) {
     return 'Más $amount';
   }
 
   @override
-  String cobaltoMovementExpenseAmount(String amount) {
+  String cobaltoMovementExpenseSpoken(String amount) {
     return 'Menos $amount';
   }
 
@@ -3300,6 +3300,37 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoNavLabel => 'Navegación principal';
+
+  @override
+  String get cobaltoCaptureTitle => '¿Qué quieres capturar?';
+
+  @override
+  String get cobaltoCaptureExpense => 'Gasto';
+
+  @override
+  String get cobaltoCaptureExpenseHint => 'Lo que pagaste para tu actividad';
+
+  @override
+  String get cobaltoCaptureIncome => 'Ingreso';
+
+  @override
+  String get cobaltoCaptureIncomeHint => 'Lo que cobraste por tu trabajo';
+
+  @override
+  String get cobaltoCaptureScan => 'Escanear comprobante';
+
+  @override
+  String get cobaltoCaptureScanHint =>
+      'Toma foto o sube tu factura y llenamos el formulario';
+
+  @override
+  String get cobaltoMovementsEmpty => 'Aún no hay movimientos que mostrar.';
+
+  @override
+  String get cobaltoAnnualEmpty => 'Aún no hay información anual que mostrar.';
+
+  @override
+  String get cobaltoSettingsTaxpayer => 'Contribuyente';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

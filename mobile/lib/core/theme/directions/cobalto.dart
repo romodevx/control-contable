@@ -29,6 +29,9 @@ const _typography = AppTypography(
   variableWeight: true,
 );
 
+/// Alpha of [AppColors.heroTint]: the hero text washed over the hero.
+const double _heroTintAlpha = 0.12;
+
 const _light = AppColors(
   bg: Color(0xFFF3F5FB),
   surface: Color(0xFFFFFFFF),
@@ -42,6 +45,7 @@ const _light = AppColors(
   heroBg: Color(0xFF14267F),
   heroText: Color(0xFFFFFFFF),
   heroMuted: Color(0xFFC9D2FF),
+  heroTint: Color.from(alpha: _heroTintAlpha, red: 1, green: 1, blue: 1),
   iva: Color(0xFF2340C8),
   isr: Color(0xFF0B7F6A),
   withholdings: Color(0xFF9A6400),
@@ -67,6 +71,7 @@ const _dark = AppColors(
   heroBg: Color(0xFF1C2C8C),
   heroText: Color(0xFFFFFFFF),
   heroMuted: Color(0xFFC9D2FF),
+  heroTint: Color.from(alpha: _heroTintAlpha, red: 1, green: 1, blue: 1),
   iva: Color(0xFF7088F0),
   isr: Color(0xFF24A684),
   withholdings: Color(0xFFB88513),

@@ -254,6 +254,20 @@ void main() {
     }
   });
 
+  group('heroTint is the hero text at 12 % in every direction', () {
+    final palettes = {
+      'cobalto light': cobalto.light.colors,
+      'cobalto dark': cobalto.dark.colors,
+      'confianza sobria light': confianzaSobria.light.colors,
+      'confianza sobria dark': confianzaSobria.dark.colors,
+    };
+    for (final MapEntry(key: name, value: c) in palettes.entries) {
+      test(name, () {
+        expect(c.heroTint, c.heroText.withValues(alpha: 0.12));
+      });
+    }
+  });
+
   test('Cobalto light keeps the approved brand values', () {
     final c = cobalto.light.colors;
 

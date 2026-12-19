@@ -1,3 +1,4 @@
+import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/router/boot_splash_screen.dart';
 import 'package:control_contable/core/router/feature_module.dart';
@@ -36,6 +37,14 @@ abstract final class AppRoutes {
 /// the user's navigation survives a refresh that flips some other module's
 /// flag.
 ///
+/// The one exception is `module_redesign_cobalto`, which picks the shape of
+/// the route tree: ON, home is the Cobalto navigation shell
+/// (`cobaltoShellRoutes`); OFF, the plain [homeRoutes]. Every other route is
+/// the same in both, so links work either way. A flip (the first flags
+/// answer, or a resume refresh) builds the other router and reopens the
+/// location the user was on ([_ShellSwap]); the session lives outside the
+/// router and is untouched.
+///
 /// A location owned by a module:
 /// - waits on [AppRoutes.splash] while the first flags answer is pending,
 ///   keeping the requested location, and returns to it once flags resolve
@@ -48,6 +57,9 @@ abstract final class AppRoutes {
 final appRouterProvider = Provider<GoRouter>((ref) {
   final features = ref.watch(featureModulesProvider);
   final session = ref.watch(sessionProvider);
+  final cobalto = ref.watch(moduleEnabledProvider(AppModule.redesignCobalto));
+  final swap = ref.read(_shellSwapProvider);
+  final kept = swap.locationAfterFlip(isCobalto: cobalto);
   final flags = RouterFlags(
     timeout: flagsBootTimeout,
     initial: ref.read(flagsProvider).value,
@@ -65,10 +77,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   );
 
   final router = GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: kept ?? AppRoutes.home,
+    // A flip reopens the kept location, not the link the app launched with.
+    overridePlatformDefaultLocation: kept != null,
     refreshListenable: Listenable.merge([flags, session]),
     routes: [
-      ...homeRoutes,
+      if (cobalto) ...cobaltoShellRoutes() else ...homeRoutes,
       GoRoute(
         path: AppRoutes.notFound,
         builder: (context, state) => const NotFoundScreen(),
@@ -82,9 +96,47 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) => guards.redirect(state),
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
-  ref.onDispose(router.dispose);
+  ref.onDispose(() {
+    swap.leave(
+      router.routerDelegate.currentConfiguration.uri,
+      wasCobalto: cobalto,
+    );
+    router.dispose();
+  });
   return router;
 }, name: 'appRouterProvider');
+
+/// Carries the user's location from one router to the next when the
+/// Cobalto flag flips (PLAN-redesign-cobalto §9, mid-session flip).
+class _ShellSwap {
+  Uri? _location;
+  bool? _wasCobalto;
+
+  /// Records where a router left the user, and in which mode.
+  void leave(Uri location, {required bool wasCobalto}) {
+    _location = location;
+    _wasCobalto = wasCobalto;
+  }
+
+  /// The location to reopen when the router is rebuilt for [isCobalto]
+  /// after a flip; `null` (start at home, as always) for any other
+  /// rebuild. A shell tab has no place without the shell: home instead.
+  String? locationAfterFlip({required bool isCobalto}) {
+    final location = _location;
+    final wasCobalto = _wasCobalto;
+    _location = null;
+    _wasCobalto = null;
+    if (location == null || wasCobalto == null) return null;
+    if (wasCobalto == isCobalto || location.path.isEmpty) return null;
+    if (!isCobalto && isCobaltoTabLocation(location)) return AppRoutes.home;
+    return location.toString();
+  }
+}
+
+final _shellSwapProvider = Provider<_ShellSwap>(
+  (ref) => _ShellSwap(),
+  name: '_shellSwapProvider',
+);
 
 /// The router's redirect rules: module flags first (a disabled module is
 /// not found), then, while the [signIn] slice's module is on, the session:

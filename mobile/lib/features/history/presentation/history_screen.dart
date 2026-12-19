@@ -16,8 +16,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// current year by default), then every month of it, newest first, with
 /// its totals, status and changed marker. Pull down to read it again.
 class HistoryScreen extends ConsumerWidget {
-  /// Creates the screen.
-  const new({super.key});
+  /// Creates the screen, with [actions] in its app bar (the Cobalto Anual
+  /// tab adds the annual estimate's entry there).
+  const new({this.actions, super.key});
+
+  /// App bar actions; none by default.
+  final List<Widget>? actions;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -31,7 +35,7 @@ class HistoryScreen extends ConsumerWidget {
         ? null
         : (taxpayerId: taxpayerId, fiscalYear: year);
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.historyTitle)),
+      appBar: AppBar(title: Text(l10n.historyTitle), actions: actions),
       body: RefreshIndicator(
         onRefresh: () => _refresh(ref, query),
         child: ListView(

@@ -73,4 +73,20 @@ void main() {
       });
     });
   });
+
+  group('spokenMoney reads an amount as one phrase', () {
+    test('pesos and centavos', () {
+      expect(spokenMoney(228429), '2,284 pesos con 29 centavos');
+    });
+
+    test('singulars and whole pesos', () {
+      expect(spokenMoney(100000), '1,000 pesos');
+      expect(spokenMoney(101), '1 peso con 1 centavo');
+      expect(spokenMoney(0), '0 pesos');
+    });
+
+    test('a negative amount says "menos"', () {
+      expect(spokenMoney(-92400), 'menos 924 pesos');
+    });
+  });
 }
