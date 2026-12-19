@@ -362,6 +362,22 @@ sums, options and tax inputs are no longer hashed. A `multi_enum` option is hash
 sorted set. Values change once; no view was stored before M8 shipped, so nothing is
 re-baselined.
 
+## Amendment 3 (RD-3.1, 2026-12-19)
+
+The Cobalto home needs to show the taxpayer-level IVA equation without asking the client to
+sum regime rows. Contract 0.20.0 adds optional `EstimateTotals.iva_components`, containing
+the four IVA component totals already aggregated by the estimate use case: charged and
+collected, creditable paid, withheld from the taxpayer, and definitively excluded. It is
+computed from the same aggregate component inputs passed to `ConsolidateIVA`. The invariant is
+`totals.iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
+creditable_paid_cents - withheld_from_taxpayer_cents`; positive is payable and negative is a
+saldo a favor. The existing per-regime values remain contributions, not amounts to sum in
+the client.
+
+`prior_favor_applied_cents` is omitted: OQ-T5 explicitly decides that the previous month's
+saldo a favor is not carried forward in v1. `ConsolidateIVA` may show that prior balance as
+an informational trace line, but it does not change the current month's result or components.
+
 ## Engine version log
 
 `domain.EngineVersion` is hashed into the records fingerprint (§5). It changes whenever a

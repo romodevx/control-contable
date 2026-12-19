@@ -195,7 +195,7 @@ func TestCreateIncome_mapsTheRequestAndAnswers201(t *testing.T) {
 			},
 			"table_version": "2026.1", "cpa_unverified": false,
 		},
-		"amount_cents": float64(1_000_000), "iva_rate": "rate_16", "iva_cents": float64(160_000),
+		"amount_cents": float64(1_000_000), "total_cents": float64(1_160_000), "iva_rate": "rate_16", "iva_cents": float64(160_000),
 		"isr_withheld_cents": float64(100_000), "iva_withheld_cents": float64(106_667),
 		"invoiced_on": "2026-09-05", "collected_on": "2026-09-10", "pending_collection": false,
 		"platform_activity": nil, "cfdi_uuid": folio, "description": "Diseño de logotipo",

@@ -17,7 +17,10 @@ date, listing every active taxpayer. The copy always says *estimado* and never c
 obligation the app cannot know.
 
 The entry is the bell in Home's app bar, tooltip **"Recordatorios"** (`/recordatorios`), shown
-only while `module_reminders` is effectively ON.
+only while `module_reminders` is effectively ON. With the Cobalto look
+(`module_redesign_cobalto`) the entry is the "Recordatorios" row of the **Ajustes** tab and
+the screen keeps the same settings and due dates
+([PLAN-redesign-cobalto](../project-specs/PLAN-redesign-cobalto.md) RD-9.4).
 
 | Control | Default | Behaviour |
 |---|---|---|

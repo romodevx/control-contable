@@ -41,6 +41,7 @@ class AppTypography {
     required this.body,
     required this.help,
     required this.caption,
+    this.variableWeight = false,
   });
 
   /// Hero amounts, screen and section titles.
@@ -72,6 +73,10 @@ class AppTypography {
 
   /// Caption size.
   final double caption;
+
+  /// Whether both faces are variable fonts: their weight is then also set on
+  /// the `wght` axis, which [FontWeight] alone does not move.
+  final bool variableWeight;
 }
 
 /// The design-token theme extension. A direction is one light and one dark

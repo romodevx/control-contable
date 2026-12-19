@@ -19,7 +19,8 @@ mixin _$EstimateTotals {
 /// Monthly IVA consolidated across the taxpayer's regimes.
  TaxResult get iva;/// Sum of the payable per-regime provisional ISR; favor balances stay per regime (OQ-T10).
  TaxResult get isr;/// Withheld ISR/IVA to remit in full, shown on its own line (never netted against IVA, LIVA 1-A).
-@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents get withholdingsToRemitCents;@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents get totalPayableRoundedCents;
+@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents get withholdingsToRemitCents;@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents get totalPayableRoundedCents;/// Optional for compatibility; this server always sends taxpayer-level components, including all zeros when nothing contributes. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+@JsonKey(includeIfNull: false, name: 'iva_components') TaxpayerIvaComponents? get ivaComponents;
 /// Create a copy of EstimateTotals
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -33,20 +34,20 @@ $EstimateTotalsCopyWith<EstimateTotals> get copyWith => _$EstimateTotalsCopyWith
 @override
 bool operator ==(Object other) {
   final _this = this as EstimateTotals;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EstimateTotals&&(identical(other.iva, _this.iva) || other.iva == _this.iva)&&(identical(other.isr, _this.isr) || other.isr == _this.isr)&&(identical(other.withholdingsToRemitCents, _this.withholdingsToRemitCents) || other.withholdingsToRemitCents == _this.withholdingsToRemitCents)&&(identical(other.totalPayableRoundedCents, _this.totalPayableRoundedCents) || other.totalPayableRoundedCents == _this.totalPayableRoundedCents));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EstimateTotals&&(identical(other.iva, _this.iva) || other.iva == _this.iva)&&(identical(other.isr, _this.isr) || other.isr == _this.isr)&&(identical(other.withholdingsToRemitCents, _this.withholdingsToRemitCents) || other.withholdingsToRemitCents == _this.withholdingsToRemitCents)&&(identical(other.totalPayableRoundedCents, _this.totalPayableRoundedCents) || other.totalPayableRoundedCents == _this.totalPayableRoundedCents)&&(identical(other.ivaComponents, _this.ivaComponents) || other.ivaComponents == _this.ivaComponents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EstimateTotals;
-  return Object.hash(runtimeType,_this.iva,_this.isr,_this.withholdingsToRemitCents,_this.totalPayableRoundedCents);
+  return Object.hash(runtimeType,_this.iva,_this.isr,_this.withholdingsToRemitCents,_this.totalPayableRoundedCents,_this.ivaComponents);
 }
 
 @override
 String toString() {
   final _this = this as EstimateTotals;
-  return 'EstimateTotals(iva: ${_this.iva}, isr: ${_this.isr}, withholdingsToRemitCents: ${_this.withholdingsToRemitCents}, totalPayableRoundedCents: ${_this.totalPayableRoundedCents})';
+  return 'EstimateTotals(iva: ${_this.iva}, isr: ${_this.isr}, withholdingsToRemitCents: ${_this.withholdingsToRemitCents}, totalPayableRoundedCents: ${_this.totalPayableRoundedCents}, ivaComponents: ${_this.ivaComponents})';
 }
 
 
@@ -57,11 +58,11 @@ abstract mixin class $EstimateTotalsCopyWith<$Res>  {
   factory $EstimateTotalsCopyWith(EstimateTotals value, $Res Function(EstimateTotals) _then) = _$EstimateTotalsCopyWithImpl;
 @useResult
 $Res call({
- TaxResult iva, TaxResult isr,@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents withholdingsToRemitCents,@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents totalPayableRoundedCents
+ TaxResult iva, TaxResult isr,@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents withholdingsToRemitCents,@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents totalPayableRoundedCents,@JsonKey(includeIfNull: false, name: 'iva_components') TaxpayerIvaComponents? ivaComponents
 });
 
 
-$TaxResultCopyWith<$Res> get iva;$TaxResultCopyWith<$Res> get isr;
+$TaxResultCopyWith<$Res> get iva;$TaxResultCopyWith<$Res> get isr;$TaxpayerIvaComponentsCopyWith<$Res>? get ivaComponents;
 
 }
 /// @nodoc
@@ -74,13 +75,14 @@ class _$EstimateTotalsCopyWithImpl<$Res>
 
 /// Create a copy of EstimateTotals
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? iva = null,Object? isr = null,Object? withholdingsToRemitCents = null,Object? totalPayableRoundedCents = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? iva = null,Object? isr = null,Object? withholdingsToRemitCents = null,Object? totalPayableRoundedCents = null,Object? ivaComponents = freezed,}) {
   return _then(EstimateTotals(
 iva: null == iva ? _self.iva : iva // ignore: cast_nullable_to_non_nullable
 as TaxResult,isr: null == isr ? _self.isr : isr // ignore: cast_nullable_to_non_nullable
 as TaxResult,withholdingsToRemitCents: null == withholdingsToRemitCents ? _self.withholdingsToRemitCents : withholdingsToRemitCents // ignore: cast_nullable_to_non_nullable
 as NonNegativeCents,totalPayableRoundedCents: null == totalPayableRoundedCents ? _self.totalPayableRoundedCents : totalPayableRoundedCents // ignore: cast_nullable_to_non_nullable
-as NonNegativeCents,
+as NonNegativeCents,ivaComponents: freezed == ivaComponents ? _self.ivaComponents : ivaComponents // ignore: cast_nullable_to_non_nullable
+as TaxpayerIvaComponents?,
   ));
 }
 /// Create a copy of EstimateTotals
@@ -100,6 +102,18 @@ $TaxResultCopyWith<$Res> get isr {
   
   return $TaxResultCopyWith<$Res>(_self.isr, (value) {
     return _then(_self.copyWith(isr: value));
+  });
+}/// Create a copy of EstimateTotals
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TaxpayerIvaComponentsCopyWith<$Res>? get ivaComponents {
+    if (_self.ivaComponents == null) {
+    return null;
+  }
+
+  return $TaxpayerIvaComponentsCopyWith<$Res>(_self.ivaComponents!, (value) {
+    return _then(_self.copyWith(ivaComponents: value));
   });
 }
 }
@@ -183,10 +197,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents, @JsonKey(includeIfNull: false, name: 'iva_components')  TaxpayerIvaComponents? ivaComponents)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EstimateTotals() when $default != null:
-return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents);case _:
+return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents,_that.ivaComponents);case _:
   return orElse();
 
 }
@@ -204,10 +218,10 @@ return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents, @JsonKey(includeIfNull: false, name: 'iva_components')  TaxpayerIvaComponents? ivaComponents)  $default,) {final _that = this;
 switch (_that) {
 case _EstimateTotals():
-return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents);case _:
+return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents,_that.ivaComponents);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -224,10 +238,10 @@ return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPa
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( TaxResult iva,  TaxResult isr, @JsonKey(name: 'withholdings_to_remit_cents')  NonNegativeCents withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents')  NonNegativeCents totalPayableRoundedCents, @JsonKey(includeIfNull: false, name: 'iva_components')  TaxpayerIvaComponents? ivaComponents)?  $default,) {final _that = this;
 switch (_that) {
 case _EstimateTotals() when $default != null:
-return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents);case _:
+return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPayableRoundedCents,_that.ivaComponents);case _:
   return null;
 
 }
@@ -239,7 +253,7 @@ return $default(_that.iva,_that.isr,_that.withholdingsToRemitCents,_that.totalPa
 @JsonSerializable()
 
 class _EstimateTotals implements EstimateTotals {
-  const _EstimateTotals({required this.iva, required this.isr, @JsonKey(name: 'withholdings_to_remit_cents') required this.withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents') required this.totalPayableRoundedCents});
+  const _EstimateTotals({required this.iva, required this.isr, @JsonKey(name: 'withholdings_to_remit_cents') required this.withholdingsToRemitCents, @JsonKey(name: 'total_payable_rounded_cents') required this.totalPayableRoundedCents, @JsonKey(includeIfNull: false, name: 'iva_components') this.ivaComponents});
   factory _EstimateTotals.fromJson(Map<String, dynamic> json) => _$EstimateTotalsFromJson(json);
 
 /// Monthly IVA consolidated across the taxpayer's regimes.
@@ -249,6 +263,8 @@ class _EstimateTotals implements EstimateTotals {
 /// Withheld ISR/IVA to remit in full, shown on its own line (never netted against IVA, LIVA 1-A).
 @override@JsonKey(name: 'withholdings_to_remit_cents') final  NonNegativeCents withholdingsToRemitCents;
 @override@JsonKey(name: 'total_payable_rounded_cents') final  NonNegativeCents totalPayableRoundedCents;
+/// Optional for compatibility; this server always sends taxpayer-level components, including all zeros when nothing contributes. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+@override@JsonKey(includeIfNull: false, name: 'iva_components') final  TaxpayerIvaComponents? ivaComponents;
 
 /// Create a copy of EstimateTotals
 /// with the given fields replaced by the non-null parameter values.
@@ -263,18 +279,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EstimateTotals&&(identical(other.iva, iva) || other.iva == iva)&&(identical(other.isr, isr) || other.isr == isr)&&(identical(other.withholdingsToRemitCents, withholdingsToRemitCents) || other.withholdingsToRemitCents == withholdingsToRemitCents)&&(identical(other.totalPayableRoundedCents, totalPayableRoundedCents) || other.totalPayableRoundedCents == totalPayableRoundedCents));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EstimateTotals&&(identical(other.iva, iva) || other.iva == iva)&&(identical(other.isr, isr) || other.isr == isr)&&(identical(other.withholdingsToRemitCents, withholdingsToRemitCents) || other.withholdingsToRemitCents == withholdingsToRemitCents)&&(identical(other.totalPayableRoundedCents, totalPayableRoundedCents) || other.totalPayableRoundedCents == totalPayableRoundedCents)&&(identical(other.ivaComponents, ivaComponents) || other.ivaComponents == ivaComponents));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,iva,isr,withholdingsToRemitCents,totalPayableRoundedCents);
+    return Object.hash(runtimeType,iva,isr,withholdingsToRemitCents,totalPayableRoundedCents,ivaComponents);
 }
 
 @override
 String toString() {
-    return 'EstimateTotals(iva: $iva, isr: $isr, withholdingsToRemitCents: $withholdingsToRemitCents, totalPayableRoundedCents: $totalPayableRoundedCents)';
+    return 'EstimateTotals(iva: $iva, isr: $isr, withholdingsToRemitCents: $withholdingsToRemitCents, totalPayableRoundedCents: $totalPayableRoundedCents, ivaComponents: $ivaComponents)';
 }
 
 
@@ -285,11 +301,11 @@ abstract mixin class _$EstimateTotalsCopyWith<$Res> implements $EstimateTotalsCo
   factory _$EstimateTotalsCopyWith(_EstimateTotals value, $Res Function(_EstimateTotals) _then) = __$EstimateTotalsCopyWithImpl;
 @override @useResult
 $Res call({
- TaxResult iva, TaxResult isr,@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents withholdingsToRemitCents,@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents totalPayableRoundedCents
+ TaxResult iva, TaxResult isr,@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents withholdingsToRemitCents,@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents totalPayableRoundedCents,@JsonKey(includeIfNull: false, name: 'iva_components') TaxpayerIvaComponents? ivaComponents
 });
 
 
-@override $TaxResultCopyWith<$Res> get iva;@override $TaxResultCopyWith<$Res> get isr;
+@override $TaxResultCopyWith<$Res> get iva;@override $TaxResultCopyWith<$Res> get isr;@override $TaxpayerIvaComponentsCopyWith<$Res>? get ivaComponents;
 
 }
 /// @nodoc
@@ -302,13 +318,14 @@ class __$EstimateTotalsCopyWithImpl<$Res>
 
 /// Create a copy of EstimateTotals
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? iva = null,Object? isr = null,Object? withholdingsToRemitCents = null,Object? totalPayableRoundedCents = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? iva = null,Object? isr = null,Object? withholdingsToRemitCents = null,Object? totalPayableRoundedCents = null,Object? ivaComponents = freezed,}) {
   return _then(_EstimateTotals(
 iva: null == iva ? _self.iva : iva // ignore: cast_nullable_to_non_nullable
 as TaxResult,isr: null == isr ? _self.isr : isr // ignore: cast_nullable_to_non_nullable
 as TaxResult,withholdingsToRemitCents: null == withholdingsToRemitCents ? _self.withholdingsToRemitCents : withholdingsToRemitCents // ignore: cast_nullable_to_non_nullable
 as NonNegativeCents,totalPayableRoundedCents: null == totalPayableRoundedCents ? _self.totalPayableRoundedCents : totalPayableRoundedCents // ignore: cast_nullable_to_non_nullable
-as NonNegativeCents,
+as NonNegativeCents,ivaComponents: freezed == ivaComponents ? _self.ivaComponents : ivaComponents // ignore: cast_nullable_to_non_nullable
+as TaxpayerIvaComponents?,
   ));
 }
 
@@ -329,6 +346,18 @@ $TaxResultCopyWith<$Res> get isr {
   
   return $TaxResultCopyWith<$Res>(_self.isr, (value) {
     return _then(_self.copyWith(isr: value));
+  });
+}/// Create a copy of EstimateTotals
+/// with the given fields replaced by the non-null parameter values.
+@override
+@pragma('vm:prefer-inline')
+$TaxpayerIvaComponentsCopyWith<$Res>? get ivaComponents {
+    if (_self.ivaComponents == null) {
+    return null;
+  }
+
+  return $TaxpayerIvaComponentsCopyWith<$Res>(_self.ivaComponents!, (value) {
+    return _then(_self.copyWith(ivaComponents: value));
   });
 }
 }

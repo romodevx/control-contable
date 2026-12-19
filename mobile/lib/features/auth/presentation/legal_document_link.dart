@@ -20,15 +20,21 @@ class LegalDocumentLink extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => TextButton(
-    onPressed: () => unawaited(_open(context, ref)),
+    onPressed: () => unawaited(openLegalDocument(context, ref, document)),
     child: Text(label),
   );
+}
 
-  Future<void> _open(BuildContext context, WidgetRef ref) async {
-    final failed = AppLocalizations.of(context).authDocumentOpenFailed;
-    final messenger = ScaffoldMessenger.of(context);
-    final url = Uri.tryParse(document.url);
-    final opened = url != null && await ref.read(urlOpenerProvider)(url);
-    if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
-  }
+/// Opens the current version of [document] in the in-app browser view; a
+/// snack bar says so when it cannot be opened.
+Future<void> openLegalDocument(
+  BuildContext context,
+  WidgetRef ref,
+  LegalDocument document,
+) async {
+  final failed = AppLocalizations.of(context).authDocumentOpenFailed;
+  final messenger = ScaffoldMessenger.of(context);
+  final url = Uri.tryParse(document.url);
+  final opened = url != null && await ref.read(urlOpenerProvider)(url);
+  if (!opened) messenger.showSnackBar(SnackBar(content: Text(failed)));
 }

@@ -144,7 +144,7 @@ class _Loaded extends ConsumerWidget {
       date: MaterialLocalizations.of(context)
           .formatShortMonthDay(bookingDateOf(income, taxpayer.regimes)),
       title: title,
-      amountCents: income.amountCents + income.ivaCents,
+      amountCents: income.totalCents,
       tag: regime?.name ?? income.regimeCode,
       badge: income.pendingCollection ? l10n.incomesPendingCollection : null,
       deleteTooltip: l10n.incomesDeleteTooltip(title),

@@ -42,20 +42,21 @@ class BreakdownLineTile extends StatelessWidget {
       },
       rate: line.rate,
       legalBasis: line.legalBasis,
-      sourceLabel: _sourceLabel(AppLocalizations.of(context)),
+      sourceLabel: breakdownSourceLabel(line, AppLocalizations.of(context)),
       needsCpaReview: line.needsCpaReview,
     ),
     dependsOnMissingInputs: dependsOnMissingInputs,
   );
+}
 
-  String? _sourceLabel(AppLocalizations l10n) {
-    final source = line.source;
-    if (source == _records) return l10n.breakdownSourceRecords;
-    if (source == _computed) return l10n.breakdownSourceComputed;
-    if (source.startsWith(_taxInputPrefix)) return l10n.breakdownSourceInput;
-    if (source.startsWith(_paramsPrefix)) return l10n.breakdownSourceParams;
-    return null;
-  }
+/// Where [line]'s figure comes from, in words; `null` when unknown.
+String? breakdownSourceLabel(BreakdownLine line, AppLocalizations l10n) {
+  final source = line.source;
+  if (source == _records) return l10n.breakdownSourceRecords;
+  if (source == _computed) return l10n.breakdownSourceComputed;
+  if (source.startsWith(_taxInputPrefix)) return l10n.breakdownSourceInput;
+  if (source.startsWith(_paramsPrefix)) return l10n.breakdownSourceParams;
+  return null;
 }
 
 /// Whether [line] sums the records (independent of the tax inputs).

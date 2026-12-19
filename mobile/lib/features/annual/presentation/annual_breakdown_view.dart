@@ -42,7 +42,7 @@ class AnnualBreakdownView extends StatelessWidget {
     // The server sends them so; sorting (O(n log n)) guards the order.
     final lines = [...breakdown.lines]..sort((a, b) => a.seq.compareTo(b.seq));
     return [
-      _Header(breakdown: breakdown),
+      AnnualBreakdownHeader(breakdown: breakdown),
       for (final disclaimer in _bySeverity(DisclaimerSeverity.strong))
         CpaReviewBanner(key: _keyOf(disclaimer), disclaimer: disclaimer),
       if (section.cpaReviewPending)
@@ -93,9 +93,11 @@ class AnnualBreakdownView extends StatelessWidget {
 
 /// Whose computation this is: the section, its year and regimes, its
 /// status, and the parameter set and engine version used.
-class _Header extends StatelessWidget {
-  const new({required this.breakdown});
+class AnnualBreakdownHeader extends StatelessWidget {
+  /// The header of [breakdown].
+  const new({required this.breakdown, super.key});
 
+  /// The breakdown shown.
   final AnnualBreakdown breakdown;
 
   @override

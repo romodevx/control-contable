@@ -23,6 +23,8 @@ void main() {
       'module_reminders',
       'module_aiassist',
       'module_annual',
+      'module_redesign_cobalto',
+      'module_activity',
     ]);
   });
 

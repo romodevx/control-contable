@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:control_contable/api/generated/models/personal_deduction_list.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/annual/annual_routes.dart';
 import 'package:control_contable/features/annual/application/annual_estimate.dart';
 import 'package:control_contable/features/annual/application/annual_input_data.dart';
@@ -8,6 +9,7 @@ import 'package:control_contable/features/annual/application/annual_input_writes
 import 'package:control_contable/features/annual/domain/deduction_rules.dart';
 import 'package:control_contable/features/annual/presentation/annual_input_list.dart';
 import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
+import 'package:control_contable/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
 import 'package:control_contable/features/annual/presentation/deduction_category_group.dart';
 import 'package:control_contable/features/annual/presentation/deduction_delete.dart';
 import 'package:control_contable/features/annual/presentation/deductions_summary.dart';
@@ -19,6 +21,10 @@ import 'package:go_router/go_router.dart';
 /// The personal deductions of a year (ANN-19): registered vs applied with
 /// the caps that bind, one group per category, delete + Undo, and the
 /// add button (the form is its own screen).
+///
+/// With `module_redesign_cobalto` on it is DeduccionesPersonales
+/// (PLAN-redesign-cobalto RD-8.3): the same list under a Cobalto header,
+/// "Agregar deducción" full width at the bottom instead of floating.
 class PersonalDeductionsScreen extends ConsumerWidget {
   /// The deductions of [taxpayerId] in [fiscalYear].
   const new({required this.taxpayerId, required this.fiscalYear, super.key});
@@ -35,6 +41,29 @@ class PersonalDeductionsScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final list = ref.watch(personalDeductionsProvider(_query));
+    final isCobalto = watchRedesign(ref);
+    final body = annualInputBody(
+      list,
+      loading: l10n.annualDeductionsLoading,
+      failed: l10n.annualDeductionsLoadFailed,
+      onRetry: () => ref.invalidate(personalDeductionsProvider(_query)),
+      data: (deductions) => _List(
+        query: _query,
+        deductions: deductions,
+        hasFloatingAction: !isCobalto,
+      ),
+    );
+    if (isCobalto) {
+      return CobaltoAnnualInputScaffold(
+        title: l10n.annualInputDeductions,
+        subtitle: l10n.cobaltoDeductionsSubtitle('$fiscalYear'),
+        body: body,
+        action: FilledButton(
+          onPressed: () => _add(context, ref, list.value),
+          child: Text(l10n.annualDeductionsAdd),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.annualInputDeductions)),
       floatingActionButton: FloatingActionButton.extended(
@@ -42,13 +71,7 @@ class PersonalDeductionsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.annualDeductionsAdd),
       ),
-      body: annualInputBody(
-        list,
-        loading: l10n.annualDeductionsLoading,
-        failed: l10n.annualDeductionsLoadFailed,
-        onRetry: () => ref.invalidate(personalDeductionsProvider(_query)),
-        data: (deductions) => _List(query: _query, deductions: deductions),
-      ),
+      body: body,
     );
   }
 
@@ -75,10 +98,15 @@ bool _isFull(PersonalDeductionList? list) =>
     (list?.items.length ?? 0) >= deductionsPerYearLimit;
 
 class _List extends ConsumerWidget {
-  const new({required this.query, required this.deductions});
+  const new({
+    required this.query,
+    required this.deductions,
+    required this.hasFloatingAction,
+  });
 
   final AnnualQuery query;
   final PersonalDeductionList deductions;
+  final bool hasFloatingAction;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -90,7 +118,7 @@ class _List extends ConsumerWidget {
       (sum, total) => sum + total.registeredCents,
     );
     return AnnualInputList(
-      hasFloatingAction: true,
+      hasFloatingAction: hasFloatingAction,
       children: [
         DeductionsSummary(
           key: const ValueKey('deductions-summary'),

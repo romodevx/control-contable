@@ -145,6 +145,18 @@ abstract class AppLocalizations {
   /// **'Esto es un aproximado. No todos los gastos aplican para tu giro comercial.'**
   String get estimateLegend;
 
+  /// Optional line inside the Cobalto legend block, under an estimate: ask the user to validate the figure with their accountant.
+  ///
+  /// In es, this message translates to:
+  /// **'Valídalo con tu contador antes de pagar.'**
+  String get estimateLegendCpaNote;
+
+  /// Text button on the Cobalto hero card that opens the estimate detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Detalle'**
+  String get cobaltoHeroDetail;
+
   /// Title of the screen shown for an unknown route.
   ///
   /// In es, this message translates to:
@@ -5152,6 +5164,318 @@ abstract class AppLocalizations {
   /// **'Fechas sujetas a confirmación.'**
   String get remindersSubjectToConfirmation;
 
+  /// Cobalto day header: the current day.
+  ///
+  /// In es, this message translates to:
+  /// **'Hoy'**
+  String get cobaltoDayToday;
+
+  /// Cobalto day header: the day before today.
+  ///
+  /// In es, this message translates to:
+  /// **'Ayer'**
+  String get cobaltoDayYesterday;
+
+  /// Cobalto movement row, spoken kind of an income.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get cobaltoMovementIncome;
+
+  /// Cobalto movement row, spoken kind of an expense.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoMovementExpense;
+
+  /// Cobalto movement row, spoken income amount (the sign as a word).
+  ///
+  /// In es, this message translates to:
+  /// **'Más {amount}'**
+  String cobaltoMovementIncomeSpoken(String amount);
+
+  /// Cobalto movement row, spoken expense amount (the sign as a word).
+  ///
+  /// In es, this message translates to:
+  /// **'Menos {amount}'**
+  String cobaltoMovementExpenseSpoken(String amount);
+
+  /// Cobalto movement row: the record has a receipt attached.
+  ///
+  /// In es, this message translates to:
+  /// **'Con comprobante'**
+  String get cobaltoMovementReceipt;
+
+  /// Cobalto step header progress.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso {step} de {total}'**
+  String cobaltoStepOf(int step, int total);
+
+  /// Cobalto step header back button.
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar al paso {step}'**
+  String cobaltoStepBack(int step);
+
+  /// Cobalto step header back button on the first step (leaves the flow).
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar'**
+  String get cobaltoStepBackFirst;
+
+  /// Cobalto AI badge, visible text.
+  ///
+  /// In es, this message translates to:
+  /// **'IA'**
+  String get cobaltoAiBadge;
+
+  /// Cobalto AI badge, what screen readers say.
+  ///
+  /// In es, this message translates to:
+  /// **'Llenado con IA'**
+  String get cobaltoAiBadgeSpoken;
+
+  /// Cobalto confidence chip, high.
+  ///
+  /// In es, this message translates to:
+  /// **'Alta'**
+  String get cobaltoConfidenceHigh;
+
+  /// Cobalto confidence chip, medium.
+  ///
+  /// In es, this message translates to:
+  /// **'Media'**
+  String get cobaltoConfidenceMedium;
+
+  /// Cobalto confidence chip, low.
+  ///
+  /// In es, this message translates to:
+  /// **'Baja'**
+  String get cobaltoConfidenceLow;
+
+  /// Cobalto confidence chip, high, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza alta'**
+  String get cobaltoConfidenceHighSpoken;
+
+  /// Cobalto confidence chip, medium, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza media'**
+  String get cobaltoConfidenceMediumSpoken;
+
+  /// Cobalto confidence chip, low, spoken.
+  ///
+  /// In es, this message translates to:
+  /// **'Confianza baja'**
+  String get cobaltoConfidenceLowSpoken;
+
+  /// Cobalto bottom nav slot 1.
+  ///
+  /// In es, this message translates to:
+  /// **'Inicio'**
+  String get cobaltoNavHome;
+
+  /// Cobalto bottom nav slot 2.
+  ///
+  /// In es, this message translates to:
+  /// **'Movimientos'**
+  String get cobaltoNavMovements;
+
+  /// Cobalto bottom nav slot 3, the central capture action.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar'**
+  String get cobaltoNavCapture;
+
+  /// Cobalto bottom nav slot 4.
+  ///
+  /// In es, this message translates to:
+  /// **'Anual'**
+  String get cobaltoNavAnnual;
+
+  /// Cobalto bottom nav slot 5.
+  ///
+  /// In es, this message translates to:
+  /// **'Ajustes'**
+  String get cobaltoNavSettings;
+
+  /// Cobalto bottom nav, the landmark read by screen readers.
+  ///
+  /// In es, this message translates to:
+  /// **'Navegación principal'**
+  String get cobaltoNavLabel;
+
+  /// Cobalto Capturar action sheet title (RD-2.2).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Qué quieres capturar?'**
+  String get cobaltoCaptureTitle;
+
+  /// Capturar sheet option: opens the new-expense form.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoCaptureExpense;
+
+  /// Capturar sheet, under the Gasto option.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que pagaste para tu actividad'**
+  String get cobaltoCaptureExpenseHint;
+
+  /// Capturar sheet option: opens the new-income form.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingreso'**
+  String get cobaltoCaptureIncome;
+
+  /// Capturar sheet, under the Ingreso option.
+  ///
+  /// In es, this message translates to:
+  /// **'Lo que cobraste por tu trabajo'**
+  String get cobaltoCaptureIncomeHint;
+
+  /// Capturar sheet option (module_aiassist): capture from an invoice photo, PDF or XML.
+  ///
+  /// In es, this message translates to:
+  /// **'Escanear comprobante'**
+  String get cobaltoCaptureScan;
+
+  /// Capturar sheet, under the scan option (Capturar artboard copy).
+  ///
+  /// In es, this message translates to:
+  /// **'Toma foto o sube tu factura y llenamos el formulario'**
+  String get cobaltoCaptureScanHint;
+
+  /// Cobalto Movimientos tab when neither incomes nor expenses are available.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay movimientos que mostrar.'**
+  String get cobaltoMovementsEmpty;
+
+  /// Movimientos: spoken name of the Todos/Ingresos/Gastos filter (Movimientos artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar movimientos'**
+  String get cobaltoMovementsFilterLabel;
+
+  /// Movimientos filter: incomes and expenses together.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get cobaltoMovementsFilterAll;
+
+  /// Movimientos filter: incomes only.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get cobaltoMovementsFilterIncomes;
+
+  /// Movimientos filter: expenses only.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get cobaltoMovementsFilterExpenses;
+
+  /// Movimientos summary: how many incomes and expenses the month has (server totals).
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 movimiento} other{{count} movimientos}}'**
+  String cobaltoMovementsCount(int count);
+
+  /// Movimientos summary under Todos: the month's movement count, then its income count (artboard: "6 movimientos · 3 ingresos").
+  ///
+  /// In es, this message translates to:
+  /// **'{movements} · {incomes}'**
+  String cobaltoMovementsSummaryAll(String movements, String incomes);
+
+  /// Movimientos empty month title; month is "octubre de 2026".
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos en {month}'**
+  String cobaltoMovementsEmptyTitle(String month);
+
+  /// Movimientos empty month body.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.'**
+  String get cobaltoMovementsEmptyBody;
+
+  /// Movimientos while the month loads.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando movimientos…'**
+  String get cobaltoMovementsLoading;
+
+  /// Movimientos when neither list could load.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los movimientos.'**
+  String get cobaltoMovementsLoadFailed;
+
+  /// Cobalto Anual tab when neither History nor the annual estimate is available.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no hay información anual que mostrar.'**
+  String get cobaltoAnnualEmpty;
+
+  /// Cobalto Ajustes tab row: the active taxpayer's settings.
+  ///
+  /// In es, this message translates to:
+  /// **'Contribuyente'**
+  String get cobaltoSettingsTaxpayer;
+
+  /// Cobalto Inicio hero: the label over the server's total to pay this month.
+  ///
+  /// In es, this message translates to:
+  /// **'A pagar este mes'**
+  String get cobaltoHomeHeroLabel;
+
+  /// Cobalto Inicio hero chip: ISR payable.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR'**
+  String get cobaltoHomeHeroIsr;
+
+  /// Cobalto Inicio hero chip: IVA payable.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA'**
+  String get cobaltoHomeHeroIva;
+
+  /// Cobalto Inicio quick action: opens the new-income form.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ingreso'**
+  String get cobaltoHomeQuickIncome;
+
+  /// Cobalto Inicio quick action: opens the new-expense form (when scanning is not available).
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar gasto'**
+  String get cobaltoHomeQuickExpense;
+
+  /// Cobalto Inicio empty state title: the taxpayer has no incomes or expenses yet.
+  ///
+  /// In es, this message translates to:
+  /// **'Aún no tienes movimientos este mes'**
+  String get cobaltoHomeEmptyTitle;
+
+  /// Cobalto Inicio empty state body, above the quick actions.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura tu primer ingreso o gasto y aquí verás cuánto pagarías de impuestos.'**
+  String get cobaltoHomeEmptyBody;
+
+  /// Cobalto Inicio card when every regime is informational (no hero amount).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin impuesto estimado este mes'**
+  String get cobaltoHomeInformationalTitle;
+
   /// Button and title to start invoice scanning.
   ///
   /// In es, this message translates to:
@@ -5553,6 +5877,684 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Mejora tu plan o elige una categoría para consultar sin IA.'**
   String get aiAdviceQuotaUpgrade;
+
+  /// Cobalto Inicio "Este mes": income collected this month, before IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos cobrados (sin IVA)'**
+  String get cobaltoMonthIncome;
+
+  /// Cobalto Inicio "Este mes": expenses paid this month, before IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos pagados (sin IVA)'**
+  String get cobaltoMonthExpense;
+
+  /// Cobalto Inicio "Este mes": IVA charged and collected (server's totals.iva_components); never a rate.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA cobrado'**
+  String get cobaltoMonthIvaCharged;
+
+  /// Cobalto Inicio "Este mes": creditable IVA paid (server's totals.iva_components).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA pagado (acreditable)'**
+  String get cobaltoMonthIvaCreditable;
+
+  /// Screen-reader name of the IVA equation group.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se calcula tu IVA del mes'**
+  String get cobaltoIvaEquationTitle;
+
+  /// IVA equation: first line, IVA charged and collected.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que cobraste'**
+  String get cobaltoIvaEquationCharged;
+
+  /// IVA equation: minus the creditable IVA paid.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que pagaste en gastos'**
+  String get cobaltoIvaEquationCreditable;
+
+  /// IVA equation: minus the IVA withheld from the taxpayer (shown when > 0).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA que te retuvieron'**
+  String get cobaltoIvaEquationWithheld;
+
+  /// IVA equation: minus the IVA already paid through a definitive withholding (625 platforms; shown when > 0).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA ya pagado por retención definitiva'**
+  String get cobaltoIvaEquationExcluded;
+
+  /// IVA equation result: the server's totals.iva when payable or zero.
+  ///
+  /// In es, this message translates to:
+  /// **'IVA a pagar'**
+  String get cobaltoIvaEquationPayable;
+
+  /// IVA equation result: the server's totals.iva when in favor (absolute amount).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA a favor'**
+  String get cobaltoIvaEquationInFavor;
+
+  /// Screen-reader phrase of a subtracted IVA equation line.
+  ///
+  /// In es, this message translates to:
+  /// **'menos {line}'**
+  String cobaltoIvaEquationLess(String line);
+
+  /// Screen-reader phrase of the IVA equation result line.
+  ///
+  /// In es, this message translates to:
+  /// **'igual a {line}'**
+  String cobaltoIvaEquationEquals(String line);
+
+  /// IVA equation note: payable, only charged and creditable lines.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.'**
+  String get cobaltoIvaEquationPayableNote;
+
+  /// IVA equation note: payable, with withheld or definitive lines.
+  ///
+  /// In es, this message translates to:
+  /// **'Pagas al SAT el IVA que cobraste menos el que pagaste en tus gastos y el que ya se pagó por retenciones.'**
+  String get cobaltoIvaEquationPayableWithheldNote;
+
+  /// IVA equation note: in favor.
+  ///
+  /// In es, this message translates to:
+  /// **'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.'**
+  String get cobaltoIvaEquationInFavorNote;
+
+  /// Name of the close button of a Cobalto page.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get cobaltoClose;
+
+  /// Name of the back button of a Cobalto page.
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar'**
+  String get cobaltoBack;
+
+  /// Title of the Cobalto new-income page.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ingreso'**
+  String get cobaltoIncomeFormTitle;
+
+  /// Primary button of the Cobalto new-income page.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar ingreso'**
+  String get cobaltoIncomeSave;
+
+  /// Heading of the income facts card.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del ingreso'**
+  String get cobaltoIncomeDataSection;
+
+  /// Heading of the amounts card of a Cobalto form.
+  ///
+  /// In es, this message translates to:
+  /// **'Montos'**
+  String get cobaltoAmountsSection;
+
+  /// Title of the Cobalto new-expense page.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar gasto'**
+  String get cobaltoExpenseFormTitle;
+
+  /// Primary button of the Cobalto new-expense page.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar gasto'**
+  String get cobaltoExpenseSave;
+
+  /// Heading of the expense facts card.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del gasto'**
+  String get cobaltoExpenseDataSection;
+
+  /// Heading of the deductibility card (expense form and detail).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Es deducible?'**
+  String get cobaltoDeductibleSection;
+
+  /// Title of the expense detail page.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoExpenseDetailTitle;
+
+  /// Label of the expense detail hero amount (the server's total).
+  ///
+  /// In es, this message translates to:
+  /// **'Pagaste'**
+  String get cobaltoExpensePaid;
+
+  /// Verdict chip of a deductible expense.
+  ///
+  /// In es, this message translates to:
+  /// **'Deducible'**
+  String get cobaltoDeductible;
+
+  /// Verdict chip of a non-deductible expense.
+  ///
+  /// In es, this message translates to:
+  /// **'No deducible'**
+  String get cobaltoNotDeductible;
+
+  /// Edit button of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get cobaltoDetailEdit;
+
+  /// Delete button of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get cobaltoDetailDelete;
+
+  /// Detail row: the amount without IVA (server amount_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get cobaltoDetailSubtotal;
+
+  /// Detail row: ISR withheld (server isr_withheld_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Retención de ISR'**
+  String get cobaltoDetailIsrWithheld;
+
+  /// Detail row: IVA withheld (server iva_withheld_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Retención de IVA'**
+  String get cobaltoDetailIvaWithheld;
+
+  /// Detail row: the server's total_cents.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get cobaltoDetailTotal;
+
+  /// Detail row: the CFDI UUID.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio fiscal'**
+  String get cobaltoDetailCfdi;
+
+  /// Detail row value when the expense has no CFDI.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin CFDI'**
+  String get cobaltoDetailNoCfdi;
+
+  /// Detail row value when the expense has a CFDI without a folio.
+  ///
+  /// In es, this message translates to:
+  /// **'Con CFDI'**
+  String get cobaltoDetailWithCfdi;
+
+  /// Heading of the facts card of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get cobaltoDetailFacts;
+
+  /// Detail row: the server iva_cents, with its rate (16 %, Exento).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA {rate}'**
+  String cobaltoDetailIva(String rate);
+
+  /// Screen-reader phrase of an added equation line.
+  ///
+  /// In es, this message translates to:
+  /// **'más {line}'**
+  String cobaltoEquationPlus(String line);
+
+  /// DetalleEstimado and breakdown header title (RD-7.1).
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo se calcula'**
+  String get cobaltoEstimateTitle;
+
+  /// DetalleEstimado: heading of the taxpayer-level IVA card (server totals.iva_components and totals.iva).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA del mes'**
+  String get cobaltoEstimateIvaTitle;
+
+  /// DetalleEstimado: the IVA card's period caption (IVA is monthly).
+  ///
+  /// In es, this message translates to:
+  /// **'Solo {month}'**
+  String cobaltoEstimateIvaPeriod(String month);
+
+  /// DetalleEstimado: hero label of the server's total_payable_rounded_cents.
+  ///
+  /// In es, this message translates to:
+  /// **'Total a pagar'**
+  String get cobaltoEstimateTotalLabel;
+
+  /// DetalleEstimado: opens one regime's breakdown.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver cálculo paso a paso'**
+  String get cobaltoEstimateBreakdown;
+
+  /// Opens the regime's tax inputs (DatosDelMes).
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get cobaltoEstimateInputs;
+
+  /// Breakdown header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{month} · Régimen {code}'**
+  String cobaltoBreakdownSubtitle(String month, String code);
+
+  /// DatosDelMes header title (inputs are per fiscal year).
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos fiscales'**
+  String get cobaltoTaxInputsTitle;
+
+  /// DatosDelMes: heading of the card of input fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos que necesita tu estimado'**
+  String get cobaltoTaxInputsCard;
+
+  /// DatosDelMes primary action: saves the inputs; the estimate reads again.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar y recalcular'**
+  String get cobaltoTaxInputsSave;
+
+  /// OpcionesRegimen intro under the regime title.
+  ///
+  /// In es, this message translates to:
+  /// **'Con estas opciones calculamos bien tus impuestos.'**
+  String get cobaltoOptionsIntro;
+
+  /// OpcionesRegimen: heading of the card of option fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Opciones'**
+  String get cobaltoOptionsCard;
+
+  /// Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'.
+  ///
+  /// In es, this message translates to:
+  /// **'Preguntar a la IA'**
+  String get cobaltoAdviceAsk;
+
+  /// Cobalto Login: the brand's tagline under the app name.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus impuestos del mes, claros y a tiempo.'**
+  String get cobaltoLoginTagline;
+
+  /// Cobalto Login: heading over the email and password fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra a tu cuenta'**
+  String get cobaltoLoginHeading;
+
+  /// Cobalto Login footer: the connection to the API is TLS-encrypted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu información viaja cifrada'**
+  String get cobaltoLoginEncrypted;
+
+  /// Cobalto Registro header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get cobaltoRegisterTitle;
+
+  /// Cobalto Registro: heading of the card with name, email and password.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos de acceso'**
+  String get cobaltoRegisterCard;
+
+  /// Cobalto VerificarCorreo header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo'**
+  String get cobaltoVerifyTitle;
+
+  /// Cobalto onboarding header title (Alta artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de contribuyente'**
+  String get cobaltoOnboardingTitle;
+
+  /// Cobalto Alta: hint under the two person type choices.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.'**
+  String get cobaltoPersonTypeHint;
+
+  /// Cobalto onboarding identity step: heading of the card with display name and RFC.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del contribuyente'**
+  String get cobaltoIdentityCard;
+
+  /// Cobalto Regímenes: heading of the card with the regime list.
+  ///
+  /// In es, this message translates to:
+  /// **'Regímenes ante el SAT'**
+  String get cobaltoRegimesCard;
+
+  /// Giro step title (RD-10.3, module_activity).
+  ///
+  /// In es, this message translates to:
+  /// **'¿A qué te dedicas?'**
+  String get cobaltoActivityTitle;
+
+  /// Giro step intro. No AI claim: the activity API is wired later (LG-2.5).
+  ///
+  /// In es, this message translates to:
+  /// **'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.'**
+  String get cobaltoActivityIntro;
+
+  /// Giro step: label of the free-text description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu actividad'**
+  String get cobaltoActivityLabel;
+
+  /// Giro step: helper text of the description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.'**
+  String get cobaltoActivityHelp;
+
+  /// Giro step: heading of the area where matching SAT activities will be listed.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad identificada'**
+  String get cobaltoActivityMatchesTitle;
+
+  /// Giro step: placeholder of the activity list until LG-2.5 wires the catalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.'**
+  String get cobaltoActivityMatchesPending;
+
+  /// Giro step: skips the step; nothing is saved.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir por ahora'**
+  String get cobaltoActivitySkip;
+
+  /// Anual tab header (RD-8.1): the fiscal year shown.
+  ///
+  /// In es, this message translates to:
+  /// **'Anual {year}'**
+  String cobaltoAnnualTitle(String year);
+
+  /// Anual tab header subtitle: the bars are each month's estimated ISR plus IVA.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR + IVA de cada mes'**
+  String get cobaltoAnnualSubtitle;
+
+  /// Anual: what a screen reader hears for the month bars (the bars themselves are skipped; the month list carries every figure).
+  ///
+  /// In es, this message translates to:
+  /// **'Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.'**
+  String get cobaltoAnnualChart;
+
+  /// Anual bars legend and DetalleAnual hero badge: every figure is an estimate (no paid ledger yet, plan Q3).
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado'**
+  String get cobaltoAnnualEstimated;
+
+  /// Anual: under the highlighted month's amount.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado · vence el {date}'**
+  String cobaltoAnnualMonthDue(DateTime date);
+
+  /// Anual: the highlighted month has no figure (no regime or no records).
+  ///
+  /// In es, this message translates to:
+  /// **'Sin estimado'**
+  String get cobaltoAnnualMonthNoFigure;
+
+  /// Anual: label of the year total (server sum of the monthly estimates).
+  ///
+  /// In es, this message translates to:
+  /// **'Impuestos del año'**
+  String get cobaltoAnnualYearTaxes;
+
+  /// Anual: under the year total; it is not the annual return.
+  ///
+  /// In es, this message translates to:
+  /// **'Suma de tus estimados mensuales. No es la declaración anual.'**
+  String get cobaltoAnnualYearTaxesNote;
+
+  /// Anual: heading of the list of months.
+  ///
+  /// In es, this message translates to:
+  /// **'Por mes'**
+  String get cobaltoAnnualMonths;
+
+  /// Anual: the annual-return card body.
+  ///
+  /// In es, this message translates to:
+  /// **'La preparamos con tus movimientos de {year}.'**
+  String cobaltoAnnualDeclarationBody(String year);
+
+  /// Anual: chip on the annual-return card; the estimate opens any time (plan §6).
+  ///
+  /// In es, this message translates to:
+  /// **'Se presenta en abril'**
+  String get cobaltoAnnualDeclarationChip;
+
+  /// DetalleAnual header title and the annual breakdown header subtitle (RD-8.2).
+  ///
+  /// In es, this message translates to:
+  /// **'Declaración anual {year}'**
+  String cobaltoAnnualDetailTitle(String year);
+
+  /// Annual breakdown (Cobalto): heading of the card of computation steps.
+  ///
+  /// In es, this message translates to:
+  /// **'Paso a paso'**
+  String get cobaltoAnnualLinesTitle;
+
+  /// PagosPresentados header title (RD-8.3).
+  ///
+  /// In es, this message translates to:
+  /// **'Pagos presentados'**
+  String get cobaltoFiledPaymentsTitle;
+
+  /// PagosPresentados header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'ISR mensual {year} · régimen {code}'**
+  String cobaltoFiledPaymentsSubtitle(String year, String code);
+
+  /// DeduccionesPersonales header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{year} · bajan tu ISR anual'**
+  String cobaltoDeductionsSubtitle(String year);
+
+  /// NuevaDeduccion: heading of the card of fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos de la deducción'**
+  String get cobaltoDeductionFormCard;
+
+  /// NuevaDeduccion primary action.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar deducción'**
+  String get cobaltoDeductionSave;
+
+  /// ConstanciasSueldo header subtitle.
+  ///
+  /// In es, this message translates to:
+  /// **'{year} · si también recibiste sueldo'**
+  String cobaltoSalarySubtitle(String year);
+
+  /// ConstanciasSueldo: heading above the list of constancias.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus constancias'**
+  String get cobaltoSalaryList;
+
+  /// Ajustes account card, read by screen readers: opens Mi cuenta.
+  ///
+  /// In es, this message translates to:
+  /// **'Mi cuenta: {name}, {email}'**
+  String cobaltoSettingsAccountLabel(String name, String email);
+
+  /// Ajustes heading of the taxpayers card and the Contribuyentes page title.
+  ///
+  /// In es, this message translates to:
+  /// **'Contribuyentes'**
+  String get cobaltoSettingsTaxpayers;
+
+  /// Ajustes: badge on the taxpayer the app is showing.
+  ///
+  /// In es, this message translates to:
+  /// **'Activo'**
+  String get cobaltoSettingsActive;
+
+  /// Ajustes taxpayer row: the taxpayer holds no regime in effect.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin régimen vigente'**
+  String get cobaltoSettingsNoRegime;
+
+  /// Ajustes taxpayer row: the taxpayer is archived.
+  ///
+  /// In es, this message translates to:
+  /// **'Archivado'**
+  String get cobaltoSettingsArchived;
+
+  /// Ajustes heading of the account card (plan, reminders, AI, privacy).
+  ///
+  /// In es, this message translates to:
+  /// **'Cuenta'**
+  String get cobaltoSettingsAccountSection;
+
+  /// Ajustes row: the user's plan status, read-only (plans screen deferred to M7).
+  ///
+  /// In es, this message translates to:
+  /// **'Plan'**
+  String get cobaltoSettingsPlan;
+
+  /// Ajustes plan status: the free trial is running.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba gratuita'**
+  String get cobaltoPlanTrial;
+
+  /// Ajustes plan status: a store plan is active.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscripción activa'**
+  String get cobaltoPlanPro;
+
+  /// Ajustes plan status: access granted without a store plan.
+  ///
+  /// In es, this message translates to:
+  /// **'Acceso otorgado'**
+  String get cobaltoPlanComp;
+
+  /// Ajustes plan status: trial over and no plan; reads only.
+  ///
+  /// In es, this message translates to:
+  /// **'Solo consulta: tu prueba terminó'**
+  String get cobaltoPlanReadOnly;
+
+  /// Ajustes Recordatorios row subtitle; the settings open on their page.
+  ///
+  /// In es, this message translates to:
+  /// **'Avisos antes de tus fechas de pago'**
+  String get cobaltoSettingsRemindersHint;
+
+  /// Ajustes row: the AI assistant usage, read-only.
+  ///
+  /// In es, this message translates to:
+  /// **'Asistente con IA'**
+  String get cobaltoSettingsAi;
+
+  /// Ajustes AI row: scans used of the current allowance.
+  ///
+  /// In es, this message translates to:
+  /// **'Usaste {used} de {limit} escaneos'**
+  String cobaltoSettingsAiQuota(int used, int limit);
+
+  /// Ajustes row: opens the current privacy notice.
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de privacidad'**
+  String get cobaltoSettingsPrivacy;
+
+  /// Leaving a Cobalto settings page with unsaved changes: confirmation title.
+  ///
+  /// In es, this message translates to:
+  /// **'¿Descartar los cambios?'**
+  String get cobaltoDiscardChangesTitle;
+
+  /// Mi cuenta (Cobalto): heading of the name and email card.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos'**
+  String get cobaltoProfileDataCard;
+
+  /// Mi cuenta (Cobalto): heading of the legal documents and account deletion card.
+  ///
+  /// In es, this message translates to:
+  /// **'Seguridad y datos'**
+  String get cobaltoProfileSecurityCard;
+
+  /// Contribuyentes (Cobalto): screen-reader name of the taxpayer tabs.
+  ///
+  /// In es, this message translates to:
+  /// **'Elige contribuyente'**
+  String get cobaltoTaxpayerTabs;
+
+  /// Recordatorios (Cobalto): heading of the reminder settings card.
+  ///
+  /// In es, this message translates to:
+  /// **'Cómo y cuándo te avisamos'**
+  String get cobaltoRemindersHow;
+
+  /// Ajustes plan status: the free trial runs, with the whole days left (server's trial_days_left).
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{Prueba gratuita · queda 1 día} other{Prueba gratuita · quedan {days} días}}'**
+  String cobaltoPlanTrialDays(int days);
 }
 
 class _AppLocalizationsDelegate

@@ -25,7 +25,8 @@ import 'dashboard_fixtures.dart';
 
 /// A [DashboardRepository] the test scripts: each read answers with the
 /// next scripted reply (a [Dashboard], an exception to throw, or a pending
-/// [Completer]), else [fallback]. Every taxpayer id asked is recorded.
+/// [Completer]), else the asked taxpayer's entry in [byTaxpayer], else
+/// [fallback]. Every taxpayer id asked is recorded.
 class FakeDashboardRepository implements DashboardRepository {
   /// Replies in order; then [fallback].
   final List<Object> replies = [];
@@ -33,13 +34,18 @@ class FakeDashboardRepository implements DashboardRepository {
   /// Every taxpayer id asked, in order.
   final List<String> calls = [];
 
+  /// The reply for one taxpayer id, when nothing is scripted.
+  final Map<String, Object> byTaxpayer = {};
+
   /// The reply when nothing is scripted.
   Object fallback = dashboardFrom(dashboardJson());
 
   @override
   Future<Dashboard> getDashboard({required String taxpayerId}) {
     calls.add(taxpayerId);
-    final reply = replies.isEmpty ? fallback : replies.removeAt(0);
+    final reply = replies.isEmpty
+        ? byTaxpayer[taxpayerId] ?? fallback
+        : replies.removeAt(0);
     return switch (reply) {
       final Dashboard value => Future.value(value),
       final Completer<Dashboard> pending => pending.future,

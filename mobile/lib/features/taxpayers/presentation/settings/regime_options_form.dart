@@ -6,6 +6,11 @@ import 'package:control_contable/core/forms/field_error.dart';
 import 'package:control_contable/core/forms/form_controller.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
+import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:control_contable/core/widgets/cobalto/form_card.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
 import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
 import 'package:control_contable/features/taxpayers/presentation/option_fields.dart';
@@ -23,6 +28,10 @@ const String _optionsPath = 'options';
 /// the [current] values. Warns first that a change applies to every period
 /// of the regime (OQ-7: options are not versioned). Saving sends them all
 /// (`PATCH`, merge semantics) and returns to the settings.
+///
+/// In Cobalto (OpcionesRegimen, RD-7.2) the same fields sit on one card
+/// under the regime and the warning follows them, right above *Guardar*;
+/// the flag is read here so both looks share one state.
 class RegimeOptionsForm extends ConsumerStatefulWidget {
   /// The form for [regime] of [taxpayerId].
   const new({
@@ -81,7 +90,7 @@ class _RegimeOptionsFormState extends ConsumerState<RegimeOptionsForm> {
             ),
           );
       showSettingsToast(messenger, l10n.optionsSaved);
-      if (mounted) context.pop();
+      if (mounted) popOrGo(context);
     } on ApiEntitlementRequired {
       if (mounted) unawaited(showPaywall(context));
     } on ApiValidationFailure catch (failure) {
@@ -114,25 +123,61 @@ class _RegimeOptionsFormState extends ConsumerState<RegimeOptionsForm> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final isCobalto = watchRedesign(ref);
     return AppForm(
       controller: _form,
       onSave: _save,
-      onCancel: () => context.pop(),
-      children: [
-        Semantics(
-          header: true,
-          child: Text(
-            regimeTitle(widget.regime),
-            style: Theme.of(context).textTheme.titleLarge,
-          ),
-        ),
-        WarningBlock(
-          title: l10n.onboardingOptionsTitle,
-          body: l10n.optionsEditWarning,
-        ),
-        if (_problem case final problem?) FormNotice(message: problem),
-        for (final option in _fields) option.build(l10n),
-      ],
+      onCancel: isCobalto ? null : () => context.pop(),
+      children: isCobalto ? _cobalto(l10n) : _legacy(l10n),
     );
+  }
+
+  List<Widget> _legacy(AppLocalizations l10n) => [
+    Semantics(
+      header: true,
+      child: Text(
+        regimeTitle(widget.regime),
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+    ),
+    WarningBlock(
+      title: l10n.onboardingOptionsTitle,
+      body: l10n.optionsEditWarning,
+    ),
+    if (_problem case final problem?) FormNotice(message: problem),
+    for (final option in _fields) option.build(l10n),
+  ];
+
+  List<Widget> _cobalto(AppLocalizations l10n) {
+    final text = Theme.of(context).textTheme;
+    final muted = context.tokens.colors.muted;
+    return [
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.xxs,
+        children: [
+          Text(regimeTitle(widget.regime), style: text.titleMedium),
+          Text(
+            l10n.cobaltoOptionsIntro,
+            style: text.bodyMedium?.copyWith(color: muted),
+          ),
+        ],
+      ),
+      if (_problem case final problem?) FormNotice(message: problem),
+      CobaltoFormCard(
+        title: l10n.cobaltoOptionsCard,
+        children: [for (final option in _fields) option.build(l10n)],
+      ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: AppSpacing.xs,
+        children: [
+          Icon(Icons.info_outline, color: muted),
+          Expanded(
+            child: Text(l10n.optionsEditWarning, style: text.bodyMedium),
+          ),
+        ],
+      ),
+    ];
   }
 }

@@ -9,6 +9,8 @@ import 'package:flutter/services.dart';
 const _oflNoticeByFamily = {
   'Public Sans': 'assets/fonts/OFL-PublicSans.txt',
   'Source Serif 4': 'assets/fonts/OFL-SourceSerif4.txt',
+  'BricolageGrotesque': 'assets/fonts/BricolageGrotesque-OFL.txt',
+  'InstrumentSans': 'assets/fonts/InstrumentSans-OFL.txt',
 };
 
 /// Families whose notice [registerFontLicenses] adds.

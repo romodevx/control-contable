@@ -32,6 +32,12 @@ const String expenseLegend =
 
 int _ids = 0;
 
+/// The document total the server answers for an expense (`total_cents`,
+/// ADR 0008): subtotal plus IVA, before withholdings. Fixtures use it so
+/// a stored total always agrees with its amount and IVA.
+int expenseTotalCents({required int amountCents, required int ivaCents}) =>
+    amountCents + ivaCents;
+
 /// A fresh expense id.
 String nextExpenseId() =>
     '0192f0c5-0000-4000-8000-${(++_ids).toString().padLeft(12, '0')}';
@@ -59,6 +65,7 @@ Expense expense({
   OperationKind? operationKind,
   bool residentialRent = false,
   Withholding? withholding,
+  int? totalCents,
 }) => Expense(
   id: id ?? nextExpenseId(),
   taxpayerId: expensesTaxpayerId,
@@ -67,6 +74,9 @@ Expense expense({
   amountCents: amountCents,
   ivaRate: ivaRate,
   ivaCents: ivaCents,
+  totalCents:
+      totalCents ??
+      expenseTotalCents(amountCents: amountCents, ivaCents: ivaCents),
   paymentMethod: paymentMethod,
   paidOn: paidOn,
   hasCfdi: hasCfdi,
@@ -234,6 +244,10 @@ class FakeExpensesRepository implements ExpensesRepository {
   /// Thrown by every call of the named operation while set.
   final Map<String, Exception> failAlways = {};
 
+  /// Thrown by the next list call for a later page (one with a cursor),
+  /// then cleared: the first page loads, the next one fails.
+  Exception? failNextPage;
+
   /// Thrown by the restore of the named expense id while set.
   final Map<String, Exception> failRestoreOf = {};
 
@@ -277,6 +291,11 @@ class FakeExpensesRepository implements ExpensesRepository {
     String? cursor,
   }) async {
     _call('list', '$period ${regime ?? '*'} ${cursor ?? '-'}');
+    if (cursor != null && failNextPage != null) {
+      final failure = failNextPage!;
+      failNextPage = null;
+      throw failure;
+    }
     final month = [
       for (final e in expenses)
         if (!deleted.contains(e.id) &&
@@ -333,6 +352,10 @@ class FakeExpensesRepository implements ExpensesRepository {
       amountCents: expense.amountCents,
       ivaRate: expense.ivaRate,
       ivaCents: expense.ivaCents,
+      totalCents: expenseTotalCents(
+        amountCents: expense.amountCents,
+        ivaCents: expense.ivaCents,
+      ),
       paymentMethod: expense.paymentMethod,
       paidOn: expense.paidOn,
       hasCfdi: expense.hasCfdi,
@@ -403,6 +426,10 @@ class FakeExpensesRepository implements ExpensesRepository {
           : DeductibleSource.user.json;
       merged['deductible'] ??= true;
     }
+    merged['total_cents'] = expenseTotalCents(
+      amountCents: merged['amount_cents']! as int,
+      ivaCents: merged['iva_cents']! as int,
+    );
     final updated = Expense.fromJson(merged);
     expenses[index] = updated;
     return updated.copyWith(warnings: _takeWarnings());

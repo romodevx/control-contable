@@ -13,7 +13,13 @@
 
 Home is the first screen after sign-in. For the **active taxpayer** (the one picked in the
 header; never an archived one) it answers three questions, read-only: how much will I probably
-pay this month, how is this month going, and how has the year gone. The app renders the server's
+pay this month, how is this month going, and how has the year gone.
+
+With the Cobalto look (`module_redesign_cobalto`, client only) Home is the **Inicio** tab of
+the bottom nav: the taxpayer switcher sits at the top, the hero reads "Valídalo con tu contador
+antes de pagar." instead of the due date, and "Este mes" shows the IVA equation; the figures
+and the endpoint are the same ([PLAN-redesign-cobalto](../project-specs/PLAN-redesign-cobalto.md)
+RD-3). The app renders the server's
 figures as they are; it never adds, re-rounds or recomputes them.
 
 One operation feeds the whole screen:

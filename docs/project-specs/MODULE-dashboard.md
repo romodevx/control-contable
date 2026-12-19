@@ -1,5 +1,13 @@
 # MODULE-dashboard — M6 Dashboard (`module_dashboard`)
 
+> **Amendment (2026-12-18, ADR-0018):** Inicio's hero shows the estimated total and the copy
+> “Valídalo con tu contador antes de pagar.” The due date is removed from the hero and remains
+> in DetalleEstimado and Recordatorios. The 6–12 month trend chart moves to Anual. Inicio's
+> “Este mes” section includes the server-backed equation *IVA cobrado − IVA pagado = IVA a
+> pagar*, with conditional retained/excluded IVA lines and an “IVA a favor” outcome where
+> applicable; the client does not calculate or net tax figures. Place the tinted mandatory
+> legend directly under the hero estimate and the IVA equation estimate.
+
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-10-14 · MoSCoW: **Must** · Depends on: M2
 (taxpayers, active-taxpayer switcher), M3-07 / M4-08 (`LedgerReader`), M5-22 (`Estimator`), P0
 (access policy)

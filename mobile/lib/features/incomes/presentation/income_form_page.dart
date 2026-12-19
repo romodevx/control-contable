@@ -14,6 +14,8 @@ import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/forms/server_field_errors.dart';
 import 'package:control_contable/core/records/record_save.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
 import 'package:control_contable/features/incomes/application/income_defaults_loader.dart';
@@ -23,6 +25,7 @@ import 'package:control_contable/features/incomes/application/income_records.dar
 import 'package:control_contable/features/incomes/application/income_save.dart';
 import 'package:control_contable/features/incomes/data/incomes_repository.dart';
 import 'package:control_contable/features/incomes/domain/income_preview_query.dart';
+import 'package:control_contable/features/incomes/presentation/cobalto/income_form_cobalto.dart';
 import 'package:control_contable/features/incomes/presentation/income_form_copy.dart';
 import 'package:control_contable/features/incomes/presentation/income_form_fields.dart';
 import 'package:control_contable/features/incomes/presentation/income_save_feedback.dart';
@@ -226,47 +229,98 @@ class _IncomeFormPageState extends ConsumerState<IncomeFormPage> {
     super.dispose();
   }
 
+  /// What sits above the fields in both looks: the AI scan entry (only
+  /// with `module_aiassist`), its draft, the page's notices.
+  List<Widget> _leading() => [
+    AiScanAction(
+      taxpayerId: widget.taxpayerId,
+      direction: DocumentDraftDirection.income,
+      onDraft: _applyAiDraft,
+    ),
+    if (_aiDraft case final draft?) AiDraftReview(draft: draft),
+    if (_notice case final notice?) FormNotice(message: notice),
+    if (_defaults.failed.value)
+      FormNotice(
+        message: _l10n.incomeDefaultsFailed,
+        tone: FormNoticeTone.info,
+      ),
+  ];
+
+  Widget get _card => IncomeWithholdingCard(model: _model, loader: _preview);
+
+  void _toggleMore() =>
+      setState(() => _moreOpen = !incomeMoreOpen(_model, moreOpen: _moreOpen));
+
   @override
   Widget build(BuildContext context) => FormLeaveGuard(
     onLeave: _requestLeave,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _model.isEditing ? _l10n.incomeEditTitle : _l10n.incomeFormTitle,
-        ),
+    child: watchRedesign(ref) ? _cobalto(context) : _legacy(),
+  );
+
+  Widget _legacy() => Scaffold(
+    appBar: AppBar(
+      title: Text(
+        _model.isEditing ? _l10n.incomeEditTitle : _l10n.incomeFormTitle,
       ),
-      body: ListenableBuilder(
-        listenable: _model,
-        builder: (context, _) => AppForm(
-          controller: _model.form,
-          onSave: _save,
-          onSaveForNext: _model.isEditing ? null : _saveForNext,
-          allowCreateAnother: !_model.isEditing,
-          onCancel: () => unawaited(_requestLeave()),
-          children: [
-            AiScanAction(
-              taxpayerId: widget.taxpayerId,
-              direction: DocumentDraftDirection.income,
-              onDraft: _applyAiDraft,
-            ),
-            if (_aiDraft case final draft?) AiDraftReview(draft: draft),
-            if (_notice case final notice?) FormNotice(message: notice),
-            if (_defaults.failed.value)
-              FormNotice(
-                message: _l10n.incomeDefaultsFailed,
-                tone: FormNoticeTone.info,
+    ),
+    body: ListenableBuilder(
+      listenable: _model,
+      builder: (context, _) => AppForm(
+        controller: _model.form,
+        onSave: _save,
+        onSaveForNext: _model.isEditing ? null : _saveForNext,
+        allowCreateAnother: !_model.isEditing,
+        onCancel: () => unawaited(_requestLeave()),
+        children: [
+          ..._leading(),
+          ...incomeFormFields(
+            context,
+            model: _model,
+            card: _card,
+            moreOpen: _moreOpen,
+            onToggleMore: _toggleMore,
+          ),
+        ],
+      ),
+    ),
+  );
+
+  /// AgregarIngreso (RD-5.1): the same form, its header with a close
+  /// control (the guarded leave, in place of *Cancelar*) and its cards.
+  Widget _cobalto(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          CobaltoPageHeader(
+            title: _model.isEditing
+                ? _l10n.incomeEditTitle
+                : _l10n.cobaltoIncomeFormTitle,
+            onAction: () => unawaited(_requestLeave()),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _model,
+              builder: (context, _) => AppForm(
+                controller: _model.form,
+                onSave: _save,
+                onSaveForNext: _model.isEditing ? null : _saveForNext,
+                allowCreateAnother: !_model.isEditing,
+                primaryLabel: _model.isEditing ? null : _l10n.cobaltoIncomeSave,
+                children: [
+                  ..._leading(),
+                  ...cobaltoIncomeFormSections(
+                    context,
+                    model: _model,
+                    card: _card,
+                    moreOpen: _moreOpen,
+                    onToggleMore: _toggleMore,
+                  ),
+                ],
               ),
-            ...incomeFormFields(
-              context,
-              model: _model,
-              card: IncomeWithholdingCard(model: _model, loader: _preview),
-              moreOpen: _moreOpen,
-              onToggleMore: () => setState(
-                () => _moreOpen = !incomeMoreOpen(_model, moreOpen: _moreOpen),
-              ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     ),
   );

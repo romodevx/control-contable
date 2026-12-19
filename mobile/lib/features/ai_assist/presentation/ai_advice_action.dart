@@ -6,10 +6,13 @@ import 'package:control_contable/api/generated/models/deductibility_advice_sourc
 import 'package:control_contable/api/generated/models/deductibility_advice_verdict.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/ai_assist/application/ai_advice_controller.dart';
-import 'package:control_contable/features/ai_assist/application/ai_error.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
+import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_advice_cobalto.dart';
+import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -18,6 +21,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 ///
 /// [request] reads the form facts when tapped; `null` means they are
 /// incomplete and the sheet says what is missing without calling the API.
+///
+/// With the Cobalto redesign on, the answer is inline
+/// ([CobaltoAdviceBlock], RD-6.3) and the notice opens as the Cobalto
+/// sheet; the controller, the API calls and the copy are the same.
 class AiAdviceAction extends ConsumerStatefulWidget {
   /// Creates the advice entry for the taxpayer's expense form.
   const new({required this.taxpayerId, required this.request, super.key});
@@ -35,19 +42,65 @@ class AiAdviceAction extends ConsumerStatefulWidget {
 class _AiAdviceActionState extends ConsumerState<AiAdviceAction> {
   late final AiAdviceController _controller;
 
+  /// Whether the Cobalto redesign was on at the last build.
+  bool _cobalto = false;
+
+  /// The inline ask lacked facts (Cobalto).
+  bool _missingFacts = false;
+
+  /// The Cobalto notice is open.
+  bool _consentOpen = false;
+
   @override
   void initState() {
     super.initState();
     // Created eagerly: a lazy field would first touch `ref` in dispose().
     _controller = AiAdviceController(
       repository: ref.read(aiAssistRepositoryProvider),
-    );
+    )..addListener(_onStatus);
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller
+      ..removeListener(_onStatus)
+      ..dispose();
     super.dispose();
+  }
+
+  /// Cobalto: asks inline, or says which facts are missing.
+  void _askInline() {
+    final request = widget.request();
+    setState(() => _missingFacts = request == null);
+    if (request == null) return;
+    unawaited(_controller.ask(taxpayerId: widget.taxpayerId, request: request));
+  }
+
+  /// Cobalto: the server asked for consent, so the notice opens.
+  void _onStatus() {
+    if (!_cobalto || _consentOpen || !mounted) return;
+    if (_controller.status != AiAdviceStatus.needsConsent) return;
+    unawaited(_showConsent());
+  }
+
+  Future<void> _showConsent() async {
+    _consentOpen = true;
+    var accepted = false;
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => CobaltoAiConsent(
+        body: AppLocalizations.of(sheetContext).aiAdvicePrivacyBody,
+        onAccept: () {
+          accepted = true;
+          Navigator.of(sheetContext).pop();
+          unawaited(_controller.acceptConsentAndContinue());
+        },
+        onCancel: () => Navigator.of(sheetContext).pop(),
+      ),
+    );
+    _consentOpen = false;
+    if (!accepted) _controller.cancelConsent();
   }
 
   Future<void> _open() async {
@@ -73,6 +126,14 @@ class _AiAdviceActionState extends ConsumerState<AiAdviceAction> {
   @override
   Widget build(BuildContext context) {
     if (!ref.useFlag(AppModule.aiAssist)) return const SizedBox.shrink();
+    _cobalto = watchRedesign(ref);
+    if (_cobalto) {
+      return CobaltoAdviceBlock(
+        controller: _controller,
+        onAsk: _askInline,
+        missingFacts: _missingFacts,
+      );
+    }
     // Disabled while a question is in flight: a second one would drop the
     // first answer after the server already billed it.
     return ListenableBuilder(
@@ -127,7 +188,7 @@ class _AdviceSheet extends ConsumerWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              _failureText(context, l10n),
+              aiAdviceFailureText(context, controller),
               key: const Key('ai-advice-failure'),
             ),
           ),
@@ -163,56 +224,6 @@ class _AdviceSheet extends ConsumerWidget {
       ),
     };
   }
-
-  String _failureText(BuildContext context, AppLocalizations l10n) =>
-      switch (controller.failure) {
-        AiAdviceFailure.quotaExhausted ||
-        AiAdviceFailure.quotaExhaustedUpgrade => _quotaText(context, l10n),
-        _ => _otherFailureText(l10n),
-      };
-
-  /// US-AI5: how much was used and when it resets (Mexico City day).
-  String _quotaText(BuildContext context, AppLocalizations l10n) {
-    final upgrade = controller.failure == AiAdviceFailure.quotaExhaustedUpgrade;
-    final quota = controller.quota;
-    if (quota == null) {
-      return upgrade
-          ? l10n.aiAdviceErrorQuotaUpgrade
-          : l10n.aiAdviceErrorQuotaExhausted;
-    }
-    final resetsAt = quota.resetsAt;
-    return [
-      l10n.aiAdviceQuotaUsed(quota.advice.used, quota.advice.limit),
-      if (resetsAt != null)
-        l10n.aiAdviceQuotaResets(
-          MaterialLocalizations.of(context)
-              .formatFullDate(_mexicoCityDay(resetsAt)),
-        ),
-      if (upgrade)
-        l10n.aiAdviceQuotaUpgrade
-      else
-        l10n.aiAdviceQuotaChooseCategory,
-    ].join(' ');
-  }
-
-  /// Mexico City has kept UTC−6 all year since 2022 (no DST).
-  static DateTime _mexicoCityDay(DateTime instant) =>
-      instant.toUtc().subtract(const Duration(hours: 6));
-
-  String _otherFailureText(AppLocalizations l10n) =>
-      switch (controller.failure) {
-        AiAdviceFailure.consentSaveFailed => l10n.aiScanErrorConsent,
-        AiAdviceFailure.quotaExhausted => l10n.aiAdviceErrorQuotaExhausted,
-        AiAdviceFailure.quotaExhaustedUpgrade => l10n.aiAdviceErrorQuotaUpgrade,
-        AiAdviceFailure.rateLimited => l10n.aiScanErrorRateLimited(
-          controller.retryAfterSeconds ?? aiDefaultRetryAfterSeconds,
-        ),
-        AiAdviceFailure.serviceUnavailable => l10n.aiAdviceErrorUnavailable,
-        AiAdviceFailure.alreadyProcessed => l10n.aiAdviceErrorAlreadyProcessed,
-        AiAdviceFailure.invalidRequest => l10n.aiAdviceErrorInvalid,
-        AiAdviceFailure.connectionFailed => l10n.aiScanErrorConnection,
-        AiAdviceFailure.unexpected || null => l10n.aiAdviceErrorUnexpected,
-      };
 }
 
 class _Result extends StatelessWidget {

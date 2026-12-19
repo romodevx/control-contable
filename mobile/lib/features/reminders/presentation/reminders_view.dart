@@ -1,6 +1,8 @@
 import 'package:control_contable/api/generated/models/reminder_settings.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/widgets/cobalto/section_card.dart';
+import 'package:control_contable/core/widgets/cobalto/switch_row.dart';
 import 'package:control_contable/features/reminders/application/push_messaging.dart';
 import 'package:control_contable/features/reminders/application/reminder_settings.dart';
 import 'package:control_contable/features/reminders/domain/push_token.dart';
@@ -13,12 +15,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The loaded reminders screen, one column: availability or permission
 /// notice, the opt-in switch, the details while on, the next due dates.
+/// [cobalto] groups the same controls in Cobalto cards.
 class RemindersView extends ConsumerStatefulWidget {
   /// The view of [settings] as the server holds them.
-  const new({required this.settings, super.key});
+  const new({required this.settings, this.cobalto = false, super.key});
 
   /// The saved settings.
   final ReminderSettings settings;
+
+  /// Whether to use the Cobalto layout.
+  final bool cobalto;
 
   @override
   ConsumerState<RemindersView> createState() => _RemindersViewState();
@@ -81,14 +87,55 @@ class _RemindersViewState extends ConsumerState<RemindersView> {
     final l10n = AppLocalizations.of(context);
     final available = ref.watch(pushMessagingProvider).isAvailable;
     final enabled = widget.settings.enabled;
+    final notices = [
+      if (!available)
+        _Padded(FormNotice(message: l10n.remindersUnavailable))
+      else if (_blockedInOs)
+        const _Padded(PushDeniedNotice()),
+      if (_failure case final failure?) _Padded(FormNotice(message: failure)),
+    ];
+    if (widget.cobalto) {
+      return ListView(
+        padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+        children: [
+          ...notices,
+          _Padded(
+            CobaltoSectionCard(
+              title: l10n.cobaltoRemindersHow,
+              children: [
+                CobaltoSwitchRow(
+                  title: l10n.remindersEnabledLabel,
+                  subtitle: l10n.remindersEnabledHelp,
+                  value: enabled,
+                  onChanged: (on) => _onSwitch(on: on),
+                ),
+                if (enabled)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
+                    child: ReminderDetailsForm(settings: widget.settings),
+                  ),
+              ],
+            ),
+          ),
+          const _Padded(
+            CobaltoSectionCard(
+              children: [
+                Padding(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  child: UpcomingDueDatesSection(),
+                ),
+              ],
+            ),
+          ),
+        ],
+      );
+    }
     return ListView(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
       children: [
-        if (!available)
-          _Padded(FormNotice(message: l10n.remindersUnavailable))
-        else if (_blockedInOs)
-          const _Padded(PushDeniedNotice()),
-        if (_failure case final failure?) _Padded(FormNotice(message: failure)),
+        ...notices,
         SwitchListTile(
           title: Text(l10n.remindersEnabledLabel),
           subtitle: Text(l10n.remindersEnabledHelp),
