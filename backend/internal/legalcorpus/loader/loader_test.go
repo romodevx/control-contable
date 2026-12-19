@@ -3,6 +3,7 @@ package loader
 import (
 	"crypto/sha256"
 	"encoding/hex"
+	"strings"
 	"testing"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
@@ -11,23 +12,27 @@ import (
 func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
 	good := fixtureDataset()
 	tests := []struct {
-		name   string
-		mutate func(*Dataset)
+		name, wantErr string
+		mutate        func(*Dataset)
 	}{
-		{"document hash", func(d *Dataset) { d.Manifest.Documents[0].SHA256 = hash("wrong") }},
-		{"passage hash", func(d *Dataset) { d.Passages[0].SHA256 = hash("wrong") }},
-		{"normalization", func(d *Dataset) { d.Passages[0].NormalizedText = "untrusted" }},
-		{"official url", func(d *Dataset) { d.Manifest.Documents[0].OfficialURL = "https://sat.gob.mx.evil.example/x" }},
-		{"passage count", func(d *Dataset) { d.Manifest.Documents[0].PassageCount++ }},
-		{"passage key prefix", func(d *Dataset) { d.Passages[0].Key = "CFF:1" }},
-		{"tampered source bytes", func(d *Dataset) { d.Sources["LISR"] = []byte("tampered official source") }},
+		{"document hash", "document source sha256 mismatch", func(d *Dataset) { d.Manifest.Documents[0].SHA256 = hash("wrong") }},
+		{"passage hash", "passage content sha256 mismatch", func(d *Dataset) { d.Passages[0].SHA256 = hash("wrong") }},
+		{"normalization", "normalized_text mismatch", func(d *Dataset) { d.Passages[0].NormalizedText = "untrusted" }},
+		{"official url", "not allow-listed", func(d *Dataset) { d.Manifest.Documents[0].OfficialURL = "https://sat.gob.mx.evil.example/x" }},
+		{"passage count", "passage count mismatch", func(d *Dataset) { d.Manifest.Documents[0].PassageCount++ }},
+		{"passage key prefix", "invalid passage metadata", func(d *Dataset) { d.Passages[0].Key = "CFF:1" }},
+		{"tampered source bytes", "document source sha256 mismatch", func(d *Dataset) { d.Sources["LISR"] = []byte("tampered official source") }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			data := cloneDataset(good)
 			tt.mutate(&data)
-			if err := ValidateDataset(data); err == nil {
+			err := ValidateDataset(data)
+			if err == nil {
 				t.Fatal("ValidateDataset() accepted invalid dataset")
+			}
+			if !strings.Contains(err.Error(), tt.wantErr) {
+				t.Fatalf("err = %v, want it to mention %q", err, tt.wantErr)
 			}
 		})
 	}
@@ -72,10 +77,11 @@ func fixtureDataset() Dataset {
 func cloneDataset(d Dataset) Dataset {
 	d.Manifest.Documents = append([]ingest.DocumentManifest(nil), d.Manifest.Documents...)
 	d.Passages = append([]Passage(nil), d.Passages...)
-	d.Sources = make(map[string][]byte, len(d.Sources))
+	sources := make(map[string][]byte, len(d.Sources))
 	for code, source := range d.Sources {
-		d.Sources[code] = append([]byte(nil), source...)
+		sources[code] = append([]byte(nil), source...)
 	}
+	d.Sources = sources
 	return d
 }
 
