@@ -14,8 +14,8 @@ var activityReadBudget = ratelimit.PerWindow("activity_reads", 120, time.Minute)
 
 // UserLimits are the per-user limits of the module by operationId, keyed by
 // the authenticated user. cmd/api hands them to the router, which applies
-// them right after authentication. Reads are not limited here (the edge
-// limiter covers them).
+// them right after authentication. The activity catalog read has its own
+// per-user budget; other reads are covered by the edge limiter.
 var UserLimits = map[string]ratelimit.Policy{
 	"listEconomicActivities": activityReadBudget,
 	"createTaxpayer":         writeBudget,

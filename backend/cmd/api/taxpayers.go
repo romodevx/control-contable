@@ -65,9 +65,7 @@ func newTaxpayersModule(w taxpayersWiring) (taxpayersModule, error) {
 	handler := taxpayershttp.NewHandler(taxpayershttp.UseCases{
 		Taxpayers: usecase.NewTaxpayers(deps), Regimes: usecase.NewRegimes(deps), Catalog: usecase.NewCatalog(deps), Activities: usecase.NewActivityCatalog(deps, activityPageAdapter{search: activitySearch}),
 	})
-	if w.flags != nil {
-		handler.SetActivityFlag(w.flags)
-	}
+	handler.SetActivityFlag(w.flags)
 	return taxpayersModule{
 		handler:    handler,
 		userLimits: bucketsOf(w.limits, taxpayershttp.UserLimits),

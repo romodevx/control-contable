@@ -88,7 +88,7 @@ func (h *Handler) SetActivityFlag(flags interface {
 }
 
 func (h *Handler) activityEnabled(ctx context.Context) bool {
-	return h.activityFlag == nil || h.activityFlag.Enabled(ctx, "module_activity")
+	return h.activityFlag != nil && h.activityFlag.Enabled(ctx, "module_activity")
 }
 
 // ListRegimes implements gen.StrictServerInterface (GET /v1/regimes).

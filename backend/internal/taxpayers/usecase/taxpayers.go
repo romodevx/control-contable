@@ -164,7 +164,7 @@ func (uc *Taxpayers) validateActivity(ctx context.Context, input *EconomicActivi
 		if errors.Is(err, domain.ErrActivityInvisible) {
 			fields.add(fieldEconomicActivity+".label", DetailInvisibleCharacters, msgInvisible, err)
 		} else {
-			fields.add(fieldEconomicActivity+".label", DetailInvalid, msgInvalidField, err)
+			fields.add(fieldEconomicActivity+".code", DetailInvalid, msgInvalidField, err)
 		}
 		return nil, nil
 	}

@@ -405,6 +405,9 @@ func TestUpdateTaxpayer_economicActivityPatchPreservesPresence(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			h, tp, _ := newHandler()
+			if tt.wantSet {
+				h.SetActivityFlag(flagtest.Static{"module_activity": true})
+			}
 			tp.taxpayer = sampleTaxpayer(t)
 			_, err := h.UpdateTaxpayer(signedIn(t), gen.UpdateTaxpayerRequestObject{
 				TaxpayerId: uuid.MustParse(taxpayerID), Body: &gen.TaxpayerUpdate{EconomicActivity: tt.field},
@@ -422,6 +425,20 @@ func TestUpdateTaxpayer_economicActivityPatchPreservesPresence(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestEconomicActivityFlagWithoutGateFailsClosed(t *testing.T) {
+	h, tp, _ := newHandler()
+	_, err := h.UpdateTaxpayer(signedIn(t), gen.UpdateTaxpayerRequestObject{
+		TaxpayerId: uuid.MustParse(taxpayerID),
+		Body:       &gen.TaxpayerUpdate{EconomicActivity: nullable.NewNullableWithValue(gen.EconomicActivitySelection{Code: "621", Label: "Diseño"})},
+	})
+	require.Error(t, err)
+	appErr, ok := errors.AsType[*apperr.Error](err)
+	require.True(t, ok)
+	require.Len(t, appErr.Fields, 1)
+	assert.Equal(t, "module_disabled", appErr.Fields[0].Code)
+	assert.Empty(t, tp.update.EconomicActivity)
 }
 
 func TestEconomicActivityFlagOffRejectsWritesAndOmitsReads(t *testing.T) {

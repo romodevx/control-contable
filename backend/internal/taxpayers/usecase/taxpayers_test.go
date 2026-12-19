@@ -79,6 +79,16 @@ func TestCreate_RejectsUnknownEconomicActivity(t *testing.T) {
 	assert.Empty(t, h.store.rows, "invalid activity writes no taxpayer")
 }
 
+func TestCreate_InvalidEconomicActivityCodeIsReportedOnCodeField(t *testing.T) {
+	h := newHarness(t)
+	in := fisicaInput()
+	in.EconomicActivity = &usecase.EconomicActivityInput{Code: "not-a-code", Label: "Otro"}
+
+	_, err := h.taxpayers.Create(t.Context(), userA, in)
+
+	requireAppErr(t, err, apperr.CodeValidationFailed, nil, [2]string{"economic_activity.code", "invalid"})
+}
+
 func TestCreate_GeneratesTheRowIDBeforeSealingTheRFC(t *testing.T) {
 	h := newHarness(t)
 

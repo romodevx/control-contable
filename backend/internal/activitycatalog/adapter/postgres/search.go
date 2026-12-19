@@ -17,7 +17,7 @@ type Repository struct{ maximumResults int }
 
 var _ activitydomain.ActivitySearch = Repository{}
 
-// NewRepository returns a search adapter with a bounded result cap of 1–30.
+// NewRepository returns a search adapter with a bounded result cap of 1–100.
 func NewRepository(maximumResults int) (Repository, error) {
 	if maximumResults < 1 || maximumResults > 100 {
 		return Repository{}, errors.New("invalid activity search limit")
@@ -54,7 +54,7 @@ var activityPageStatement = `WITH terms AS (
   WHERE ?::text='' OR a.tsv @@ t.query
 )
 SELECT code,group_name,subgroup_name,description,includes,rank FROM ranked
-WHERE ?::text='' OR rank < ? OR (rank = ? AND code > ?)
+WHERE NOT ?::boolean OR rank < ? OR (rank = ? AND code > ?)
 ORDER BY rank DESC,code LIMIT ?`
 
 type activityRow struct{ Code, GroupName, SubgroupName, Description, Includes string }
@@ -89,7 +89,8 @@ func (r Repository) SearchPage(ctx context.Context, query, cursor string, limit 
 		return activitydomain.ActivityPage{}, err
 	}
 	var rows []activityPageRow
-	if err := db.Raw(activityPageStatement, query, query, query, position.Code, position.Rank, position.Rank, position.Code, limit+1).Scan(&rows).Error; err != nil {
+	hasCursor := cursor != ""
+	if err := db.Raw(activityPageStatement, query, query, query, hasCursor, position.Rank, position.Rank, position.Code, limit+1).Scan(&rows).Error; err != nil {
 		return activitydomain.ActivityPage{}, fmt.Errorf("activity page search: %w", err)
 	}
 	more := len(rows) > limit

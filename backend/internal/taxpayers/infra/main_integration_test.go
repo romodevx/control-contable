@@ -125,7 +125,7 @@ func (e *env) wire(t *testing.T, options ...envOption) *env {
 func (e *env) deps() usecase.Deps {
 	return usecase.Deps{
 		Tx: e.txm, Access: access.NewPolicy(e.txm, accessgorm.NewStore(), accessgorm.NewStore(), clock.NewSystem()),
-		Taxpayers: e.store, Regimes: e.store, Catalog: infra.NewCatalog(), Directory: infra.NewCatalog(), Records: infra.NoRecords{},
+		Taxpayers: e.store, Activities: e.store, Regimes: e.store, Catalog: infra.NewCatalog(), Directory: infra.NewCatalog(), Records: infra.NoRecords{},
 		RFC: e.vault, Clock: clock.NewFixed(today),
 		Logger: slog.New(slog.NewJSONHandler(e.logs, &slog.HandlerOptions{Level: slog.LevelDebug})),
 	}

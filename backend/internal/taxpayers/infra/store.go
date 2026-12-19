@@ -35,6 +35,13 @@ func NewStore() Store { return Store{columns: taxpayerColumns} }
 // that need only the taxpayer profile and regimes.
 func NewProfileStore() Store { return Store{columns: profileColumns} }
 
+func (s Store) readColumns() string {
+	if s.columns == "" {
+		return profileColumns
+	}
+	return s.columns
+}
+
 // ActiveActivity resolves a code only when its catalog version is active.
 func (Store) ActiveActivity(ctx context.Context, code string) (string, string, bool, error) {
 	db, err := pgdb.Conn(ctx)
@@ -185,7 +192,7 @@ func (s Store) Find(ctx context.Context, id string, lock usecase.Lock) (usecase.
 	if err != nil {
 		return usecase.StoredTaxpayer{}, err
 	}
-	query := db.Select(s.columns).Where("id = ?", id).Limit(1)
+	query := db.Select(s.readColumns()).Where("id = ?", id).Limit(1)
 	if locking, ok := lockClause(lock, ""); ok {
 		query = query.Clauses(locking)
 	}
@@ -205,7 +212,7 @@ func (s Store) List(ctx context.Context, includeArchived bool) ([]usecase.Stored
 	if err != nil {
 		return nil, err
 	}
-	query := db.Select(s.columns).Order("created_at, id")
+	query := db.Select(s.readColumns()).Order("created_at, id")
 	if !includeArchived {
 		query = query.Where("archived_at IS NULL")
 	}
