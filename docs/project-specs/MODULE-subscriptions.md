@@ -46,13 +46,21 @@ the existing frozen component also returned by `getMe` and `getDashboard`.
   lapse returns the user to read-only; records remain available and are never deleted.
 - Known products map through `REVENUECAT_PRODUCT_PERIODS` to `weekly`, `monthly` or `yearly`.
   An unknown product can be shown with `period: null`; it cannot create a client-invented plan.
-- Only accepted `SANDBOX` / `PRODUCTION` environments can grant. In production, sandbox access
-  is capped at 24 hours from the RC read and sandbox users outside the keyed-hash allowlist
-  generate a security alert. The RC base URL is fixed in code; no base-URL setting is accepted.
+- Only accepted `SANDBOX` / `PRODUCTION` environments can grant. In production
+  (`APP_ENV=production`) a sandbox subscription **never** grants `pro` unless the user is on the
+  keyed-hash allowlist `REVENUECAT_SANDBOX_ALLOWED_USERS`; an allowlisted user's sandbox access
+  is capped at 24 hours from the RC read. Outside production, sandbox access is allowed with the
+  same 24 h cap. The cap is a domain constant and applies even when no cap is configured. The
+  RC base URL is fixed in code; no base-URL setting is accepted (the only override is a
+  constructor argument for `cmd/rcfake`, refused unless `APP_ENV=dev`).
 - If RC's customer id and aliases resolve to multiple existing app users, no user receives
   `pro`; existing `pro` rows backed by those subscriptions are revoked and the security outcome
-  is `conflict_multi_user`. A unique partial index independently enforces one RC subscription
-  id per `pro` entitlement. `TRANSFER` revokes source users before granting destination users.
+  is `conflict_multi_user`. The rule runs on **every** pull (sync, sweep, reconcile and the
+  per-user pull after an event; `domain.DecidePull`), because every snapshot carries the
+  customer's aliases. A unique partial index independently enforces one RC subscription id per
+  `pro` entitlement. `TRANSFER` revokes source users before granting destination users; a
+  transfer to two or more of our users, or an event whose identity set (minus the transfer
+  sources) names more than one user, grants none and is `conflict_multi_user`.
 - `comp` is a separately audited operator entitlement. It does not change RC state and is not
   removed by an RC pull. Trial, `pro`, and `comp` continue to use the existing access policy.
 - Sync idempotency is per caller and key for 24 hours. A retry with the same key returns the
@@ -97,6 +105,75 @@ secret.
 `REVENUECAT_SANDBOX_ALLOWED_USERS` are environment settings. During bearer rotation,
 `REVENUECAT_WEBHOOK_AUTH_PREVIOUS` may also be supplied. Product-period entries are unique
 `product_id=weekly|monthly|yearly` pairs. The sandbox allowlist contains keyed user-id hashes.
+
+### 3.4 RevenueCat REST v2 field mapping
+
+Sources (RevenueCat REST API v2 reference):
+[customer](https://www.revenuecat.com/docs/api-v2/customer) (get a customer,
+`active_entitlements`, list aliases),
+[customer resources](https://www.revenuecat.com/docs/api-v2/customer/resources) (list a
+customer's subscriptions),
+[subscription](https://www.revenuecat.com/docs/api-v2/subscription) (entitlements of a
+subscription, `lookup_key`),
+[subscription data model](https://www.revenuecat.com/docs/api-v2/subscription-data-model),
+and for grace:
+[how grace periods work](https://www.revenuecat.com/docs/subscription-guidance/how-grace-periods-work),
+[Google Play renewal extensions](https://www.revenuecat.com/docs/customers/google-play-renewal-extensions),
+[external purchases: billing issues and grace](https://www.revenuecat.com/docs/web/external-stores/external-purchases-api/subscription-integration).
+
+One snapshot is, in order and each list bounded to ten pages of `limit=100` on the fixed
+origin (`next_page` must keep the scheme and host, carry no userinfo and stay under
+`/v2/projects/`; redirects are never followed):
+
+1. `GET /projects/{project_id}/customers/{customer_id}`: `active_entitlements.items[]`
+   (`entitlement_id`, the opaque `entl…` id, and `expires_at` ms or null), following
+   `active_entitlements.next_page`. A `404` here means state `none`.
+2. `GET …/customers/{customer_id}/aliases`: `items[].id`, following `next_page`. RC lists the
+   customer's own id among them. The ids feed the multi-user rule on every pull.
+3. `GET …/customers/{customer_id}/subscriptions`: per item `id`, `product_id`, `status`,
+   `gives_access`, `ends_at`, `auto_renewal_status`, `environment` (`production` |
+   `sandbox`), `store`, `management_url`, `pending_changes.product.id`, and
+   `entitlements.items[]` (`id`, `lookup_key`, `state`), following `entitlements.next_page`.
+   A `404` on the first page means `none`; a `404` on any later page (or on aliases or an
+   entitlement page) is an error that is retried, so a partial read never revokes a paying
+   user.
+
+A snapshot therefore costs at least three budget tokens (more with pagination); the D8 sweep
+capacity estimate in ADR-0019 is per read and shrinks accordingly.
+
+Mapping rules:
+
+- **Entitlement.** A subscription counts for `pro` when one of its entitlements with
+  `state = active` has `lookup_key` equal to `REVENUECAT_ENTITLEMENT_ID` (whose value is the
+  RC **lookup_key**, e.g. `pro`, never the opaque `entl…` id).
+- **Status.** `active` and `trialing` → `active`; `in_grace_period` → `grace_period`;
+  `in_billing_retry` → `billing_retry`; `paused` → `paused`; `expired`, `unknown`,
+  `incomplete` and any future status → `expired` (never grants). Access additionally requires
+  `gives_access = true` and a finite access end after the read.
+- **Access end.** `ends_at` (end of the latest billing period; null never grants). During
+  `in_grace_period` with `gives_access = true`, RC documents that a period's grace deadline
+  counts as that period's end for the entitlement expiry, and that access continues through
+  grace only once the store reports it. The adapter therefore takes the grace deadline from
+  the customer's `active_entitlements[].expires_at` for the subscription's entitlements
+  (`Subscription.GracePeriodExpiresAt`); the domain grants until that deadline, bounded at
+  30 days past `ends_at`. With no active entitlement (for example the Google Play lapse before
+  the store extends the period) a grace subscription whose `ends_at` has passed does not grant
+  (fail closed). If several entitlements of one subscription are active, the latest deadline is
+  used; the 30-day bound limits any over-extension.
+- `pending_changes.product.id` is recorded; the current `product_id` stays authoritative until
+  the change applies. Only `app_store` and `play_store` grant.
+- Sandbox: see §3 (production allowlist, 24 h cap).
+
+The project API key must grant both `customer_information:customers:read` and
+`customer_information:subscriptions:read`: RevenueCat documents the customer and aliases
+endpoints under the first permission and the subscriptions and subscription-entitlements lists
+under the second. This refines the PLAN §2 configuration note that names only the customer
+permission.
+
+The client constructors are `rcv2.NewSharedBudgetClient` (API and worker: every read spends
+the D8 budget in `rate_limit_buckets`; `cc_app`, `cc_worker` and `cc_webhook` may each take
+from their own shares, migration `20261220000300`, and must share one rate-limit secret) and
+`rcv2.NewDevClient` (dev only, to reach `cmd/rcfake`). `NewClient` refuses a nil budget.
 
 ## 4. Errors (`problem+json`)
 

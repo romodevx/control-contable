@@ -8,14 +8,24 @@ on:
     paths:
       - 'infra/gcp/**'
       - 'backend/Dockerfile'
+      - 'backend/Dockerfile.rcfake'
       - 'backend/.dockerignore'
+      - 'backend/cmd/rcfake/**'
+      - 'backend/internal/subscriptions/infra/rcfake/**'
+      - 'infra/local/compose.yaml'
+      - 'scripts/check-production-workloads.sh'
       - '.github/workflows/infra.yml'
   push:
     branches: [dev, main]
     paths:
       - 'infra/gcp/**'
       - 'backend/Dockerfile'
+      - 'backend/Dockerfile.rcfake'
       - 'backend/.dockerignore'
+      - 'backend/cmd/rcfake/**'
+      - 'backend/internal/subscriptions/infra/rcfake/**'
+      - 'infra/local/compose.yaml'
+      - 'scripts/check-production-workloads.sh'
       - '.github/workflows/infra.yml'
 
 permissions:
@@ -60,6 +70,8 @@ jobs:
           cp infra/gcp/envs/staging/.terraform.lock.hcl infra/gcp/modules/app/
           terraform -chdir=infra/gcp/modules/app init -backend=false -input=false -lockfile=readonly
           terraform -chdir=infra/gcp/modules/app test
+      - name: production workloads contain only api, worker and migrate
+        run: bash scripts/check-production-workloads.sh
 
   image:
     name: docker build (no push)
@@ -77,8 +89,23 @@ jobs:
           target: api
           platforms: linux/amd64
           push: false
+          load: true
+          tags: cc-backend:api
           cache-from: type=gha,scope=backend
       - name: worker and migrate targets
         run: |
-          docker buildx build --target worker --platform linux/amd64 backend
-          docker buildx build --target migrate --platform linux/amd64 backend
+          docker buildx build --load --target worker --platform linux/amd64 -t cc-backend:worker backend
+          docker buildx build --load --target migrate --platform linux/amd64 -t cc-backend:migrate backend
+      - name: Verify production image contents
+        run: |
+          set -euo pipefail
+          for name in api worker migrate; do
+            container=$(docker create "cc-backend:$name")
+            docker export "$container" | tar -tf - > "/tmp/cc-image-$name-files"
+            docker rm "$container" >/dev/null
+            grep -Fxq "$name" "/tmp/cc-image-$name-files"
+            if grep -q 'rcfake' "/tmp/cc-image-$name-files"; then
+              echo "production image $name contains rcfake" >&2
+              exit 1
+            fi
+          done
