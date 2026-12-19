@@ -11,3 +11,13 @@ void popOrGo(BuildContext context, {String fallback = AppRoutes.home}) {
   }
   context.go(fallback);
 }
+
+/// Like [popOrGo], but asks the page first: a page whose `PopScope` guards
+/// its way out (a form's leave guard) decides, as the system back does.
+void maybePopOrGo(BuildContext context, {String fallback = AppRoutes.home}) {
+  if (context.canPop()) {
+    Navigator.of(context).maybePop();
+    return;
+  }
+  context.go(fallback);
+}

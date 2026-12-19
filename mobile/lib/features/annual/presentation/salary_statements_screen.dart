@@ -3,11 +3,14 @@ import 'dart:async';
 import 'package:control_contable/api/generated/models/salary_statement.dart';
 import 'package:control_contable/api/generated/models/salary_statement_list.dart';
 import 'package:control_contable/core/forms/money.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
+import 'package:control_contable/core/widgets/cobalto/section_card.dart';
 import 'package:control_contable/features/annual/application/annual_estimate.dart';
 import 'package:control_contable/features/annual/application/annual_input_data.dart';
 import 'package:control_contable/features/annual/presentation/annual_input_card.dart';
 import 'package:control_contable/features/annual/presentation/annual_input_list.dart';
 import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
+import 'package:control_contable/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
 import 'package:control_contable/features/annual/presentation/salary_statement_sheet.dart';
 import 'package:control_contable/features/annual/presentation/salary_statement_tile.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -16,6 +19,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The salary constancias of a year (ANN-20): the year totals, one row per
 /// employer (tap to edit), and the add button; the form is a sheet.
+///
+/// With `module_redesign_cobalto` on it is ConstanciasSueldo
+/// (PLAN-redesign-cobalto RD-8.3): the same list under a Cobalto header
+/// with "Tus constancias" over the rows, "Agregar constancia" full width at
+/// the bottom. Manual only: the scan entry of the artboard is cut (§7).
 class SalaryStatementsScreen extends ConsumerWidget {
   /// The constancias of [taxpayerId] in [fiscalYear].
   const new({required this.taxpayerId, required this.fiscalYear, super.key});
@@ -31,6 +39,29 @@ class SalaryStatementsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
+    final isCobalto = watchRedesign(ref);
+    final body = annualInputBody(
+      ref.watch(salaryStatementsProvider(_query)),
+      loading: l10n.annualSalaryLoading,
+      failed: l10n.annualSalaryLoadFailed,
+      onRetry: () => ref.invalidate(salaryStatementsProvider(_query)),
+      data: (list) => _List(
+        list: list,
+        isCobalto: isCobalto,
+        onEdit: (statement) => _open(context, ref, editing: statement),
+      ),
+    );
+    if (isCobalto) {
+      return CobaltoAnnualInputScaffold(
+        title: l10n.annualInputSalary,
+        subtitle: l10n.cobaltoSalarySubtitle('$fiscalYear'),
+        body: body,
+        action: FilledButton(
+          onPressed: () => _open(context, ref),
+          child: Text(l10n.annualSalaryAdd),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(l10n.annualInputSalary)),
       floatingActionButton: FloatingActionButton.extended(
@@ -38,16 +69,7 @@ class SalaryStatementsScreen extends ConsumerWidget {
         icon: const Icon(Icons.add),
         label: Text(l10n.annualSalaryAdd),
       ),
-      body: annualInputBody(
-        ref.watch(salaryStatementsProvider(_query)),
-        loading: l10n.annualSalaryLoading,
-        failed: l10n.annualSalaryLoadFailed,
-        onRetry: () => ref.invalidate(salaryStatementsProvider(_query)),
-        data: (list) => _List(
-          list: list,
-          onEdit: (statement) => _open(context, ref, editing: statement),
-        ),
-      ),
+      body: body,
     );
   }
 
@@ -65,9 +87,17 @@ class SalaryStatementsScreen extends ConsumerWidget {
 }
 
 class _List extends StatelessWidget {
-  const new({required this.list, required this.onEdit});
+  const new({
+    required this.list,
+    required this.isCobalto,
+    required this.onEdit,
+  });
 
   final SalaryStatementList list;
+
+  /// Whether the Cobalto look is on: no floating button, a heading over
+  /// the rows.
+  final bool isCobalto;
   final ValueChanged<SalaryStatement> onEdit;
 
   @override
@@ -76,7 +106,7 @@ class _List extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final totals = list.totals;
     return AnnualInputList(
-      hasFloatingAction: true,
+      hasFloatingAction: !isCobalto,
       children: [
         if (list.items.isEmpty)
           Text(
@@ -102,6 +132,8 @@ class _List extends StatelessWidget {
               ],
             ),
           ),
+        if (isCobalto && list.items.isNotEmpty)
+          CobaltoSectionHeading(l10n.cobaltoSalaryList),
         for (final (index, statement) in list.items.indexed)
           SalaryStatementTile(
             key: ValueKey('salary-${statement.id}'),

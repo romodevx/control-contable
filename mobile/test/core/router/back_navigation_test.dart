@@ -41,4 +41,57 @@ void main() {
     expect(find.text('start'), findsOneWidget);
     expect(find.text('fallback'), findsNothing);
   });
+
+  group('maybePopOrGo', () {
+    Widget guarded({required bool canPop}) => Builder(
+      builder: (context) => PopScope(
+        canPop: canPop,
+        child: TextButton(
+          onPressed: () => maybePopOrGo(context, fallback: '/fallback'),
+          child: const Text('guarded'),
+        ),
+      ),
+    );
+
+    GoRouter guardedAt(String location, {required bool canPop}) => GoRouter(
+      initialLocation: location,
+      routes: [
+        GoRoute(path: '/fallback', builder: (_, _) => const Text('fallback')),
+        GoRoute(path: '/start', builder: (_, _) => const Text('start')),
+        GoRoute(
+          path: '/form',
+          builder: (_, _) => guarded(canPop: canPop),
+        ),
+      ],
+    );
+
+    Future<void> pushForm(WidgetTester tester, GoRouter router) async {
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      unawaited(router.push<void>('/form'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('guarded'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets("a page's guard decides: refused, it stays", (tester) async {
+      await pushForm(tester, guardedAt('/start', canPop: false));
+
+      expect(find.text('guarded'), findsOneWidget);
+    });
+
+    testWidgets('an unguarded page pops back', (tester) async {
+      await pushForm(tester, guardedAt('/start', canPop: true));
+
+      expect(find.text('start'), findsOneWidget);
+    });
+
+    testWidgets('a first page goes to the fallback', (tester) async {
+      final router = guardedAt('/form', canPop: true);
+      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.tap(find.text('guarded'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('fallback'), findsOneWidget);
+    });
+  });
 }

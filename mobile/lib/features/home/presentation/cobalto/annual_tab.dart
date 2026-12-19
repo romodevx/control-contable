@@ -6,8 +6,10 @@ import 'package:control_contable/features/home/presentation/cobalto/tab_message.
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
-/// The Anual tab (RD-2.1 placeholder until RD-8): History, with the annual
-/// estimate's entry in its app bar, each while its module is on.
+/// The Anual tab (RD-8.1): History as the Cobalto Anual screen (month
+/// bars, year total and the annual return card), while `module_history`
+/// is on; otherwise a message with the annual estimate's entry, while
+/// `module_annual` is on.
 class AnnualTab extends StatelessWidget {
   /// Creates the tab.
   const new({super.key});
@@ -26,7 +28,7 @@ class AnnualTab extends StatelessWidget {
         message: l10n.cobaltoAnnualEmpty,
         actions: const [annualEntry],
       ),
-      child: const HistoryScreen(actions: [annualEntry]),
+      child: const HistoryScreen(isTab: true),
     );
   }
 }
