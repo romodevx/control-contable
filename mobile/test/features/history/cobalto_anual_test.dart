@@ -6,6 +6,7 @@ import 'package:control_contable/features/history/presentation/history_states.da
 import 'package:control_contable/features/home/home_routes.dart';
 import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../tax_engine/estimate_fixtures.dart';
@@ -15,6 +16,9 @@ import 'pump_history.dart';
 const String _recordsMarker =
     'Cambió desde que lo viste: agregaste o cambiaste registros o datos '
     'fiscales.';
+
+const String _engineMarker =
+    'Cambió desde que lo viste: se corrigió el cálculo.';
 
 /// A tall phone, so the whole tab is built without scrolling.
 void _tall(WidgetTester tester) {
@@ -31,6 +35,29 @@ final Finder _declaration = find.byKey(const ValueKey('anual-declaration'));
 Finder _bar(String period) => find.byKey(ValueKey('anual-bar-$period'));
 
 Finder _row(String period) => find.byKey(ValueKey('history-month-$period'));
+
+/// The changed marks drawn over the bars.
+Finder get _barMarks =>
+    find.descendant(of: _chart, matching: find.byIcon(Icons.update_rounded));
+
+/// The blocks of the tab, in reading order (each wrapped in its own
+/// semantics container), from the column that holds [anchor].
+List<Widget> _blocksAround(WidgetTester tester, Finder anchor) => [
+  for (final block
+      in tester
+          .widget<Column>(
+            find.ancestor(of: anchor, matching: find.byType(Column)).first,
+          )
+          .children)
+    (block as Semantics).child!,
+];
+
+Future<void> _guidelines(WidgetTester tester) async {
+  await expectLater(tester, meetsGuideline(textContrastGuideline));
+  await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+  await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+}
 
 /// A year whose server figures do not add up: the client must show them
 /// as sent, never its own sums.
@@ -186,6 +213,131 @@ void main() {
       expect(harness.location, TaxEngineRoutes.estimateOf('2026-01'));
     });
 
+    testWidgets('an engine correction marks its row and its bar', (
+      tester,
+    ) async {
+      _tall(tester);
+      await openTab(
+        tester,
+        reply: historyFrom(
+          historyYearJson(
+            months: [
+              historyMonthJson(
+                '2026-03',
+                isCurrent: true,
+                viewedAt: '2026-03-10T17:00:00Z',
+                changeReason: 'engine',
+              ),
+              historyMonthJson(
+                '2026-02',
+                viewedAt: '2026-03-03T17:00:00Z',
+                changeReason: 'engine',
+                dueDate: '2026-03-17',
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: _row('2026-02'),
+          matching: find.text(_engineMarker),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: _row('2026-02'),
+          matching: find.text(_recordsMarker),
+        ),
+        findsNothing,
+      );
+      // The current month is live: never marked, in the row or the chart.
+      expect(
+        find.descendant(
+          of: _row('2026-03'),
+          matching: find.textContaining('Cambió'),
+        ),
+        findsNothing,
+      );
+      expect(_barMarks, findsOneWidget);
+    });
+
+    testWidgets('a changed month carries the mark over its bar', (
+      tester,
+    ) async {
+      _tall(tester);
+      await openTab(tester);
+
+      // February changed (records); January is unchanged, March current.
+      expect(_barMarks, findsOneWidget);
+      final mark = tester.getCenter(_barMarks);
+      final february = tester.getRect(_bar('2026-02'));
+      expect(mark.dx, closeTo(february.center.dx, 1));
+      expect(mark.dy, lessThan(february.top));
+    });
+
+    testWidgets("back from a bar's month announces its state politely", (
+      tester,
+    ) async {
+      _tall(tester);
+      await openTab(tester);
+
+      await tester.tap(_bar('2026-01'));
+      await tester.pumpAndSettle();
+      // The re-read is a new year (the server's answer after the visit).
+      harness.repository.replies.add(historyFrom(historyYearJson()));
+      tester.takeAnnouncements();
+
+      await harness.back(tester);
+
+      final announced = tester.takeAnnouncements();
+      expect(announced.map((a) => a.message), [
+        'Enero de 2026. Visto el 14 feb.',
+      ]);
+      expect(announced.single.assertiveness, Assertiveness.polite);
+    });
+
+    testWidgets('every "Por mes" row is a target of at least 48 dp, the '
+        'full width of the list', (tester) async {
+      _tall(tester);
+      await openTab(tester);
+
+      for (final period in ['2026-01', '2026-02', '2026-03']) {
+        // The row's own InkWell comes first; its record links follow.
+        final target = find
+            .descendant(of: _row(period), matching: find.byType(InkWell))
+            .first;
+        final size = tester.getSize(target);
+        expect(size.height, greaterThanOrEqualTo(kMinInteractiveDimension));
+        expect(size.width, tester.getSize(_row(period)).width);
+        expect(size.width, greaterThanOrEqualTo(kMinInteractiveDimension));
+      }
+    });
+
+    testWidgets('the bars are one labeled image, not targets: "Por mes" is '
+        'the 48 dp path (plan RD-8 tap-target waiver)', (tester) async {
+      final semantics = tester.ensureSemantics();
+      _tall(tester);
+      await openTab(tester);
+
+      // Twelve slots cannot reach 48 dp wide at 400 dp; the bars are a
+      // convenience duplicate of the rows, excluded from semantics, so a
+      // screen reader or switch user meets only the 48 dp rows.
+      expect(tester.getSize(_bar('2026-02')).width, lessThan(48));
+      expect(
+        find.bySemanticsLabel(RegExp(r'^Gráfica del ISR \+ IVA')),
+        findsOneWidget,
+      );
+      final chart = tester.getSemantics(
+        find.bySemanticsLabel(RegExp('^Gráfica del ISR')),
+      );
+      expect(chart.getSemanticsData().hasAction(SemanticsAction.tap), isFalse);
+      expect(find.bySemanticsLabel(RegExp('^Febrero de 2026')), findsOneWidget);
+      semantics.dispose();
+    });
+
     testWidgets('the annual return opens the estimate any time', (
       tester,
     ) async {
@@ -254,6 +406,53 @@ void main() {
       await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
       semantics.dispose();
     });
+
+    for (final scale in [1.3, 2.0]) {
+      testWidgets('a11y at text ×$scale: guidelines, and the legend right '
+          'after the year figures', (tester) async {
+        final semantics = tester.ensureSemantics();
+        _tall(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        // Opened as a page: the same view without the shell, whose bottom
+        // navigation (RD-2, 44 dp slots) is not this story's and is
+        // checked on its own (see the tab variant below).
+        await harness.pump(
+          tester,
+          redesign: true,
+          modules: {...historyModules, AppModule.annual},
+        );
+        expect(_declaration, findsOneWidget);
+
+        final blocks = _blocksAround(tester, _yearTotal);
+        final total = blocks.indexWhere(
+          (b) => b.key == const ValueKey('anual-year-total'),
+        );
+        expect(total, isNonNegative);
+        expect(blocks[total + 1], isA<EstimateLegend>());
+        final gap =
+            tester.getTopLeft(find.byType(EstimateLegend)).dy -
+            tester.getBottomLeft(_yearTotal).dy;
+        expect(gap, inInclusiveRange(0, 24));
+        await _guidelines(tester);
+        semantics.dispose();
+      });
+
+      testWidgets('a11y at text ×$scale, as the tab: contrast, labels and '
+          'the iOS target', (tester) async {
+        final semantics = tester.ensureSemantics();
+        _tall(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await openTab(tester);
+
+        expect(tester.takeException(), isNull);
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        semantics.dispose();
+      });
+    }
   });
 
   testWidgets('flag OFF: the old History, unchanged', (tester) async {

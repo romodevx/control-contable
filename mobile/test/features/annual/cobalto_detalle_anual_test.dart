@@ -128,6 +128,45 @@ void main() {
     });
   });
 
+  group('DetalleAnual at larger text (RD-8.2), flag ON', () {
+    for (final scale in [1.3, 2.0]) {
+      testWidgets('a11y at text ×$scale: guidelines on the hero, rows and '
+          'CTAs, and the legend right after the hero', (tester) async {
+        final semantics = tester.ensureSemantics();
+        _tall(tester);
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await harness.pump(tester, redesign: true);
+
+        final blocks = [
+          for (final block
+              in tester
+                  .widget<Column>(
+                    find
+                        .ancestor(of: _headline, matching: find.byType(Column))
+                        .first,
+                  )
+                  .children)
+            (block as Semantics).child!,
+        ];
+        final hero = blocks.indexWhere(
+          (b) => b.key == const ValueKey('annual-headline'),
+        );
+        expect(hero, isNonNegative);
+        expect(blocks[hero + 1], isA<EstimateLegend>());
+        final gap =
+            tester.getTopLeft(find.byType(EstimateLegend)).dy -
+            tester.getBottomLeft(_headline).dy;
+        expect(gap, inInclusiveRange(0, 24));
+        await expectLater(tester, meetsGuideline(textContrastGuideline));
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(iOSTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+        semantics.dispose();
+      });
+    }
+  });
+
   group('annual breakdown (RD-8.2), flag ON', () {
     testWidgets('the Cobalto header and the steps as an equation, each '
         'amount as sent', (tester) async {

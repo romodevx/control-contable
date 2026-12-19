@@ -2,8 +2,9 @@ import 'package:control_contable/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../helpers/choice_finders.dart';
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;
-import '../taxpayers/pump_onboarding.dart' show inputLabeled;
+import '../taxpayers/pump_onboarding.dart' show inputLabeled, typeInto;
 import 'annual_inputs_fixtures.dart';
 import 'pump_annual_inputs.dart';
 
@@ -119,6 +120,66 @@ void main() {
       semantics.dispose();
     });
 
+    Future<void> openDirtyForm(WidgetTester tester) async {
+      await harness.pump(tester, location: _deductions, redesign: true);
+      await tester.tap(find.widgetWithText(FilledButton, 'Agregar deducción'));
+      await tester.pumpAndSettle();
+      await chooseIn(
+        tester,
+        'Tipo de deducción',
+        'Honorarios médicos y hospitalarios',
+      );
+      await typeInto(tester, 'Monto', '500');
+    }
+
+    String typedAmount(WidgetTester tester) =>
+        tester.widget<TextField>(inputLabeled('Monto')).controller!.text;
+
+    for (final (way, leave) in [
+      (
+        'Regresar',
+        (WidgetTester tester) async {
+          await tester.tap(find.bySemanticsLabel('Regresar'));
+          await tester.pumpAndSettle();
+        },
+      ),
+      (
+        'the system back',
+        (WidgetTester tester) async {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        },
+      ),
+    ]) {
+      testWidgets('with changes, $way asks first; "Seguir editando" keeps '
+          'the typing', (tester) async {
+        await openDirtyForm(tester);
+
+        await leave(tester);
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.tap(find.text('Seguir editando'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(harness.location, _newDeduction);
+        expect(typedAmount(tester), contains('500'));
+      });
+
+      testWidgets('with changes, $way then "Descartar" leaves to the list', (
+        tester,
+      ) async {
+        await openDirtyForm(tester);
+
+        await leave(tester);
+        await tester.tap(find.text('Descartar'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(harness.location, _deductions);
+        expect(harness.inputs.deductions, isEmpty);
+      });
+    }
+
     testWidgets('the form leaves at once when untouched', (tester) async {
       await harness.pump(tester, location: _newDeduction, redesign: true);
 
@@ -155,18 +216,107 @@ void main() {
     });
   });
 
+  group('ConstanciasSueldo sheet with changes, flag ON', () {
+    final sheet = find.byKey(const ValueKey('salary-statement-sheet'));
+    final income = find.descendant(of: sheet, matching: find.byType(TextField));
+
+    Future<void> openDirtySheet(WidgetTester tester) async {
+      await harness.pump(tester, location: _salary, redesign: true);
+      await tester.tap(find.widgetWithText(FilledButton, 'Agregar constancia'));
+      await tester.pumpAndSettle();
+      await tester.enterText(income.first, '450,000');
+      await tester.pumpAndSettle();
+    }
+
+    for (final (way, leave) in [
+      (
+        'Cancelar',
+        (WidgetTester tester) async {
+          final cancel = find.descendant(
+            of: sheet,
+            matching: find.widgetWithText(TextButton, 'Cancelar'),
+          );
+          await tester.ensureVisible(cancel);
+          await tester.pumpAndSettle();
+          await tester.tap(cancel);
+          await tester.pumpAndSettle();
+        },
+      ),
+      (
+        'the system back',
+        (WidgetTester tester) async {
+          await tester.binding.handlePopRoute();
+          await tester.pumpAndSettle();
+        },
+      ),
+    ]) {
+      testWidgets('$way asks first; "Seguir editando" keeps the sheet and '
+          'the typing', (tester) async {
+        await openDirtySheet(tester);
+
+        await leave(tester);
+
+        expect(find.byType(AlertDialog), findsOneWidget);
+        await tester.tap(find.text('Seguir editando'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsOneWidget);
+        expect(
+          tester.widget<TextField>(income.first).controller!.text,
+          contains('450'),
+        );
+        expect(harness.location, _salary);
+      });
+
+      testWidgets('$way then "Descartar" closes the sheet only', (
+        tester,
+      ) async {
+        await openDirtySheet(tester);
+
+        await leave(tester);
+        await tester.tap(find.text('Descartar'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(AlertDialog), findsNothing);
+        expect(sheet, findsNothing);
+        expect(harness.location, _salary);
+        expect(harness.inputs.createdStatements, isEmpty);
+      });
+    }
+  });
+
   group('flag OFF: the old screens, unchanged', () {
-    for (final (location, title) in [
-      (_payments, 'Pagos provisionales presentados'),
-      (_deductions, 'Deducciones personales'),
-      (_newDeduction, 'Nueva deducción'),
-      (_salary, 'Constancias de sueldos'),
+    // Beyond the title, each screen keeps a widget only the old look has.
+    for (final (location, title, legacy) in [
+      (
+        _payments,
+        'Pagos provisionales presentados',
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Régimen 612'),
+        ),
+      ),
+      (
+        _deductions,
+        'Deducciones personales',
+        find.widgetWithText(FloatingActionButton, 'Agregar deducción'),
+      ),
+      (
+        _newDeduction,
+        'Nueva deducción',
+        find.widgetWithText(TextButton, 'Cancelar'),
+      ),
+      (
+        _salary,
+        'Constancias de sueldos',
+        find.widgetWithText(FloatingActionButton, 'Agregar constancia'),
+      ),
     ]) {
       testWidgets(title, (tester) async {
         await harness.pump(tester, location: location);
 
         expect(find.widgetWithText(AppBar, title), findsOneWidget);
         expect(find.bySemanticsLabel('Regresar'), findsNothing);
+        expect(legacy, findsOneWidget);
       });
     }
   });
