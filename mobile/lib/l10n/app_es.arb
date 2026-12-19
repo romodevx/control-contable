@@ -4983,5 +4983,124 @@
   "cobaltoActivitySkip": "Omitir por ahora",
   "@cobaltoActivitySkip": {
     "description": "Giro step: skips the step; nothing is saved."
+  },
+  "cobaltoAnnualTitle": "Anual {year}",
+  "@cobaltoAnnualTitle": {
+    "description": "Anual tab header (RD-8.1): the fiscal year shown.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualSubtitle": "ISR + IVA de cada mes",
+  "@cobaltoAnnualSubtitle": {
+    "description": "Anual tab header subtitle: the bars are each month's estimated ISR plus IVA."
+  },
+  "cobaltoAnnualChart": "Gráfica del ISR + IVA estimado de cada mes. El detalle de cada mes está en la lista Por mes.",
+  "@cobaltoAnnualChart": {
+    "description": "Anual: what a screen reader hears for the month bars (the bars themselves are skipped; the month list carries every figure)."
+  },
+  "cobaltoAnnualEstimated": "Estimado",
+  "@cobaltoAnnualEstimated": {
+    "description": "Anual bars legend and DetalleAnual hero badge: every figure is an estimate (no paid ledger yet, plan Q3)."
+  },
+  "cobaltoAnnualMonthDue": "Estimado · vence el {date}",
+  "@cobaltoAnnualMonthDue": {
+    "description": "Anual: under the highlighted month's amount.",
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "yMMMMd"
+      }
+    }
+  },
+  "cobaltoAnnualMonthNoFigure": "Sin estimado",
+  "@cobaltoAnnualMonthNoFigure": {
+    "description": "Anual: the highlighted month has no figure (no regime or no records)."
+  },
+  "cobaltoAnnualYearTaxes": "Impuestos del año",
+  "@cobaltoAnnualYearTaxes": {
+    "description": "Anual: label of the year total (server sum of the monthly estimates)."
+  },
+  "cobaltoAnnualYearTaxesNote": "Suma de tus estimados mensuales. No es la declaración anual.",
+  "@cobaltoAnnualYearTaxesNote": {
+    "description": "Anual: under the year total; it is not the annual return."
+  },
+  "cobaltoAnnualMonths": "Por mes",
+  "@cobaltoAnnualMonths": {
+    "description": "Anual: heading of the list of months."
+  },
+  "cobaltoAnnualDeclarationBody": "La preparamos con tus movimientos de {year}.",
+  "@cobaltoAnnualDeclarationBody": {
+    "description": "Anual: the annual-return card body.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualDeclarationChip": "Se presenta en abril",
+  "@cobaltoAnnualDeclarationChip": {
+    "description": "Anual: chip on the annual-return card; the estimate opens any time (plan §6)."
+  },
+  "cobaltoAnnualDetailTitle": "Declaración anual {year}",
+  "@cobaltoAnnualDetailTitle": {
+    "description": "DetalleAnual header title and the annual breakdown header subtitle (RD-8.2).",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoAnnualLinesTitle": "Paso a paso",
+  "@cobaltoAnnualLinesTitle": {
+    "description": "Annual breakdown (Cobalto): heading of the card of computation steps."
+  },
+  "cobaltoFiledPaymentsTitle": "Pagos presentados",
+  "@cobaltoFiledPaymentsTitle": {
+    "description": "PagosPresentados header title (RD-8.3)."
+  },
+  "cobaltoFiledPaymentsSubtitle": "ISR mensual {year} · régimen {code}",
+  "@cobaltoFiledPaymentsSubtitle": {
+    "description": "PagosPresentados header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoDeductionsSubtitle": "{year} · bajan tu ISR anual",
+  "@cobaltoDeductionsSubtitle": {
+    "description": "DeduccionesPersonales header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoDeductionFormCard": "Datos de la deducción",
+  "@cobaltoDeductionFormCard": {
+    "description": "NuevaDeduccion: heading of the card of fields."
+  },
+  "cobaltoDeductionSave": "Guardar deducción",
+  "@cobaltoDeductionSave": {
+    "description": "NuevaDeduccion primary action."
+  },
+  "cobaltoSalarySubtitle": "{year} · si también recibiste sueldo",
+  "@cobaltoSalarySubtitle": {
+    "description": "ConstanciasSueldo header subtitle.",
+    "placeholders": {
+      "year": {
+        "type": "String"
+      }
+    }
+  },
+  "cobaltoSalaryList": "Tus constancias",
+  "@cobaltoSalaryList": {
+    "description": "ConstanciasSueldo: heading above the list of constancias."
   }
 }
