@@ -54,6 +54,13 @@ type Hint struct {
 	DefaultDeductible bool
 }
 
+// CashOverLimit applies MODULE-expenses §2.5 to the total amount paid,
+// including IVA. ElectronicPaymentOnly categories are over the limit for
+// every cash payment, regardless of amount.
+func CashOverLimit(method PaymentMethod, totalPaid, limit int64, electronicPaymentOnly bool) bool {
+	return method == PaymentCash && (totalPaid > limit || electronicPaymentOnly)
+}
+
 // ResolveDeductibility applies MODULE-expenses §2.3 to a category rule:
 //
 //   - 626 física (RESICO PF): always isr_not_applicable; its IVA can still be

@@ -11,6 +11,7 @@ import 'package:control_contable/api/generated/models/treatment.dart';
 import 'package:control_contable/api/generated/models/warning.dart';
 import 'package:control_contable/api/generated/models/warning_code.dart';
 import 'package:control_contable/core/access/read_only_access.dart';
+import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/forms/form_footer.dart';
 import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/network/api_failure.dart';
@@ -88,6 +89,27 @@ void main() {
   }
 
   group('M3-09 layout and defaults', () {
+    testWidgets('the AI scan entry appears while module_aiassist is ON', (
+      tester,
+    ) async {
+      await harness.pump(
+        tester,
+        taxpayer: anaOneRegime,
+        location: IncomesRoutes.create,
+        extraModules: {AppModule.aiAssist},
+      );
+
+      expect(find.text('Escanear factura'), findsOneWidget);
+    });
+
+    testWidgets('the AI scan entry stays hidden while module_aiassist is OFF', (
+      tester,
+    ) async {
+      await pumpForm(tester);
+
+      expect(find.text('Escanear factura'), findsNothing);
+    });
+
     testWidgets('a page with the date and amount first, defaults '
         'prefilled, at most six fields, the rest collapsed', (tester) async {
       await pumpForm(tester);

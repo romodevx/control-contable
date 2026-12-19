@@ -16,6 +16,11 @@ output "secret_ids" {
   value       = module.app.secret_ids
 }
 
+output "ai_secret_id" {
+  description = "ANTHROPIC_API_KEY secret, valued by hand only when enabling AI."
+  value       = module.app.ai_secret_id
+}
+
 output "db_connection_name" {
   description = "Cloud SQL connection name for the Auth Proxy (bootstrap only)."
   value       = module.database.connection_name

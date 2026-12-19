@@ -15,8 +15,9 @@ import 'clients/subscriptions_client.dart';
 import 'clients/history_client.dart';
 import 'clients/annual_client.dart';
 import 'clients/reminders_client.dart';
+import 'clients/ai_assist_client.dart';
 
-/// Control Contable API `v0.17.0`.
+/// Control Contable API `v0.18.0`.
 ///
 /// Monthly IVA and provisional ISR estimates for Mexican taxpayers.
 ///
@@ -50,7 +51,7 @@ class ApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '0.17.0';
+  static String get version => '0.18.0';
 
   PlatformClient? _platform;
   AuthClient? _auth;
@@ -63,6 +64,7 @@ class ApiClient {
   HistoryClient? _history;
   AnnualClient? _annual;
   RemindersClient? _reminders;
+  AiAssistClient? _aiAssist;
 
   PlatformClient get platform =>
       _platform ??= PlatformClient(_dio, baseUrl: _baseUrl);
@@ -94,4 +96,7 @@ class ApiClient {
 
   RemindersClient get reminders =>
       _reminders ??= RemindersClient(_dio, baseUrl: _baseUrl);
+
+  AiAssistClient get aiAssist =>
+      _aiAssist ??= AiAssistClient(_dio, baseUrl: _baseUrl);
 }

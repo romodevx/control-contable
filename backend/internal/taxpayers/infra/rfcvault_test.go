@@ -80,6 +80,7 @@ func TestRFCVault_BlindIndexIsPerOwnerNotPerRow(t *testing.T) {
 	assert.Equal(t, a1.Hash, a2.Hash, "one user, one RFC, one hash: the unique key works")
 	assert.NotEqual(t, a1.Hash, b1.Hash, "S-2: two users are unlinkable")
 	assert.NotEqual(t, a1.Ciphertext, a2.Ciphertext, "fresh nonce per seal")
+	assert.Equal(t, a1.Hash, vault.Index(vaultUserA, rfc), "query index matches Seal's persisted hash")
 }
 
 func TestRFCVault_RefusesBadInput(t *testing.T) {

@@ -35,6 +35,8 @@ var prerequisites = map[string][]string{
 	// MODULE-reminders §3: a reminder lists the user's taxpayers. Not the
 	// engine: without it the reminder sends names only.
 	"module_reminders": {"module_taxpayers"},
+	// MODULE-aiassist §6: AI capture exists only for the income and expense flows.
+	"module_aiassist": {"module_expenses", "module_incomes"},
 }
 
 // Prerequisites returns a copy of the declared module prerequisites.

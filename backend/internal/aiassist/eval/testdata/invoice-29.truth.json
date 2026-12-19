@@ -1,0 +1,18 @@
+{
+  "id": "invoice-29",
+  "kind": "clean",
+  "fields": {
+    "cfdi_uuid": null,
+    "isr_withheld_cents": 0,
+    "issued_on": "2026-01-26",
+    "issuer_name": "SERVICIOS FICTICIOS SA",
+    "issuer_rfc": null,
+    "iva_cents": 128480,
+    "iva_withheld_cents": 535336,
+    "payment_method": "transfer",
+    "receiver_name": "CLIENTE DEMO PUBLICO EN GENERAL",
+    "receiver_rfc": null,
+    "subtotal_cents": 803005,
+    "total_cents": 396149
+  }
+}

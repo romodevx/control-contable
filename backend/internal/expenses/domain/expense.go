@@ -222,7 +222,7 @@ func applyRules(d Draft, p Payer, rule CategoryRule, catalog RateCatalog, withho
 	due := RemittanceDue(record, d.PaidOn)
 	hint := ResolveDeductibility(rule, p)
 	deductible, source := effectiveDeductible(hint, d, cashOver)
-	paid, withheld := CreditableSplit(isCreditable(d, p, rule, deductible, cashOver), d.IVA, record.IVA)
+	paid, withheld := CreditableSplit(IsCreditable(d, p, rule, deductible, cashOver), d.IVA, record.IVA)
 	return Assessment{
 		BookedOn:              d.PaidOn,
 		Hint:                  hint,
@@ -268,7 +268,7 @@ func cashOverLimit(d Draft, rule CategoryRule, catalog RateCatalog) (bool, error
 	if !ok {
 		return false, fmt.Errorf("%s on %s: %w", KeyCashPaymentLimit, d.PaidOn, fiscal.ErrInvalidParameter)
 	}
-	return d.Amount+d.IVA > limit, nil
+	return CashOverLimit(d.PaymentMethod, int64(d.Amount+d.IVA), int64(limit), rule.ElectronicPaymentOnly), nil
 }
 
 // effectiveDeductible is MODULE-expenses §2.4: the user's override wins;
@@ -284,9 +284,9 @@ func effectiveDeductible(hint Hint, d Draft, cashOver bool) (bool, DeductibleSou
 	return hint.DefaultDeductible && d.HasCFDI && !cashOver, SourceCategoryDefault
 }
 
-// isCreditable reports an expense whose IVA may be credited (see
+// IsCreditable reports an expense whose IVA may be credited (see
 // Assessment).
-func isCreditable(d Draft, p Payer, rule CategoryRule, deductible, cashOver bool) bool {
+func IsCreditable(d Draft, p Payer, rule CategoryRule, deductible, cashOver bool) bool {
 	if !d.HasCFDI || cashOver || !rule.IVACreditable {
 		return false
 	}

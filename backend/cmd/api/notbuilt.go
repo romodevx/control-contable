@@ -52,3 +52,5 @@ func (notBuilt) SyncSubscription(context.Context, gen.SyncSubscriptionRequestObj
 func (notBuilt) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCatWebhookRequestObject) (gen.ReceiveRevenueCatWebhookResponseObject, error) {
 	return nil, errNotBuilt
 }
+
+// M10 module_aiassist: quota, extraction and advice are built in AI-1.4, AI-2.2 and AI-3.2.
