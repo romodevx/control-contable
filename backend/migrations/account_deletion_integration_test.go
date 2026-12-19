@@ -75,6 +75,13 @@ WHERE c.table_schema = 'public' AND t.table_type = 'BASE TABLE' AND c.column_nam
       AND k.conrelid = format('public.%I', c.table_name)::regclass AND a.attname = c.column_name)
 ORDER BY 1, 2`
 
+// userColumnsKeptPastDeletion are the user-keyed columns that deliberately have no
+// foreign key, each erased by its own path at account deletion (M7, PLAN-subscriptions §4).
+var userColumnsKeptPastDeletion = map[string]string{
+	"entitlement_audit.user_id":     "audit evidence survives deletion; deleteMe redacts its reasons",
+	"revenuecat_events.app_user_id": "RevenueCat's id as sent (may be anonymous); deleteMe purges the rows",
+}
+
 func userColumnsWithoutForeignKey(t *testing.T, db *sql.DB) []string {
 	t.Helper()
 	rows, err := db.QueryContext(t.Context(), userColumnsWithoutForeignKeySQL)
@@ -84,6 +91,9 @@ func userColumnsWithoutForeignKey(t *testing.T, db *sql.DB) []string {
 	for rows.Next() {
 		var table, column string
 		require.NoError(t, rows.Scan(&table, &column))
+		if _, kept := userColumnsKeptPastDeletion[table+"."+column]; kept {
+			continue
+		}
 		found = append(found, table+"."+column)
 	}
 	require.NoError(t, rows.Err())

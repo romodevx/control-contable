@@ -101,8 +101,23 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_app"); err != nil {
 		return err
+	}
+	// The cc_webhook pool exists only while module_subscriptions is configured;
+	// DatabaseURL is zero otherwise (and in fake mode), and boot needs no pool.
+	if !cfg.Subscriptions.DatabaseURL.IsZero() {
+		subscriptionPool, err := pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
+		if err != nil {
+			return fmt.Errorf("open subscriptions database: %w", err)
+		}
+		defer closeDatabase(subscriptionPool, logger)
+		checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
+		err = pgdb.CheckRuntimeRoleAs(checkCtx, subscriptionPool, "cc_webhook")
+		cancel()
+		if err != nil {
+			return fmt.Errorf("refusing to start: subscriptions database role: %w", err)
+		}
 	}
 	flagSvc, err := newFlagService(pool, logger)
 	if err != nil {
@@ -284,13 +299,13 @@ func openDatabase(cfg config.Config) (*sql.DB, error) {
 // at boot keeps this instance from starting (fail closed) rather than serving
 // with an unverified role. Dev is not checked, so the local stack can start
 // before its database.
-func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB) error {
+func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB, expectedRole string) error {
 	if env == config.EnvDev {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
-	if err := pgdb.CheckRuntimeRole(ctx, pool); err != nil {
+	if err := pgdb.CheckRuntimeRoleAs(ctx, pool, expectedRole); err != nil {
 		return fmt.Errorf("refusing to start: runtime database role: %w", err)
 	}
 	return nil
