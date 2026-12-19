@@ -15,6 +15,8 @@ const (
 	keyRevenueCatProductPeriods         = "REVENUECAT_PRODUCT_PERIODS"
 	keyRevenueCatEntitlementID          = "REVENUECAT_ENTITLEMENT_ID"
 	keyRevenueCatSandboxAllowedUsers    = "REVENUECAT_SANDBOX_ALLOWED_USERS"
+	keyRevenueCatFakeBaseURL            = "REVENUECAT_FAKE_BASE_URL"
+	defaultRevenueCatFakeBaseURL        = "http://127.0.0.1:8081"
 	secretSubscriptionsDatabase         = "SUBSCRIPTIONS_DATABASE_URL"
 	secretRevenueCatAPIKey              = "REVENUECAT_API_KEY"                //nolint:gosec // environment variable name, not credential material.
 	secretRevenueCatWebhookAuth         = "REVENUECAT_WEBHOOK_AUTH"           //nolint:gosec // secret identifier, not credential material.
@@ -40,6 +42,9 @@ type Subscriptions struct {
 	ProductPeriods       map[string]string
 	EntitlementID        string
 	SandboxAllowedUsers  []string
+	// FakeBaseURL is the dev fake RevenueCat (D9); set in fake mode only, so a live
+	// process never reads a base URL from the environment.
+	FakeBaseURL string
 }
 
 // LoadSubscriptions reads and validates subscriptions settings. Live credentials are
@@ -137,7 +142,7 @@ func loadSubscriptions(ctx context.Context, lookup Lookup, secrets SecretSource,
 	}
 
 	if mode == developmentRevenueCatMode {
-		return cfg, nil
+		return fakeSubscriptions(lookup, cfg, secretValues, requireWebhookSecrets)
 	}
 	requiredSecrets := []string{secretSubscriptionsDatabase, secretRevenueCatAPIKey}
 	if requireWebhookSecrets {
@@ -163,6 +168,24 @@ func loadSubscriptions(ctx context.Context, lookup Lookup, secrets SecretSource,
 			return Subscriptions{}, err
 		}
 	}
+	return cfg, nil
+}
+
+// fakeSubscriptions completes a fake-mode (dev) configuration: the fake replaces
+// RevenueCat, not the database, so the cc_webhook pool still opens. Webhook secrets
+// are loaded when present; without a bearer the API refuses every webhook.
+func fakeSubscriptions(lookup Lookup, cfg Subscriptions, secretValues map[string]Secret, webhook bool) (Subscriptions, error) {
+	cfg.DatabaseURL = secretValues[secretSubscriptionsDatabase]
+	if cfg.DatabaseURL.IsZero() {
+		return Subscriptions{}, fmt.Errorf("secret %s is required when subscriptions are configured", secretSubscriptionsDatabase)
+	}
+	cfg.APIKey = secretValues[secretRevenueCatAPIKey]
+	if webhook {
+		cfg.WebhookAuth = secretValues[secretRevenueCatWebhookAuth]
+		cfg.PreviousWebhookAuth = secretValues[secretRevenueCatWebhookAuthPrevious]
+		cfg.SigningSecret = secretValues[secretRevenueCatSigningSecret]
+	}
+	cfg.FakeBaseURL = strings.TrimSpace(valueOr(lookup, keyRevenueCatFakeBaseURL, defaultRevenueCatFakeBaseURL))
 	return cfg, nil
 }
 

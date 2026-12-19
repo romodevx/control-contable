@@ -52,16 +52,62 @@ func TestLoadSubscriptions(t *testing.T) {
 			},
 		},
 		{
-			name: "fake mode is accepted in dev without live secrets",
+			// Carry (M7-2 review): the fake replaces RevenueCat, not the database. The
+			// cc_webhook pool must open in the dev stack, and a dev-only fake base URL
+			// is read in fake mode only.
+			name: "fake mode in dev loads the webhook database and needs no live secret",
+			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
+				"REVENUECAT_PROJECT_ID":      "project-dev",
+				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_ENTITLEMENT_ID":  "pro",
+				"REVENUECAT_FAKE_BASE_URL":   "http://127.0.0.1:8099",
+			}),
+			secrets: secretValues(map[string]string{"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_WEBHOOK_AUTH": "webhook-auth-fixture"}),
+			want: config.Subscriptions{
+				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL), WebhookAuth: config.NewSecret("webhook-auth-fixture"),
+				ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
+				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				FakeBaseURL: "http://127.0.0.1:8099",
+			},
+		},
+		{
+			name: "fake mode defaults the fake base URL",
+			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
+				"REVENUECAT_PROJECT_ID":      "project-dev",
+				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_ENTITLEMENT_ID":  "pro",
+			}),
+			secrets: secretValues(map[string]string{"SUBSCRIPTIONS_DATABASE_URL": dbURL}),
+			want: config.Subscriptions{
+				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL),
+				ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
+				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				FakeBaseURL: "http://127.0.0.1:8081",
+			},
+		},
+		{
+			name: "fake mode still needs the webhook database",
 			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
 				"REVENUECAT_PROJECT_ID":      "project-dev",
 				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
 				"REVENUECAT_ENTITLEMENT_ID":  "pro",
 			}),
 			secrets: missingSubscriptionSecrets(),
+			wantErr: "secret SUBSCRIPTIONS_DATABASE_URL is required",
+		},
+		{
+			name: "live mode ignores the fake base URL",
+			env: mergeEnv(base, map[string]string{
+				"APP_ENV": "production", "REVENUECAT_FAKE_BASE_URL": "http://127.0.0.1:8099",
+			}),
+			secrets: fullSubscriptionSecrets(),
 			want: config.Subscriptions{
-				Enabled: true, Mode: "fake", ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
-				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				Enabled: true, Mode: "live", DatabaseURL: config.NewSecret(dbURL),
+				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret("webhook-auth-fixture"),
+				SigningSecret: config.NewSecret("signing-secret-fixture"), ProjectID: "project-123",
+				AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
+				ProductPeriods:       map[string]string{"cc_pro_weekly": "weekly", "cc_pro_monthly": "monthly", "cc_pro_yearly": "yearly"},
+				EntitlementID:        "pro", SandboxAllowedUsers: []string{"hash-a", "hash-b"},
 			},
 		},
 		{
