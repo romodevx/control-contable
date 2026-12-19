@@ -248,11 +248,12 @@ class AnnualInputsHarness {
   int _ids = 0;
 
   /// Boots the app with `module_annual` [enabled] and opens [location] on
-  /// top of home.
+  /// top of home, in the Cobalto look when [redesign].
   Future<void> pump(
     WidgetTester tester, {
     required String location,
     bool enabled = true,
+    bool redesign = false,
   }) async {
     taxpayers.taxpayers.add(
       taxpayer(personType: personType, regimes: [heldRegime('612')]),
@@ -263,6 +264,7 @@ class AnnualInputsHarness {
         AppModule.taxpayers,
         AppModule.taxEngine,
         if (enabled) AppModule.annual,
+        if (redesign) AppModule.redesignCobalto,
       },
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(taxpayers),

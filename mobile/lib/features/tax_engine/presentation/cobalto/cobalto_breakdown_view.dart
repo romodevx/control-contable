@@ -12,11 +12,9 @@ import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/features/tax_engine/domain/breakdown_groups.dart';
 import 'package:control_contable/features/tax_engine/domain/estimate_periods.dart';
-import 'package:control_contable/features/tax_engine/domain/rate_percent.dart';
 import 'package:control_contable/features/tax_engine/presentation/breakdown_line_tile.dart';
-import 'package:control_contable/features/tax_engine/presentation/citation_disclosure.dart';
 import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
-import 'package:control_contable/features/tax_engine/presentation/computation_line_tile.dart';
+import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_step_line.dart';
 import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
 import 'package:control_contable/features/tax_engine/presentation/missing_inputs_block.dart';
 import 'package:control_contable/features/tax_engine/presentation/regime_estimate_card.dart';
@@ -24,9 +22,6 @@ import 'package:control_contable/features/tax_engine/presentation/status_chip.da
 import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
-
-/// Indent of a line's captions: the width of the operator column.
-const double _operatorIndent = 16;
 
 /// A loaded breakdown as Cobalto "Cómo se calcula" draws it
 /// (PLAN-redesign-cobalto RD-7.1), in reading order: the regime and its
@@ -238,12 +233,9 @@ class _GroupCard extends StatelessWidget {
   };
 }
 
-/// One step of a breakdown as an equation line (artboard rows): the
-/// operator, the server's concept and amount (marked "(incompleto)" when
-/// it depends on missing inputs), then the rate of a multiplication, the
-/// rounding note, where the figure comes from, the CPA mark and the legal
-/// basis. A result is ruled off and bold; the group's last one
-/// ([isFinal]) is drawn in the primary color.
+/// One step of a monthly breakdown as a [CobaltoStepLine]: the server's
+/// operation as the operator, its concept, amount, rate, source, CPA mark
+/// and legal basis.
 class CobaltoBreakdownLine extends StatelessWidget {
   /// The line of [line].
   const new({
@@ -264,69 +256,24 @@ class CobaltoBreakdownLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final colors = context.tokens.colors;
-    final text = Theme.of(context).textTheme;
-    final muted = text.bodyMedium?.copyWith(color: colors.muted);
     final operation = line.operation;
-    final isResult = operation == BreakdownLineOperation.result;
-    final isRounding = operation == BreakdownLineOperation.roundingAdjustment;
-    final rate = line.rate;
-    final source = breakdownSourceLabel(line, l10n);
-    final style = switch ((isResult, isRounding)) {
-      (true, _) => text.bodyLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-        color: isFinal ? colors.primary : null,
-      ),
-      (_, true) => text.bodyLarge?.copyWith(color: colors.muted),
-      _ => null,
-    };
-    final indent = MediaQuery.textScalerOf(context).scale(_operatorIndent);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (isResult) const CobaltoResultRule(),
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.xxs),
-          child: CobaltoEquationLine(
-            operator: switch (operation) {
-              BreakdownLineOperation.add => EquationOperator.plus,
-              BreakdownLineOperation.subtract => EquationOperator.less,
-              BreakdownLineOperation.result => EquationOperator.equals,
-              _ => EquationOperator.none,
-            },
-            label: line.concept,
-            centavos: line.amountCents,
-            style: style,
-            isIncomplete: dependsOnMissingInputs,
-          ),
-        ),
-        Padding(
-          padding: EdgeInsetsDirectional.only(start: indent),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: AppSpacing.xxs,
-            children: [
-              if (rate != null)
-                Text(l10n.breakdownRate(formatRatePercent(rate)), style: muted),
-              if (isRounding) Text(l10n.breakdownRoundingHelp, style: muted),
-              if (source != null || line.needsCpaReview)
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xxs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    if (source != null)
-                      StatusChip(label: source, color: colors.muted),
-                    if (line.needsCpaReview) const CpaReviewMark(),
-                  ],
-                ),
-              if (line.legalBasis.isNotEmpty)
-                CitationDisclosure(citations: line.legalBasis),
-            ],
-          ),
-        ),
-      ],
+    return CobaltoStepLine(
+      operator: switch (operation) {
+        BreakdownLineOperation.add => EquationOperator.plus,
+        BreakdownLineOperation.subtract => EquationOperator.less,
+        BreakdownLineOperation.result => EquationOperator.equals,
+        _ => EquationOperator.none,
+      },
+      concept: line.concept,
+      amountCents: line.amountCents,
+      isResult: operation == BreakdownLineOperation.result,
+      isRounding: operation == BreakdownLineOperation.roundingAdjustment,
+      rate: line.rate,
+      sourceLabel: breakdownSourceLabel(line, AppLocalizations.of(context)),
+      needsCpaReview: line.needsCpaReview,
+      legalBasis: line.legalBasis,
+      dependsOnMissingInputs: dependsOnMissingInputs,
+      isFinal: isFinal,
     );
   }
 }

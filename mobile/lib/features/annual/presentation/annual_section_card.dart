@@ -1,4 +1,5 @@
 import 'package:control_contable/api/generated/models/annual_section.dart';
+import 'package:control_contable/api/generated/models/annual_section_kind.dart';
 import 'package:control_contable/api/generated/models/annual_section_status.dart';
 import 'package:control_contable/core/records/record_month.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
@@ -11,6 +12,13 @@ import 'package:control_contable/features/annual/presentation/annual_tax_figures
 import 'package:control_contable/features/tax_engine/presentation/regime_estimate_card.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+
+/// The key of [section]'s card: its kind, or an explanation's regimes.
+Key annualSectionKeyOf(AnnualSection section) => ValueKey(
+  section.kind == AnnualSectionKind.explanation
+      ? 'annual-section-explanation-${section.regimes.join('-')}'
+      : 'annual-section-${section.kind.json}',
+);
 
 /// One section of the annual estimate: its title, regimes and status, the
 /// CPA topics, whether it must be filed and why, its own deadline, then by
