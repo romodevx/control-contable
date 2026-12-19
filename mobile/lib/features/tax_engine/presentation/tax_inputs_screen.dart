@@ -2,8 +2,11 @@ import 'package:control_contable/api/generated/models/error_code.dart';
 import 'package:control_contable/core/network/api_failure.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/time/clock.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/tax_engine/application/tax_inputs.dart';
+import 'package:control_contable/features/tax_engine/presentation/tax_inputs_feedback.dart';
 import 'package:control_contable/features/tax_engine/presentation/tax_inputs_form_page.dart';
 import 'package:control_contable/features/taxpayers/domain/periods.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
@@ -58,19 +61,39 @@ class TaxInputsScreen extends ConsumerWidget {
         focusKey: focusKey,
       );
     }
+    final status = ListView(
+      padding: const EdgeInsets.all(AppSpacing.gutter),
+      children: [
+        if (inputs.error case final error?)
+          LoadFailed(
+            message: _failureMessage(error, l10n),
+            onRetry: () => ref.invalidate(taxInputsProvider(query)),
+          )
+        else
+          LoadStatus(message: l10n.taxInputsLoading, busy: true),
+      ],
+    );
+    if (!watchRedesign(ref)) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.taxInputsTitle)),
+        body: status,
+      );
+    }
+    // DatosDelMes while it loads or failed (RD-7.2): the same header.
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.taxInputsTitle)),
-      body: ListView(
-        padding: const EdgeInsets.all(AppSpacing.gutter),
-        children: [
-          if (inputs.error case final error?)
-            LoadFailed(
-              message: _failureMessage(error, l10n),
-              onRetry: () => ref.invalidate(taxInputsProvider(query)),
-            )
-          else
-            LoadStatus(message: l10n.taxInputsLoading, busy: true),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            CobaltoPageHeader(
+              title: l10n.cobaltoTaxInputsTitle,
+              subtitle: l10n.taxInputsSubtitle(regime, '${query.fiscalYear}'),
+              action: CobaltoHeaderAction.back,
+              onAction: () => leaveTaxInputs(context),
+            ),
+            Expanded(child: status),
+          ],
+        ),
       ),
     );
   }

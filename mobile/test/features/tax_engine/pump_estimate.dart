@@ -160,11 +160,13 @@ class EstimateHarness {
   /// Every web page the app asked to open.
   final List<Uri> openedUrls = [];
 
-  /// Boots the app with `module_tax_engine` [enabled] (and taxpayers) and
-  /// opens [location] (the estimate by default) on top of home.
+  /// Boots the app with `module_tax_engine` [enabled] (and taxpayers; the
+  /// Cobalto look when [redesign]) and opens [location] (the estimate by
+  /// default) on top of home.
   Future<void> pump(
     WidgetTester tester, {
     bool enabled = true,
+    bool redesign = false,
     String? location = TaxEngineRoutes.estimate,
     Brightness brightness = Brightness.light,
     Object? reply,
@@ -174,7 +176,11 @@ class EstimateHarness {
     await pumpControlContableApp(
       tester,
       brightness: brightness,
-      enabledModules: {AppModule.taxpayers, if (enabled) AppModule.taxEngine},
+      enabledModules: {
+        AppModule.taxpayers,
+        if (enabled) AppModule.taxEngine,
+        if (redesign) AppModule.redesignCobalto,
+      },
       overrides: [
         taxpayersRepositoryProvider.overrideWithValue(taxpayers),
         taxEngineRepositoryProvider.overrideWithValue(repository),
