@@ -153,7 +153,7 @@ access.Policy / access.Summary.View ◀───┘ (unchanged; cc_app, in the c
 | Variable | Kind | Consumers | Notes |
 |---|---|---|---|
 | `SUBSCRIPTIONS_DATABASE_URL` | secret `api-webhook-database-url` | api, worker | `cc_webhook` login |
-| `REVENUECAT_API_KEY` | secret `revenuecat-api-key` | api, worker | v2 secret key, `customer_information:customers:read` |
+| `REVENUECAT_API_KEY` | secret `revenuecat-api-key` | api, worker | v2 secret key, `customer_information:customers:read` + `customer_information:subscriptions:read` |
 | `REVENUECAT_WEBHOOK_AUTH` (+ `_PREVIOUS` during rotation) | secret `revenuecat-webhook-auth` | api | Bearer value configured in RC |
 | `REVENUECAT_WEBHOOK_SIGNING_SECRET` | secret `revenuecat-webhook-signing-secret` | api | HMAC secret |
 | `REVENUECAT_PROJECT_ID` | env | api, worker | Not secret |

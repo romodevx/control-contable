@@ -1,0 +1,10 @@
+# Development-only image. It is intentionally separate from the production Dockerfile.
+FROM golang:1.27.4-trixie@sha256:0265811751813d84b20ece57dc7af6c2f9832595c5e8dc3d138f05aca9f9bf28
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 GOOS=linux go build -trimpath -o /rcfake ./cmd/rcfake
+ENV APP_ENV=dev RCFAKE_ADDR=:8081
+EXPOSE 8081
+ENTRYPOINT ["/rcfake"]

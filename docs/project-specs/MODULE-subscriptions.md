@@ -98,6 +98,28 @@ secret.
 `REVENUECAT_WEBHOOK_AUTH_PREVIOUS` may also be supplied. Product-period entries are unique
 `product_id=weekly|monthly|yearly` pairs. The sandbox allowlist contains keyed user-id hashes.
 
+### 3.4 RevenueCat REST v2 field mapping (checked 2026-12-19)
+
+The adapter reads `GET /projects/{project_id}/customers/{customer_id}` followed by the
+paginated `GET /projects/{project_id}/customers/{customer_id}/subscriptions` response. It maps
+the subscription `id`, `product_id`, `ends_at`, `gives_access`, `status`,
+`auto_renewal_status`, `environment`, `store`, `management_url`, and active
+`entitlements.items[].id` fields into the internal snapshot. `ends_at` is milliseconds since
+epoch and nullable; null never grants access. The provider has no standalone
+`grace_period_expiration_at` field on this response, so `ends_at` is the finite access end for
+an `in_grace_period` status. `in_grace_period` maps to `grace_period`; `in_billing_retry` maps
+to `billing_retry`; `trialing` maps to `active`. `pending_changes.product.id` is recorded as
+the pending product id; the current `product_id` remains authoritative until the change applies.
+Only `app_store` and `play_store` are mapped to supported app stores; unknown stores cannot
+produce a client-visible valid plan.
+
+The project API key must grant both `customer_information:customers:read` and
+`customer_information:subscriptions:read`: RevenueCat documents the customer endpoint under
+the first permission and the subscriptions list under the second. This refines the PLAN §2
+configuration note that names only the customer permission. The subscription list uses the
+provider's `next_page` URL; pagination is followed only on the fixed RevenueCat origin and is
+bounded to ten pages.
+
 ## 4. Errors (`problem+json`)
 
 Every error uses the shared `ErrorResponse`; all responses carry `Cache-Control: no-store`.
