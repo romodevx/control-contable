@@ -18,9 +18,7 @@ abstract class DeductibilityAdvice with _$DeductibilityAdvice {
   const factory DeductibilityAdvice({
     required DeductibilityAdviceVerdict verdict,
     required List<String> reasons,
-    @JsonKey(name: 'legal_basis')
-    @Deprecated('This is marked as deprecated')
-    required String legalBasis,
+    @JsonKey(name: 'legal_basis') required String legalBasis,
     required List<String> conditions,
     required String legend,
     required DeductibilityAdviceSource source,

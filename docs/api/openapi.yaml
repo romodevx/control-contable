@@ -7442,7 +7442,6 @@ components:
         legal_basis:
           type: string
           maxLength: 200
-          deprecated: true
           x-deprecated-reason: Retained during the additive contract transition; verified citations and corpus_version replace this display in the legal-grounding release.
         conditions: { type: array, maxItems: 10, items: { type: string, maxLength: 300 } }
         legend: { type: string, maxLength: 500 }

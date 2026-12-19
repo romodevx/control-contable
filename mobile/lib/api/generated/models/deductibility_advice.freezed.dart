@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$DeductibilityAdvice {
 
- DeductibilityAdviceVerdict get verdict; List<String> get reasons;@JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated') String get legalBasis; List<String> get conditions; String get legend; DeductibilityAdviceSource get source;@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? get suggestedCategoryCode; AiQuotaState get quota;/// Optional, verified legal citations. The server renders these from its selected corpus version.
+ DeductibilityAdviceVerdict get verdict; List<String> get reasons;@JsonKey(name: 'legal_basis') String get legalBasis; List<String> get conditions; String get legend; DeductibilityAdviceSource get source;@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? get suggestedCategoryCode; AiQuotaState get quota;/// Optional, verified legal citations. The server renders these from its selected corpus version.
 @JsonKey(includeIfNull: false) List<LegalCitation>? get citations;/// Immutable legal corpus version used for this answer, or null when none is active.
 @JsonKey(includeIfNull: false, name: 'corpus_version') String? get corpusVersion;/// Whether the expense appears related to the taxpayer's activity; this can only downgrade a verdict.
 @JsonKey(includeIfNull: false, name: 'activity_link') ActivityLink? get activityLink;
@@ -57,7 +57,7 @@ abstract mixin class $DeductibilityAdviceCopyWith<$Res>  {
   factory $DeductibilityAdviceCopyWith(DeductibilityAdvice value, $Res Function(DeductibilityAdvice) _then) = _$DeductibilityAdviceCopyWithImpl;
 @useResult
 $Res call({
- DeductibilityAdviceVerdict verdict, List<String> reasons,@JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated') String legalBasis, List<String> conditions, String legend, DeductibilityAdviceSource source,@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? suggestedCategoryCode, AiQuotaState quota,@JsonKey(includeIfNull: false) List<LegalCitation>? citations,@JsonKey(includeIfNull: false, name: 'corpus_version') String? corpusVersion,@JsonKey(includeIfNull: false, name: 'activity_link') ActivityLink? activityLink
+ DeductibilityAdviceVerdict verdict, List<String> reasons,@JsonKey(name: 'legal_basis') String legalBasis, List<String> conditions, String legend, DeductibilityAdviceSource source,@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? suggestedCategoryCode, AiQuotaState quota,@JsonKey(includeIfNull: false) List<LegalCitation>? citations,@JsonKey(includeIfNull: false, name: 'corpus_version') String? corpusVersion,@JsonKey(includeIfNull: false, name: 'activity_link') ActivityLink? activityLink
 });
 
 
@@ -181,7 +181,7 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _DeductibilityAdvice() when $default != null:
 return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_that.legend,_that.source,_that.suggestedCategoryCode,_that.quota,_that.citations,_that.corpusVersion,_that.activityLink);case _:
@@ -202,7 +202,7 @@ return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)  $default,) {final _that = this;
 switch (_that) {
 case _DeductibilityAdvice():
 return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_that.legend,_that.source,_that.suggestedCategoryCode,_that.quota,_that.citations,_that.corpusVersion,_that.activityLink);case _:
@@ -222,7 +222,7 @@ return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_t
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( DeductibilityAdviceVerdict verdict,  List<String> reasons, @JsonKey(name: 'legal_basis')  String legalBasis,  List<String> conditions,  String legend,  DeductibilityAdviceSource source, @JsonKey(includeIfNull: true, name: 'suggested_category_code')  String? suggestedCategoryCode,  AiQuotaState quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version')  String? corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link')  ActivityLink? activityLink)?  $default,) {final _that = this;
 switch (_that) {
 case _DeductibilityAdvice() when $default != null:
 return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_that.legend,_that.source,_that.suggestedCategoryCode,_that.quota,_that.citations,_that.corpusVersion,_that.activityLink);case _:
@@ -237,7 +237,7 @@ return $default(_that.verdict,_that.reasons,_that.legalBasis,_that.conditions,_t
 @JsonSerializable()
 
 class _DeductibilityAdvice implements DeductibilityAdvice {
-  const _DeductibilityAdvice({required this.verdict, required  List<String> reasons, @JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated') required this.legalBasis, required  List<String> conditions, required this.legend, required this.source, @JsonKey(includeIfNull: true, name: 'suggested_category_code') required this.suggestedCategoryCode, required this.quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version') this.corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link') this.activityLink}): _reasons = reasons,_conditions = conditions,_citations = citations;
+  const _DeductibilityAdvice({required this.verdict, required  List<String> reasons, @JsonKey(name: 'legal_basis') required this.legalBasis, required  List<String> conditions, required this.legend, required this.source, @JsonKey(includeIfNull: true, name: 'suggested_category_code') required this.suggestedCategoryCode, required this.quota, @JsonKey(includeIfNull: false)  List<LegalCitation>? citations, @JsonKey(includeIfNull: false, name: 'corpus_version') this.corpusVersion, @JsonKey(includeIfNull: false, name: 'activity_link') this.activityLink}): _reasons = reasons,_conditions = conditions,_citations = citations;
   factory _DeductibilityAdvice.fromJson(Map<String, dynamic> json) => _$DeductibilityAdviceFromJson(json);
 
 @override final  DeductibilityAdviceVerdict verdict;
@@ -248,7 +248,7 @@ class _DeductibilityAdvice implements DeductibilityAdvice {
   return EqualUnmodifiableListView(_reasons);
 }
 
-@override@JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated') final  String legalBasis;
+@override@JsonKey(name: 'legal_basis') final  String legalBasis;
  final  List<String> _conditions;
 @override List<String> get conditions {
   if (_conditions is EqualUnmodifiableListView) return _conditions;
@@ -311,7 +311,7 @@ abstract mixin class _$DeductibilityAdviceCopyWith<$Res> implements $Deductibili
   factory _$DeductibilityAdviceCopyWith(_DeductibilityAdvice value, $Res Function(_DeductibilityAdvice) _then) = __$DeductibilityAdviceCopyWithImpl;
 @override @useResult
 $Res call({
- DeductibilityAdviceVerdict verdict, List<String> reasons,@JsonKey(name: 'legal_basis')@Deprecated('This is marked as deprecated') String legalBasis, List<String> conditions, String legend, DeductibilityAdviceSource source,@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? suggestedCategoryCode, AiQuotaState quota,@JsonKey(includeIfNull: false) List<LegalCitation>? citations,@JsonKey(includeIfNull: false, name: 'corpus_version') String? corpusVersion,@JsonKey(includeIfNull: false, name: 'activity_link') ActivityLink? activityLink
+ DeductibilityAdviceVerdict verdict, List<String> reasons,@JsonKey(name: 'legal_basis') String legalBasis, List<String> conditions, String legend, DeductibilityAdviceSource source,@JsonKey(includeIfNull: true, name: 'suggested_category_code') String? suggestedCategoryCode, AiQuotaState quota,@JsonKey(includeIfNull: false) List<LegalCitation>? citations,@JsonKey(includeIfNull: false, name: 'corpus_version') String? corpusVersion,@JsonKey(includeIfNull: false, name: 'activity_link') ActivityLink? activityLink
 });
 
 
