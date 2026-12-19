@@ -19,6 +19,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
 	"github.com/romodevx/control-contable/backend/migrations"
 )
@@ -52,7 +53,9 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 
 	status := probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
 	assert.Equal(t, "corpus_missing", status.Reason)
-	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027"))
+	require.ErrorContains(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027"),
+		"low-confidence", "draft rule refs block approval without the explicit flag")
+	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027", true))
 	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "activate", "2027.0", ""))
 	status = probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
 	assert.Empty(t, status.Reason)
@@ -111,6 +114,21 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	diff, err = postgres.CompareActive(t.Context(), owner, metadataChange)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"LISR:1"}, diff.Changed, "reference and ordinal changes must appear in dry-run")
+}
+
+func TestVerifyRuleRefsArticlePrefixAndUnknownArticle(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	dataset := integrationDataset()
+	dataset.RuleRefs = []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:1", "LISR:999"}, BasisText: "LISR art. 1, 999", Confidence: refs.Confidence, Source: refs.SourceDescription}}
+	require.NoError(t, postgres.Load(t.Context(), owner, dataset))
+	var refCount int
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM rule_legal_refs WHERE category_code='papeleria'").Scan(&refCount))
+	assert.Equal(t, 2, refCount, "rule refs are written in the corpus transaction")
+	unresolved, err := postgres.VerifyRefs(t.Context(), owner, "2027.0")
+	require.NoError(t, err)
+	require.Len(t, unresolved, 1)
+	assert.Contains(t, unresolved[0], "LISR:999")
 }
 
 func integrationDataset() loader.Dataset {

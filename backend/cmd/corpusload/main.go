@@ -28,7 +28,7 @@ func main() {
 
 func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire -version YYYY.N")
+		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire|verify-refs -version YYYY.N")
 	}
 	cmd := args[0]
 	const ownerDatabaseSecret = "DATABASE_URL_OWNER" //nolint:gosec // G101: secret name, not a credential
@@ -38,6 +38,7 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	version := fs.String("version", "", "corpus version YYYY.N")
 	cpa := fs.String("cpa-reference", "", "CPA approval reference")
 	dry := fs.Bool("dry-run", false, "print passage diff against active version without writing")
+	allowLowConfidence := fs.Bool("allow-low-confidence", false, "allow CPA approval of low-confidence rule refs")
 	if err := fs.Parse(args[1:]); err != nil {
 		return err
 	}
@@ -78,17 +79,32 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 		}
 		return postgres.Load(ctx, db, data)
 	}
+	if cmd == "verify-refs" {
+		unresolved, err := postgres.VerifyRefs(ctx, db, *version)
+		if err != nil {
+			return err
+		}
+		return reportUnresolved(out, unresolved)
+	}
+	if *allowLowConfidence && cmd != "approve" {
+		return errors.New("-allow-low-confidence is supported only for approve")
+	}
 	if *dry {
 		return errors.New("-dry-run is supported only for load")
 	}
-	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa)
+	if *allowLowConfidence {
+		if _, err := fmt.Fprintln(out, "allow-low-confidence enabled for corpus approval"); err != nil {
+			return err
+		}
+	}
+	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa, *allowLowConfidence)
 }
 
 func printDiff(out io.Writer, d loader.Diff) error {
 	for _, item := range []struct {
 		name string
 		keys []string
-	}{{"added", d.Added}, {"removed", d.Removed}, {"changed", d.Changed}} {
+	}{{"added", d.Added}, {"removed", d.Removed}, {"changed", d.Changed}, {"rule refs added", d.RefsAdded}, {"rule refs removed", d.RefsRemoved}} {
 		if _, err := fmt.Fprintf(out, "%s (%d):\n", item.name, len(item.keys)); err != nil {
 			return err
 		}
@@ -97,6 +113,28 @@ func printDiff(out io.Writer, d loader.Diff) error {
 				return err
 			}
 		}
+	}
+	return nil
+}
+
+func printUnresolved(out io.Writer, keys []string) error {
+	if _, err := fmt.Fprintf(out, "unresolved refs (%d):\n", len(keys)); err != nil {
+		return err
+	}
+	for _, key := range keys {
+		if _, err := fmt.Fprintln(out, key); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func reportUnresolved(out io.Writer, keys []string) error {
+	if err := printUnresolved(out, keys); err != nil {
+		return err
+	}
+	if len(keys) > 0 {
+		return fmt.Errorf("%d unresolved legal references", len(keys))
 	}
 	return nil
 }

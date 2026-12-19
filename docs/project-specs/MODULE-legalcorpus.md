@@ -47,6 +47,11 @@ scope.
   against the documents and passages in the selected corpus version at read time. There is no
   passage foreign key because passage IDs vary by release. LG-1.5 adds a CI check that every
   curated key resolves in every approved or active version.
+- Article-level rule keys (exactly one colon, for example `LISR:25`) resolve when the selected
+  version contains either that exact passage or a child passage whose key starts with
+  `LISR:25:` (for example `LISR:25:I`). Fraction-level and deeper keys resolve only by exact
+  match. Catalog transcriptions retain the original `legal_basis`, low confidence and CPA
+  review metadata until LG-4.4 signs off.
 - Passage text is stored with its normalized search form, ordinal and SHA-256. The ingest CLI
   (LG-1.2) produces `normalized_text` by lowercasing, folding accents in the style of
   `unaccent`, collapsing each whitespace run to one ASCII space and trimming the result. The

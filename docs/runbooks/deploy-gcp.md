@@ -374,6 +374,23 @@ snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official
 SHA-256, passage SHA-256 and normalized text again before writing. Keep the generated files
 together; each document has a `.source` snapshot for independent source-hash verification.
 
+Regenerate the catalog rule-reference seed after any migration that changes
+`category_regime_rules`, using a migrated database, then review the complete JSON diff:
+
+```sh
+cd backend
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/rulerefs -output internal/legalcorpus/refs/rule_refs.json
+```
+
+`rule_refs.json` is a draft transcription of catalog `legal_basis` strings. Its `low`
+confidence and source metadata are deliberate; the CPA must review each rule, preserve the
+basis text, and sign off at LG-4.4. After loading a draft, check all references against that
+version before approval:
+
+```sh
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+```
+
 Before any database write, have the CPA review the dry-run key diff and sign off the changed
 legal passages and the rule/article and activity-hint maps:
 
@@ -397,6 +414,11 @@ the lifecycle using the owner-only connection:
 DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference>
 DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
 ```
+
+Approval refuses while the committed seed contains `confidence: low`. After the CPA has
+reviewed the rule map, the owner must explicitly pass `-allow-low-confidence`; the CLI logs
+that override. This preserves the draft confidence metadata for LG-4.4 rather than silently
+upgrading it.
 
 Activation atomically retires the prior active release for that fiscal year. Use the explicit
 retire command only when retiring a release without an immediate replacement:

@@ -12,6 +12,7 @@ import (
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 )
 
 const (
@@ -29,6 +30,11 @@ func ReadDataset(dir string) (loader.Dataset, error) {
 	if err := decodeStrict(manifestBytes, &data.Manifest); err != nil {
 		return data, fmt.Errorf("decode corpus manifest: %w", err)
 	}
+	seed, err := refs.ReadSeed()
+	if err != nil {
+		return loader.Dataset{}, err
+	}
+	data.RuleRefs = seed.Entries
 	data.Sources = make(map[string][]byte, len(data.Manifest.Documents))
 	for _, doc := range data.Manifest.Documents {
 		if err := loader.ValidateDocumentCode(doc.Code); err != nil {
