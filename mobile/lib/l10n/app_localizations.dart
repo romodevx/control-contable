@@ -5973,6 +5973,156 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.'**
   String get cobaltoIvaEquationInFavorNote;
+
+  /// Name of the close button of a Cobalto page.
+  ///
+  /// In es, this message translates to:
+  /// **'Cerrar'**
+  String get cobaltoClose;
+
+  /// Name of the back button of a Cobalto page.
+  ///
+  /// In es, this message translates to:
+  /// **'Regresar'**
+  String get cobaltoBack;
+
+  /// Title of the Cobalto new-income page.
+  ///
+  /// In es, this message translates to:
+  /// **'Agregar ingreso'**
+  String get cobaltoIncomeFormTitle;
+
+  /// Primary button of the Cobalto new-income page.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar ingreso'**
+  String get cobaltoIncomeSave;
+
+  /// Heading of the income facts card.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del ingreso'**
+  String get cobaltoIncomeDataSection;
+
+  /// Heading of the amounts card of a Cobalto form.
+  ///
+  /// In es, this message translates to:
+  /// **'Montos'**
+  String get cobaltoAmountsSection;
+
+  /// Title of the Cobalto new-expense page.
+  ///
+  /// In es, this message translates to:
+  /// **'Capturar gasto'**
+  String get cobaltoExpenseFormTitle;
+
+  /// Primary button of the Cobalto new-expense page.
+  ///
+  /// In es, this message translates to:
+  /// **'Guardar gasto'**
+  String get cobaltoExpenseSave;
+
+  /// Heading of the expense facts card.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del gasto'**
+  String get cobaltoExpenseDataSection;
+
+  /// Heading of the deductibility card (expense form and detail).
+  ///
+  /// In es, this message translates to:
+  /// **'¿Es deducible?'**
+  String get cobaltoDeductibleSection;
+
+  /// Title of the expense detail page.
+  ///
+  /// In es, this message translates to:
+  /// **'Gasto'**
+  String get cobaltoExpenseDetailTitle;
+
+  /// Label of the expense detail hero amount (the server's total).
+  ///
+  /// In es, this message translates to:
+  /// **'Pagaste'**
+  String get cobaltoExpensePaid;
+
+  /// Verdict chip of a deductible expense.
+  ///
+  /// In es, this message translates to:
+  /// **'Deducible'**
+  String get cobaltoDeductible;
+
+  /// Verdict chip of a non-deductible expense.
+  ///
+  /// In es, this message translates to:
+  /// **'No deducible'**
+  String get cobaltoNotDeductible;
+
+  /// Edit button of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Editar'**
+  String get cobaltoDetailEdit;
+
+  /// Delete button of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar'**
+  String get cobaltoDetailDelete;
+
+  /// Detail row: the amount without IVA (server amount_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Subtotal'**
+  String get cobaltoDetailSubtotal;
+
+  /// Detail row: ISR withheld (server isr_withheld_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Retención de ISR'**
+  String get cobaltoDetailIsrWithheld;
+
+  /// Detail row: IVA withheld (server iva_withheld_cents).
+  ///
+  /// In es, this message translates to:
+  /// **'Retención de IVA'**
+  String get cobaltoDetailIvaWithheld;
+
+  /// Detail row: the server's total_cents.
+  ///
+  /// In es, this message translates to:
+  /// **'Total'**
+  String get cobaltoDetailTotal;
+
+  /// Detail row: the CFDI UUID.
+  ///
+  /// In es, this message translates to:
+  /// **'Folio fiscal'**
+  String get cobaltoDetailCfdi;
+
+  /// Detail row value when the expense has no CFDI.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin CFDI'**
+  String get cobaltoDetailNoCfdi;
+
+  /// Detail row value when the expense has a CFDI without a folio.
+  ///
+  /// In es, this message translates to:
+  /// **'Con CFDI'**
+  String get cobaltoDetailWithCfdi;
+
+  /// Heading of the facts card of a record detail.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos'**
+  String get cobaltoDetailFacts;
+
+  /// Detail row: the server iva_cents, with its rate (16 %, Exento).
+  ///
+  /// In es, this message translates to:
+  /// **'IVA {rate}'**
+  String cobaltoDetailIva(String rate);
 }
 
 class _AppLocalizationsDelegate

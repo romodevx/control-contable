@@ -3693,6 +3693,83 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get cobaltoIvaEquationInFavorNote =>
       'Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.';
+
+  @override
+  String get cobaltoClose => 'Cerrar';
+
+  @override
+  String get cobaltoBack => 'Regresar';
+
+  @override
+  String get cobaltoIncomeFormTitle => 'Agregar ingreso';
+
+  @override
+  String get cobaltoIncomeSave => 'Guardar ingreso';
+
+  @override
+  String get cobaltoIncomeDataSection => 'Datos del ingreso';
+
+  @override
+  String get cobaltoAmountsSection => 'Montos';
+
+  @override
+  String get cobaltoExpenseFormTitle => 'Capturar gasto';
+
+  @override
+  String get cobaltoExpenseSave => 'Guardar gasto';
+
+  @override
+  String get cobaltoExpenseDataSection => 'Datos del gasto';
+
+  @override
+  String get cobaltoDeductibleSection => '¿Es deducible?';
+
+  @override
+  String get cobaltoExpenseDetailTitle => 'Gasto';
+
+  @override
+  String get cobaltoExpensePaid => 'Pagaste';
+
+  @override
+  String get cobaltoDeductible => 'Deducible';
+
+  @override
+  String get cobaltoNotDeductible => 'No deducible';
+
+  @override
+  String get cobaltoDetailEdit => 'Editar';
+
+  @override
+  String get cobaltoDetailDelete => 'Eliminar';
+
+  @override
+  String get cobaltoDetailSubtotal => 'Subtotal';
+
+  @override
+  String get cobaltoDetailIsrWithheld => 'Retención de ISR';
+
+  @override
+  String get cobaltoDetailIvaWithheld => 'Retención de IVA';
+
+  @override
+  String get cobaltoDetailTotal => 'Total';
+
+  @override
+  String get cobaltoDetailCfdi => 'Folio fiscal';
+
+  @override
+  String get cobaltoDetailNoCfdi => 'Sin CFDI';
+
+  @override
+  String get cobaltoDetailWithCfdi => 'Con CFDI';
+
+  @override
+  String get cobaltoDetailFacts => 'Datos';
+
+  @override
+  String cobaltoDetailIva(String rate) {
+    return 'IVA $rate';
+  }
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

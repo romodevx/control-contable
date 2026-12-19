@@ -30,6 +30,17 @@ bool incomeMoreOpen(IncomeFormModel model, {required bool moreOpen}) =>
       if (model.facts.viaPlatformIsSecondary) model.facts.viaPlatform,
     ].any((field) => field.error != null);
 
+/// The income page's fields in named groups, so each look lays them out
+/// its own way without changing a field (RD-5.1).
+typedef IncomeFormParts = ({
+  List<Widget> dates,
+  Widget amount,
+  List<Widget> taxation,
+  List<Widget> counterparty,
+  List<Widget> choices,
+  Widget more,
+});
+
 /// The fields of the income page (WH-11): the dates and the amount, how it
 /// is taxed, then who was billed and only the follow-up questions that can
 /// change a withholding, the derived card ([card]), the regime and
@@ -42,6 +53,33 @@ List<Widget> incomeFormFields(
   required bool moreOpen,
   required VoidCallback onToggleMore,
 }) {
+  final parts = incomeFormParts(
+    context,
+    model: model,
+    moreOpen: moreOpen,
+    onToggleMore: onToggleMore,
+  );
+  return [
+    ...parts.dates,
+    parts.amount,
+    ...parts.taxation,
+    ...parts.counterparty,
+    card,
+    ...parts.choices,
+    parts.more,
+  ];
+}
+
+/// The groups of [incomeFormFields]: the dates; the amount with its live
+/// total (a draft preview of the form model, never a stored figure); how
+/// it is taxed; who was billed and the follow-ups; the regime and
+/// activity choices; "Más detalles".
+IncomeFormParts incomeFormParts(
+  BuildContext context, {
+  required IncomeFormModel model,
+  required bool moreOpen,
+  required VoidCallback onToggleMore,
+}) {
   final l10n = AppLocalizations.of(context);
   final facts = model.facts;
   final held = model.regimes
@@ -51,9 +89,9 @@ List<Widget> incomeFormFields(
     field: facts.viaPlatform,
     options: yesNoOptions(l10n),
   );
-  return [
-    ..._dates(model, l10n),
-    Column(
+  return (
+    dates: _dates(model, l10n),
+    amount: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppMoneyField(
@@ -67,35 +105,38 @@ List<Widget> incomeFormFields(
         ),
       ],
     ),
-    if (held.treatment == Treatment.informational)
-      Text(l10n.incomeInformationalRegime),
-    if (model.asksIvaRate)
+    taxation: [
+      if (held.treatment == Treatment.informational)
+        Text(l10n.incomeInformationalRegime),
+      if (model.asksIvaRate)
+        AppChoiceField(
+          field: model.ivaRate,
+          options: [
+            for (final rate in model.ivaRatesOffered)
+              (value: rate.json!, label: ivaRateLabel(rate, l10n)),
+          ],
+        ),
+    ],
+    counterparty: [
       AppChoiceField(
-        field: model.ivaRate,
-        options: [
-          for (final rate in model.ivaRatesOffered)
-            (value: rate.json!, label: ivaRateLabel(rate, l10n)),
-        ],
+        field: facts.counterpartyKind,
+        options: counterpartyKindOptions(l10n),
       ),
-    AppChoiceField(
-      field: facts.counterpartyKind,
-      options: counterpartyKindOptions(l10n),
-    ),
-    if (facts.asksViaPlatform && !facts.viaPlatformIsSecondary) viaPlatform,
-    if (facts.asksOperation)
-      AppChoiceField(
-        field: facts.operationKind,
-        options: operationKindOptions(l10n),
-      ),
-    if (facts.asksResidentialRent)
-      AppChoiceField(
-        field: facts.residentialRent,
-        helperText: l10n.withholdingResidentialRentHelp,
-        options: yesNoOptions(l10n),
-      ),
-    card,
-    ..._choices(model, l10n),
-    FormDisclosure(
+      if (facts.asksViaPlatform && !facts.viaPlatformIsSecondary) viaPlatform,
+      if (facts.asksOperation)
+        AppChoiceField(
+          field: facts.operationKind,
+          options: operationKindOptions(l10n),
+        ),
+      if (facts.asksResidentialRent)
+        AppChoiceField(
+          field: facts.residentialRent,
+          helperText: l10n.withholdingResidentialRentHelp,
+          options: yesNoOptions(l10n),
+        ),
+    ],
+    choices: _choices(model, l10n),
+    more: FormDisclosure(
       title: l10n.incomeSectionMore,
       isOpen: incomeMoreOpen(model, moreOpen: moreOpen),
       onToggle: onToggleMore,
@@ -131,7 +172,7 @@ List<Widget> incomeFormFields(
         ),
       ],
     ),
-  ];
+  );
 }
 
 /// The booking date first (MODULE-incomes §2.2). An accrual income (its

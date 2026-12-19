@@ -4736,5 +4736,110 @@
   "cobaltoIvaEquationInFavorNote": "Este mes lo que se descuenta es mayor al IVA que cobraste: la diferencia es un saldo a favor.",
   "@cobaltoIvaEquationInFavorNote": {
     "description": "IVA equation note: in favor."
+  },
+  "cobaltoClose": "Cerrar",
+  "@cobaltoClose": {
+    "description": "Name of the close button of a Cobalto page."
+  },
+  "cobaltoBack": "Regresar",
+  "@cobaltoBack": {
+    "description": "Name of the back button of a Cobalto page."
+  },
+  "cobaltoIncomeFormTitle": "Agregar ingreso",
+  "@cobaltoIncomeFormTitle": {
+    "description": "Title of the Cobalto new-income page."
+  },
+  "cobaltoIncomeSave": "Guardar ingreso",
+  "@cobaltoIncomeSave": {
+    "description": "Primary button of the Cobalto new-income page."
+  },
+  "cobaltoIncomeDataSection": "Datos del ingreso",
+  "@cobaltoIncomeDataSection": {
+    "description": "Heading of the income facts card."
+  },
+  "cobaltoAmountsSection": "Montos",
+  "@cobaltoAmountsSection": {
+    "description": "Heading of the amounts card of a Cobalto form."
+  },
+  "cobaltoExpenseFormTitle": "Capturar gasto",
+  "@cobaltoExpenseFormTitle": {
+    "description": "Title of the Cobalto new-expense page."
+  },
+  "cobaltoExpenseSave": "Guardar gasto",
+  "@cobaltoExpenseSave": {
+    "description": "Primary button of the Cobalto new-expense page."
+  },
+  "cobaltoExpenseDataSection": "Datos del gasto",
+  "@cobaltoExpenseDataSection": {
+    "description": "Heading of the expense facts card."
+  },
+  "cobaltoDeductibleSection": "¿Es deducible?",
+  "@cobaltoDeductibleSection": {
+    "description": "Heading of the deductibility card (expense form and detail)."
+  },
+  "cobaltoExpenseDetailTitle": "Gasto",
+  "@cobaltoExpenseDetailTitle": {
+    "description": "Title of the expense detail page."
+  },
+  "cobaltoExpensePaid": "Pagaste",
+  "@cobaltoExpensePaid": {
+    "description": "Label of the expense detail hero amount (the server's total)."
+  },
+  "cobaltoDeductible": "Deducible",
+  "@cobaltoDeductible": {
+    "description": "Verdict chip of a deductible expense."
+  },
+  "cobaltoNotDeductible": "No deducible",
+  "@cobaltoNotDeductible": {
+    "description": "Verdict chip of a non-deductible expense."
+  },
+  "cobaltoDetailEdit": "Editar",
+  "@cobaltoDetailEdit": {
+    "description": "Edit button of a record detail."
+  },
+  "cobaltoDetailDelete": "Eliminar",
+  "@cobaltoDetailDelete": {
+    "description": "Delete button of a record detail."
+  },
+  "cobaltoDetailSubtotal": "Subtotal",
+  "@cobaltoDetailSubtotal": {
+    "description": "Detail row: the amount without IVA (server amount_cents)."
+  },
+  "cobaltoDetailIsrWithheld": "Retención de ISR",
+  "@cobaltoDetailIsrWithheld": {
+    "description": "Detail row: ISR withheld (server isr_withheld_cents)."
+  },
+  "cobaltoDetailIvaWithheld": "Retención de IVA",
+  "@cobaltoDetailIvaWithheld": {
+    "description": "Detail row: IVA withheld (server iva_withheld_cents)."
+  },
+  "cobaltoDetailTotal": "Total",
+  "@cobaltoDetailTotal": {
+    "description": "Detail row: the server's total_cents."
+  },
+  "cobaltoDetailCfdi": "Folio fiscal",
+  "@cobaltoDetailCfdi": {
+    "description": "Detail row: the CFDI UUID."
+  },
+  "cobaltoDetailNoCfdi": "Sin CFDI",
+  "@cobaltoDetailNoCfdi": {
+    "description": "Detail row value when the expense has no CFDI."
+  },
+  "cobaltoDetailWithCfdi": "Con CFDI",
+  "@cobaltoDetailWithCfdi": {
+    "description": "Detail row value when the expense has a CFDI without a folio."
+  },
+  "cobaltoDetailFacts": "Datos",
+  "@cobaltoDetailFacts": {
+    "description": "Heading of the facts card of a record detail."
+  },
+  "cobaltoDetailIva": "IVA {rate}",
+  "@cobaltoDetailIva": {
+    "description": "Detail row: the server iva_cents, with its rate (16 %, Exento).",
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
   }
 }
