@@ -1,0 +1,39 @@
+package domain
+
+import (
+	"context"
+	"errors"
+)
+
+// MaxSearchResults is the candidate cap defined by the legal corpus spec.
+const MaxSearchResults = 8
+
+var (
+	// ErrInvalidLimit reports a requested or configured limit outside 1–8.
+	ErrInvalidLimit = errors.New("legalcorpus: search limit must be between 1 and configured maximum")
+	// ErrInvalidYear reports a fiscal year outside the database's supported range.
+	ErrInvalidYear = errors.New("legalcorpus: fiscal year must be between 2000 and 2200")
+)
+
+// SearchFilter scopes a query to one fiscal year and optionally selected
+// official document codes.
+type SearchFilter struct {
+	FiscalYear    int
+	DocumentCodes []string
+}
+
+// Passage is a search result whose citation fields are read from the corpus.
+type Passage struct {
+	PassageKey   string
+	Reference    string
+	Text         string
+	DocumentCode string
+	OfficialURL  string
+	Version      string
+}
+
+// PassageSearch returns a bounded ranked set from the active fiscal-year
+// corpus version.
+type PassageSearch interface {
+	Search(ctx context.Context, query string, filter SearchFilter, limit int) ([]Passage, error)
+}
