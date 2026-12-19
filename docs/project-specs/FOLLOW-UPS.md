@@ -29,6 +29,23 @@ Dropped: #177 security note 2 (outbox key rotation drops in-flight rows). Done i
 [#180](https://github.com/romodevx/control-contable/pull/180): `AUTH_OUTBOX_PREVIOUS_KEY` slot and
 the drain step in [runbooks/key-rotation.md](../runbooks/key-rotation.md).
 
+## Redesign Cobalto (RD)
+
+Deferred artboard items from [PLAN-redesign-cobalto.md](PLAN-redesign-cobalto.md) §7; see
+[ADR-0018](../adr/0018-cobalto-design-direction.md). These are outside the Cobalto redesign
+scope.
+
+| Item | Origin | Status | Owner agent |
+|---|---|---|---|
+| Change password | PLAN RD §7, Perfil | deferred | backend-sr |
+| Sessions and devices management | PLAN RD §7, Perfil | deferred | backend-sr |
+| Export personal data | PLAN RD §7, Perfil | deferred | backend-sr |
+| Forgot password flow | PLAN RD §7, Login / MODULE-auth | deferred | backend-sr |
+| Planes screen for pending subscriptions (M7 owner-blocked) | PLAN RD §7, Planes | deferred | frontend-sr |
+| AI on/off switch in Ajustes (requires consent-withdrawal endpoint) | PLAN RD §7, Ajustes | deferred | backend-sr |
+| Email reminders and 1/3/7 days-before settings | PLAN RD §7, Recordatorios | deferred | backend-sr |
+| Scan capture in deductions and salary statements | PLAN RD §7, NuevaDeduccion / ConstanciasSueldo | deferred | flutter |
+
 ## Subscriptions (M7)
 
 | Item | Origin | Status | Owner agent |

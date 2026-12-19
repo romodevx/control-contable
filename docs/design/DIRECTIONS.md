@@ -1,8 +1,15 @@
 # Design directions — Control Contable
 
+## Chosen direction: Cobalto (2026-12-18)
+
+Cobalto is the approved direction for the Flutter app. See [ADR-0018](../adr/0018-cobalto-design-direction.md)
+for its tokens, typography, navigation, estimate legend, dark mode, rollout flag, and routing
+decision. The earlier Confianza sobria direction remains the fallback while the redesign is
+behind `module_redesign_cobalto`.
+
 | Field | Value |
 |---|---|
-| Status | DECIDED 2026-10-13 — owner chose **A · Confianza sobria** as-is (no B/C borrowings) |
+| Status | Previous direction: **A · Confianza sobria** (2026-10-13); retained as the flag-off fallback |
 | Date | 2026-10-13 |
 | Preview | [`preview.html`](preview.html) (open it in a browser; each screen is shown in all three directions, in light and dark mode) |
 | Inputs | [PRD](../project-specs/PRD.md) §3 personas, §6 screens; `~/.claude/rules/ui-forms-and-modals.md` (house form rules, which win over the style catalog); `ui-ux-pro-max` catalog (Banking/Traditional Finance palette, "Corporate Trust" pairing); `design-consultation` method (face selection by audience world and mode) |
