@@ -30,6 +30,17 @@ type ConsentAcceptor interface {
 	Accept(ctx context.Context, userID, version string) error
 }
 
+// ConsentWithdrawer marks the authenticated user's AI consent as withdrawn.
+type ConsentWithdrawer interface {
+	Withdraw(ctx context.Context, userID string) error
+}
+
+// ConsentManager supports accepting and withdrawing the configured AI notice.
+type ConsentManager interface {
+	ConsentAcceptor
+	ConsentWithdrawer
+}
+
 // Extractor processes an upload into a draft without persisting its bytes.
 type Extractor interface {
 	Extract(ctx context.Context, request usecase.ExtractRequest) (usecase.Extraction, error)
@@ -42,13 +53,14 @@ type TaxpayerChecker interface {
 
 // Handler implements the AI quota and consent HTTP operations.
 type Handler struct {
-	quota   QuotaStateReader
-	consent ConsentAcceptor
+	quota      QuotaStateReader
+	consent    ConsentAcceptor
+	withdrawer ConsentWithdrawer
 }
 
 // NewHandler constructs the quota HTTP adapter.
-func NewHandler(quota QuotaStateReader, consent ConsentAcceptor) *Handler {
-	return &Handler{quota: quota, consent: consent}
+func NewHandler(quota QuotaStateReader, consent ConsentManager) *Handler {
+	return &Handler{quota: quota, consent: consent, withdrawer: consent}
 }
 
 // ExtractionDependencies configures document extraction on the shared handler.
@@ -298,4 +310,23 @@ func (h *Handler) AcceptAiConsent(ctx context.Context, request gen.AcceptAiConse
 		return nil, err
 	}
 	return gen.AcceptAiConsent204Response{}, nil
+}
+
+// WithdrawAiConsent implements DELETE /v1/me/ai-consent.
+func (h *Handler) WithdrawAiConsent(ctx context.Context, _ gen.WithdrawAiConsentRequestObject) (gen.WithdrawAiConsentResponseObject, error) {
+	userID, err := principal.UserID(ctx)
+	if err != nil {
+		return gen.WithdrawAiConsent401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
+			Body:    errorResponse(ctx, gen.ErrorCodeUnauthorized, "Authentication required."),
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+		}}, nil
+	}
+	if h.withdrawer == nil {
+		return nil, apperr.New(apperr.CodeInternalError, apperr.InternalMessage)
+	}
+	if err := h.withdrawer.Withdraw(ctx, userID); err != nil {
+		return nil, err
+	}
+	cache := "no-store"
+	return gen.WithdrawAiConsent204Response{Headers: gen.WithdrawAiConsent204ResponseHeaders{CacheControl: &cache}}, nil
 }

@@ -38,7 +38,7 @@ alert event with a provider circuit breaker, and OpenAPI contract coverage for a
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
 | Add enforceable daily USD cost ceilings per user and globally, including provider spend controls. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate MEDIUM #3 / OQ-AI1 | blocked-on-owner | backend-sr + security + owner |
-| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | open-unblocked | backend-sr + product-owner |
+| Add an endpoint to withdraw AI consent and remove the current SELECT/INSERT-only consent record path; complete ARCO revocation behavior. This is a launch blocker before `module_aiassist` is enabled in any shared environment | AI-2 security gate L2 | done (AI-4.1: DELETE endpoint, retained audit rows, RLS update scope) | backend-sr + product-owner |
 | The billed daily cap counts only usage rows with tokens > 0; a call that timed out after the provider began billing is recorded with zero tokens. Review with the USD cost ceilings | AI-3 security gate I1 | open | backend-sr + security |
 | Rules-only advice (category chosen, no AI) spends the shared per-minute AI bucket, so fast category changes can 429 the next scan. Consider a separate bucket for rules-only requests | AI-3 security gate I2 / code review | open | backend-sr |
 | CPA review of the advisor's fixed reason/condition wording and its verdict mapping (AI-4.4) | PLAN AI-4.4 | blocked-on-owner | qa-sr + owner |

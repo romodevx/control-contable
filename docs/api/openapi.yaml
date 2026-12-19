@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.17.0
+  version: 0.18.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -5595,6 +5595,22 @@ paths:
         '429': { $ref: '#/components/responses/TooManyRequests' }
         '500': { $ref: '#/components/responses/InternalError' }
   /v1/me/ai-consent:
+    delete:
+      tags: [AI Assist]
+      operationId: withdrawAiConsent
+      summary: Withdraw consent to AI processing
+      description: Marks the caller's active AI consent as withdrawn. Repeating the request is safe.
+      x-module: module_aiassist
+      security:
+        - bearerAuth: []
+      responses:
+        '204':
+          description: Consent withdrawn or no active consent existed.
+          headers: { Cache-Control: { $ref: '#/components/headers/NoStore' } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        '500': { $ref: '#/components/responses/InternalError' }
     put:
       tags: [AI Assist]
       operationId: acceptAiConsent

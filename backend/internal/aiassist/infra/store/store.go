@@ -24,9 +24,11 @@ var _ usecase.IdempotencyStore = Store{}
 func New() Store { return Store{} }
 
 type consentRow struct {
-	UserID     string    `gorm:"column:user_id;primaryKey"`
-	Version    string    `gorm:"column:version;primaryKey"`
-	AcceptedAt time.Time `gorm:"column:accepted_at"`
+	// ai_consents has no primary key; active rows use a partial unique index.
+	UserID      string     `gorm:"column:user_id"`
+	Version     string     `gorm:"column:version"`
+	AcceptedAt  time.Time  `gorm:"column:accepted_at"`
+	WithdrawnAt *time.Time `gorm:"column:withdrawn_at"`
 }
 
 func (consentRow) TableName() string { return "ai_consents" }
@@ -47,7 +49,7 @@ func (Store) HasAccepted(ctx context.Context, userID string, version domain.Cons
 		return false, err
 	}
 	var count int64
-	if err := db.Model(&consentRow{}).Where("user_id = ? AND version = ?", userID, version).Count(&count).Error; err != nil {
+	if err := db.Model(&consentRow{}).Where("user_id = ? AND version = ? AND withdrawn_at IS NULL", userID, version).Count(&count).Error; err != nil {
 		return false, fmt.Errorf("aiassist store: check consent: %w", err)
 	}
 	return count > 0, nil
@@ -59,9 +61,22 @@ func (Store) Accept(ctx context.Context, userID string, version domain.ConsentVe
 	if err != nil {
 		return err
 	}
-	row := consentRow{UserID: userID, Version: string(version)}
-	if err := db.Clauses(clause.OnConflict{DoNothing: true}).Create(&row).Error; err != nil {
+	const query = `INSERT INTO ai_consents (user_id, version) VALUES (?, ?) ON CONFLICT (user_id, version) WHERE withdrawn_at IS NULL DO NOTHING`
+	if err := db.Exec(query, userID, string(version)).Error; err != nil {
 		return fmt.Errorf("aiassist store: accept consent: %w", err)
+	}
+	return nil
+}
+
+// Withdraw marks all currently active consent rows for this user, preserving each row.
+func (Store) Withdraw(ctx context.Context, userID string, at time.Time) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	if err := db.Model(&consentRow{}).Where("user_id = ? AND withdrawn_at IS NULL", userID).
+		Update("withdrawn_at", at).Error; err != nil {
+		return fmt.Errorf("aiassist store: withdraw consent: %w", err)
 	}
 	return nil
 }
