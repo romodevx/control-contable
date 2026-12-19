@@ -368,8 +368,7 @@ The Cobalto home needs to show the taxpayer-level IVA equation without asking th
 sum regime rows. Contract 0.19.0 adds optional `EstimateTotals.iva_components`, containing
 the four IVA component totals already aggregated by the estimate use case: charged and
 collected, creditable paid, withheld from the taxpayer, and definitively excluded. It is
-computed from the same aggregate component inputs passed to `ConsolidateIVA`, before the
-single taxpayer-level net is rounded. The invariant is
+computed from the same aggregate component inputs passed to `ConsolidateIVA`. The invariant is
 `totals.iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
 creditable_paid_cents - withheld_from_taxpayer_cents`; positive is payable and negative is a
 saldo a favor. The existing per-regime values remain contributions, not amounts to sum in

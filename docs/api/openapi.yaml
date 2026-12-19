@@ -8672,12 +8672,14 @@ components:
           withheld_from_taxpayer_cents: 320000
           definitive_excluded_cents: 0
     EstimateTotals:
-      x-frozen: sha256:2a55713db3b6ac4cee413c38b274d316e9d280c0c3018d0ad72d09452234596e
+      x-frozen: sha256:86e9ecbfb1cdfd314addfeb32bf8b42ed47ad8b236ae519fbd0ac15c212bc9ef
       type: object
       required: [iva, isr, withholdings_to_remit_cents, total_payable_rounded_cents]
       description: >-
         Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any
-        regime is `incomplete`). When present, `iva_components` is computed by the server
+        regime is `incomplete`). This server always sends `iva_components`, with all-zero
+        components when nothing contributes; clients must tolerate its absence for compatibility.
+        The field is computed by the server
         from the same pre-rounded aggregate inputs as `iva` and reconciles by
         `iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
         creditable_paid_cents - withheld_from_taxpayer_cents`. `total_payable_rounded_cents =
@@ -8689,7 +8691,8 @@ components:
         iva_components:
           $ref: '#/components/schemas/TaxpayerIvaComponents'
           description: >-
-            Optional taxpayer-level components from the server. They reconcile exactly to
+            Optional for compatibility; this server always sends taxpayer-level components,
+            including all zeros when nothing contributes. They reconcile exactly to
             `iva.amount_cents = charged_collected_cents - definitive_excluded_cents -
             creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
         isr:

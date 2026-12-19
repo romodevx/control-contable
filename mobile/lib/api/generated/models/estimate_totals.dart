@@ -11,7 +11,7 @@ import 'taxpayer_iva_components.dart';
 part 'estimate_totals.freezed.dart';
 part 'estimate_totals.g.dart';
 
-/// Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any regime is `incomplete`). When present, `iva_components` is computed by the server from the same pre-rounded aggregate inputs as `iva` and reconciles by `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`. `total_payable_rounded_cents = isr.payable_rounded_cents + iva.payable_rounded_cents + withholdings_to_remit_cents`.
+/// Taxpayer-level totals; they carry no status (the client shows "Incompleto" when any regime is `incomplete`). This server always sends `iva_components`, with all-zero components when nothing contributes; clients must tolerate its absence for compatibility. The field is computed by the server from the same pre-rounded aggregate inputs as `iva` and reconciles by `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`. `total_payable_rounded_cents = isr.payable_rounded_cents + iva.payable_rounded_cents + withholdings_to_remit_cents`.
 @Freezed()
 abstract class EstimateTotals with _$EstimateTotals {
   const factory EstimateTotals({
@@ -27,7 +27,7 @@ abstract class EstimateTotals with _$EstimateTotals {
     @JsonKey(name: 'total_payable_rounded_cents')
     required NonNegativeCents totalPayableRoundedCents,
 
-    /// Optional taxpayer-level components from the server. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+    /// Optional for compatibility; this server always sends taxpayer-level components, including all zeros when nothing contributes. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
     @JsonKey(includeIfNull: false, name: 'iva_components')
     TaxpayerIvaComponents? ivaComponents,
   }) = _EstimateTotals;

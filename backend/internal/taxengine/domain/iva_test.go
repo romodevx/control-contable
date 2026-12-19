@@ -367,6 +367,39 @@ func TestComputeIVAMixedActivity(t *testing.T) {
 			assert.Equal(t, tt.want, got.Disclaimers)
 			assert.Equal(t, tt.sums.Expenses.CreditableIVAPaid, got.Components.CreditablePaid,
 				"credited in full, never prorated (LIVA 5 fr. V deferred)")
+			assert.Equal(t, tt.sums.Income.ByRate.Rate16.IVA+tt.sums.Income.ByRate.Rate8.IVA,
+				got.Components.ChargedCollected, "only taxable rates contribute charged IVA")
+		})
+	}
+}
+
+func TestComputeIVARateZeroAndExemptDoNotCreateChargedIVA(t *testing.T) {
+	// Each non-taxable base accompanies a taxable 100.00 base with 16.00 IVA;
+	// 19.00 creditable IVA therefore produces 16.00 - 19.00 = -3.00.
+	for _, tc := range []struct {
+		name string
+		base money.Cents
+	}{
+		{name: "zero percent", base: 125_00},
+		{name: "exempt", base: 225_00},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			byRate := domain.IVAByRate{Rate16: domain.RateSums{Base: 100_00, IVA: 16_00}}
+			if tc.name == "zero percent" {
+				byRate.Rate0Base = tc.base
+			} else {
+				byRate.ExemptBase = tc.base
+			}
+			got, err := domain.ComputeIVA(domain.NewLedger(), domain.IVAInput{Sums: domain.MonthSums{
+				Income:   domain.IncomeSums{ByRate: byRate},
+				Expenses: domain.ExpenseSums{CreditableIVAPaid: 19_00},
+			}})
+			require.NoError(t, err)
+			assert.Equal(t, money.Cents(16_00), got.Components.ChargedCollected)
+			assert.Equal(t, money.Cents(19_00), got.Components.CreditablePaid)
+			assert.Equal(t, money.Cents(-3_00), got.Net)
+			assert.Equal(t, got.Net, got.Components.ChargedCollected-got.Components.DefinitiveExcluded-
+				got.Components.CreditablePaid-got.Components.WithheldFromTaxpayer)
 		})
 	}
 }
