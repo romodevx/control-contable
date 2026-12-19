@@ -127,6 +127,11 @@ See the [AI runbook](../runbooks/aiassist.md) for estimates and refusal response
 decodes process-wide and waits honor request cancellation. Across N application instances,
 the in-process per-user concurrency bound is N×this configured value.
 
+`AI_EXTRACT_MODEL` must name a Haiku model (default `claude-haiku-5-5`): the API refuses to
+start otherwise, because grounded deductibility advice (LG-3, ADR-0017) runs on it and its
+cost model assumes Haiku (owner decision: Haiku only). Both models also need an `AI_PRICES`
+entry.
+
 ### 2.4 Quotas and concurrency
 
 - Trial entitlement: 10 successful scans and 10 successful advice requests total over the
@@ -308,6 +313,14 @@ With the flag OFF, client scan/advice controls are hidden.
 - Show extracted fields in the existing editable form with a “Leído de la factura” chip;
   low-confidence values use amber. Never save without an explicit user action.
 - Deductibility opens a bottom sheet with verdict, reasons, conditions, basis and legend.
+- With citations in the response (LG-3.4), the plain basis line becomes a "Fundamento" section:
+  per citation the document and reference ("LISR · Artículo 27, fracción I"), an excerpt
+  collapsed by default (announced expanded/collapsed), "Ver en fuente oficial" opening
+  `official_url` in the in-app browser view, and the stamp "Ley vigente {año} · versión
+  {corpus_version}". A present `activity_link` other than `not_evaluated` adds one line on
+  whether the expense relates to the activity. Without citations (flag OFF or an older server)
+  `legal_basis` shows as before. Same widget in the Cobalto inline answer and the legacy sheet;
+  all new copy awaits CPA review at LG-4.4.
 - Show quota and reset in the sheet. A first-use privacy notice precedes provider processing.
 - Keep manual form usable on all failures. Follow form accessibility labels and shared form
   validation mechanics.

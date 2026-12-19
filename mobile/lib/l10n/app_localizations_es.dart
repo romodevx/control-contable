@@ -4191,6 +4191,62 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get adviceFundamentoTitle => 'Fundamento';
+
+  @override
+  String adviceCitationTitle(String document, String reference) {
+    return '$document · $reference';
+  }
+
+  @override
+  String adviceCitationAnnex(String number) {
+    return 'RMF Anexo $number';
+  }
+
+  @override
+  String get adviceCitationShowText => 'Ver texto';
+
+  @override
+  String get adviceCitationHideText => 'Ocultar texto';
+
+  @override
+  String get adviceCitationOfficialSource => 'Ver en fuente oficial';
+
+  @override
+  String get adviceCitationOpenFailed =>
+      'No pudimos abrir la fuente oficial. Intenta más tarde.';
+
+  @override
+  String adviceCitationPublished(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Publicación oficial: $dateString';
+  }
+
+  @override
+  String adviceCorpusStamp(String year, String version) {
+    return 'Ley vigente $year · versión $version';
+  }
+
+  @override
+  String adviceCorpusVersion(String version) {
+    return 'Versión del fundamento: $version';
+  }
+
+  @override
+  String get adviceActivityRelated =>
+      'Este gasto parece relacionado con tu actividad.';
+
+  @override
+  String get adviceActivityUnrelated =>
+      'Este gasto no parece relacionado con tu actividad.';
+
+  @override
+  String get adviceActivityUnclear =>
+      'No está claro si este gasto se relaciona con tu actividad.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
