@@ -1,0 +1,102 @@
+// Command corpusload loads a reviewed legal corpus draft and runs owner-only lifecycle steps.
+package main
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"os"
+	"strings"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/filesystem"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/control-contable/backend/internal/platform/config"
+)
+
+func main() {
+	if err := run(context.Background(), os.Args[1:], os.LookupEnv, os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, "corpusload:", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer) error {
+	if len(args) == 0 {
+		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire -version YYYY.N")
+	}
+	cmd := args[0]
+	const ownerDatabaseSecret = "DATABASE_URL_OWNER" //nolint:gosec // G101: secret name, not a credential
+	fs := flag.NewFlagSet("corpusload "+cmd, flag.ContinueOnError)
+	fs.SetOutput(io.Discard)
+	dir := fs.String("dir", "", "directory containing manifest.json, source snapshots and passage JSONL")
+	version := fs.String("version", "", "corpus version YYYY.N")
+	cpa := fs.String("cpa-reference", "", "CPA approval reference")
+	dry := fs.Bool("dry-run", false, "print passage diff against active version without writing")
+	if err := fs.Parse(args[1:]); err != nil {
+		return err
+	}
+	if fs.NArg() != 0 {
+		return errors.New("unexpected positional arguments")
+	}
+	if cmd == "load" {
+		if strings.TrimSpace(*dir) == "" {
+			return errors.New("-dir is required")
+		}
+	} else if *version == "" {
+		return errors.New("-version is required")
+	}
+	var data loader.Dataset
+	var err error
+	if cmd == "load" {
+		data, err = filesystem.ReadDataset(*dir)
+		if err != nil {
+			return err
+		}
+	}
+	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, ownerDatabaseSecret)
+	if err != nil {
+		return fmt.Errorf("%s: %w", ownerDatabaseSecret, err)
+	}
+	db, err := sql.Open("pgx", dsn.Reveal())
+	if err != nil {
+		return fmt.Errorf("open database: %w", err)
+	}
+	defer db.Close()
+	if cmd == "load" {
+		if *dry {
+			diff, err := postgres.CompareActive(ctx, db, data)
+			if err != nil {
+				return err
+			}
+			return printDiff(out, diff)
+		}
+		return postgres.Load(ctx, db, data)
+	}
+	if *dry {
+		return errors.New("-dry-run is supported only for load")
+	}
+	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa)
+}
+
+func printDiff(out io.Writer, d loader.Diff) error {
+	for _, item := range []struct {
+		name string
+		keys []string
+	}{{"added", d.Added}, {"removed", d.Removed}, {"changed", d.Changed}} {
+		if _, err := fmt.Fprintf(out, "%s (%d):\n", item.name, len(item.keys)); err != nil {
+			return err
+		}
+		for _, key := range item.keys {
+			if _, err := fmt.Fprintln(out, key); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}

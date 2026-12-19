@@ -58,7 +58,7 @@ func NewRepository(maximumResults int) (Repository, error) {
 
 // Search returns passages only from the active version for the requested year.
 func (r Repository) Search(ctx context.Context, query string, filter domain.SearchFilter, limit int) ([]domain.Passage, error) {
-	if filter.FiscalYear < 2000 || filter.FiscalYear > 2200 {
+	if filter.FiscalYear < domain.MinFiscalYear || filter.FiscalYear > domain.MaxFiscalYear {
 		return nil, domain.ErrInvalidYear
 	}
 	if limit < 1 || limit > r.maximumResults {

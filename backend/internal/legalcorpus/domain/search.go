@@ -8,11 +8,17 @@ import (
 // MaxSearchResults is the candidate cap defined by the legal corpus spec.
 const MaxSearchResults = 8
 
+// Fiscal-year bounds match corpus_versions_fiscal_year_range in the schema.
+const (
+	MinFiscalYear = 2000
+	MaxFiscalYear = 2200
+)
+
 var (
 	// ErrInvalidLimit reports a requested or configured limit outside 1–8.
 	ErrInvalidLimit = errors.New("legalcorpus: search limit must be between 1 and configured maximum")
 	// ErrInvalidYear reports a fiscal year outside the database's supported range.
-	ErrInvalidYear = errors.New("legalcorpus: fiscal year must be between 2000 and 2200")
+	ErrInvalidYear = errors.New("legalcorpus: fiscal year outside the database's supported range")
 )
 
 // SearchFilter scopes a query to one fiscal year and optionally selected

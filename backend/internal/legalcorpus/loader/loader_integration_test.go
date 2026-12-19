@@ -1,0 +1,133 @@
+//go:build integration
+
+package loader_test
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"os"
+	"testing"
+
+	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/stretchr/testify/assert"
+	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/control-contable/backend/migrations"
+)
+
+func TestMain(m *testing.M) { os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up))) }
+
+func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	dataset := integrationDataset()
+	require.NoError(t, postgres.Load(t.Context(), owner, dataset))
+	require.NoError(t, postgres.Load(t.Context(), owner, dataset), "same data is idempotent")
+	changedDraft := integrationDatasetChanged()
+	changedDraft.Manifest.Version = "2027.0"
+	err := postgres.Load(t.Context(), owner, changedDraft)
+	require.ErrorContains(t, err, "different content")
+	var count int
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM corpus_passages").Scan(&count))
+	assert.Equal(t, 1, count)
+
+	bad := integrationDataset()
+	bad.Passages[0].SHA256 = hashText("wrong")
+	err = postgres.Load(t.Context(), owner, bad)
+	require.ErrorContains(t, err, "sha256 mismatch")
+	var versions int
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM corpus_versions WHERE version='2027.1'").Scan(&versions))
+	assert.Zero(t, versions, "failed validation leaves no version behind")
+	badURL := integrationDataset()
+	badURL.Manifest.Documents[0].OfficialURL = "https://dof.gob.mx.evil.example/lisr"
+	assert.ErrorContains(t, loader.ValidateDataset(badURL), "not allow-listed")
+
+	status := probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
+	assert.Equal(t, "corpus_missing", status.Reason)
+	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027"))
+	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "activate", "2027.0", ""))
+	status = probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
+	assert.Empty(t, status.Reason)
+
+	draft := integrationDataset()
+	draft.Manifest.Version = "2027.2"
+	require.NoError(t, postgres.Load(t.Context(), owner, draft))
+	loaderTx, err := owner.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader")
+	require.NoError(t, err)
+	_, err = loaderTx.ExecContext(t.Context(), "UPDATE corpus_versions SET status='approved',approved_at=now(),approved_by='fake' WHERE version='2027.2'")
+	var permissionErr *pgconn.PgError
+	require.Error(t, err, "loader cannot approve a draft")
+	require.True(t, errors.As(err, &permissionErr), "expected PostgreSQL permission error, got %T: %v", err, err)
+	assert.Equal(t, "42501", permissionErr.Code)
+	assert.NoError(t, loaderTx.Rollback())
+	loaderTx, err = owner.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader")
+	require.NoError(t, err)
+	_, err = loaderTx.ExecContext(t.Context(), `INSERT INTO corpus_documents
+		(corpus_version_id,code,publisher,dof_date,effective_from,official_url,source_sha256,retrieved_at)
+		SELECT id,'CFF','DOF','2026-12-01','2027-01-01','https://www.dof.gob.mx/cff',repeat('a',64),now()
+		FROM corpus_versions WHERE version='2027.0'`)
+	assert.ErrorContains(t, err, "documents may only be written while their corpus version is draft")
+	assert.NoError(t, loaderTx.Rollback())
+
+	rollback := integrationDataset()
+	rollback.Manifest.Version = "2027.3"
+	rollback.Passages = append(rollback.Passages, loader.Passage{DocumentCode: "LISR", Passage: ingest.Passage{
+		Key: "LISR:2", Reference: "Artículo 2", Ordinal: 1, Text: "Artículo 2: Texto adicional.",
+		NormalizedText: domain.NormalizeText("Artículo 2: Texto adicional."), SHA256: hashText("Artículo 2: Texto adicional."),
+	}})
+	rollback.Manifest.Documents[0].PassageCount = 2
+	err = postgres.Load(t.Context(), owner, rollback)
+	require.Error(t, err, "duplicate ordinal should fail after the draft and first passage are inserted")
+	for _, query := range []string{
+		"SELECT count(*) FROM corpus_versions WHERE version='2027.3'",
+		"SELECT count(*) FROM corpus_documents d JOIN corpus_versions v ON v.id=d.corpus_version_id WHERE v.version='2027.3'",
+		"SELECT count(*) FROM corpus_passages p JOIN corpus_documents d ON d.id=p.document_id JOIN corpus_versions v ON v.id=d.corpus_version_id WHERE v.version='2027.3'",
+	} {
+		var remaining int
+		require.NoError(t, owner.QueryRowContext(t.Context(), query).Scan(&remaining))
+		assert.Zero(t, remaining, "failed load must roll back all rows: %s", query)
+	}
+
+	diff, err := postgres.CompareActive(t.Context(), owner, integrationDatasetChanged())
+	require.NoError(t, err)
+	assert.Equal(t, []string{"LISR:2"}, diff.Added)
+	assert.Equal(t, []string{"LISR:1"}, diff.Changed)
+	assert.Empty(t, diff.Removed)
+	metadataChange := integrationDataset()
+	metadataChange.Passages[0].Reference = "Artículo 1 reformado"
+	metadataChange.Passages[0].Ordinal = 2
+	diff, err = postgres.CompareActive(t.Context(), owner, metadataChange)
+	require.NoError(t, err)
+	assert.Equal(t, []string{"LISR:1"}, diff.Changed, "reference and ordinal changes must appear in dry-run")
+}
+
+func integrationDataset() loader.Dataset {
+	source := []byte("official legal source")
+	text := "Artículo 1: Deducción estrictamente indispensable."
+	return loader.Dataset{Manifest: ingest.Manifest{Version: "2027.0", Documents: []ingest.DocumentManifest{{Code: "LISR", Publisher: "DOF", OfficialURL: "https://www.dof.gob.mx/lisr", DOFDate: "2026-12-01", EffectiveFrom: "2027-01-01", RetrievedAt: "2026-12-02T00:00:00Z", SHA256: hashBytes(source), PassageCount: 1}}}, Sources: map[string][]byte{"LISR": source}, Passages: []loader.Passage{{DocumentCode: "LISR", Passage: ingest.Passage{Key: "LISR:1", Reference: "Artículo 1", Ordinal: 1, Text: text, NormalizedText: "articulo 1: deduccion estrictamente indispensable.", SHA256: hashText(text)}}}}
+}
+
+func integrationDatasetChanged() loader.Dataset {
+	dataset := integrationDataset()
+	dataset.Passages = append(dataset.Passages, loader.Passage{DocumentCode: "LISR", Passage: ingest.Passage{Key: "LISR:2", Reference: "Artículo 2", Ordinal: 2, Text: "Artículo 2: Texto modificado.", NormalizedText: "articulo 2: texto modificado.", SHA256: hashText("Artículo 2: Texto modificado.")}})
+	dataset.Manifest.Documents[0].PassageCount = 2
+	dataset.Passages[0].Text = "Artículo 1: Texto cambiado."
+	dataset.Passages[0].NormalizedText = "articulo 1: texto cambiado."
+	dataset.Passages[0].SHA256 = hashText(dataset.Passages[0].Text)
+	return dataset
+}
+
+func hashText(text string) string   { return hashBytes([]byte(text)) }
+func hashBytes(value []byte) string { hash := sha256.Sum256(value); return hex.EncodeToString(hash[:]) }

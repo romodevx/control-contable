@@ -289,6 +289,23 @@ func TestExtractHTMLAndWriteDeterministicManifest(t *testing.T) {
 	}
 }
 
+func TestWriteOutputWithSourcesRetainsPinnedBytes(t *testing.T) {
+	body := []byte("official pinned source")
+	source := Source{Code: "LISR", Publisher: "DOF", URL: "https://dof.gob.mx/x", SHA256: fmt.Sprintf("%x", sha256.Sum256(body)), DOFDate: "2026-12-18", EffectiveFrom: "2026-12-19"}
+	dir := t.TempDir()
+	err := WriteOutputWithSources(dir, "2026.1", "2026-12-19T00:00:00Z", []Source{source}, map[string][]Passage{"LISR": {{Key: "LISR:1", Reference: "Artículo 1", Ordinal: 1, Text: "Artículo 1. Texto.", NormalizedText: "articulo 1. texto.", SHA256: fmt.Sprintf("%x", sha256.Sum256([]byte("Artículo 1. Texto.")))}}}, map[string][]byte{"LISR": body})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := os.ReadFile(filepath.Join(dir, "LISR.source")) // #nosec G304 -- dir is a per-test TempDir.
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(body) {
+		t.Fatalf("source snapshot = %q, want %q", got, body)
+	}
+}
+
 func TestSplitUnicodeBeforeArticleAndTransitory(t *testing.T) {
 	got, err := Split("DOF", "ß ﬁ ǰ\nArtículo 1. Texto.\nTRANSITORIOS\nPrimero. Vigencia.")
 	if err != nil {
