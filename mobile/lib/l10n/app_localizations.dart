@@ -5845,7 +5845,7 @@ abstract class AppLocalizations {
   /// Screen-reader name of the IVA equation group.
   ///
   /// In es, this message translates to:
-  /// **'Cómo se calcula tu IVA a pagar'**
+  /// **'Cómo se calcula tu IVA del mes'**
   String get cobaltoIvaEquationTitle;
 
   /// IVA equation: first line, IVA charged and collected.
@@ -5899,7 +5899,7 @@ abstract class AppLocalizations {
   /// IVA equation note: payable, only charged and creditable lines.
   ///
   /// In es, this message translates to:
-  /// **'Pagas al SAT la diferencia entre el IVA que cobraste y el que pagaste en tus gastos deducibles.'**
+  /// **'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.'**
   String get cobaltoIvaEquationPayableNote;
 
   /// IVA equation note: payable, with withheld or definitive lines.

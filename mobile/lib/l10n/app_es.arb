@@ -4621,7 +4621,7 @@
   "@cobaltoMonthIvaCreditable": {
     "description": "Cobalto Inicio \"Este mes\": creditable IVA paid (server's totals.iva_components)."
   },
-  "cobaltoIvaEquationTitle": "Cómo se calcula tu IVA a pagar",
+  "cobaltoIvaEquationTitle": "Cómo se calcula tu IVA del mes",
   "@cobaltoIvaEquationTitle": {
     "description": "Screen-reader name of the IVA equation group."
   },
@@ -4667,7 +4667,7 @@
       }
     }
   },
-  "cobaltoIvaEquationPayableNote": "Pagas al SAT la diferencia entre el IVA que cobraste y el que pagaste en tus gastos deducibles.",
+  "cobaltoIvaEquationPayableNote": "Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.",
   "@cobaltoIvaEquationPayableNote": {
     "description": "IVA equation note: payable, only charged and creditable lines."
   },

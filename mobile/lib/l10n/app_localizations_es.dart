@@ -3607,7 +3607,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cobaltoMonthIvaCreditable => 'IVA pagado (acreditable)';
 
   @override
-  String get cobaltoIvaEquationTitle => 'Cómo se calcula tu IVA a pagar';
+  String get cobaltoIvaEquationTitle => 'Cómo se calcula tu IVA del mes';
 
   @override
   String get cobaltoIvaEquationCharged => 'IVA que cobraste';
@@ -3640,7 +3640,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoIvaEquationPayableNote =>
-      'Pagas al SAT la diferencia entre el IVA que cobraste y el que pagaste en tus gastos deducibles.';
+      'Pagas al SAT la diferencia entre el IVA que cobraste y el IVA acreditable que pagaste en tus gastos.';
 
   @override
   String get cobaltoIvaEquationPayableWithheldNote =>
