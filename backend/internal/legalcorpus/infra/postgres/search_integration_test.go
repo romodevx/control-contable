@@ -92,7 +92,7 @@ func TestSearch_usesGINIndexOnRealisticCorpus(t *testing.T) {
 		SELECT $1, 'LISR:' || n::text, 'Artículo ' || n::text, n,
 			CASE WHEN n = 20000 THEN 'deducción de maquinaria agrícola' ELSE 'texto legal general del contribuyente' END,
 			CASE WHEN n = 20000 THEN 'deduccion de maquinaria agricola' ELSE 'texto legal general del contribuyente' END,
-			repeat('a', 64)
+			encode(sha256(convert_to(CASE WHEN n = 20000 THEN 'deducción de maquinaria agrícola' ELSE 'texto legal general del contribuyente' END, 'UTF8')), 'hex')
 		FROM generate_series(1, 20000) n`, documentID)
 	require.NoError(t, err)
 	activateVersion(t, owner, versionID)
@@ -239,7 +239,8 @@ func seedPerformanceCorpus(t *testing.T, db *sql.DB, documentCount, passageCount
 				ELSE 'texto legal general sobre contribuyente impuesto declaración actividad' END,
 			CASE WHEN n % 4 = 0 THEN 'deduccion estrictamente indispensable maquinaria agricola'
 			ELSE 'texto legal general sobre contribuyente impuesto pago actividad' END,
-			repeat('b', 64)
+			encode(sha256(convert_to(CASE WHEN n % 4 = 0 THEN 'deducción estrictamente indispensable maquinaria agrícola'
+				ELSE 'texto legal general sobre contribuyente impuesto declaración actividad' END, 'UTF8')), 'hex')
 		FROM generate_series(1, $2) n
 		JOIN corpus_documents d ON d.corpus_version_id = $1
 			AND d.code = 'DOC' || lpad((((n - 1) % $3) + 1)::text, 10, '0')`, versionID, passageCount, documentCount)
@@ -260,10 +261,11 @@ func seedVersion(t *testing.T, db *sql.DB, year int, version, status string, pas
 	if len(passages) > 0 {
 		documentID := seedDocument(t, db, id)
 		for i, passage := range passages {
+			hash := sha256.Sum256([]byte(passage.text))
 			_, err := db.ExecContext(t.Context(), `
 				INSERT INTO corpus_passages (document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256)
-				VALUES ($1, $2, $3, $4, $5, $6, repeat('b', 64))`,
-				documentID, passage.key, strings.ReplaceAll(passage.key, ":", " "), i+1, passage.text, domain.NormalizeText(passage.text))
+				VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+				documentID, passage.key, strings.ReplaceAll(passage.key, ":", " "), i+1, passage.text, domain.NormalizeText(passage.text), hex.EncodeToString(hash[:]))
 			require.NoError(t, err)
 		}
 	}
@@ -289,7 +291,7 @@ func seedDocument(t *testing.T, db *sql.DB, versionID string) string {
 
 func activateVersion(t *testing.T, db *sql.DB, id string) {
 	t.Helper()
-	_, err := db.ExecContext(t.Context(), `UPDATE corpus_versions SET status = 'approved', approved_at = now(), approved_by = 'integration-test-cpa' WHERE id = $1`, id)
+	_, err := db.ExecContext(t.Context(), `UPDATE corpus_versions SET status = 'approved', approved_at = now(), approved_by = 'integration-test-cpa',content_digest=repeat('a',64) WHERE id = $1`, id)
 	require.NoError(t, err)
 	_, err = db.ExecContext(t.Context(), `UPDATE corpus_versions SET status = 'active' WHERE id = $1`, id)
 	require.NoError(t, err)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"crypto/x509"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -96,6 +97,17 @@ func TestSplitSynthetic(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSplitHashesStoredTextBytes(t *testing.T) {
+	passages, err := Split("LISR", "Artículo 1: Deducción válida.")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := sha256.Sum256([]byte(passages[0].Text))
+	if got := passages[0].SHA256; got != hex.EncodeToString(want[:]) {
+		t.Fatalf("passage hash = %s, want SHA-256 of stored text %q", got, passages[0].Text)
 	}
 }
 

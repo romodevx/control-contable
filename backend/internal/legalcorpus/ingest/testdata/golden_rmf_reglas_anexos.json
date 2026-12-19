@@ -8,7 +8,7 @@
       "ordinal": 1,
       "text": "Los contribuyentes podrán aplicar esta facilidad.",
       "normalized_text": "los contribuyentes podran aplicar esta facilidad.",
-      "content_sha256": "179814941c5a1d9fe26f0ad1534e7acb33a2ebf161b5d992e0b882e047b30fc8"
+      "content_sha256": "e89362707034ec02b93faf4b5e61ebfd497fc3def62052f3d1b6d0879431cdef"
     },
     {
       "passage_key": "RMF:ANEXO_3:3.3.1.2",
@@ -16,7 +16,7 @@
       "ordinal": 2,
       "text": "La regla anterior no será aplicable en estos casos.\nANEXO 7",
       "normalized_text": "la regla anterior no sera aplicable en estos casos. anexo 7",
-      "content_sha256": "2c80132416a2e6ffceb4e86fc54fe8c05ee83e2299ca151f6ebd9de3719ef614"
+      "content_sha256": "368d91e50bf3ea2dc760e877cd16b70cbd1bce583e8c04aed7f308d8ccdd11ab"
     },
     {
       "passage_key": "RMF:ANEXO_7:3.3.1.3",
@@ -24,7 +24,7 @@
       "ordinal": 3,
       "text": "Se publica el criterio normativo.",
       "normalized_text": "se publica el criterio normativo.",
-      "content_sha256": "9fa1745e4665db447b4b1a8a2e0cff93d73fa7297d1dc4a46f0dc1f1759c6262"
+      "content_sha256": "cc0252b610aa621d2fa2d718cfaf42b5d4081eda31f5224e28842fb6d594bc3e"
     }
   ]
 }

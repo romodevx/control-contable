@@ -26,6 +26,7 @@ import (
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
@@ -267,6 +268,21 @@ func TestHealthz(t *testing.T) {
 			assert.Equal(t, tt.want, got)
 		})
 	}
+}
+
+func TestStartupFallbackIsWiredIntoDependenciesWhenCorpusMissingAndFlagEnabled(t *testing.T) {
+	status := probe.CheckStartup(t.Context(), activeCorpusCheckerFunc(func(context.Context, int) (bool, error) {
+		return false, nil
+	}), 2027, true)
+	dependencies := withLegalCorpusFallback(deps{}, status)
+	require.Equal(t, "corpus_missing", dependencies.legalCorpusFallback.Reason)
+	assert.Equal(t, 2027, dependencies.legalCorpusFallback.FiscalYear)
+}
+
+type activeCorpusCheckerFunc func(context.Context, int) (bool, error)
+
+func (f activeCorpusCheckerFunc) HasActiveVersion(ctx context.Context, year int) (bool, error) {
+	return f(ctx, year)
 }
 
 // Every response is uncacheable, including a 404 written before any

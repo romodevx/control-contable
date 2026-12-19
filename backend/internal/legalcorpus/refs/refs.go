@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	legalsources "github.com/romodevx/control-contable/backend/internal/legalcorpus/sources"
 )
 
 const (
@@ -28,7 +28,6 @@ var (
 	seedFile       embed.FS
 	articlePattern = regexp.MustCompile(`^([0-9]+(?:-[A-Z])?)(?:\s+fr\.?\s+[IVX]+)?(?:\s*\([^)]*\))?$`)
 	rangePattern   = regexp.MustCompile(`^([0-9]+(?:-[A-Z])?)\s*(?:a\s*|-\s*)([0-9]+(?:-[A-Z])?)$`)
-	passagePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]*:[^\s:]+(?::[^\s:]+)*$`)
 )
 
 // Entry is one catalog rule and the article-level keys transcribed from its basis.
@@ -123,7 +122,7 @@ func ValidateSeed(seed Seed) error {
 		}
 		for _, key := range entry.Keys {
 			parts := strings.Split(key, ":")
-			if !passagePattern.MatchString(key) || len(parts) < 2 || !allowedDocument(parts[0]) {
+			if legalsources.ValidatePassageKey(key) != nil || len(parts) < 2 || !allowedDocument(parts[0]) {
 				return fmt.Errorf("invalid or non-allow-listed passage key %q", key)
 			}
 		}
@@ -132,7 +131,7 @@ func ValidateSeed(seed Seed) error {
 }
 
 func allowedDocument(code string) bool {
-	return ingest.AllowedDocumentCode(code)
+	return legalsources.AllowedDocumentCode(code)
 }
 
 const (
@@ -266,7 +265,7 @@ func compact(values []string) []string {
 
 // Resolves accepts article references when the corpus has any child passage; deeper keys match exactly.
 func Resolves(key string, passageKeys []string) bool {
-	if !passagePattern.MatchString(key) {
+	if legalsources.ValidatePassageKey(key) != nil {
 		return false
 	}
 	articleLevel := strings.Count(key, ":") == 1

@@ -141,18 +141,21 @@ the law.
 - A version goes from `draft` to `approved` (CPA sign-off) to `active` to `retired`.
 - Retired versions stay in the database, so past answers stay auditable.
 
-**Ingestion.** An offline CLI (`cmd/legalcorpus`):
+**Ingestion.** Offline CLIs (`cmd/corpusingest`, `cmd/corpusload`, and `cmd/rulerefs`):
 
 - downloads the sources;
 - verifies TLS and the pinned hashes;
 - splits the text into passages: *artículo / fracción / inciso*, and *regla* for the RMF;
-- writes a reviewable JSONL manifest to the repo, where the yearly diff shows exactly which
-  articles changed;
-- loads the manifest idempotently.
+- writes a reviewable dataset directory with `manifest.json`, `.source` snapshots and JSONL
+  passage files, where the yearly diff shows exactly which articles changed;
+- loads the directory idempotently with `corpusload load -dir <dataset-dir>`. The loader
+  re-extracts and re-splits each verified source snapshot and compares every passage field in
+  order. The CPA signs the canonical content digest shown by dry-run; approval requires that
+  value with `-content-digest`.
 
-The API checks at startup that each fiscal year's active version is present. If it is missing,
-the advisor falls back to rules-only and shows a "fundamento pendiente" reason. It never
-answers from a stale or partial corpus without saying so.
+The API checks at startup that the configured fiscal year's active version is present. If it is
+missing, the advisor falls back to rules-only and logs a reason code. It never answers from a
+stale or partial corpus without saying so.
 
 ### 2. Curated citations are the primary basis, and the model only selects extras
 

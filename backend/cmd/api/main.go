@@ -110,13 +110,11 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), clock.NewSystem().Now().Year(), flagSvc.Enabled(ctx, "module_legalgrounding"))
 	if corpusFallback.Reason != "" {
+		attrs := []slog.Attr{slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear)}
 		if corpusFallback.Err != nil {
-			logger.WarnContext(ctx, "legal corpus unavailable; rules-only fallback enabled",
-				slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear), slog.Any("err", corpusFallback.Err))
-		} else {
-			logger.WarnContext(ctx, "legal corpus unavailable; rules-only fallback enabled",
-				slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear))
+			attrs = append(attrs, slog.Any("err", corpusFallback.Err))
 		}
+		logger.LogAttrs(ctx, slog.LevelWarn, "legal corpus unavailable; rules-only fallback enabled", attrs...)
 	}
 	// appTx is the one cc_app unit of work every module shares: a port that
 	// joins its caller's transaction (CheckRegime, the access policy, the
@@ -182,23 +180,24 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	handler, err := newHandler(cfg, deps{
-		logger:              logger,
-		legalCorpusFallback: corpusFallback,
-		db:                  pgdb.NewPinger(pool),
-		flags:               flagSvc,
-		auth:                auth,
-		taxpayers:           records.taxpayers,
-		incomes:             records.incomes,
-		expenses:            records.expenses,
-		taxEngine:           taxEngine,
-		dashboard:           dashboard,
-		history:             history,
-		annual:              annual,
-		reminders:           reminders,
-		aiQuota:             aiQuota,
-		now:                 time.Now,
-	})
+	apiDeps := deps{
+		logger:    logger,
+		db:        pgdb.NewPinger(pool),
+		flags:     flagSvc,
+		auth:      auth,
+		taxpayers: records.taxpayers,
+		incomes:   records.incomes,
+		expenses:  records.expenses,
+		taxEngine: taxEngine,
+		dashboard: dashboard,
+		history:   history,
+		annual:    annual,
+		reminders: reminders,
+		aiQuota:   aiQuota,
+		now:       time.Now,
+	}
+	apiDeps = withLegalCorpusFallback(apiDeps, corpusFallback)
+	handler, err := newHandler(cfg, apiDeps)
 	if err != nil {
 		return err
 	}
@@ -318,6 +317,11 @@ type deps struct {
 	reminders           remindersModule
 	aiQuota             aiQuotaModule
 	now                 func() time.Time
+}
+
+func withLegalCorpusFallback(dependencies deps, status probe.Status) deps {
+	dependencies.legalCorpusFallback = status
+	return dependencies
 }
 
 // flagService is what the HTTP layer needs from the flags service: the

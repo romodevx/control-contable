@@ -370,9 +370,12 @@ run-once mode to `cmd/worker` so it runs as a Cloud Scheduler-triggered Cloud Ru
 ## Load and activate a legal corpus version
 
 Run `corpusingest` from a reviewed source configuration, then inspect the manifest, source
-snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official URL, source
-SHA-256, passage SHA-256 and normalized text again before writing. Keep the generated files
-together; each document has a `.source` snapshot for independent source-hash verification.
+snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official URL and source
+SHA-256, then runs the same extractor and splitter on each `.source` snapshot. It rejects the
+dataset unless every passage's key, reference, ordinal, text, normalized text and content
+SHA-256 exactly match the derived output in the same order. The passage SHA-256 is over the
+exact UTF-8 `text` bytes. Keep the generated files together; each document has a `.source`
+snapshot for independent source-hash verification.
 
 Regenerate the catalog rule-reference seed after any migration that changes
 `category_regime_rules`, using a migrated database, then review the complete JSON diff:
@@ -396,7 +399,7 @@ legal passages and the rule/article and activity-hint maps:
 
 ```sh
 cd backend
-# Dry-run first; the command is read-only:
+# Dry-run first; it is read-only and prints the canonical content digest for the CPA to sign:
 DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
 # Load only after the CPA reviews and approves the diff:
 DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version>
@@ -405,13 +408,14 @@ DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/
 The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
 transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
 active corpus first, use `-dry-run`; it reports added, removed and changed stable passage keys
-without writing rows. A shared-environment load is an owner-approved deploy step.
+and a canonical digest over the documents, passages and refs. Record that digest in the CPA
+sign-off. A shared-environment load is an owner-approved deploy step.
 
 After the CPA has approved the reviewed diff, the owner records the CPA reference and advances
 the lifecycle using the owner-only connection:
 
 ```sh
-DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference>
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest>
 DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version>
 ```
 
@@ -431,3 +435,14 @@ To roll back, retire the faulty active release, load the previous content under 
 repeat CPA review and approval, then activate that version. The database lifecycle is
 forward-only; the version that was active before the faulty release is now `retired` and cannot
 be reactivated. This preserves the audit trail while restoring the reviewed legal content.
+
+The Down migration for `20261219110000_versioned_rule_legal_refs.sql` can restore its old
+primary key only when no passage key is shared across corpus versions. If a ref exists in two
+versions, rolling that migration back fails while recreating the old key; treat it as one-way
+after versioned refs have been loaded. Its Up was intended for environments where the earlier
+LG-1.5 table was still empty.
+
+The legal-corpus p95 performance test is environment-gated by
+`LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`, so CI may skip it. Run the documented
+20-VU protocol (one-minute warm-up plus five minutes) in the release environment and attach its
+result to the release PR.

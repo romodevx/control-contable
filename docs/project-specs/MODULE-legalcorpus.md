@@ -70,17 +70,22 @@ scope.
 
 ## 3. Ingest and loader lifecycle
 
-The offline `cmd/legalcorpus` loader consumes a reviewable JSONL manifest under
-`backend/legalcorpus/<year>/<version>.jsonl`. Ingestion downloads only official sources over
-TLS, verifies pinned hashes, splits them into stable passage keys, and writes the manifest for
-PR review. Loading is idempotent and rechecks the manifest and content hashes. The loader role
-is separate from the app role; the app has SELECT-only access to global reference data.
+The offline `cmd/corpusingest` command writes a reviewable dataset directory containing
+`manifest.json`, one `<document-code>.source` snapshot, and one `<document-code>.jsonl` file.
+`cmd/corpusload load -dir <dataset-dir>` verifies each pinned source hash, re-runs the same
+extractor and splitter, and requires every passage field and its order to match exactly. The
+loader computes a canonical digest over documents, passages and refs. The CPA signs that
+digest; `cmd/corpusload approve -version <year.version> -cpa-reference <reference>
+-content-digest <hex>` accepts only the stored digest. `cmd/rulerefs` generates the catalog
+seed. The loader role is separate from the app role; the app reads only active global
+reference data.
 
 For each yearly release or DOF modification: ingest, inspect the manifest diff, have the CPA
 review changed passages and the rule/article and activity-hint maps, approve and activate the
 version. A shared-environment load is a deploy step and requires owner approval. It is data
-loading, not a schema migration. Startup checks verify that configured active versions exist;
-an absent or incomplete version never silently falls back to stale legal text.
+loading, not a schema migration. Startup checks verify that the configured active version
+exists; when it does not, the API falls back to rules-only with a logged reason code, never
+stale legal text.
 
 ## 4. Retrieval and advice boundary
 
