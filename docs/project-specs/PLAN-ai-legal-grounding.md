@@ -4,6 +4,15 @@ Status: **approved** (owner, 2026-12-18)
 Epic branch: `epic/LG-legal-grounding`, created from `dev` **after** `epic/AI-ai-assisted-capture`
 merges. LG-1 and the non-AI parts of LG-2 may start earlier from `dev` (§4).
 Decision record: [ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md).
+
+### LG-3 implementation handoff (2026-12-19)
+
+Domain citation validation and monotonic downgrade rules, a request-tagged grounded prompt
+adapter, active-version passage lookup, response-field mapping and ledger schema support have
+landed on `feature/LG-3.1-3.2-grounding`. The advice use case does not yet select candidates,
+call the grounded classifier, resolve/render selected citations, or branch on
+`module_legalgrounding`; LG-3.3 therefore remains incomplete. Follow-up conditions 202–203
+remain open until the repository and active-catalog integration tests cover the runtime paths.
 Owner requests (2026-12-15/16):
 
 1. Ask "¿A qué te dedicas?" at signup so the AI identifies the giro.

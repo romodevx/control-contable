@@ -1,5 +1,16 @@
 # MODULE-aiassist — AI-assisted capture (`module_aiassist`)
 
+## LG-3 implementation handoff (2026-12-19)
+
+The grounded classifier adapter defines prompt version `legal-grounded-advice-v1`, puts the
+expense, stored activity label and candidate passages in independently delimited per-request
+untrusted blocks, and constrains passage IDs to the request's JSON-schema enum. It accepts only
+Haiku model names. The HTTP adapter can serialize the frozen optional `citations`,
+`corpus_version` and `activity_link` fields, and the usage ledger supports an optional corpus
+version stamp. The advice use case and API wiring still need to retrieve rule/search candidates,
+invoke this adapter, validate and render citations from the active corpus, and honor
+`module_legalgrounding`; these additions are not enabled by this handoff.
+
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-11 · MoSCoW: **Must** ·
 Depends on: M2 (`module_taxpayers`), M3 (`module_incomes`), M4 (`module_expenses`)
 

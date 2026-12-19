@@ -67,7 +67,7 @@ func TestAIUsage_StoresMetadataOnly(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	assert.ElementsMatch(t, []string{
 		"id", "user_id", "kind", "model", "input_tokens", "output_tokens",
-		"cache_read_tokens", "cost_micro_usd", "outcome", "request_id", "created_at", "prompt_version",
+		"cache_read_tokens", "cost_micro_usd", "outcome", "request_id", "created_at", "prompt_version", "corpus_version",
 	}, queryStrings(t, owner, `SELECT column_name FROM information_schema.columns
 WHERE table_schema = 'public' AND table_name = 'ai_usage'`))
 }
