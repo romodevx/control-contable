@@ -15,6 +15,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/anthropicai"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/cfdixml"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/fakeai"
 	aiassiststore "github.com/romodevx/control-contable/backend/internal/aiassist/infra/store"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
@@ -119,9 +120,13 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	reader := w.reader
 	if reader == nil {
-		reader = anthropicai.New(w.config)
+		if w.config.Provider == "fake" {
+			reader = fakeai.New()
+		} else {
+			reader = anthropicai.New(w.config)
+		}
 	}
-	if w.reader == nil && w.config.APIKey.Reveal() == "" {
+	if w.reader == nil && w.config.Provider != "fake" && w.config.APIKey.Reveal() == "" {
 		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
 			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env)))
 		reader = unavailableDocumentReader{}

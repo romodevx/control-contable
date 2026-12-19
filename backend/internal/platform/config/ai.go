@@ -23,6 +23,7 @@ const (
 	keyAIExtractRequestTimeout      = "AI_EXTRACT_REQUEST_TIMEOUT"
 	keyAIMaxConcurrentDecodes       = "AI_MAX_CONCURRENT_DECODES"
 	keyAIBaseURL                    = "AI_BASE_URL"
+	keyAIProvider                   = "AI_PROVIDER"
 	keyAIPrices                     = "AI_PRICES"
 	keyAIConsentVersion             = "AI_CONSENT_VERSION"
 	keyAIMaxRetries                 = "AI_MAX_RETRIES"
@@ -66,6 +67,7 @@ const (
 
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
+	Provider                   string
 	APIKey                     Secret
 	ConsentVersion             string
 	BaseURL                    string
@@ -110,11 +112,21 @@ func DefaultAIPrices() map[string]AIModelPrice {
 // A missing key is allowed so the API can run with AI unavailable.
 func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error) {
 	cfg := AI{
+		Provider:        "anthropic",
 		ExtractModel:    valueOr(lookup, keyAIExtractModel, defaultAIExtractModel),
 		EscalationModel: valueOr(lookup, keyAIEscalationModel, defaultAIEscalationModel),
 		BaseURL:         valueOr(lookup, keyAIBaseURL, defaultAIBaseURL),
 		ConsentVersion:  valueOr(lookup, keyAIConsentVersion, defaultAIConsentVersion),
 		Prices:          DefaultAIPrices(),
+	}
+	if provider, ok := lookup(keyAIProvider); ok {
+		cfg.Provider = strings.TrimSpace(provider)
+	}
+	if cfg.Provider != "anthropic" && cfg.Provider != "fake" {
+		return AI{}, fmt.Errorf("%s must be anthropic or fake", keyAIProvider)
+	}
+	if cfg.Provider == "fake" && valueOr(lookup, keyAppEnv, "") != string(EnvDev) {
+		return AI{}, fmt.Errorf("%s=fake is allowed only when APP_ENV=dev", keyAIProvider)
 	}
 	if version, ok := lookup(keyAIConsentVersion); ok {
 		cfg.ConsentVersion = version

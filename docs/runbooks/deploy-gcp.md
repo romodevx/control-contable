@@ -10,7 +10,7 @@ first deploy, everyday deploys, rollback, and what it costs at launch. Hosting d
 | Owner | devops-sr (IaC, pipeline), owner (accounts, approvals, secret values, every apply and deploy) |
 | Code | `infra/gcp/` (Terraform), `backend/Dockerfile`, `.github/workflows/deploy.yml`, `infra/gcp/db/bootstrap-roles.sql` |
 | Approvals | Every `terraform apply`, every production deploy and the `DEPLOY_ENABLED` switch need the owner's yes |
-| Related | [key-rotation](key-rotation.md) (§0 roles, rotations), [withholdings-backfill](withholdings-backfill.md) §0, [reminders](reminders.md) (Firebase, OB9), [records-purge](records-purge.md) |
+| Related | [legal-corpus-update](legal-corpus-update.md), [key-rotation](key-rotation.md) (§0 roles, rotations), [withholdings-backfill](withholdings-backfill.md) §0, [reminders](reminders.md) (Firebase, OB9), [records-purge](records-purge.md) |
 
 **Never** put a project id, account, email, password, key or DSN in the repository, a
 ticket, chat or shell history. Commands below use `<placeholders>`; the real values live in

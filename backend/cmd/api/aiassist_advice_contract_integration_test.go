@@ -141,6 +141,17 @@ func TestContract_getDeductibilityAdviceLegalGroundingUsesStoredActivityAndActiv
 	require.NotContains(t, env.logs.String(), "Sensitive private expense 772")
 	require.NotContains(t, env.logs.String(), "Texto legal oficial 773")
 
+	rulesRequest := env.send(http.MethodPost, path, `{"regime_code":"612","category_code":"servicios_profesionales","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
+	rulesRequest.Header.Set("Idempotency-Key", "grounded-rules-only")
+	rulesResponse := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, rulesRequest)
+	require.Equal(t, http.StatusOK, rulesResponse.Code, rulesResponse.Body.String())
+	var rulesBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(rulesResponse.Body.Bytes(), &rulesBody))
+	require.Equal(t, "rules", string(rulesBody.Source))
+	require.Len(t, *rulesBody.Citations, 1)
+	require.Equal(t, "LISR:27:I", (*rulesBody.Citations)[0].Id)
+	require.Equal(t, 1, reader.groundedCall, "rules-only request must not call the model")
+
 	// The same AI endpoint with only module_legalgrounding OFF follows the pre-LG classifier path.
 	env.apply(t, []string{"module_legalgrounding"}, flagtest.Static{"module_legalgrounding": false})
 	legacy := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, request("grounded-off"))
