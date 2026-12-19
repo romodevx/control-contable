@@ -193,8 +193,12 @@ IDs map to modules in MODULES.md. "Mandatory legend" means the exact text
     plus its parameters; no other module changes.
 
 ### Dashboard (`module_dashboard`)
-- **US-D1** On Home I see, for the active taxpayer, this month's estimated taxes, income
-  vs. expenses, and a 6–12 month trend chart.
+> **Amendment (2026-12-18, ADR-0018):** US-D1's 6–12 month trend chart is shown on Anual,
+> not Home. Anual labels every monthly amount “Estimado” until paid ISR+IVA data exists.
+
+- **US-D1** On Home I see, for the active taxpayer, this month's estimated taxes and income
+  vs. expenses. On Anual I see a 6–12 month trend chart; every monthly amount is labelled
+  “Estimado” until paid ISR+IVA data is available.
   - AC: p95 under 1 s server-side. The mandatory legend is visible. The empty state points
     to the first record. A trial banner shows the days and records left.
 
