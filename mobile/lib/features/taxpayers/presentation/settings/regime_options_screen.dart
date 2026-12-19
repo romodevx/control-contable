@@ -1,6 +1,7 @@
 import 'package:control_contable/api/generated/models/regime.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:control_contable/core/router/back_navigation.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/widgets/cobalto/page_header.dart';
 import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
@@ -11,7 +12,6 @@ import 'package:control_contable/features/taxpayers/presentation/settings/regime
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 /// Edits the options of the regime [regimeCode] of [taxpayerId] (US-T3b),
 /// rendered from the catalog's `option_defs` and starting from the
@@ -58,7 +58,7 @@ class RegimeOptionsScreen extends ConsumerWidget {
             CobaltoPageHeader(
               title: l10n.onboardingOptionsTitle,
               action: CobaltoHeaderAction.back,
-              onAction: () => context.pop(),
+              onAction: () => popOrGo(context),
             ),
             Expanded(child: body),
           ],

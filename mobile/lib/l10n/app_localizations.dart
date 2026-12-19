@@ -6130,12 +6130,6 @@ abstract class AppLocalizations {
   /// **'más {line}'**
   String cobaltoEquationPlus(String line);
 
-  /// Screen-reader phrase of a multiplied equation line.
-  ///
-  /// In es, this message translates to:
-  /// **'por {line}'**
-  String cobaltoEquationTimes(String line);
-
   /// DetalleEstimado and breakdown header title (RD-7.1).
   ///
   /// In es, this message translates to:
