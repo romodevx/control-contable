@@ -13,6 +13,8 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/filesystem"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 )
@@ -29,6 +31,7 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 		return errors.New("usage: corpusload load -dir <ingest-output> [-dry-run] | approve|activate|retire -version YYYY.N")
 	}
 	cmd := args[0]
+	const ownerDatabaseSecret = "DATABASE_URL_OWNER" //nolint:gosec // G101: secret name, not a credential
 	fs := flag.NewFlagSet("corpusload "+cmd, flag.ContinueOnError)
 	fs.SetOutput(io.Discard)
 	dir := fs.String("dir", "", "directory containing manifest.json, source snapshots and passage JSONL")
@@ -51,15 +54,14 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	var data loader.Dataset
 	var err error
 	if cmd == "load" {
-		data, err = loader.ReadDataset(*dir)
+		data, err = filesystem.ReadDataset(*dir)
 		if err != nil {
 			return err
 		}
 	}
-	secretName := "DATABASE_URL" + "_OWNER"
-	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, secretName)
+	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, ownerDatabaseSecret)
 	if err != nil {
-		return fmt.Errorf("%s: %w", secretName, err)
+		return fmt.Errorf("%s: %w", ownerDatabaseSecret, err)
 	}
 	db, err := sql.Open("pgx", dsn.Reveal())
 	if err != nil {
@@ -68,18 +70,18 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	defer db.Close()
 	if cmd == "load" {
 		if *dry {
-			diff, err := loader.CompareActive(ctx, db, data)
+			diff, err := postgres.CompareActive(ctx, db, data)
 			if err != nil {
 				return err
 			}
 			return printDiff(out, diff)
 		}
-		return loader.Load(ctx, db, data)
+		return postgres.Load(ctx, db, data)
 	}
 	if *dry {
 		return errors.New("-dry-run is supported only for load")
 	}
-	return loader.Lifecycle(ctx, db, cmd, *version, *cpa)
+	return postgres.Lifecycle(ctx, db, cmd, *version, *cpa)
 }
 
 func printDiff(out io.Writer, d loader.Diff) error {

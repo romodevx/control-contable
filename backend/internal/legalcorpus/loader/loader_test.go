@@ -19,6 +19,8 @@ func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
 		{"normalization", func(d *Dataset) { d.Passages[0].NormalizedText = "untrusted" }},
 		{"official url", func(d *Dataset) { d.Manifest.Documents[0].OfficialURL = "https://sat.gob.mx.evil.example/x" }},
 		{"passage count", func(d *Dataset) { d.Manifest.Documents[0].PassageCount++ }},
+		{"passage key prefix", func(d *Dataset) { d.Passages[0].Key = "CFF:1" }},
+		{"tampered source bytes", func(d *Dataset) { d.Sources["LISR"] = []byte("tampered official source") }},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -34,6 +36,21 @@ func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
 func TestValidateDatasetAcceptsValidDataset(t *testing.T) {
 	if err := ValidateDataset(fixtureDataset()); err != nil {
 		t.Fatalf("ValidateDataset(): %v", err)
+	}
+}
+
+func TestComparePassagesReportsRemovedReferenceAndOrdinalChanges(t *testing.T) {
+	old := []Passage{
+		{Passage: ingest.Passage{Key: "LISR:1", Reference: "Artículo 1", Ordinal: 1, SHA256: "same"}},
+		{Passage: ingest.Passage{Key: "LISR:2", Reference: "Artículo 2", Ordinal: 2, SHA256: "same"}},
+	}
+	current := []Passage{{Passage: ingest.Passage{Key: "LISR:1", Reference: "Artículo 1 Bis", Ordinal: 3, SHA256: "same"}}}
+	diff := ComparePassages(old, current)
+	if len(diff.Removed) != 1 || diff.Removed[0] != "LISR:2" {
+		t.Fatalf("removed = %v, want [LISR:2]", diff.Removed)
+	}
+	if len(diff.Changed) != 1 || diff.Changed[0] != "LISR:1" {
+		t.Fatalf("changed = %v, want [LISR:1] for citation metadata changes", diff.Changed)
 	}
 }
 
@@ -55,6 +72,10 @@ func fixtureDataset() Dataset {
 func cloneDataset(d Dataset) Dataset {
 	d.Manifest.Documents = append([]ingest.DocumentManifest(nil), d.Manifest.Documents...)
 	d.Passages = append([]Passage(nil), d.Passages...)
+	d.Sources = make(map[string][]byte, len(d.Sources))
+	for code, source := range d.Sources {
+		d.Sources[code] = append([]byte(nil), source...)
+	}
 	return d
 }
 

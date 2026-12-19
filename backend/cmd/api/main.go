@@ -31,7 +31,8 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
 	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags"
@@ -107,10 +108,15 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	corpusFallback := loader.CheckStartup(ctx, pool, clock.NewSystem().Now().Year(), flagSvc.Enabled(ctx, "module_legalgrounding"))
+	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), clock.NewSystem().Now().Year(), flagSvc.Enabled(ctx, "module_legalgrounding"))
 	if corpusFallback.Reason != "" {
-		logger.WarnContext(ctx, "legal corpus unavailable; rules-only fallback enabled",
-			slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear))
+		if corpusFallback.Err != nil {
+			logger.WarnContext(ctx, "legal corpus unavailable; rules-only fallback enabled",
+				slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear), slog.Any("err", corpusFallback.Err))
+		} else {
+			logger.WarnContext(ctx, "legal corpus unavailable; rules-only fallback enabled",
+				slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear))
+		}
 	}
 	// appTx is the one cc_app unit of work every module shares: a port that
 	// joins its caller's transaction (CheckRegime, the access policy, the
@@ -298,7 +304,7 @@ func closeDatabase(pool *sql.DB, logger *slog.Logger) {
 // deps are the adapters newHandler wires; tests substitute them.
 type deps struct {
 	logger              *slog.Logger
-	legalCorpusFallback loader.FallbackStatus
+	legalCorpusFallback probe.Status
 	db                  health.Pinger
 	flags               flagService
 	auth                authModule

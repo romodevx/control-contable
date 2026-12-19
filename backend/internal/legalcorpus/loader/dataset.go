@@ -1,0 +1,159 @@
+// Package loader contains pure validation for reviewable legal corpus datasets.
+package loader
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"regexp"
+	"sort"
+	"strings"
+	"time"
+
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+)
+
+var (
+	versionPattern      = regexp.MustCompile(`^[0-9]{4}\.[0-9]+$`)
+	documentCodePattern = regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`)
+)
+
+// Passage associates an ingest passage with its source document code.
+type Passage struct {
+	DocumentCode string
+	ingest.Passage
+}
+
+// Dataset is the validated manifest, source snapshots and parsed JSONL rows.
+type Dataset struct {
+	Manifest ingest.Manifest
+	Passages []Passage
+	Sources  map[string][]byte
+}
+
+// ValidateDataset checks metadata, official provenance, source hashes and passage integrity.
+func ValidateDataset(d Dataset) error {
+	if !versionPattern.MatchString(d.Manifest.Version) {
+		return fmt.Errorf("invalid corpus version %q", d.Manifest.Version)
+	}
+	year, err := ParseFiscalYear(d.Manifest.Version)
+	if err != nil {
+		return err
+	}
+	if year < domain.MinFiscalYear || year > domain.MaxFiscalYear {
+		return fmt.Errorf("invalid corpus fiscal year in version %q", d.Manifest.Version)
+	}
+	if len(d.Manifest.Documents) == 0 {
+		return errors.New("corpus manifest has no documents")
+	}
+	docs := make(map[string]ingest.DocumentManifest, len(d.Manifest.Documents))
+	counts := map[string]int{}
+	keys := map[string]bool{}
+	for _, doc := range d.Manifest.Documents {
+		if err := ValidateDocumentCode(doc.Code); err != nil {
+			return err
+		}
+		if _, ok := docs[doc.Code]; ok {
+			return fmt.Errorf("duplicate document %s", doc.Code)
+		}
+		source := ingest.Source{Code: doc.Code, Publisher: doc.Publisher, URL: doc.OfficialURL, SHA256: doc.SHA256, DOFDate: doc.DOFDate, EffectiveFrom: doc.EffectiveFrom}
+		if err := ingest.ValidateSource(source); err != nil {
+			return fmt.Errorf("document %s: %w", doc.Code, err)
+		}
+		sourceBytes, ok := d.Sources[doc.Code]
+		if !ok {
+			return fmt.Errorf("source snapshot missing for %s", doc.Code)
+		}
+		sourceHash := sha256.Sum256(sourceBytes)
+		if hex.EncodeToString(sourceHash[:]) != doc.SHA256 {
+			return fmt.Errorf("document source sha256 mismatch for %s", doc.Code)
+		}
+		if _, err := time.Parse(time.RFC3339Nano, doc.RetrievedAt); err != nil {
+			return fmt.Errorf("document %s has invalid retrieved_at: %w", doc.Code, err)
+		}
+		docs[doc.Code] = doc
+	}
+	for _, p := range d.Passages {
+		if _, ok := docs[p.DocumentCode]; !ok {
+			return fmt.Errorf("passage references unknown document %s", p.DocumentCode)
+		}
+		keyPrefix := p.DocumentCode + ":"
+		invalidMetadata := strings.TrimSpace(p.Text) == "" || p.Ordinal < 1 || strings.TrimSpace(p.Key) == "" || strings.TrimSpace(p.Reference) == ""
+		if invalidMetadata || !strings.HasPrefix(p.Key, keyPrefix) {
+			return fmt.Errorf("invalid passage metadata for %s", p.DocumentCode)
+		}
+		if keys[p.Key] {
+			return fmt.Errorf("duplicate passage key %s", p.Key)
+		}
+		keys[p.Key] = true
+		h := sha256.Sum256([]byte(p.Text))
+		if hex.EncodeToString(h[:]) != p.SHA256 {
+			return fmt.Errorf("passage content sha256 mismatch for %s", p.Key)
+		}
+		if p.NormalizedText != domain.NormalizeText(p.Text) {
+			return fmt.Errorf("passage normalized_text mismatch for %s", p.Key)
+		}
+		counts[p.DocumentCode]++
+	}
+	for code, doc := range docs {
+		if counts[code] != doc.PassageCount {
+			return fmt.Errorf("passage count mismatch for %s", code)
+		}
+	}
+	return nil
+}
+
+// ValidateDocumentCode checks the safe uppercase identifier used in dataset filenames.
+func ValidateDocumentCode(code string) error {
+	if !documentCodePattern.MatchString(code) {
+		return fmt.Errorf("invalid document code %q", code)
+	}
+	return nil
+}
+
+// ParseFiscalYear extracts the four digit fiscal year from a validated version string.
+func ParseFiscalYear(version string) (int, error) {
+	if !versionPattern.MatchString(version) {
+		return 0, fmt.Errorf("invalid corpus version %q", version)
+	}
+	var year int
+	if _, err := fmt.Sscanf(version[:4], "%d", &year); err != nil {
+		return 0, fmt.Errorf("parse fiscal year from corpus version %q: %w", version, err)
+	}
+	return year, nil
+}
+
+// Diff lists added, removed, changed and metadata-changed passage keys.
+type Diff struct{ Added, Removed, Changed []string }
+
+// ComparePassages computes a stable diff using both content and citation metadata.
+func ComparePassages(old, current []Passage) Diff {
+	diff := Diff{}
+	oldByKey := make(map[string]Passage, len(old))
+	for _, p := range old {
+		oldByKey[p.Key] = p
+	}
+	newKeys := make(map[string]struct{}, len(current))
+	for _, p := range current {
+		newKeys[p.Key] = struct{}{}
+		previous, ok := oldByKey[p.Key]
+		if !ok {
+			diff.Added = append(diff.Added, p.Key)
+			continue
+		}
+		if previous.SHA256 != p.SHA256 || previous.Reference != p.Reference || previous.Ordinal != p.Ordinal {
+			diff.Changed = append(diff.Changed, p.Key)
+		}
+	}
+	for _, p := range old {
+		if _, ok := newKeys[p.Key]; !ok {
+			diff.Removed = append(diff.Removed, p.Key)
+		}
+	}
+	sort.Strings(diff.Added)
+	sort.Strings(diff.Removed)
+	sort.Strings(diff.Changed)
+	return diff
+}
