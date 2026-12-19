@@ -77,6 +77,29 @@ func TestAdvisorGroundedAICombinesCuratedAndValidatedModelCitations(t *testing.T
 	require.Equal(t, domain.ActivityRelated, *got.Advice.ActivityLink)
 }
 
+func TestAdvisorGroundedAIModelCitationCannotSatisfyCuratedBasis(t *testing.T) {
+	for _, verdict := range []domain.AdviceVerdict{domain.VerdictDeductible, domain.VerdictPartial} {
+		t.Run(string(verdict), func(t *testing.T) {
+			base := extractionDeps()
+			grounding := groundedAdviceFixtures(t)
+			grounding.rules.refs = nil
+			grounding.search.results = []usecase.LegalPassage{{ID: "LIVA:5", Text: "Pasaje ajeno seleccionado por el modelo", ContentHash: "hash-liva", Document: "LIVA", Reference: "Artículo 5", OfficialURL: "https://example.test/liva", Version: "2026.1", PublishedOn: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}}
+			grounding.classifier.Result = aiassisttest.GroundedResponse{CategoryCode: "services", Confidence: .9, ActivityLink: domain.ActivityRelated, PassageIDs: []string{"LIVA:5"}}
+			facts := deductibleFacts()
+			if verdict == domain.VerdictPartial {
+				facts.Deductibility = domain.DeductibilityPartial
+			}
+			service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: facts}, nil, grounding)
+			got, err := service.Advise(context.Background(), adviceRequest(nil))
+			require.NoError(t, err)
+			require.Equal(t, domain.VerdictUncertain, got.Advice.Verdict)
+			require.Len(t, got.Advice.Citations, 1)
+			require.Equal(t, "retrieved", got.Advice.Citations[0].Origin)
+			require.Contains(t, strings.Join(got.Advice.Reasons, " "), "Fundamento")
+		})
+	}
+}
+
 func TestAdvisorGroundingNoBasisAndActivityDowngrade(t *testing.T) {
 	for _, tc := range []struct {
 		name     string
@@ -90,15 +113,31 @@ func TestAdvisorGroundingNoBasisAndActivityDowngrade(t *testing.T) {
 			base := extractionDeps()
 			grounding := groundedAdviceFixtures(t)
 			grounding.classifier.Result = aiassisttest.GroundedResponse{CategoryCode: "services", Confidence: 1, ActivityLink: tc.activity}
-			service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: deductibleFacts()}, nil, grounding)
+			facts := deductibleFacts()
+			facts.Note = "Regla original"
+			service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: facts}, nil, grounding)
 			got, err := service.Advise(context.Background(), adviceRequest(nil))
 			require.NoError(t, err)
 			require.Equal(t, tc.want, got.Advice.Verdict)
 			if tc.name == "no basis" {
 				require.Contains(t, strings.Join(got.Advice.Reasons, " "), "Fundamento")
+				require.Contains(t, got.Advice.Reasons, "Regla original")
+			} else {
+				require.Equal(t, []string{"El gasto corresponde a una categoría deducible en tu régimen y cuenta con CFDI.", "Regla original", "Verifica que este gasto sea estrictamente indispensable para tu actividad."}, got.Advice.Reasons)
 			}
 		})
 	}
+}
+
+func TestAdvisorGroundedRulesPathMarksActivityNotEvaluated(t *testing.T) {
+	base := extractionDeps()
+	category := "services"
+	grounding := groundedAdviceFixtures(t)
+	service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: deductibleFacts()}, nil, grounding)
+	got, err := service.Advise(context.Background(), adviceRequest(&category))
+	require.NoError(t, err)
+	require.NotNil(t, got.Advice.ActivityLink)
+	require.Equal(t, domain.ActivityNotEvaluated, *got.Advice.ActivityLink)
 }
 
 func TestAdvisorGroundingCannotUpgradeRulesVerdictAndDowngradesWithBasis(t *testing.T) {
@@ -123,8 +162,21 @@ func TestAdvisorGroundingCannotUpgradeRulesVerdictAndDowngradesWithBasis(t *test
 		got, err := service.Advise(context.Background(), adviceRequest(nil))
 		require.NoError(t, err)
 		require.Equal(t, domain.VerdictUncertain, got.Advice.Verdict)
-		require.Equal(t, []string{"Verifica que este gasto sea estrictamente indispensable para tu actividad."}, got.Advice.Reasons)
+		require.Equal(t, []string{"El gasto corresponde a una categoría deducible en tu régimen y cuenta con CFDI.", "Verifica que este gasto sea estrictamente indispensable para tu actividad."}, got.Advice.Reasons)
 		require.Len(t, got.Advice.Citations, 1)
+	})
+	t.Run("negative rules verdict survives unrelated activity and missing basis", func(t *testing.T) {
+		base := extractionDeps()
+		grounding := groundedAdviceFixtures(t)
+		grounding.classifier.Result = aiassisttest.GroundedResponse{CategoryCode: "services", Confidence: 1, ActivityLink: domain.ActivityUnrelated}
+		facts := deductibleFacts()
+		facts.Deductibility = domain.DeductibilityNone
+		facts.Note = "Preserva este motivo de reglas"
+		service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: facts}, nil, grounding)
+		got, err := service.Advise(context.Background(), adviceRequest(nil))
+		require.NoError(t, err)
+		require.Equal(t, domain.VerdictNotDeductible, got.Advice.Verdict)
+		require.Equal(t, []string{"Esta categoría no es deducible en tu régimen.", "Preserva este motivo de reglas"}, got.Advice.Reasons)
 	})
 }
 
@@ -155,6 +207,41 @@ func TestAdvisorGroundedProviderFailureReleasesIdempotencyClaim(t *testing.T) {
 	require.Len(t, base.ledger.rows, 1)
 	require.Equal(t, "legal-grounded-advice-v1", base.ledger.rows[0].PromptVersion)
 	require.Equal(t, "2026.1", base.ledger.rows[0].CorpusVersion)
+}
+
+func TestAdvisorGroundedFailurePathsNeverLogAdviceContent(t *testing.T) {
+	for _, tc := range []struct {
+		name        string
+		providerErr error
+		postCall    bool
+		unreadable  bool
+	}{
+		{name: "provider error", providerErr: domain.ErrProviderMisconfigured},
+		{name: "timeout", providerErr: context.DeadlineExceeded},
+		{name: "not readable", providerErr: domain.ErrNotReadable, unreadable: true},
+		{name: "post-call read error", postCall: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			base := extractionDeps()
+			base.Logger = slog.New(slog.NewTextHandler(&logs, nil))
+			grounding := groundedAdviceFixtures(t)
+			grounding.activity.label = "private-activity-771"
+			grounding.search.results = []usecase.LegalPassage{{ID: "LISR:27:I", Text: "private-passage-772", ContentHash: "hash", Document: "LISR", Reference: "Artículo 27", OfficialURL: "https://example.test", Version: "2026.1", PublishedOn: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC)}}
+			grounding.classifier.Err = tc.providerErr
+			if tc.unreadable {
+				grounding.classifier.Result = aiassisttest.GroundedResponse{}
+			}
+			if tc.postCall {
+				grounding.rules.err = errors.New("private read failure 773")
+			}
+			service := newGroundedAdvisor(t, base, &adviceRulesFake{facts: deductibleFacts()}, nil, grounding)
+			_, _ = service.Advise(context.Background(), adviceRequest(nil))
+			for _, private := range []string{"café", "private-activity-771", "private-passage-772", "private read failure 773"} {
+				require.NotContains(t, logs.String(), private)
+			}
+		})
+	}
 }
 
 func TestAdvisorGroundingFlagOffKeepsLegacyAIPath(t *testing.T) {

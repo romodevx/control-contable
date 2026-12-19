@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
@@ -76,6 +77,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		if _, ok := w.config.Prices[model]; !ok {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
+	}
+	if !strings.Contains(strings.ToLower(w.config.ExtractModel), "haiku") {
+		return aiQuotaModule{}, errors.New("AI_EXTRACT_MODEL must be a Haiku model for grounded deductibility advice")
 	}
 	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
 	if w.config.UserDailyCostCapMicroUSD < scanReservation {
@@ -211,25 +215,36 @@ func (a advicePassages) Search(ctx context.Context, query string, year, limit in
 	}
 	out := make([]aiassistusecase.LegalPassage, 0, len(found))
 	for _, passage := range found {
-		out = append(out, adviceLegalPassage(passage))
+		mapped, err := adviceLegalPassage(passage)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, mapped)
 	}
 	return out, nil
 }
 
 func (a advicePassages) LookupByKey(ctx context.Context, year int, key string) (aiassistusecase.LegalPassage, bool, error) {
 	passage, found, err := a.repo.LookupByKey(ctx, year, key)
-	return adviceLegalPassage(passage), found, err
+	if err != nil || !found {
+		return aiassistusecase.LegalPassage{}, found, err
+	}
+	mapped, err := adviceLegalPassage(passage)
+	return mapped, found, err
 }
 
 func (a advicePassages) ActiveVersion(ctx context.Context, year int) (string, bool, error) {
 	return a.repo.ActiveVersion(ctx, year)
 }
 
-func adviceLegalPassage(passage legaldomain.Passage) aiassistusecase.LegalPassage {
-	publishedOn, _ := time.Parse(time.DateOnly, passage.PublishedOn)
+func adviceLegalPassage(passage legaldomain.Passage) (aiassistusecase.LegalPassage, error) {
+	publishedOn, err := time.Parse(time.DateOnly, passage.PublishedOn)
+	if err != nil {
+		return aiassistusecase.LegalPassage{}, fmt.Errorf("parse legal passage published date: %w", err)
+	}
 	return aiassistusecase.LegalPassage{ID: passage.PassageKey, Text: passage.Text, ContentHash: passage.ContentHash,
 		Document: passage.DocumentCode, Reference: passage.Reference, OfficialURL: passage.OfficialURL,
-		Version: passage.Version, PublishedOn: publishedOn}
+		Version: passage.Version, PublishedOn: publishedOn}, nil
 }
 
 type taxpayerAdviceActivity struct{}

@@ -3,8 +3,13 @@
 
 -- +goose Up
 ALTER TABLE ai_usage
-  ADD COLUMN corpus_version text,
-  ADD CONSTRAINT ai_usage_corpus_version_length CHECK (corpus_version IS NULL OR char_length(corpus_version) <= 32);
+  ADD COLUMN corpus_version text;
+
+ALTER TABLE ai_usage
+  ADD CONSTRAINT ai_usage_corpus_version_length
+  CHECK (corpus_version IS NULL OR char_length(corpus_version) <= 32) NOT VALID;
+
+ALTER TABLE ai_usage VALIDATE CONSTRAINT ai_usage_corpus_version_length;
 
 -- +goose Down
 ALTER TABLE ai_usage DROP CONSTRAINT ai_usage_corpus_version_length;

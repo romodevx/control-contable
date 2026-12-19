@@ -12,8 +12,16 @@ import (
 const (
 	groundingCandidateLimit = 8
 	groundingCitationLimit  = 6
+	maxCitationExcerptRunes = 600
 	noLegalBasisReason      = "Fundamento legal pendiente de actualizar. No estoy seguro de si este gasto es deducible."
 	activityUnclearReason   = "Verifica que este gasto sea estrictamente indispensable para tu actividad."
+)
+
+type citationOrigin string
+
+const (
+	citationOriginRule      citationOrigin = "rule"
+	citationOriginRetrieved citationOrigin = "retrieved"
 )
 
 func (a *Advisor) groundingEnabled(ctx context.Context) bool {
@@ -34,6 +42,8 @@ func (a *Advisor) groundedRulesOnly(ctx context.Context, request AdviceRequest) 
 		return AdviceResult{}, err
 	}
 	advice := domain.Advise(facts)
+	activity := domain.ActivityNotEvaluated
+	advice.ActivityLink = &activity
 	advice.Citations = capCitations(refs)
 	setCorpusVersion(&advice, passages)
 	if advice.CorpusVersion == nil && corpusVersion != "" {
@@ -140,9 +150,10 @@ func (a *Advisor) groundedAI(ctx context.Context, request AdviceRequest, categor
 	}
 	link := classification.ActivityLink
 	advice.ActivityLink = &link
-	advice.Verdict = domain.ApplyActivityLink(advice.Verdict, classification.ActivityLink)
-	if advice.Verdict == domain.VerdictUncertain && (classification.ActivityLink == domain.ActivityUnrelated || classification.ActivityLink == domain.ActivityUnclear) {
-		advice.Reasons = []string{activityUnclearReason}
+	priorVerdict := advice.Verdict
+	advice.Verdict = domain.ApplyActivityLink(priorVerdict, classification.ActivityLink)
+	if advice.Verdict != priorVerdict {
+		advice.Reasons = append(advice.Reasons, activityUnclearReason)
 	}
 	a.applyBasis(&advice)
 	result := AdviceResult{Advice: advice, Source: "rules_ai", Quota: quota}
@@ -206,7 +217,7 @@ func (a *Advisor) curatedCitations(ctx context.Context, request AdviceRequest, c
 			if !ok {
 				continue
 			}
-			citations = append(citations, renderCitation(passage, "rule"))
+			citations = append(citations, renderCitation(passage, citationOriginRule))
 			passages = append(passages, passage)
 		}
 		return nil
@@ -235,7 +246,7 @@ func (a *Advisor) selectedCitations(ctx context.Context, userID string, year int
 			if !citation.ValidFor(true, ok, passage.ContentHash) {
 				continue
 			}
-			citations = append(citations, renderCitation(passage, "retrieved"))
+			citations = append(citations, renderCitation(passage, citationOriginRetrieved))
 			passages = append(passages, passage)
 		}
 		return nil
@@ -243,13 +254,13 @@ func (a *Advisor) selectedCitations(ctx context.Context, userID string, year int
 	return citations, passages, err
 }
 
-func renderCitation(passage LegalPassage, origin string) domain.LegalCitation {
+func renderCitation(passage LegalPassage, origin citationOrigin) domain.LegalCitation {
 	excerpt := passage.Text
-	if len([]rune(excerpt)) > 600 {
-		excerpt = string([]rune(excerpt)[:600])
+	if len([]rune(excerpt)) > maxCitationExcerptRunes {
+		excerpt = string([]rune(excerpt)[:maxCitationExcerptRunes])
 	}
 	return domain.LegalCitation{ID: passage.ID, Document: passage.Document, Reference: passage.Reference, Excerpt: excerpt,
-		OfficialURL: passage.OfficialURL, PublishedOn: passage.PublishedOn, Origin: origin}
+		OfficialURL: passage.OfficialURL, PublishedOn: passage.PublishedOn, Origin: string(origin)}
 }
 
 func capCitations(citations []domain.LegalCitation) []domain.LegalCitation {
@@ -279,8 +290,15 @@ func setCorpusVersion(advice *domain.Advice, passages []LegalPassage) {
 }
 
 func (a *Advisor) applyBasis(advice *domain.Advice) {
-	if domain.WithoutBasis(advice.Verdict, len(advice.Citations)) == domain.VerdictUncertain && len(advice.Citations) == 0 {
+	curatedCount := 0
+	for _, citation := range advice.Citations {
+		if citation.Origin == string(citationOriginRule) {
+			curatedCount++
+		}
+	}
+	priorVerdict := advice.Verdict
+	if domain.WithoutBasis(priorVerdict, curatedCount) != priorVerdict {
 		advice.Verdict = domain.VerdictUncertain
-		advice.Reasons = []string{noLegalBasisReason}
+		advice.Reasons = append(advice.Reasons, noLegalBasisReason)
 	}
 }

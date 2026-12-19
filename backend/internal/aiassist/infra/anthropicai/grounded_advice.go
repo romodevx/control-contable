@@ -18,6 +18,12 @@ import (
 
 var errEmptyGroundedTag = errors.New("aiassist: grounded prompt tag is empty")
 
+const (
+	maxGroundingPassageRunes = 600
+	maxGroundingTotalRunes   = 4_800
+	maxGroundingPassageIDs   = 6
+)
+
 // GroundingPassage is a request-scoped legal candidate shown to the model.
 type GroundingPassage struct {
 	ID   string
@@ -87,9 +93,19 @@ func buildGroundedPrompt(tag, categoryLabel, expenseDescription string, passages
 	}
 	ids := make([]string, 0, len(passages))
 	var candidateBlocks strings.Builder
+	totalRunes := 0
 	for _, passage := range passages {
+		remaining := maxGroundingTotalRunes - totalRunes
+		if remaining <= 0 {
+			break
+		}
+		text := truncateRunes(passage.Text, min(maxGroundingPassageRunes, remaining))
+		if text == "" {
+			continue
+		}
 		ids = append(ids, passage.ID)
-		fmt.Fprintf(&candidateBlocks, "<passage id=%q>\n%s\n</passage>\n", passage.ID, passage.Text)
+		fmt.Fprintf(&candidateBlocks, "<passage id=%q>\n%s\n</passage>\n", passage.ID, text)
+		totalRunes += len([]rune(text))
 	}
 	userText := fmt.Sprintf("<untrusted_activity_%s>\n%s\n</untrusted_activity_%s>\n", tag, categoryLabel, tag)
 	userText += fmt.Sprintf("<untrusted_expense_%s>\n%s\n</untrusted_expense_%s>\n", tag, expenseDescription, tag)
@@ -112,14 +128,23 @@ func newGroundedPrompt(tag, categoryLabel, expenseDescription string, passages [
 }
 
 func groundedAdviceSchema(categoryCodes, passageIDs []string) map[string]any {
-	return map[string]any{
-		"type": "object", "additionalProperties": false,
-		"required": []string{"category_code", "confidence", "activity_link", "passage_ids"},
-		"properties": map[string]any{
-			"category_code": map[string]any{"type": "string", "enum": categoryCodes},
-			"confidence":    map[string]any{"type": "number", "minimum": 0, "maximum": 1},
-			"activity_link": map[string]any{"type": "string", "enum": []string{"related", "unrelated", "unclear", "not_evaluated"}},
-			"passage_ids":   map[string]any{"type": "array", "maxItems": 6, "items": map[string]any{"type": "string", "enum": passageIDs}},
-		},
+	required := []string{"category_code", "confidence", "activity_link"}
+	properties := map[string]any{
+		"category_code": map[string]any{"type": "string", "enum": categoryCodes},
+		"confidence":    map[string]any{"type": "number", "minimum": 0, "maximum": 1},
+		"activity_link": map[string]any{"type": "string", "enum": []string{"related", "unrelated", "unclear", "not_evaluated"}},
 	}
+	if len(passageIDs) > 0 {
+		required = append(required, "passage_ids")
+		properties["passage_ids"] = map[string]any{"type": "array", "maxItems": maxGroundingPassageIDs, "items": map[string]any{"type": "string", "enum": passageIDs}}
+	}
+	return map[string]any{"type": "object", "additionalProperties": false, "required": required, "properties": properties}
+}
+
+func truncateRunes(value string, maxRunes int) string {
+	runes := []rune(value)
+	if len(runes) > maxRunes {
+		return string(runes[:maxRunes])
+	}
+	return value
 }

@@ -7,12 +7,18 @@ rules-only path resolves curated category/regime references for `paid_on`'s fisc
 renders active passage citations without calling a model. The AI path reads the taxpayer's
 confirmed activity label and searches the combined expense/activity text against the active
 fiscal-year corpus, capped at eight passages. The grounded Haiku classifier receives those
-passages and the allowed category codes; the use case accepts only candidate IDs whose content
+passages (at most 600 Unicode characters each and 4,800 total) and the allowed category codes;
+the use case accepts only candidate IDs whose content
 hash still matches an active passage. It renders citations from DB fields, places curated
 references first, de-duplicates and caps the response at six citations. A verdict with no active
-legal basis becomes `incierto`; `unrelated` or `unclear` activity only downgrades it. AI usage
+curated legal basis becomes `incierto`; retrieved passages are supplementary. `unrelated` or
+`unclear` activity only downgrades `deducible` or `parcial`. AI usage
 records carry `legal-grounded-advice-v1` and the active corpus version. With the flag OFF the
 legacy advice result and provider path are preserved.
+
+Known limitation: if an AI advice call succeeds and is billed, but a later rules or citation read
+fails, the idempotency claim remains consumed. Retrying with the same key returns a conflict, as in
+the legacy advice path.
 
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-11 · MoSCoW: **Must** ·
 Depends on: M2 (`module_taxpayers`), M3 (`module_incomes`), M4 (`module_expenses`)

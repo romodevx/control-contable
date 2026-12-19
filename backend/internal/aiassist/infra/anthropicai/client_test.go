@@ -12,6 +12,7 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode/utf8"
 
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 	"github.com/stretchr/testify/require"
@@ -238,6 +239,48 @@ func TestGroundedSchemaLimitsPassageIDsToRequestCandidates(t *testing.T) {
 	item := passageIDs["items"].(map[string]any)
 	require.Equal(t, []string{"LISR:27:I", "LIVA:5"}, item["enum"])
 	require.Equal(t, []string{"category_code", "confidence", "activity_link", "passage_ids"}, schema["required"])
+}
+
+func TestGroundedSchemaOmitsPassageIDsWhenNoCandidates(t *testing.T) {
+	schema := groundedAdviceSchema([]string{"servicios"}, nil)
+	properties := schema["properties"].(map[string]any)
+	require.NotContains(t, properties, "passage_ids")
+	require.NotContains(t, schema["required"], "passage_ids")
+}
+
+func TestClassifyGroundedOmitsEmptyPassageIDFieldFromRequest(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, err := io.ReadAll(r.Body)
+		require.NoError(t, err)
+		var request map[string]any
+		require.NoError(t, json.Unmarshal(body, &request))
+		schema := request["output_config"].(map[string]any)["format"].(map[string]any)["schema"].(map[string]any)
+		properties := schema["properties"].(map[string]any)
+		require.NotContains(t, properties, "passage_ids")
+		require.NotContains(t, schema["required"], "passage_ids")
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, messageResponse(`{"category_code":"services","confidence":0.9,"activity_link":"related"}`, "end_turn"))
+	}))
+	defer server.Close()
+	_, _, err := testClient(server).ClassifyGrounded(context.Background(), "expense", "activity", []string{"services"}, nil, "claude-haiku-5-5")
+	require.NoError(t, err)
+}
+
+func TestGroundedPromptCapsEachPassageAndTotalText(t *testing.T) {
+	passages := make([]GroundingPassage, 10)
+	for i := range passages {
+		passages[i] = GroundingPassage{ID: fmt.Sprintf("LISR:%d", i), Text: strings.Repeat("a", maxGroundingPassageRunes+100)}
+	}
+	prompt, err := buildGroundedPrompt("tag", "actividad", "gasto", passages)
+	require.NoError(t, err)
+	passageStart := strings.Index(prompt.UserText, "<untrusted_passages_tag>\n")
+	passageEnd := strings.Index(prompt.UserText, "</untrusted_passages_tag>")
+	require.NotEqual(t, -1, passageStart)
+	require.NotEqual(t, -1, passageEnd)
+	passageText := prompt.UserText[passageStart:passageEnd]
+	require.Equal(t, 8, strings.Count(passageText, strings.Repeat("a", maxGroundingPassageRunes)), "each passage is capped and the total includes at most eight capped passages")
+	require.LessOrEqual(t, utf8.RuneCountInString(passageText), maxGroundingTotalRunes+8*40, "markup is outside the passage-text budget")
+	require.Len(t, prompt.PassageIDs, 8, "IDs without included passage text must not be offered")
 }
 
 func TestClassifyGroundedUsesHaikuAndRejectsNonCandidateCitationBySchema(t *testing.T) {

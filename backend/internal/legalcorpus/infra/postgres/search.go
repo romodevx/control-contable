@@ -108,6 +108,7 @@ func (r Repository) LookupByKey(ctx context.Context, fiscalYear int, passageKey 
 		JOIN corpus_documents d ON d.id=p.document_id
 		JOIN corpus_versions v ON v.id=d.corpus_version_id
 		WHERE v.status='active' AND v.fiscal_year=? AND p.passage_key=?
+		ORDER BY p.document_id, p.id
 		LIMIT 1`, fiscalYear, passageKey).Scan(&row).Error
 	if err != nil {
 		return domain.Passage{}, false, fmt.Errorf("legalcorpus lookup: resolve active passage: %w", err)

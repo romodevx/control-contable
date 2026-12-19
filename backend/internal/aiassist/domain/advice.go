@@ -83,7 +83,7 @@ const (
 
 // ApplyActivityLink allows only a downgrade to uncertainty.
 func ApplyActivityLink(verdict AdviceVerdict, activityLink ActivityLink) AdviceVerdict {
-	if activityLink == ActivityUnrelated || activityLink == ActivityUnclear {
+	if (verdict == VerdictDeductible || verdict == VerdictPartial) && (activityLink == ActivityUnrelated || activityLink == ActivityUnclear) {
 		return VerdictUncertain
 	}
 	return verdict
@@ -91,7 +91,7 @@ func ApplyActivityLink(verdict AdviceVerdict, activityLink ActivityLink) AdviceV
 
 // WithoutBasis downgrades advice when no legal passage is available in force.
 func WithoutBasis(verdict AdviceVerdict, candidateCount int) AdviceVerdict {
-	if candidateCount == 0 {
+	if candidateCount == 0 && (verdict == VerdictDeductible || verdict == VerdictPartial) {
 		return VerdictUncertain
 	}
 	return verdict

@@ -72,6 +72,29 @@ func TestLookupByKeyOnlyReadsActiveVersion(t *testing.T) {
 	}
 }
 
+func TestLookupByKeyChoosesDeterministicDocumentForDuplicateKey(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	versionID := seedVersion(t, owner, 2027, "2027.0", "draft", nil)
+	firstDocument := seedDocumentWithCode(t, owner, versionID, "LISR")
+	secondDocument := seedDocumentWithCode(t, owner, versionID, "RLISR")
+	documentIDs := []string{firstDocument, secondDocument}
+	sort.Strings(documentIDs)
+	textsByDocument := map[string]string{firstDocument: "first document", secondDocument: "second document"}
+	for documentID, text := range textsByDocument {
+		hash := sha256.Sum256([]byte(text))
+		_, err := owner.ExecContext(t.Context(), `INSERT INTO corpus_passages
+			(document_id, passage_key, reference, ordinal, text, normalized_text, content_sha256)
+			VALUES ($1,'LISR:27:I','Artículo 27',1,$2,$3,$4)`, documentID, text, domain.NormalizeText(text), hex.EncodeToString(hash[:]))
+		require.NoError(t, err)
+	}
+	activateVersion(t, owner, versionID)
+
+	got, found := lookupByKey(t, db, 2027, "LISR:27:I")
+	require.True(t, found)
+	require.Equal(t, textsByDocument[documentIDs[0]], got.Text)
+}
+
 func TestSearch_normalizesAccentsAndHandlesEmptyOrStopwordQueries(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	seedVersion(t, db.Connect(t, pgtest.RoleOwner), 2027, "2027.0", "active", []seedPassage{
@@ -296,11 +319,18 @@ func seedVersion(t *testing.T, db *sql.DB, year int, version, status string, pas
 
 func seedDocument(t *testing.T, db *sql.DB, versionID string) string {
 	t.Helper()
+	return seedDocumentWithCode(t, db, versionID, "LISR")
+}
+
+// seedDocumentWithCode inserts one document of a version; codes are unique
+// per version (corpus_documents_version_code_key).
+func seedDocumentWithCode(t *testing.T, db *sql.DB, versionID, code string) string {
+	t.Helper()
 	var id string
 	require.NoError(t, db.QueryRowContext(t.Context(), `
 		INSERT INTO corpus_documents (corpus_version_id, code, publisher, dof_date, effective_from, official_url, source_sha256, retrieved_at)
-		VALUES ($1, 'LISR', 'DOF', DATE '2026-01-01', DATE '2026-01-01', 'https://www.diputados.gob.mx/LISR', repeat('a', 64), now())
-		RETURNING id`, versionID).Scan(&id))
+		VALUES ($1, $2, 'DOF', DATE '2026-01-01', DATE '2026-01-01', 'https://www.diputados.gob.mx/LISR', repeat('a', 64), now())
+		RETURNING id`, versionID, code).Scan(&id))
 	return id
 }
 

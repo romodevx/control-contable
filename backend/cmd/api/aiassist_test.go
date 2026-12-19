@@ -13,6 +13,7 @@ import (
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
@@ -29,6 +30,7 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 		want       string
 	}{
 		{name: "unpriced extract", extract: "unpriced", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
+		{name: "non-Haiku extract", extract: "claude-sonnet-5-5", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 20_000_000, want: "AI_EXTRACT_MODEL must be a Haiku model"},
 		{name: "unpriced escalation", extract: "claude-haiku-5-5", escalation: "unpriced", userCap: 500_000, globalCap: 20_000_000, want: "unpriced"},
 		{name: "user cap below scan reservation", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 273_251, globalCap: 20_000_000, want: "AI_USER_DAILY_COST_CAP_MICRO_USD"},
 		{name: "global cap below user cap", extract: "claude-haiku-5-5", escalation: "claude-sonnet-5-5", userCap: 500_000, globalCap: 499_999, want: "AI_GLOBAL_DAILY_COST_CAP_MICRO_USD"},
@@ -40,6 +42,11 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 			require.ErrorContains(t, err, tc.want)
 		})
 	}
+}
+
+func TestAdviceLegalPassageRejectsInvalidPublishedDate(t *testing.T) {
+	_, err := adviceLegalPassage(legaldomain.Passage{PublishedOn: "bad"})
+	require.ErrorContains(t, err, "parse legal passage published date")
 }
 
 func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T) {
