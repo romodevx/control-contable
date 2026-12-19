@@ -30,7 +30,7 @@ var builtOperations = []string{"getHealth", "listEnabledFlags", "register", "res
 	"listSalaryStatements", "createSalaryStatement", "updateSalaryStatement", "deleteSalaryStatement",
 	"listPersonalDeductions", "createPersonalDeduction", "updatePersonalDeduction", "deletePersonalDeduction",
 	"restorePersonalDeduction", "getFiledPayments", "putFiledPayments",
-	"getTaxCalendar", "registerDevice", "unregisterDevice", "getReminderSettings", "putReminderSettings", "getAiQuota", "acceptAiConsent", "withdrawAiConsent", "createDocumentExtraction", "getDeductibilityAdvice",
+	"getTaxCalendar", "registerDevice", "unregisterDevice", "getReminderSettings", "putReminderSettings", "getAiQuota", "acceptAiConsent", "withdrawAiConsent", "createDocumentExtraction", "getDeductibilityAdvice", "suggestEconomicActivities",
 }
 
 func TestNotBuilt_coversExactlyTheOperationsWithoutAHandler(t *testing.T) {

@@ -310,6 +310,10 @@ was serving before it.
 - **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
   `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
   migrations are a no-op.
+- **Migration `20261219150000_ai_activity_suggestions` Down** deletes every `ai_usage` and
+  `ai_idempotency_keys` row of kind `activity` before narrowing the kind constraints. That
+  loses the activity-suggestion metering history and frees that day's billed-call caps by
+  the deleted calls. Prefer rolling the API back (above) and leaving the schema expanded.
 - **Worker**: `gcloud run worker-pools update-instance-split cc-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
   or redeploy the previous image: `gcloud run worker-pools deploy cc-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
 - **Schema**: migrations are expand/contract, so the previous revision runs on the new

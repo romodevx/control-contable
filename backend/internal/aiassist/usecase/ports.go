@@ -39,12 +39,13 @@ type IdempotencyStore interface {
 
 // UsageRecord is the metadata persisted for one AI operation.
 type UsageRecord struct {
-	UserID       string
-	Kind         domain.Kind
-	Usage        domain.Usage
-	CostMicroUSD int64
-	Outcome      domain.Outcome
-	RequestID    string
+	UserID        string
+	Kind          domain.Kind
+	PromptVersion string
+	Usage         domain.Usage
+	CostMicroUSD  int64
+	Outcome       domain.Outcome
+	RequestID     string
 }
 
 // ProviderResult groups provider output and its metering metadata.
@@ -58,9 +59,10 @@ type ProviderResult struct {
 
 // CallRecord contains metering data for one actual provider call.
 type CallRecord struct {
-	Usage        domain.Usage
-	Outcome      domain.Outcome
-	CostMicroUSD int64
+	Usage         domain.Usage
+	PromptVersion string
+	Outcome       domain.Outcome
+	CostMicroUSD  int64
 }
 
 // DocumentReader extracts a proposed draft from a supported document.

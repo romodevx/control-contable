@@ -42,6 +42,8 @@ const contractClientAddr = "203.0.113.20:1234"
 // gatedOperation is one flagged operation of the contract, as a request.
 type gatedOperation struct {
 	id, module, method, path string
+	// prerequisites are the operation's extra module flags (x-prerequisites).
+	prerequisites []string
 }
 
 // contractEnv is the real composition root over Postgres: the owner toggles
@@ -232,7 +234,7 @@ func TestContract_platformOperations(t *testing.T) {
 				"GET /v1/flags lists exactly the effectively ON modules")
 
 			for _, op := range ops {
-				assertGate(t, c, env, op, effectiveOn(f, op.module))
+				assertGate(t, c, env, op, operationOn(f, op))
 			}
 		})
 	}
@@ -259,6 +261,20 @@ func assertGate(t *testing.T, c *contracttest.Contract, env contractEnv, op gate
 
 // effectiveOn is whether module's routes are served under f: its flag and
 // every prerequisite's are ON (flags.Prerequisites, MODULE-tax-engine §7).
+// operationOn is whether op is routed: its module and every operation
+// prerequisite are effectively ON.
+func operationOn(f flagtest.Static, op gatedOperation) bool {
+	if !effectiveOn(f, op.module) {
+		return false
+	}
+	for _, module := range op.prerequisites {
+		if !effectiveOn(f, module) {
+			return false
+		}
+	}
+	return true
+}
+
 func effectiveOn(f flagtest.Static, module string) bool {
 	isOn := func(m string) bool { return f[m] }
 	return f[module] && len(flags.MissingPrerequisites(flags.Prerequisites(), module, isOn)) == 0
@@ -307,7 +323,10 @@ func gatedOperations(t *testing.T) []gatedOperation {
 			if module == platformModule {
 				continue
 			}
-			ops = append(ops, gatedOperation{id: op.OperationID, module: module, method: method, path: fillPath(path)})
+			ops = append(ops, gatedOperation{
+				id: op.OperationID, module: module, method: method, path: fillPath(path),
+				prerequisites: gen.RoutePrerequisites(method + " " + path),
+			})
 		}
 	}
 	require.NotEmpty(t, ops)
