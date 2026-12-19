@@ -31,6 +31,7 @@ import (
 
 // aiQuotaWiring is the quota module's composition root input.
 type aiQuotaWiring struct {
+	env        config.Environment
 	config     config.AI
 	tx         tx.Manager
 	clock      clock.Clock
@@ -85,14 +86,19 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		reader = anthropicai.New(w.config)
 	}
 	if w.reader == nil && w.config.APIKey.Reveal() == "" {
-		w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured")
+		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
+			slog.String("event", "ai_provider_key_missing"))
 		reader = unavailableDocumentReader{}
+	}
+	breaker, err := aiassistusecase.NewCircuitBreaker(w.config.CircuitFailureThreshold, w.config.CircuitCooldown, w.clock)
+	if err != nil {
+		return aiQuotaModule{}, err
 	}
 	inFlight := aiassistusecase.NewInFlightLimiter(w.config.MaxInflightPerUser)
 	extractor, err := aiassistusecase.NewExtractor(aiassistusecase.ExtractorDependencies{
 		Tx: w.tx, Inspector: upload.Inspector{Decodes: upload.NewDecodeSemaphore(w.config.MaxConcurrentDecodes)}, XML: cfdixml.Parser{}, Consent: consent,
 		Idempotency: store, Limiter: inFlight,
-		Quota: quota, Reader: reader, Catalog: categoryCodeAdapter{reader: w.categories},
+		Quota: quota, Reader: aiassistusecase.CircuitDocumentReader{Provider: reader, Breaker: breaker}, Catalog: categoryCodeAdapter{reader: w.categories},
 		RFCs: taxpayerRFCAdapter{queries: w.taxpayers}, ExtractModel: w.config.ExtractModel,
 		EscalationModel: w.config.EscalationModel, ProviderTimeout: w.config.RequestTimeout, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
 	})
@@ -103,6 +109,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if !ok {
 		classifier = unavailableCategoryClassifier{}
 	}
+	classifier = aiassistusecase.CircuitCategoryClassifier{Provider: classifier, Breaker: breaker}
 	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
 		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
 		Quota: quota, Classifier: classifier, Model: w.config.ExtractModel,
@@ -122,6 +129,15 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
 		},
 	}, nil
+}
+
+// aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
+// WARN locally where running without a key is normal.
+func aiKeyMissingLogLevel(env config.Environment) slog.Level {
+	if env == config.EnvStaging || env == config.EnvProduction {
+		return slog.LevelError
+	}
+	return slog.LevelWarn
 }
 
 type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }

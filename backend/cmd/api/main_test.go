@@ -46,7 +46,8 @@ func testConfig() config.Config {
 		RequestTimeout: 10 * time.Second,
 		// The documented defaults (MODULE-aiassist §2.4), as LoadAI would set them.
 		AI: config.AI{ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5", Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
-			TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6},
+			TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
+			CircuitFailureThreshold: 5, CircuitCooldown: time.Minute},
 	}
 }
 

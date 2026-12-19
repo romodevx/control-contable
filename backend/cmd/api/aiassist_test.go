@@ -30,7 +30,7 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	var logs bytes.Buffer
 	cfg := config.AI{
 		ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
-		Prices: config.DefaultAIPrices(), TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+		Prices: config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
 		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}
 	module, err := newAIQuotaModule(aiQuotaWiring{
@@ -43,6 +43,24 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.Contains(t, module.userLimits, "createDocumentExtraction")
 	require.Contains(t, module.userLimits, "getDeductibilityAdvice")
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
+}
+
+// The flag is read per request (it can flip at runtime), so a missing key is
+// always reported at startup; only the severity depends on the environment.
+func TestAIMissingKeySeverity(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		env  config.Environment
+		want slog.Level
+	}{
+		{name: "local warns", env: config.EnvDev, want: slog.LevelWarn},
+		{name: "staging errors", env: config.EnvStaging, want: slog.LevelError},
+		{name: "production errors", env: config.EnvProduction, want: slog.LevelError},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env))
+		})
+	}
 }
 
 type adviceRulesStub struct{}
