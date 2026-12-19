@@ -1,0 +1,378 @@
+name: deploy
+
+# REL-02: continuous delivery of the backend to Cloud Run (runbooks/deploy-gcp.md).
+#
+#   staging     automatic after the `backend` workflow passes on a push to dev, when the
+#               push changed backend code; or manual dispatch from dev.
+#   production  manual dispatch from main ONLY, through the protected GitHub environment
+#               `production` (required reviewers). It never builds: it deploys an image
+#               tag (a dev commit SHA) that staging already built and ran.
+#
+# Nothing runs until the owner sets the repository variable DEPLOY_ENABLED to 'true'.
+# Order on every deploy: build + push + build-provenance attestation (staging only) ->
+# resolve the tag to digests and verify each attestation (signed by this workflow, from
+# dev) -> migrate job (cc_owner) -> API revision with no traffic -> smoke /healthz on it
+# -> shift 100% -> worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
+# tags the images prod-<sha>, which the registry never cleans up (F10).
+# Migrations are expand/contract, so the running revision keeps working after them.
+#
+# GCP identity: Workload Identity Federation (OIDC), no JSON keys. The provider only
+# accepts this repository, the job's GitHub environment, and its branch (dev / main).
+# Per-environment settings are GitHub *environment variables* (not secrets: none of
+# them is sensitive): GCP_PROJECT_ID, GCP_REGION, GCP_WIF_PROVIDER, GCP_DEPLOYER_SA,
+# GCP_REGISTRY, API_SERVICE, WORKER_POOL, MIGRATE_JOB (terraform output github_variables).
+
+on:
+  workflow_run:
+    workflows: [backend]
+    types: [completed]
+    branches: [dev]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        type: choice
+        options: [staging, production]
+        default: staging
+      image_tag:
+        description: Image tag (full dev commit SHA). Required for production; empty on staging builds the dispatched commit.
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+# One deploy per environment at a time, queued, never cancelled mid-migration.
+concurrency:
+  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  plan:
+    name: Decide what to deploy
+    if: >-
+      vars.DEPLOY_ENABLED == 'true' && (
+        github.event_name == 'workflow_dispatch' || (
+          github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.event == 'push'
+        )
+      )
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      environment: ${{ steps.decide.outputs.environment }}
+      sha: ${{ steps.decide.outputs.sha }}
+      build: ${{ steps.decide.outputs.build }}
+      deploy: ${{ steps.decide.outputs.deploy }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 2
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          INPUT_ENV: ${{ inputs.environment }}
+          INPUT_TAG: ${{ inputs.image_tag }}
+          DISPATCH_SHA: ${{ github.sha }}
+          # Runtime code only: tests, test data and docs never trigger a deploy.
+          PATTERN: '^(backend/|\.github/workflows/deploy\.yml$)'
+          IGNORE: '(_test\.go$|/testdata/|\.md$)'
+        run: |
+          set -euo pipefail
+          deploy=true build=true
+          if [ "$EVENT" = "workflow_run" ]; then
+            env=staging sha="$RUN_SHA"
+            # Merges to dev land as one commit, so HEAD^1..HEAD is the merged change.
+            if ! git diff --name-only HEAD^1 HEAD | grep -vE "$IGNORE" | grep -qE "$PATTERN"; then
+              echo "No runtime backend change in $sha: nothing to deploy."
+              deploy=false
+            fi
+          else
+            env="$INPUT_ENV"
+            if [ -n "$INPUT_TAG" ] && ! printf '%s' "$INPUT_TAG" | grep -qE '^[0-9a-f]{40}$'; then
+              echo "::error::image_tag must be a full 40-character commit SHA"; exit 1
+            fi
+            if [ "$env" = production ]; then
+              [ "$REF" = refs/heads/main ] || { echo "::error::production deploys run from main only"; exit 1; }
+              [ -n "$INPUT_TAG" ] || { echo "::error::production needs image_tag (a SHA already on staging)"; exit 1; }
+              sha="$INPUT_TAG" build=false
+            else
+              [ "$REF" = refs/heads/dev ] || { echo "::error::staging deploys run from dev only"; exit 1; }
+              sha="${INPUT_TAG:-$DISPATCH_SHA}"
+              [ -n "$INPUT_TAG" ] && build=false
+            fi
+          fi
+          [ "$deploy" = true ] || build=false
+          {
+            echo "environment=$env"
+            echo "sha=$sha"
+            echo "build=$build"
+            echo "deploy=$deploy"
+          } >> "$GITHUB_OUTPUT"
+          echo "env=$env sha=$sha build=$build deploy=$deploy"
+
+  build:
+    name: Build and push images
+    needs: plan
+    if: needs.plan.outputs.build == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # The registry lives in staging; its WIF provider requires this environment.
+    environment: staging
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    env:
+      SHA: ${{ needs.plan.outputs.sha }}
+      REGISTRY: ${{ vars.GCP_REGISTRY }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.plan.outputs.sha }}
+      - id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+          token_format: access_token
+          access_token_lifetime: 1200s
+      - name: Log in to Artifact Registry
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: printf '%s' "$TOKEN" | docker login -u oauth2accesstoken --password-stdin "${REGISTRY%%/*}"
+      # Tags are immutable (one SHA, one digest): a re-run of an already pushed SHA skips
+      # the build instead of failing on the push.
+      - name: Check for existing images
+        id: exists
+        run: |
+          if docker buildx imagetools inspect "$REGISTRY/api:$SHA" >/dev/null 2>&1 \
+            && docker buildx imagetools inspect "$REGISTRY/worker:$SHA" >/dev/null 2>&1 \
+            && docker buildx imagetools inspect "$REGISTRY/migrate:$SHA" >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        if: steps.exists.outputs.present == 'false'
+      # The three targets share one build stage: the first push compiles, the next two
+      # are cache hits in the same builder. The GHA cache keeps go mod/build layers.
+      - name: migrate image
+        id: migrate
+        if: steps.exists.outputs.present == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          target: migrate
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/migrate:${{ env.SHA }}
+          build-args: VERSION=${{ env.SHA }}
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      - name: worker image
+        id: worker
+        if: steps.exists.outputs.present == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          target: worker
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/worker:${{ env.SHA }}
+          build-args: VERSION=${{ env.SHA }}
+          cache-from: type=gha,scope=backend
+      - name: api image
+        id: api
+        if: steps.exists.outputs.present == 'false'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: backend
+          target: api
+          platforms: linux/amd64
+          push: true
+          tags: ${{ env.REGISTRY }}/api:${{ env.SHA }}
+          build-args: VERSION=${{ env.SHA }}
+          cache-from: type=gha,scope=backend
+      # Signed provenance (Sigstore) binds each digest to this workflow and commit; the
+      # deploy job refuses any image without it.
+      - name: Attest migrate build provenance
+        if: steps.exists.outputs.present == 'false'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/migrate
+          subject-digest: ${{ steps.migrate.outputs.digest }}
+      - name: Attest worker build provenance
+        if: steps.exists.outputs.present == 'false'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/worker
+          subject-digest: ${{ steps.worker.outputs.digest }}
+      - name: Attest api build provenance
+        if: steps.exists.outputs.present == 'false'
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ${{ env.REGISTRY }}/api
+          subject-digest: ${{ steps.api.outputs.digest }}
+
+  deploy:
+    name: Deploy to ${{ needs.plan.outputs.environment }}
+    needs: [plan, build]
+    if: >-
+      !cancelled() && needs.plan.outputs.deploy == 'true' &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    # production: required reviewers + main-only branch policy (runbook §6).
+    environment:
+      name: ${{ needs.plan.outputs.environment }}
+      url: ${{ steps.api.outputs.url }}
+    permissions:
+      contents: read
+      id-token: write
+      attestations: read
+    env:
+      SHA: ${{ needs.plan.outputs.sha }}
+      REGISTRY: ${{ vars.GCP_REGISTRY }}
+      REGION: ${{ vars.GCP_REGION }}
+      PROJECT: ${{ vars.GCP_PROJECT_ID }}
+      API_SERVICE: ${{ vars.API_SERVICE }}
+      WORKER_POOL: ${{ vars.WORKER_POOL }}
+      MIGRATE_JOB: ${{ vars.MIGRATE_JOB }}
+      CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
+        with:
+          workload_identity_provider: ${{ vars.GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.GCP_DEPLOYER_SA }}
+          token_format: access_token
+          access_token_lifetime: 1800s
+      - uses: google-github-actions/setup-gcloud@aa5489c8933f4cc7a4f7d45035b3b1440c9c10db # v3.0.1
+        with:
+          project_id: ${{ vars.GCP_PROJECT_ID }}
+      - name: Log in to Artifact Registry
+        env:
+          TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: printf '%s' "$TOKEN" | docker login -u oauth2accesstoken --password-stdin "${REGISTRY%%/*}"
+      # A tag is only a name: resolve it once, verify the digest's provenance, and deploy
+      # that digest, so what was verified is exactly what runs (REL-09 F6).
+      - name: Resolve digests and verify build provenance
+        id: images
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          for name in migrate worker api; do
+            digest=$(gcloud artifacts docker images describe "$REGISTRY/$name:$SHA" \
+              --format='value(image_summary.digest)')
+            [ -n "$digest" ] || { echo "::error::$name:$SHA not found in the registry"; exit 1; }
+            ref="$REGISTRY/$name@$digest"
+            gh attestation verify "oci://$ref" --repo "$REPO" \
+              --signer-workflow "$REPO/.github/workflows/deploy.yml" \
+              --source-ref refs/heads/dev >/dev/null
+            echo "verified $name@$digest"
+            echo "$name=$ref" >> "$GITHUB_OUTPUT"
+          done
+      - name: Record the serving revision (rollback target)
+        id: before
+        run: |
+          prev=$(gcloud run services describe "$API_SERVICE" --region "$REGION" \
+            --format='value(status.traffic[0].revisionName)' 2>/dev/null || true)
+          echo "revision=$prev" >> "$GITHUB_OUTPUT"
+          {
+            echo "### Rollback"
+            echo "API serving before this deploy: \`${prev:-none}\`"
+            echo '```sh'
+            echo "gcloud run services update-traffic $API_SERVICE --region $REGION --project $PROJECT --to-revisions ${prev:-<revision>}=100"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Run migrations (cc_owner)
+        env:
+          IMAGE: ${{ steps.images.outputs.migrate }}
+        run: |
+          gcloud run jobs update "$MIGRATE_JOB" --region "$REGION" --image "$IMAGE"
+          gcloud run jobs execute "$MIGRATE_JOB" --region "$REGION" --wait
+      - name: Deploy API revision without traffic
+        id: api
+        env:
+          IMAGE: ${{ steps.images.outputs.api }}
+        run: |
+          tag="sha-${SHA:0:12}"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          gcloud run deploy "$API_SERVICE" --region "$REGION" --image "$IMAGE" \
+            --no-traffic --tag "$tag" --quiet
+          rev=$(gcloud run services describe "$API_SERVICE" --region "$REGION" \
+            --format='value(status.latestCreatedRevisionName)')
+          tag_url=$(gcloud run services describe "$API_SERVICE" --region "$REGION" --format=json \
+            | jq -r --arg t "$tag" '.status.traffic[] | select(.tag == $t) | .url')
+          url=$(gcloud run services describe "$API_SERVICE" --region "$REGION" --format='value(status.url)')
+          {
+            echo "revision=$rev"
+            echo "tag_url=$tag_url"
+            echo "url=$url"
+          } >> "$GITHUB_OUTPUT"
+      - name: Smoke the new revision
+        env:
+          TAG_URL: ${{ steps.api.outputs.tag_url }}
+        run: |
+          for attempt in 1 2 3 4 5 6; do
+            body=$(curl -fsS --max-time 10 "$TAG_URL/healthz" || true)
+            if [ "$(printf '%s' "$body" | jq -r '.status // empty' 2>/dev/null)" = ok ]; then
+              echo "healthz ok: $body"; exit 0
+            fi
+            echo "attempt $attempt: ${body:-no answer}"; sleep 10
+          done
+          echo "::error::new revision is not healthy; traffic stays on the previous revision"
+          exit 1
+      - name: Shift traffic to the new revision
+        env:
+          REV: ${{ steps.api.outputs.revision }}
+          TAG: ${{ steps.api.outputs.tag }}
+        run: |
+          gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --to-revisions "$REV=100"
+          gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --remove-tags "$TAG"
+      # REL-09 I2: an unhealthy revision must not stay reachable through its tag URL.
+      - name: Remove the smoke tag of a failed revision
+        if: failure() && steps.api.outputs.tag != ''
+        env:
+          TAG: ${{ steps.api.outputs.tag }}
+        run: gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --remove-tags "$TAG"
+      - name: Deploy worker
+        env:
+          IMAGE: ${{ steps.images.outputs.worker }}
+        run: gcloud run worker-pools deploy "$WORKER_POOL" --region "$REGION" --image "$IMAGE" --quiet
+      # REL-09 F10: the registry's KEEP policy never deletes prod-* tags, so every image
+      # production ran stays available as a rollback target.
+      - name: Tag the promoted images prod-<sha>
+        if: needs.plan.outputs.environment == 'production'
+        env:
+          MIGRATE_IMAGE: ${{ steps.images.outputs.migrate }}
+          WORKER_IMAGE: ${{ steps.images.outputs.worker }}
+          API_IMAGE: ${{ steps.images.outputs.api }}
+        run: |
+          set -euo pipefail
+          for ref in "$MIGRATE_IMAGE" "$WORKER_IMAGE" "$API_IMAGE"; do
+            target="${ref%@*}:prod-$SHA"
+            # Tags are immutable: a re-run finds the tag already on the same digest.
+            gcloud artifacts docker tags add "$ref" "$target" 2>/dev/null || [ \
+              "$(gcloud artifacts docker images describe "$target" --format='value(image_summary.digest)')" = "${ref#*@}" ]
+          done
+      - name: Summary
+        env:
+          ENVIRONMENT: ${{ needs.plan.outputs.environment }}
+          REV: ${{ steps.api.outputs.revision }}
+        run: |
+          {
+            echo "### Deployed \`$SHA\` to $ENVIRONMENT"
+            echo "- API revision: \`$REV\`"
+            echo "- Worker pool: \`$WORKER_POOL\`"
+            echo "- Promote to production: dispatch this workflow from main with image_tag=\`$SHA\`"
+          } >> "$GITHUB_STEP_SUMMARY"

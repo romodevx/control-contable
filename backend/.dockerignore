@@ -1,0 +1,25 @@
+# Build context of backend/Dockerfile: only what `go build` needs. Every secret-shaped
+# pattern is recursive (REL-09 F9): `COPY . .` must never pick up a stray credential at
+# any depth, since the build stage is exported to the CI layer cache.
+**/*_test.go
+**/testdata/
+bin/
+**/*.out
+**/coverage.*
+**/*.test
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
+**/*.p12
+**/*.pfx
+**/*.p8
+**/*credentials*.json
+**/*service-account*.json
+**/*.tfvars
+**/*.tfstate*
+Dockerfile
+.dockerignore
+.golangci.yml
+README.md
+Makefile

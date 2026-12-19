@@ -1,0 +1,350 @@
+# Runbook: GCP bootstrap, deploys and rollback (REL-01, REL-02)
+
+How the backend reaches Google Cloud: one-time bootstrap of `staging` and `prod`, the
+first deploy, everyday deploys, rollback, and what it costs at launch. Hosting decision:
+[ADR-0001](../adr/0001-stack.md) (Cloud Run + Cloud SQL PostgreSQL 18 in
+`northamerica-south1`, Secret Manager), approved by the owner on 2026-12-18 (OB3).
+
+| | |
+|---|---|
+| Owner | devops-sr (IaC, pipeline), owner (accounts, approvals, secret values, every apply and deploy) |
+| Code | `infra/gcp/` (Terraform), `backend/Dockerfile`, `.github/workflows/deploy.yml`, `infra/gcp/db/bootstrap-roles.sql` |
+| Approvals | Every `terraform apply`, every production deploy and the `DEPLOY_ENABLED` switch need the owner's yes |
+| Related | [key-rotation](key-rotation.md) (§0 roles, rotations), [withholdings-backfill](withholdings-backfill.md) §0, [reminders](reminders.md) (Firebase, OB9), [records-purge](records-purge.md) |
+
+**Never** put a project id, account, email, password, key or DSN in the repository, a
+ticket, chat or shell history. Commands below use `<placeholders>`; the real values live in
+`terraform.tfvars` / `backend.hcl` (git-ignored), Secret Manager, and GitHub environment
+variables.
+
+## 0. Topology
+
+| Piece | staging (`cc-staging-*`) | prod (`cc-prod-*`) |
+|---|---|---|
+| Project | `<staging-project-id>` | `<prod-project-id>` (separate project: separate IAM, billing view, blast radius) |
+| API | Cloud Run service, 1 vCPU / 1 GiB, `GOMEMLIMIT=870MiB`, 0–2 instances | same size, 1–6 instances (1 warm: no cold start in the p95 budget) |
+| Worker | Cloud Run **worker pool** (the binary serves no HTTP), 1 instance, 1 vCPU / 512 MiB | same |
+| Migrations | Cloud Run job `migrate up`, as `cc_owner`, run by CD before every deploy | same |
+| Database | Cloud SQL PG 18 Enterprise `db-f1-micro`, ZONAL, private IP, 7 backups, 7-day PITR | `db-custom-1-3840`, ZONAL (REGIONAL = owner decision), 30 backups, 7-day PITR |
+| Images | Artifact Registry `control-contable` (immutable tags = git SHA, cleanup policy) | pulls the **same** images from the staging registry; prod never builds |
+| CI identity | WIF provider: this repo + GitHub environment `staging` + `refs/heads/dev` | this repo + environment `production` + `refs/heads/main` |
+
+Each workload has its own service account and reads only its own secrets: the API
+(`cc_app`) and worker (`cc_worker`) each have a `DATABASE_URL`, migrate has
+`MIGRATE_DATABASE_URL` (`cc_owner`). Backups, PITR logs and secret replicas stay in
+`northamerica-south1`. Module flags stay in the database (seeded OFF by the migrations);
+nothing here turns one on.
+
+## 1. One-time: projects and APIs
+
+Prerequisites on the operator's machine: `gcloud`, `terraform >= 1.9`, Docker, `openssl`,
+`gh`. The Cloud SQL Auth Proxy (§3) is a Google binary the owner installs.
+
+```sh
+gcloud auth login
+gcloud auth application-default login
+
+for P in <staging-project-id> <prod-project-id>; do
+  gcloud projects create "$P"
+  gcloud billing projects link "$P" --billing-account=<billing-account-id>
+  # Only what Terraform needs to start; Terraform enables the rest (modules/project).
+  gcloud services enable serviceusage.googleapis.com cloudresourcemanager.googleapis.com \
+    storage.googleapis.com --project "$P"
+done
+gcloud auth application-default set-quota-project <staging-project-id>
+```
+
+Budget alerts (cost guard), one per project, e.g. 50/90/100% of a monthly amount:
+
+```sh
+gcloud billing budgets create --billing-account=<billing-account-id> \
+  --display-name="cc-staging" --budget-amount=<amount>USD \
+  --filter-projects=projects/<staging-project-id> \
+  --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
+```
+
+## 2. One-time: Terraform state bucket
+
+One versioned bucket in the staging project holds both states (prefixes
+`control-contable/staging` and `control-contable/prod`). GCS locks the state natively.
+
+```sh
+gcloud storage buckets create gs://<state-bucket-name> --project <staging-project-id> \
+  --location=northamerica-south1 --uniform-bucket-level-access --public-access-prevention
+gcloud storage buckets update gs://<state-bucket-name> --versioning
+```
+
+Then, in each of `infra/gcp/envs/staging` and `infra/gcp/envs/prod`:
+
+```sh
+cp backend.hcl.example backend.hcl            # bucket = "<state-bucket-name>"
+cp terraform.tfvars.example terraform.tfvars  # fill in; both files are git-ignored
+terraform init -backend-config=backend.hcl
+```
+
+## 3. Apply order (per environment: staging first, then prod)
+
+Every `apply` below is shown to the owner as a plan first (`terraform plan -out=tfplan`,
+then `terraform apply tfplan`).
+
+**3.1 Foundation** (`create_workloads = false`, the default): APIs, VPC, private services
+access, Cloud SQL, the database, service accounts, empty secrets, WIF, deployer, registry
+(staging). Prod also binds its Cloud Run service agent as reader of the staging registry,
+so apply staging first.
+
+```sh
+terraform plan -out=tfplan && terraform apply tfplan
+terraform output   # github_variables, secret_ids, db_private_ip, db_connection_name
+```
+
+**3.2 Database roles, once, before any migration** (the roles of
+[key-rotation §0](key-rotation.md#0-prerequisites) and
+[withholdings-backfill §0](withholdings-backfill.md), created by
+`infra/gcp/db/bootstrap-roles.sql`, the Cloud SQL twin of the local `roles.sql`):
+
+1. Set the Cloud SQL `postgres` password (prompted, not echoed):
+   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`
+2. Temporarily give the instance a public IP for the Auth Proxy (still no authorized
+   networks: only IAM-checked proxy connections): set `db_bootstrap_public_ip = true`, plan,
+   apply.
+3. In a second terminal: `cloud-sql-proxy --port 5432 <db_connection_name>`.
+4. Generate the role passwords into shell variables (never typed, never echoed). Turn each
+   into a SCRAM-SHA-256 **verifier** on this machine (`backend/cmd/scram-verifier`, stdlib
+   only). Only the verifiers reach psql, read with `\getenv` (never in argv). The server
+   never sees a password, so a logged failing statement leaks nothing usable (REL-09 F2).
+   Then store each runtime DSN straight into its secret:
+
+   ```sh
+   set +o history 2>/dev/null || true           # bash; in zsh start the shell with HISTFILE=/dev/null
+   for r in OWNER APP WEBHOOK WORKER; do
+     pw=$(openssl rand -hex 24)
+     export "CC_${r}_PASSWORD=$pw"
+     export "CC_${r}_VERIFIER=$(printf '%s' "$pw" | (cd backend && go run ./cmd/scram-verifier))"
+   done
+   unset pw
+   read -rs PGPASSWORD && export PGPASSWORD      # the postgres password from step 1
+   docker run --rm -i -e PGPASSWORD -e CC_OWNER_VERIFIER -e CC_APP_VERIFIER \
+     -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
+     -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
+     psql "host=host.docker.internal port=5432 user=postgres dbname=control_contable sslmode=disable" \
+       --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -f /sql/bootstrap-roles.sql
+
+   # verify-ca against the instance's server CA, which Terraform mounts in every workload
+   # at $(terraform output -raw db_ca_path). The binaries refuse anything weaker outside dev (F3).
+   IP=<db_private_ip>; P=<project-id>; E=cc-<env>; CA=/secrets/db-ca/server-ca.pem
+   dsn() { printf 'postgres://%s:%s@%s:5432/control_contable?sslmode=verify-ca&sslrootcert=%s' "$1" "$2" "$IP" "$CA"; }
+   dsn cc_app    "$CC_APP_PASSWORD"    | gcloud secrets versions add "$E-api-database-url"     --data-file=- --project "$P"
+   dsn cc_worker "$CC_WORKER_PASSWORD" | gcloud secrets versions add "$E-worker-database-url"  --data-file=- --project "$P"
+   dsn cc_owner  "$CC_OWNER_PASSWORD"  | gcloud secrets versions add "$E-migrate-database-url" --data-file=- --project "$P"
+   unset CC_OWNER_PASSWORD CC_APP_PASSWORD CC_WEBHOOK_PASSWORD CC_WORKER_PASSWORD \
+     CC_OWNER_VERIFIER CC_APP_VERIFIER CC_WEBHOOK_VERIFIER CC_WORKER_VERIFIER PGPASSWORD
+   ```
+
+   The script refuses to run unless all four variables hold SCRAM verifiers. `cc_webhook`
+   gets a password nobody keeps: no workload logs in as it yet (RevenueCat webhook, M7). Set
+   a real one, as a verifier, with `ALTER ROLE` when that workload is deployed.
+5. Check each runtime role from the same proxy (log in as `cc_app`, then `cc_worker`, with
+   the password read from its secret, and run `infra/local/postgres/bootstrap/check-runtime-role.sql`).
+   On Cloud SQL `template1` may belong to `cloudsqladmin`. Its `REVOKE` then only warns, and
+   the check may report "can CONNECT to a maintenance database" for `template1`: accept that
+   one finding only. The API and worker also run the role guard at start-up and refuse a
+   privileged role.
+6. Stop the proxy, set `db_bootstrap_public_ip = false`, plan, apply. From now on the
+   database has a private IP only.
+7. Retire the `postgres` password (REL-09 F8). `postgres` keeps ADMIN on the roles it
+   created (PostgreSQL 16+), so it could re-grant itself `cc_owner` or reset its password.
+   That makes it a **break-glass identity**, not a working account. Reset its password to a
+   value nobody records: run
+   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`
+   and paste the output of `openssl rand -base64 48` into the prompt without saving it.
+   Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
+   "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
+
+**3.3 Application keys (§4), then 3.4 workloads**: once every id in
+`terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply. This
+creates the API service, worker pool and migrate job with Google's placeholder `hello` image;
+CD replaces it on the first deploy and Terraform ignores the image afterwards.
+
+## 4. Secret values
+
+One secret per secret env var the binaries read
+(`backend/internal/platform/config`). Every value is 32 random bytes as hex, distinct from
+every other key (the binaries refuse duplicates) and **different per environment** (never
+copy staging keys to prod). Write them without a trailing newline, straight from `openssl`:
+
+```sh
+P=<project-id>; E=cc-<env>
+for s in auth-email-pepper auth-email-key auth-code-key auth-access-token-key auth-outbox-key \
+         rfc-enc-key rfc-index-pepper push-token-enc-key push-token-index-pepper; do
+  openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add "$E-$s" --data-file=- --project "$P"
+done
+```
+
+| Secret (`cc-<env>-…`) | Env var | Read by |
+|---|---|---|
+| `api-database-url` / `worker-database-url` / `migrate-database-url` | `DATABASE_URL` / `DATABASE_URL` / `MIGRATE_DATABASE_URL` | api / worker / migrate (§3.2) |
+| `auth-email-pepper`, `auth-code-key`, `auth-access-token-key`, `rfc-index-pepper` | same name, upper case | api |
+| `auth-email-key`, `auth-outbox-key`, `rfc-enc-key`, `push-token-enc-key`, `push-token-index-pepper` | same name, upper case | api and worker |
+
+**Offline escrow (REL-09 F4), before the first deploy writes data.** If an encryption key
+is lost, every row it sealed is lost with it, and backups do not help. The secrets are
+protected against destroy (`deletion_protection` plus `prevent_destroy`), but a human with
+Secret Manager Admin can still delete them. Escrow the sealing keys and peppers offline once,
+and again after every rotation:
+
+```sh
+P=<project-id>; E=cc-<env>
+for s in auth-email-pepper auth-email-key auth-code-key auth-access-token-key auth-outbox-key \
+         rfc-enc-key rfc-index-pepper push-token-enc-key push-token-index-pepper; do
+  printf '%s=%s\n' "$s" "$(gcloud secrets versions access latest --secret "$E-$s" --project "$P")"
+done | age -p > "cc-<env>-keys-$(date +%F).age"   # or gpg --symmetric; passphrase held by the owner
+```
+
+Copy the encrypted file to two offline media held by the owner (for example, a USB drive in a
+safe plus a second location). Delete the local copy. Never put it in the repository, a
+cloud drive, or chat. Record the date and the key ids (not the values) in the change log.
+Restore: decrypt it and use `gcloud secrets versions add` for each line. `age` or `gpg` is a
+local install the owner approves.
+
+Key ids (`*_KEY_ID`) are plain env vars set by Terraform (`key_ids`, default 1). Retired
+keys (`*_PREVIOUS_KEY`) exist only during a rotation: follow
+[key-rotation](key-rotation.md), adding the secret and its env var in `modules/app/secrets.tf`.
+The binaries read secrets as env vars resolved by Cloud Run at instance start, so a new
+version takes effect on the next deploy (or `gcloud run services update <svc> --region …`).
+
+Terraform values one secret itself: `cc-<env>-db-server-ca`. It holds the public server CA
+of the instance, mounted at `/secrets/db-ca/server-ca.pem` in all three workloads for
+`sslmode=verify-ca`. After a Cloud SQL server CA rotation, run `terraform apply` and then
+redeploy, before the old CA expires.
+
+Not declared, because no code reads them yet: an email provider key (OB2: the worker still
+uses the log sender, so **staging and prod cannot deliver sign-up codes** until a provider
+is chosen and wired), `ANTHROPIC_API_KEY` (no AI code in the backend yet), and
+`FCM_CREDENTIALS_JSON` (push uses the worker's own identity instead: set `fcm_project_id`
+and Terraform grants it `roles/firebasecloudmessaging.admin` on that project; see
+[reminders §2](reminders.md)).
+
+## 5. GitHub: environments, variables, switch
+
+```sh
+R=<github-owner>/<repo-name>
+# staging: deployable from dev only
+gh api -X PUT "repos/$R/environments/staging" --input - <<'JSON'
+{"deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+gh api -X POST "repos/$R/environments/staging/deployment-branch-policies" -f name=dev -f type=branch
+# production: required reviewer (the owner) and main only
+gh api -X PUT "repos/$R/environments/production" --input - <<JSON
+{"reviewers": [{"type": "User", "id": $(gh api user -q .id)}],
+ "prevent_self_review": false,
+ "deployment_branch_policy": {"protected_branches": false, "custom_branch_policies": true}}
+JSON
+gh api -X POST "repos/$R/environments/production/deployment-branch-policies" -f name=main -f type=branch
+```
+
+The WIF provider accepts only `deploy.yml` on `dev` (staging) or `main` (production), and
+only for this repository by immutable id (REL-09 F5). Put the ids in each `terraform.tfvars`
+before §3.1: `gh api repos/$R -q '.id, .owner.id'`.
+
+Environment variables, from `terraform output github_variables` of each env (none is a
+secret; WIF needs no key). For production, `GCP_REGISTRY` is the **staging** registry path:
+
+```sh
+for kv in GCP_PROJECT_ID=… GCP_REGION=… GCP_WIF_PROVIDER=… GCP_DEPLOYER_SA=… GCP_REGISTRY=… \
+          API_SERVICE=… WORKER_POOL=… MIGRATE_JOB=…; do
+  gh variable set "${kv%%=*}" --env staging --body "${kv#*=}" --repo "$R"
+done
+# repeat with --env production
+```
+
+Last, with the owner's yes: `gh variable set DEPLOY_ENABLED --body true --repo "$R"`.
+Setting it to anything else stops every deploy at once.
+
+## 6. First deploy
+
+1. Staging: Actions → `deploy` → Run workflow from `dev`, environment `staging`, empty
+   `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
+   backend code deploys once the `backend` workflow passes.
+2. Watch the run: build → build-provenance attestations → digests resolved and attestations
+   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
+   → API revision with no traffic → `/healthz` smoke on its tag URL (`status: ok` requires
+   the database) → 100% traffic → worker pool.
+3. Check: `curl -s <api_url>/healthz` → `{"database":"ok","status":"ok","version":"<sha>"}`;
+   worker logs show `worker started` and `leadership acquired`
+   (`gcloud logging read 'resource.type="cloud_run_worker_pool"' --limit 20 --project …`).
+4. Production, after staging has run that SHA and the release is on `main`: Run workflow
+   from `main`, environment `production`, `image_tag=<full dev SHA from the staging run
+   summary>`. The job waits for the owner's approval in the `production` environment. It
+   deploys the verified digests, then tags them `prod-<sha>`. The registry keeps `prod-*`
+   tags forever, so every production release stays available as a rollback target.
+   An image that has no attestation (for example, one pushed by hand, or a build whose
+   attestation step failed) is refused. Rebuild it by dispatching staging from `dev`.
+5. After the first production deploy: `/projects register control-contable <port> <path>`.
+
+## 7. Rollback
+
+The run summary of every deploy prints the exact rollback command and the revision that
+was serving before it.
+
+- **API** (seconds, no rebuild): `gcloud run services update-traffic cc-<env>-api --region northamerica-south1 --project <project-id> --to-revisions <previous-revision>=100`.
+  List revisions with `gcloud run revisions list --service cc-<env>-api --region northamerica-south1`.
+  A revision that fails its start-up probe or the `/healthz` smoke never gets traffic.
+- **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
+  `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
+  migrations are a no-op.
+- **Worker**: `gcloud run worker-pools update-instance-split cc-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
+  or redeploy the previous image: `gcloud run worker-pools deploy cc-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
+- **Schema**: migrations are expand/contract, so the previous revision runs on the new
+  schema; do not run `migrate down` in a shared environment without the owner and db-sr.
+  In production the binary refuses `down` unless the execution sets
+  `MIGRATE_ALLOW_DOWN=break-glass` (REL-09 F7):
+  `gcloud run jobs execute cc-prod-migrate --region northamerica-south1 --args down --update-env-vars MIGRATE_ALLOW_DOWN=break-glass --wait`,
+  only after a fresh on-demand backup (`gcloud sql backups create --instance cc-prod-pg`).
+  Data loss or corruption: restore with PITR to a new instance
+  (`gcloud sql instances clone cc-<env>-pg <new-name> --point-in-time <RFC3339>`), verify,
+  then repoint the DSN secrets (REL-03 restore-drill runbook).
+- **Stop all deploys**: `gh variable set DEPLOY_ENABLED --body false`.
+
+## 8. Break-glass: database superuser access (REL-09 F8)
+
+Use it only for an incident that `cc_owner`, through a migration, cannot fix. The owner runs
+it and records it in the incident log.
+
+1. Announce it. The alert "Cloud SQL user created, changed or deleted" will fire; that is
+   expected.
+2. Set a temporary `postgres` password (prompted):
+   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`.
+3. Connect through the Auth Proxy as in §3.2 (temporary public IP plus `cloud-sql-proxy`).
+   `postgres` has no CONNECT on `control_contable`. Connect to the `postgres` database and
+   `GRANT cc_owner TO postgres WITH INHERIT FALSE, SET TRUE`, then `\c control_contable`
+   and `SET ROLE cc_owner` for the fix. Keep every statement in the incident log.
+4. Undo: `REVOKE cc_owner FROM postgres`, turn off the public IP, and retire the `postgres`
+   password again (§3.2 step 7).
+5. Rotate any role password the session could have read or changed (new verifier with
+   `ALTER ROLE ... PASSWORD '<verifier>'`, new DSN version, redeploy).
+
+Destroy protection (REL-09 F4): the Cloud SQL instance and the application database
+(`deletion_policy = ABANDON`), and every application secret, carry `prevent_destroy`, and
+the provider also has `deletion_protection`. Removing an environment on purpose takes a
+reviewed code change that lifts these first. An accidental rename fails at plan.
+
+## 9. Monthly cost at launch (estimate)
+
+List prices for `northamerica-south1` were not queried (no GCP account yet); the figures use
+the public US list prices plus about 20% for the Mexico region, low launch traffic (well
+inside the Cloud Run free tier for requests), and no committed-use discounts. Confirm with
+the GCP pricing calculator before the first apply; the budgets of §1 alert on drift.
+
+| Item | staging | prod (ZONAL) |
+|---|---|---|
+| Cloud SQL instance | `db-f1-micro`: ~$11 | `db-custom-1-3840`: ~$60 (REGIONAL: ~$120) |
+| Cloud SQL storage + backups + PITR logs | ~$3 | ~$8 |
+| Cloud Run API | ~$0–2 (scales to zero) | ~$20 (1 warm idle instance + traffic) |
+| Cloud Run worker pool, 1 vCPU / 512 MiB always on | ~$55 | ~$55 |
+| Secret Manager (12 secrets), Artifact Registry, logging, network | ~$2 | ~$2 |
+| **Total** | **~$70/month** (~$15 with `worker_instances = 0`) | **~$145/month** (~$205 with REGIONAL) |
+
+The always-on worker is the largest line. Cheaper options, both owner decisions: pause the
+staging worker between test windows (`worker_instances = 0`), or have backend-sr add a
+run-once mode to `cmd/worker` so it runs as a Cloud Scheduler-triggered Cloud Run job
+(a few dollars a month; the jobs already tolerate gaps: leader lock, idempotent runs).

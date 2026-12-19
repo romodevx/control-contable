@@ -16,7 +16,9 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 )
 
-const dbURL = "fixture-database-url-s3cr3t" // opaque: tests only check it is never printed
+// dbURL is a fixture: tests check it is never printed. Its sslmode passes the
+// staging/production TLS guard (RequireVerifiedDatabaseTLS).
+const dbURL = "postgres://fixture@db.invalid/s3cr3t?sslmode=verify-ca" // no credential: GitGuardian-safe
 
 func lookupFrom(env map[string]string) config.Lookup {
 	return func(key string) (string, bool) {

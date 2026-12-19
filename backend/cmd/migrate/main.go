@@ -45,7 +45,18 @@ const (
 	cmdStatus command = "status"
 )
 
-var errUsage = errors.New("usage: migrate up|down|status (owner URL in " + envDatabaseURL + ")")
+// envAllowDown must equal breakGlass for `down` to run in production (REL-09 F7): a
+// down step can drop a contract-phase column as cc_owner, so the deploy identity's
+// ability to override the job's args is not enough to run it.
+const (
+	envAllowDown = "MIGRATE_ALLOW_DOWN"
+	breakGlass   = "break-glass"
+)
+
+var (
+	errUsage       = errors.New("usage: migrate up|down|status (owner URL in " + envDatabaseURL + ", APP_ENV set)")
+	errDownRefused = errors.New("migrate: down is refused in production unless " + envAllowDown + "=" + breakGlass)
+)
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
@@ -62,15 +73,38 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	if err != nil {
 		return err
 	}
-	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, envDatabaseURL)
+	dsn, err := ownerDSN(ctx, cmd, lookup)
 	if err != nil {
-		return fmt.Errorf("%s: %w", envDatabaseURL, err)
+		return err
 	}
 	db, err := sql.Open(driverName, dsn.Reveal())
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
 	return errors.Join(execute(ctx, cmd, db, out), db.Close())
+}
+
+// ownerDSN reads APP_ENV and the owner URL and applies the environment's guards before
+// any connection: verified TLS outside dev (REL-09 F3) and the production break-glass
+// for down (F7). It reports every problem found.
+func ownerDSN(ctx context.Context, cmd command, lookup config.Lookup) (config.Secret, error) {
+	env, envErr := config.ParseEnvironment(lookup)
+	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, envDatabaseURL)
+	if err != nil {
+		return config.Secret{}, errors.Join(envErr, fmt.Errorf("%s: %w", envDatabaseURL, err))
+	}
+	if envErr != nil {
+		return config.Secret{}, envErr
+	}
+	if cmd == cmdDown && env == config.EnvProduction {
+		if v, _ := lookup(envAllowDown); v != breakGlass {
+			return config.Secret{}, errDownRefused
+		}
+	}
+	if err := config.RequireVerifiedDatabaseTLS(env, envDatabaseURL, dsn); err != nil {
+		return config.Secret{}, err
+	}
+	return dsn, nil
 }
 
 func parseCommand(args []string) (command, error) {

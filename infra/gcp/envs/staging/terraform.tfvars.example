@@ -1,0 +1,11 @@
+# Copy to terraform.tfvars (git-ignored) and fill in. Never commit real values.
+project_id        = "<staging-project-id>"
+github_repository = "<github-owner>/<repo-name>"
+github_repository_id       = "<numeric id: gh api repos/<owner>/<repo> -q .id>"
+github_repository_owner_id = "<numeric id: gh api repos/<owner>/<repo> -q .owner.id>"
+# alert_email     = "<address for security alerts>"
+# region          = "northamerica-south1"
+# db_tier         = "db-f1-micro"
+# fcm_project_id  = "<firebase-project-id>"   # empty disables push reminders
+# create_workloads       = true   # only after runbook §4 (every secret has a version)
+# db_bootstrap_public_ip = true   # only during runbook §3, then back to false
