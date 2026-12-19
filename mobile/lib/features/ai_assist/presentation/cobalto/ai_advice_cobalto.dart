@@ -7,6 +7,7 @@ import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/core/widgets/cobalto/verdict_pill.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/features/ai_assist/application/ai_advice_controller.dart';
+import 'package:control_contable/features/ai_assist/presentation/advice_fundamento.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
@@ -14,11 +15,13 @@ import 'package:flutter/material.dart';
 /// The inline "¿Es deducible?" answer of the Cobalto expense form and
 /// DetalleGasto (PLAN-redesign-cobalto RD-6.3), following [controller].
 ///
-/// It shows only what the advice API returns: the verdict, reasons,
-/// conditions, the legal basis when the server sends one (never one of
-/// its own) and the server's legend, tinted, right after the content
-/// (§8.1). A missing fact, a spent quota or an error keep the AI epic's
-/// copy; asking is the only way to call the API.
+/// It shows only what the advice API returns: the verdict, reasons, the
+/// activity link, conditions, the verified citations as "Fundamento"
+/// ([AdviceFundamento], LG-3.4) or else the plain legal basis when the
+/// server sends one (never one of its own) and the server's legend,
+/// tinted, right after the content (§8.1). A missing fact, a spent quota
+/// or an error keep the AI epic's copy; asking is the only way to call
+/// the API.
 class CobaltoAdviceBlock extends StatelessWidget {
   /// The block of [controller]; [onAsk] asks with the current facts.
   const new({
@@ -180,11 +183,18 @@ class _Answer extends StatelessWidget {
               ),
             ),
             for (final reason in advice.reasons) _Bullet(reason),
+            ?AdviceActivityLine.maybe(advice.activityLink),
             if (advice.conditions.isNotEmpty) ...[
               Text(l10n.aiAdviceConditions, style: text.titleSmall),
               for (final condition in advice.conditions) _Bullet(condition),
             ],
-            if (advice.legalBasis.isNotEmpty)
+            if (advice.citations case final citations?
+                when citations.isNotEmpty)
+              AdviceFundamento(
+                citations: citations,
+                corpusVersion: advice.corpusVersion,
+              )
+            else if (advice.legalBasis.isNotEmpty)
               Text(l10n.aiAdviceLegalBasis(advice.legalBasis), style: muted),
           ],
         ),

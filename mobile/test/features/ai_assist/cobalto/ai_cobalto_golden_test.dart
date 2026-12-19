@@ -107,6 +107,15 @@ final Map<String, _State> _states = {
       ..adviceAnswers.add(aiError(429, 'quota_exhausted')),
     ask: true,
   ),
+  'ai_advice_grounded': (
+    build: _adviceCard,
+    sheet: false,
+    animate: true,
+    arrange: (repository) => repository.adviceAnswers
+      ..clear()
+      ..add(aiAdviceGrounded),
+    ask: true,
+  ),
 };
 
 Future<void> _pump(WidgetTester tester, String name, GoldenCase golden) async {

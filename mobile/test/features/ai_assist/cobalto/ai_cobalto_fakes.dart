@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:control_contable/api/generated/models/access_level.dart';
+import 'package:control_contable/api/generated/models/activity_link.dart';
 import 'package:control_contable/api/generated/models/ai_consent_state.dart';
 import 'package:control_contable/api/generated/models/ai_quota.dart';
 import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
@@ -18,6 +19,9 @@ import 'package:control_contable/api/generated/models/document_draft_warning.dar
 import 'package:control_contable/api/generated/models/draft_cents.dart';
 import 'package:control_contable/api/generated/models/draft_date.dart';
 import 'package:control_contable/api/generated/models/draft_string.dart';
+import 'package:control_contable/api/generated/models/legal_citation.dart';
+import 'package:control_contable/api/generated/models/legal_citation_origin.dart';
+import 'package:control_contable/api/generated/models/legal_document_code.dart';
 import 'package:control_contable/api/generated/models/payment_method.dart';
 import 'package:control_contable/api/generated/models/warning_code.dart';
 import 'package:control_contable/core/flags/app_module.dart';
@@ -151,6 +155,36 @@ const DeductibilityAdvice aiAdviceNoBasis = DeductibilityAdvice(
     resetsAt: null,
     upgradeRequired: false,
   ),
+);
+
+/// A curated citation with synthetic text (never the law's own words).
+const LegalCitation aiCitationRule = LegalCitation(
+  id: 'LISR:27:I',
+  document: LegalDocumentCode.lisr,
+  reference: 'Artículo 27, fracción I',
+  excerpt: 'Texto sintético de prueba sobre gastos de la actividad.',
+  officialUrl: 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf',
+  publishedOn: '2026-11-13',
+  origin: LegalCitationOrigin.rule,
+);
+
+/// A retrieved citation of an annex, with synthetic text.
+const LegalCitation aiCitationAnnex = LegalCitation(
+  id: 'RMF_ANEXO_7:2.1',
+  document: LegalDocumentCode.rmfAnexo7,
+  reference: 'Regla 2.1',
+  excerpt: 'Otro texto sintético de prueba para un anexo.',
+  officialUrl: 'https://www.sat.gob.mx/anexo-7',
+  publishedOn: '2026-12-01',
+  origin: LegalCitationOrigin.retrieved,
+);
+
+/// [aiAdvice] grounded: two citations, the corpus version and the
+/// expense related to the activity.
+final DeductibilityAdvice aiAdviceGrounded = aiAdvice.copyWith(
+  citations: const [aiCitationRule, aiCitationAnnex],
+  corpusVersion: '2027.0',
+  activityLink: ActivityLink.related,
 );
 
 /// A read invoice: the issuer RFC below the review threshold.
