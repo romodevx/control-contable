@@ -94,9 +94,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	// The cc_webhook pool exists only while module_subscriptions is configured;
-	// DatabaseURL is zero otherwise (and in fake mode), and boot needs no pool.
+	// DatabaseURL is zero otherwise, and boot needs no pool.
+	var subscriptionPool *sql.DB
 	if !cfg.Subscriptions.DatabaseURL.IsZero() {
-		subscriptionPool, err := pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
+		subscriptionPool, err = pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
 		if err != nil {
 			return fmt.Errorf("open subscriptions database: %w", err)
 		}
@@ -110,7 +111,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	reg, err := newRegistry(jobWiring{
 		pool: pool, logger: logger, push: push, reminderKeys: keys, outbox: outbox, resealKeys: resealKeys,
-		env: cfg.Env, now: clock.NewSystem(),
+		env: cfg.Env, now: clock.NewSystem(), subscriptions: cfg.Subscriptions, subscriptionPool: subscriptionPool,
 	})
 	if err != nil {
 		return err
@@ -149,6 +150,10 @@ type jobWiring struct {
 	env config.Environment
 	// now is the reminder job's and its estimate's clock.
 	now clock.Clock
+	// subscriptions and subscriptionPool (cc_webhook) build subscriptions_reconcile;
+	// the job is not built while either is unset.
+	subscriptions    config.Subscriptions
+	subscriptionPool *sql.DB
 }
 
 // newRegistry registers the production jobs (newJobs).
@@ -206,7 +211,20 @@ func newJobs(w jobWiring) ([]scheduledJob, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout}), nil
+	jobs = append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout})
+	subscriptionsPurge, err := newSubscriptionsPurgeJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	jobs = append(jobs, subscriptionsPurge)
+	if !w.subscriptions.Enabled || w.subscriptionPool == nil {
+		return jobs, nil
+	}
+	reconcile, err := newSubscriptionsReconcileJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	return append(jobs, reconcile), nil
 }
 
 // newEmailDeliveryJob wires the auth email delivery: the outbox opened with

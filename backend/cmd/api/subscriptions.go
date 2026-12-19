@@ -7,18 +7,15 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	mathrand "math/rand/v2"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	subscriptionshttp "github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http/webhookauth"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcv2"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/userhash"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
 )
 
@@ -156,52 +153,15 @@ func requireSignature(env config.Environment, signingSecret config.Secret) bool 
 }
 
 func newIngestor(w subscriptionsWiring) (*usecase.Ingestor, error) {
-	budgetStore, err := rcv2.NewBudgetStore(w.appPool, w.now)
-	if err != nil {
-		return nil, err
-	}
-	client, err := rcv2.NewForMode(rcv2.ModeConfig{
-		Mode: w.cfg.Mode, AppEnv: string(w.env), FakeBaseURL: w.cfg.FakeBaseURL,
-		APIKey: w.cfg.APIKey.Reveal(), ProjectID: w.cfg.ProjectID,
-	}, rcv2.NewSharedBudget(budgetStore))
-	if err != nil {
-		return nil, fmt.Errorf("api: revenuecat client: %w", err)
-	}
-	hasher, err := newUserHasher(w.env, w.pepper)
-	if err != nil {
-		return nil, err
-	}
 	units, err := pgdb.NewTxManager(w.webhookPool)
 	if err != nil {
 		return nil, err
 	}
-	syncer, err := usecase.NewSyncer(usecase.SyncDeps{
-		Source: client, Units: units, System: units, Directory: store.NewDirectory(), State: store.NewState(),
-		Hasher: hasher, Logger: w.logger, Policy: usecase.Policy{
-			EntitlementKey: w.cfg.EntitlementID, ProductPeriods: w.cfg.ProductPeriods,
-			AcceptedEnvironments: w.cfg.AcceptedEnvironments, Production: w.env == config.EnvProduction,
-			SandboxAllowlist: w.cfg.SandboxAllowedUsers,
-		},
+	core, err := subscriptionscore.New(subscriptionscore.Deps{
+		Env: w.env, Cfg: w.cfg, Pepper: w.pepper, BudgetPool: w.appPool, Units: units, Now: w.now, Logger: w.logger,
 	})
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("api: %w", err)
 	}
-	return usecase.NewIngestor(usecase.IngestDeps{
-		Syncer: syncer, Units: units, System: units, Directory: store.NewDirectory(), State: store.NewState(),
-		Inbox: store.NewInbox(), Hasher: hasher, AcceptedEnvironments: w.cfg.AcceptedEnvironments,
-		Now: w.now, Jitter: mathrand.Float64, Logger: w.logger,
-	})
-}
-
-// newUserHasher keys the user hash with the push token index pepper (required
-// outside dev by config.LoadReminders); the dev stack without one uses a fixed key.
-func newUserHasher(env config.Environment, pepper config.Secret) (userhash.Hasher, error) {
-	if pepper.IsZero() && env == config.EnvDev {
-		return userhash.NewDev(), nil
-	}
-	h, err := userhash.New(pepper.RevealBytes())
-	if err != nil {
-		return userhash.Hasher{}, fmt.Errorf("api: subscriptions user hash: %w", err)
-	}
-	return h, nil
+	return core.Ingestor, nil
 }

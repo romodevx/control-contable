@@ -9,6 +9,7 @@ import (
 	"database/sql"
 	"database/sql/driver"
 	"encoding/base64"
+	"slices"
 	"testing"
 	"time"
 
@@ -148,8 +149,9 @@ func TestKeyReseal_asWiredOverPostgres(t *testing.T) {
 		resealKeys: config.ResealKeys{RFC: sealingKey(k.rfc), Email: sealingKey(k.email)},
 	})
 	require.NoError(t, err)
-	reseal := jobs[len(jobs)-1].job
-	require.Equal(t, "key_reseal", reseal.Name())
+	i := slices.IndexFunc(jobs, func(j scheduledJob) bool { return j.job.Name() == "key_reseal" })
+	require.NotEqual(t, -1, i, "key_reseal is registered")
+	reseal := jobs[i].job
 
 	require.NoError(t, reseal.Run(t.Context()))
 
