@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log/slog"
 	"strings"
 
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
@@ -50,6 +51,7 @@ func (a *Advisor) groundedRulesOnly(ctx context.Context, request AdviceRequest) 
 		advice.CorpusVersion = &corpusVersion
 	}
 	a.applyBasis(&advice)
+	a.logGroundingMetrics(advice, "rules")
 	quota, err := a.adviceQuota(ctx, request.UserID)
 	if err != nil {
 		return AdviceResult{}, err
@@ -156,12 +158,39 @@ func (a *Advisor) groundedAI(ctx context.Context, request AdviceRequest, categor
 		advice.Reasons = append(advice.Reasons, activityUnclearReason)
 	}
 	a.applyBasis(&advice)
+	a.logGroundingMetrics(advice, "rules_ai")
 	result := AdviceResult{Advice: advice, Source: "rules_ai", Quota: quota}
 	if advice.Verdict != domain.VerdictUncertain {
 		category := classification.CategoryCode
 		result.SuggestedCategoryCode = &category
 	}
 	return result, nil
+}
+
+// logGroundingMetrics records only aggregate legal-grounding metadata; request
+// descriptions, activity labels, and passage text never enter operational logs.
+func (a *Advisor) logGroundingMetrics(advice domain.Advice, source string) {
+	if a.deps.Logger == nil {
+		return
+	}
+	corpusVersion := ""
+	if advice.CorpusVersion != nil {
+		corpusVersion = *advice.CorpusVersion
+	}
+	hasLegalBasis := false
+	for _, citation := range advice.Citations {
+		if citation.Origin == string(citationOriginRule) {
+			hasLegalBasis = true
+			break
+		}
+	}
+	a.deps.Logger.Info("legal grounding advice completed",
+		slog.String("event", "ai_legal_advice_completed"),
+		slog.String("source", source),
+		slog.String("corpus_version", corpusVersion),
+		slog.Int("citation_count", len(advice.Citations)),
+		slog.Bool("has_legal_basis", hasLegalBasis),
+		slog.String("verdict", string(advice.Verdict)))
 }
 
 func (a *Advisor) groundingInputs(ctx context.Context, request AdviceRequest, year int) (string, []LegalPassage, string, error) {
