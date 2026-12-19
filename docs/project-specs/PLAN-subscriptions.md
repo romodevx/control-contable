@@ -1,6 +1,8 @@
 # PLAN — Epic M7: subscriptions through RevenueCat
 
-Status: **draft, waiting for owner approval** (2026-12-19)
+Status: **draft, amended after the security BLOCK on PR #325** (2026-12-19; R1–R5 and S1–S7 of
+`.claude/reviews/M7-plan-security.md` applied here, in ADR-0019 and in the threat model);
+waiting for the security re-review and owner approval
 Epic branch: `epic/M7-subscriptions` from `dev`. One `story/M7-n-*` per story; subtask PRs get
 the light review, and those touching money, authn, RLS, migrations or crypto also get
 @code-reviewer. Full gates (qa-sr, code-reviewer, tech-lead, **security at ASVS L3**) on the
@@ -25,17 +27,30 @@ their data is never deleted (PRD §7). We never cancel or refund anything oursel
 
 - **Must**
   - Backend, **no new third-party dependency**: RC REST API v2 through `net/http`.
-  - Webhook `POST /v1/webhooks/revenuecat`: bearer secret + HMAC signature, idempotent by
-    `event.id`, out-of-order safe (monotonic RC-read timestamp + event timestamps), raw payload
-    stored in an inbox, dedicated `cc_webhook` DB role and pool.
+  - Webhook `POST /v1/webhooks/revenuecat`: bearer secret **and** HMAC signature in every
+    environment but `dev` (no bearer-only mode), idempotent by `event.id`, out-of-order safe
+    (RC read outside the transaction, `rc_state_at` = request-sent instant, event timestamps),
+    an allowlisted projection of the payload plus the body's SHA-256 stored in an inbox (no raw
+    body), dedicated `cc_webhook` DB role and pool.
+  - One RC subscription backs at most one of our users: unique index on the subscription id
+    for `pro` rows, alias-merge rule (more than one of our users on one RC customer → grant
+    none, alert), transfers revoke before they grant.
   - Post-purchase sync `POST /v1/subscription/sync` and `GET /v1/subscription`.
   - `pro` entitlement writes from RC reads only; refund, cancellation, billing grace, billing
     retry, expiry, product change and transfer all handled by "poke and pull" (ADR-0019 D2).
   - Access-policy integration: trial → `pro` on purchase; read-only after expiry or refund;
-    `comp` for demos and QA through an operator CLI.
+    `comp` for demos and QA through an operator CLI with a typed production confirmation,
+    operator taken from the authenticated database login, and an append-only audit row in the
+    same transaction.
   - Sandbox vs production handling (ADR-0019 D7) and a fake RC for tests and `dev`.
-  - Reconcile worker job (backlog retries, near-expiry re-reads, re-enable sweep) and a 90-day
-    inbox purge.
+  - Reconcile worker job (backlog retries, near-expiry re-reads, re-enable sweep, and a
+    **daily re-read of every active `pro` user** within ≤ 25 % of RC's rate limit) and a
+    90-day inbox purge; account deletion purges the user's inbox rows.
+  - One Postgres token bucket for every RC read with reserved shares; RC `429` / `404` never
+    open the circuit breaker.
+  - RC base URL fixed in code; the fake and `cmd/rcfake` refused outside `dev` and absent from
+    production images; one Secret Manager binding per secret and service account, API and
+    worker on different service accounts.
   - Mobile: Cobalto **Planes** screen from RC offerings, purchase, **Restaurar compras**,
     **Administrar suscripción**, store-required legal copy with links to Términos and Aviso de
     privacidad, all behind a `PurchasesGateway` port with a fake until the owner approves
@@ -56,7 +71,10 @@ their data is never deleted (PRD §7). We never cancel or refund anything oursel
 - Purchase → `pro` visible in the app: p95 ≤ 5 s (sync path), p99 ≤ 60 s (webhook path).
 - Webhook: p95 ≤ 1.5 s, 0 % 5xx outside DB outages; inbox backlog older than 15 min: 0.
 - Refund → read-only within 2 h of RC's `CANCELLATION` (bounded by RC delivery).
-- Zero `pro` rows without a matching RC active entitlement in the weekly reconcile audit.
+- Zero `pro` rows without a matching RC active entitlement: the daily sweep's
+  `subscriptions_sweep_mismatch_total{reason="pro_revoked"}` stays at 0 (every increment is a
+  lost revocation and alerts); sweep lag (oldest active `pro` not re-read) ≤ 24 h.
+- `conflict_multi_user` outcomes: 0 expected; each one is a support ticket and a security event.
 
 ### Acceptance criteria (Given / When / Then)
 
@@ -71,6 +89,12 @@ their data is never deleted (PRD §7). We never cancel or refund anything oursel
   exactly one inbox row exists and the stored state equals RC's latest read.
 - **M7-AC5.** Given a forged, replayed-with-stale-timestamp or unsigned webhook, then `401`, and
   no row is written.
+- **M7-AC5b.** Given one RC customer whose id and aliases match two of our users, then neither
+  holds `pro`, the outcome is `conflict_multi_user` and an alert fires. Given a `TRANSFER`,
+  the source loses `pro` before the destination gains it, and no two users ever hold the same
+  RC subscription.
+- **M7-AC5c.** Given a refund whose webhook never arrives, then the daily sweep removes `pro`
+  within 24 h.
 - **M7-AC6.** Given RC is down, then existing `pro` users keep access until `ends_at`, the
   webhook answers `200` and the event is retried by the worker, and sync answers `503`.
 - **M7-AC7.** Given `module_subscriptions` OFF, then the three operations answer `404`, the app
@@ -89,30 +113,37 @@ App ─▶ store sheet (purchases_flutter, appUserID = user UUID) ─▶ Store �
  │                                                                     │ webhook (Bearer + HMAC)
  │ POST /v1/subscription/sync (JWT, Idempotency-Key)                    ▼
  └──────────────────────────────▶ subscriptions.Sync(userID) ◀── webhook inbox (revenuecat_events)
-                                        │  advisory lock per user        ▲
-                                        │  RC v2 GET customer (+subs)    └── worker subscriptions_reconcile
+                                        │  1. sent_at := now(); RC v2 GET   ▲
+                                        │     customer (+subs), NO tx held  └── worker subscriptions_reconcile
+                                        │     (shared RC token bucket)         (ids via cc_worker; daily sweep)
                                         ▼
-                         UPSERT subscriptions WHERE rc_state_at newer
-                         INSERT/UPDATE/DELETE entitlements(kind='pro')   (cc_webhook pool, SET LOCAL user)
+                         2. short tx: advisory lock per user
+                            UPSERT subscriptions WHERE excluded.rc_state_at (= sent_at) newer
+                            INSERT/UPDATE/DELETE entitlements(kind='pro')   (cc_webhook pool, SET LOCAL user)
+                            unique (subscription id) WHERE kind='pro'; audit row by trigger
                                         │
 access.Policy / access.Summary.View ◀───┘ (unchanged; cc_app, in the caller's transaction)
 ```
 
 - **New module `internal/subscriptions`** (hexagonal):
   - `domain`: `Snapshot` (an RC read), `Mapping` (snapshot → plan state and `pro` decision),
-    `UserSet` resolution (UUID filter, aliases, transfers), `EventOutcome`
-    (`processed`, `superseded`, `skipped_test`, `skipped_environment`, `skipped_anonymous`,
-    `skipped_unknown_user`, `failed_upstream`), the superseded rule (ADR-0019 D3). Pure, table-tested.
+    `UserSet` resolution (UUID filter, aliases, transfers, revoke-before-grant order), the
+    multi-user rule, `EventOutcome` (`processed`, `superseded`, `skipped_test`,
+    `skipped_environment`, `skipped_anonymous`, `skipped_unknown_user`, `conflict_multi_user`,
+    `failed_upstream`), the superseded rule (ADR-0019 D3). Pure, table-tested.
   - `usecase`: `SyncUser` (the one write path), `IngestEvent`, `ReconcileBatch`, `GetStatus`.
   - ports: `CustomerSource` (RC), `SubscriptionStore`, `EventInbox`, `EntitlementWriter`,
     `UnitOfWork` (cc_webhook).
-  - `infra`: `rcv2` (REST v2 client), `rcfake` (fake), `store` (GORM/SQL on both pools),
-    `webhookauth` (bearer + HMAC).
+  - `infra`: `rcv2` (REST v2 client, base URL constant, breaker, shared token bucket),
+    `rcfake` (fake, dev and tests only), `store` (GORM/SQL on both pools), `webhookauth`
+    (bearer + HMAC, strict header parser).
   - `adapter/http`: handlers for the three operations; the webhook authenticator is registered
     under `revenueCatWebhookSecret` in `cmd/api` (ADR-0011 §2).
 - **Existing code touched:** `cmd/api` (second pool, authenticator, limits, not-built list),
-  `cmd/worker` (two jobs), `cmd/comp` (new), `internal/platform/config` (RC config),
-  Terraform `modules/app/secrets.tf` + `monitoring.tf`. `internal/platform/access` is **not**
+  `cmd/worker` (two jobs, second pool), `cmd/comp` (new), `internal/auth` account deletion
+  (calls the inbox purge and audit-redaction definers in its transaction),
+  `internal/platform/config` (RC config), Terraform `modules/app/secrets.tf` (per-secret
+  bindings, separate worker service account) + `monitoring.tf`. `internal/platform/access` is **not**
   changed (ADR-0011 §1: M7 writes `pro`, the policy only reads).
 - **Flag:** `module_subscriptions` (already registered, in `demo_monetization`; no
   prerequisites). Starts OFF everywhere; ON in staging after M7-7.1, in production after the
@@ -129,17 +160,26 @@ access.Policy / access.Summary.View ◀───┘ (unchanged; cc_app, in the c
 | `REVENUECAT_ACCEPTED_ENVIRONMENTS` | env | api, worker | staging `SANDBOX`; production `PRODUCTION,SANDBOX` |
 | `REVENUECAT_PRODUCT_PERIODS` | env | api, worker | `cc_pro_weekly=weekly,cc_pro_monthly=monthly,cc_pro_yearly=yearly` |
 | `REVENUECAT_ENTITLEMENT_ID` | env | api, worker | `pro` |
-| `REVENUECAT_MODE` | env | api, worker | `live` (default) or `fake` (`APP_ENV=dev` only) |
+| `REVENUECAT_MODE` | env | api, worker | `live` (default) or `fake` (`APP_ENV=dev` only). There is **no base-URL variable**: `live` always calls `https://api.revenuecat.com/v2` (constant) |
+| `REVENUECAT_SANDBOX_ALLOWED_USERS` | env | api, worker | Keyed hashes of reviewer / tester user ids; a production sandbox row outside it raises a security alert |
 
   Secrets are declared in Terraform, **never valued by it**, and gated by a
   `subscriptions_enabled` variable (the `anthropic-api-key` pattern), so Cloud Run never gets
-  a revision that references an empty secret.
+  a revision that references an empty secret. **Each secret gets its own accessor binding per
+  consuming service account**; no SA has the project-level accessor role; the API and the
+  worker run as different SAs, and the worker has no binding on the two webhook secrets
+  (Terraform test).
+- **RC budget** (ADR-0019 D8): one Postgres token bucket `revenuecat_v2`, self-cap 432 rpm;
+  webhook + backlog / near-expiry ≥ 216 rpm reserved, app sync ≤ 96 rpm total, daily sweep
+  ≤ 120 rpm (25 % of 480). The breaker counts only transport errors, timeouts and `5xx`.
 
 - **Latency budgets:** `getSubscription` p95 ≤ 100 ms, p99 ≤ 250 ms; `syncSubscription`
   p95 ≤ 1.5 s, p99 ≤ 4 s (one RC round trip); webhook p95 ≤ 1.5 s, p99 ≤ 4 s.
 - **Complexity:** each sync is O(s) in the user's RC subscriptions (s ≤ 3 in practice, pages
   bounded at 10) plus O(1) indexed writes; the reconcile sweep is O(k log k) over k candidate
-  rows through the `(state, expires_at)` partial index; the inbox insert is O(log n) on the PK.
+  rows through the `(state, expires_at)` partial index; the daily sweep is O(a) RC reads per
+  day for a active `pro` users, paced at `ceil(a / 288)` per 5-minute run, O(log a) per keyset
+  step on `user_id`; the inbox insert is O(log n) on the PK.
 
 ## 3. Contract changes (design for 0.22.0; written into `openapi.yaml` by M7-0.2)
 
@@ -153,7 +193,7 @@ added (`upstream_unavailable`, `payload_too_large`, `rate_limited`, `validation_
 | Operation | Change |
 |---|---|
 | `GET /v1/subscription` (`getSubscription`, `module_subscriptions`, `bearerAuth`) | `200 SubscriptionStatus` (reshaped below). Adds `429` (budget `subscription_reads`, 600/h per user). `401`, `404`, `500` as today. `access` is produced by `accesshttp.Summary` (ADR-0011 §3) |
-| `POST /v1/subscription/sync` (`syncSubscription`, `module_subscriptions`, `bearerAuth`) | **Required `Idempotency-Key`** header (1–128 chars). No request body (any body → `400 validation_failed`). The same key as the caller's last sync within 24 h returns the stored status **without** calling RC (a client retry of a timed-out sync); a new key pulls RC. Never `409` (the operation converges to RC state, so a replay cannot diverge). `200 SubscriptionStatus`; `400`, `401`, `404`, `429` (budget `subscription_syncs`, 30/h per user), `500`, `503 upstream_unavailable` (RC unreachable or breaker open; the client keeps the last `getSubscription`) |
+| `POST /v1/subscription/sync` (`syncSubscription`, `module_subscriptions`, `bearerAuth`) | **Required `Idempotency-Key`** header (1–128 chars). No request body (any body → `400 validation_failed`). The same key as the caller's last sync within 24 h returns the stored status **without** calling RC (a client retry of a timed-out sync); a new key pulls RC. Never `409` (the operation converges to RC state, so a replay cannot diverge). `200 SubscriptionStatus`; `400`, `401`, `404`, `429` (budget `subscription_syncs`, 30/h per user, **or** the global sync share of the RC bucket is spent; both send `Retry-After`), `500`, `503 upstream_unavailable` (RC unreachable or breaker open; the client keeps the last `getSubscription`) |
 | `POST /v1/webhooks/revenuecat` (`receiveRevenueCatWebhook`, `module_subscriptions`, `security: [revenueCatWebhookSecret]`, not `x-public`) | Adds required header parameter `X-RevenueCat-Webhook-Signature` (`t=<unix>,v1=<hex>`, max 256 chars). Body limit 64 KiB (`OperationBodyLimits`). Responses: `200` (no body; stored, processed, superseded, skipped or duplicate), `400`, `401`, `404`, `413 payload_too_large`, `429` (per-client edge limit 300/min), `500`, `503` (database only, ADR-0019 D6). Description states that the body is a signal and never trusted for state |
 
 **Schemas (0.22.0)**
@@ -241,6 +281,7 @@ All expand-only; local migrations run freely, shared databases need owner approv
 | `management_url` | text | `CHECK (length ≤ 2048)` |
 | `rc_state_at` | timestamptz NOT NULL | Monotonic guard (ADR-0019 D3) |
 | `last_sync_key_hash` | bytea | SHA-256 of the last sync's `Idempotency-Key` |
+| `last_full_read_at` | timestamptz | Last RC read of any kind; drives the daily sweep and its lag metric |
 | `last_synced_at` | timestamptz | |
 | `created_at`, `updated_at` | timestamptz | `set_updated_at` trigger |
 
@@ -249,38 +290,82 @@ All expand-only; local migrations run freely, shared databases need owner approv
 - Partial index `subscriptions_reconcile_idx (expires_at) WHERE state IN ('active','grace_period','billing_retry')`
   for the near-expiry sweep (validated with EXPLAIN ANALYZE in M7-1.1).
 
-**`revenuecat_events`** (service-only inbox, no RLS, no user read path)
+**`revenuecat_events`** (service-only inbox, no RLS, no user read path; **no raw body**)
 
 | Column | Notes |
 |---|---|
 | `event_id` text PK | `CHECK (length 1–128)` |
 | `type`, `environment` | text NOT NULL |
 | `app_user_id` | text NOT NULL (as sent; may be anonymous or foreign) |
+| `user_ids` | uuid[] NOT NULL DEFAULT '{}' (existing users the event resolved to; deletion key) |
 | `event_at` | timestamptz NOT NULL (`event_timestamp_ms`) |
-| `payload` | jsonb NOT NULL (raw body; `CHECK (pg_column_size(payload) ≤ 65536)`) |
+| `projection` | jsonb NOT NULL: the allowlisted fields only (ADR-0019 D4); `CHECK (pg_column_size ≤ 16384)` |
+| `body_sha256` | bytea NOT NULL, `CHECK (length = 32)`: hash of the HMAC-verified raw bytes |
 | `received_at`, `processed_at`, `next_attempt_at` | timestamptz |
 | `attempts` | smallint NOT NULL DEFAULT 0 |
 | `outcome` | text, `CHECK IN (…EventOutcome…)` |
 
-- Partial index `(next_attempt_at) WHERE processed_at IS NULL` for the backlog.
-- Grants: `cc_webhook` INSERT, SELECT, UPDATE (`processed_at`, `next_attempt_at`, `attempts`,
-  `outcome`). `REVOKE ALL … FROM PUBLIC, cc_app, cc_worker`. Purge through
-  `purge_revenuecat_events(days integer)` (SECURITY DEFINER, owned by `cc_worker_definer`, 90 days).
+- The projection is built by an explicit allowlist in Go (`subscriptions/infra/store`), never
+  by deleting keys from the raw map; a test feeds a payload with every dropped field
+  (`subscriber_attributes`, `presented_offering_context`, `country_code`, `currency`, `price*`,
+  `takehome_percentage`, `tax_percentage`, `commission_percentage`, `transaction_id`,
+  `original_transaction_id`, unknown keys) and asserts none is persisted.
+- Partial index `(next_attempt_at) WHERE processed_at IS NULL` for the backlog; GIN index on
+  `user_ids` for the deletion purge.
+- Grants: `cc_webhook` INSERT, SELECT, UPDATE (`user_ids`, `processed_at`, `next_attempt_at`,
+  `attempts`, `outcome`). `REVOKE ALL … FROM PUBLIC, cc_app, cc_worker`.
+- Purges (SECURITY DEFINER, owned by `cc_worker_definer`): `purge_revenuecat_events(days)`
+  (worker, 90 days); `purge_revenuecat_events_for_user(uuid)` (EXECUTE to `cc_app`, called by
+  `deleteMe` in its transaction; deletes rows whose `app_user_id`, `projection` original id /
+  aliases or `user_ids` name the user).
 
-**`entitlements`** (existing): add nullable `comp_reason text` with
-`CHECK ((kind = 'comp') = (comp_reason IS NOT NULL))` added `NOT VALID`, then validated in a second
-migration after a backfill of existing comp rows to `'legacy'` (expand/contract). `COMMENT ON
-COLUMN rc_original_transaction_id` records that it holds RC's subscription id (ADR-0019 D2).
-Grant `INSERT/UPDATE (comp_reason)` to `cc_owner` only (policy unchanged).
+**`entitlements`** (existing):
+- `CREATE UNIQUE INDEX CONCURRENTLY entitlements_pro_subscription_key ON entitlements
+  (rc_original_transaction_id) WHERE kind = 'pro'` (separate non-transactional migration; the
+  table has no `pro` rows yet, so it cannot fail on existing data). `COMMENT ON COLUMN
+  rc_original_transaction_id` records that it holds RC's subscription id (ADR-0019 D2).
+- New NOLOGIN role `cc_comp_admin` with a policy `FOR ALL … USING/WITH CHECK (user_id =
+  (SELECT app_user_id()) AND kind = 'comp')`, column grants for comp writes, SELECT on
+  `entitlement_audit`. Operators' IAM database users (shared environments) or local logins are
+  granted `cc_comp_admin` with `SET` only. The `cc_owner` comp policy stays for migrations
+  but the CLI no longer uses it.
+- The first draft's `comp_reason` column is **dropped from the design** (the reason lives
+  only in the audit table).
 
-**Definer function** `subscription_reconcile_users(p_horizon interval, p_limit int)` → `uuid[]`
-(owned by a NOLOGIN definer role, `cc_webhook` EXECUTE): user ids whose row is near or recently
-past expiry, or all non-`none` rows when called in sweep mode. Returns ids only.
+**`entitlement_audit`** (append-only, no RLS read path for users)
+
+| Column | Notes |
+|---|---|
+| `id` | uuid PK DEFAULT uuidv7() |
+| `at` | timestamptz NOT NULL DEFAULT now() |
+| `action` | `CHECK IN ('granted','updated','revoked')` |
+| `kind` | `CHECK IN ('pro','comp')` |
+| `user_id` | uuid NOT NULL, **no FK** (survives account deletion) |
+| `until` | timestamptz (new `ends_at`; NULL = open-ended comp or revocation) |
+| `operator` | text NOT NULL = `session_user` |
+| `source` | `CHECK IN ('comp_cli','revenuecat','account_deletion')`, from `SET LOCAL app.audit_source` (default `account_deletion` on DELETE without a source) |
+| `reason` | text, required (3–200 chars) for `comp_cli` writes, from `SET LOCAL app.audit_reason` |
+
+- Written only by `entitlements_audit` (AFTER INSERT OR UPDATE OR DELETE FOR EACH ROW WHEN kind
+  IN ('pro','comp')), a SECURITY DEFINER trigger function owned by NOLOGIN `cc_audit_definer`
+  (the only role with INSERT). No role has UPDATE or DELETE except two definer functions:
+  `redact_entitlement_audit_for_user(uuid)` (sets `reason = 'redacted'`, EXECUTE to `cc_app`,
+  called by `deleteMe`) and `purge_entitlement_audit(days)` (worker, 2 years).
+- Index `(user_id, at)` for support lookups.
+
+**Definer function** `subscription_reconcile_users(p_mode text, p_horizon interval,
+p_after uuid, p_limit int)` → `uuid[]` (owned by a NOLOGIN definer role, **EXECUTE to
+`cc_worker` only**): modes `near_expiry`, `reenable`, `sweep` (keyset over `user_id` of rows
+with an active `pro`, oldest `last_full_read_at` first). Returns ids only.
 
 **Tests** (testcontainers): RLS isolation on `subscriptions` (A cannot read, insert, update or
 delete B's row, with FORCE lifted too); privilege matrix (`cc_app` cannot write `subscriptions`
-or `pro`, cannot read `revenuecat_events`; `cc_webhook` cannot touch `trial`/`comp`; `cc_worker`
-gets nothing); CHECK coverage; purge function scope.
+or `pro`, cannot read `revenuecat_events` or `entitlement_audit`; `cc_webhook` cannot touch
+`trial` / `comp` and cannot execute `subscription_reconcile_users`; `cc_comp_admin` cannot touch
+`pro` / `trial`; no role can UPDATE / DELETE `entitlement_audit` directly); unique index (second
+`pro` row with the same subscription id → `23505`); audit trigger (one row per grant, update,
+revoke and cascade; rolled back with a failed write; comp without reason refused); CHECK
+coverage; purge functions' scope (90-day, per-user, audit redaction).
 
 ## 5. Breakdown
 
@@ -289,49 +374,53 @@ authn, RLS, concurrency, migrations).
 
 | ID | Story / subtask | Owner | Depends on | Estimate | Codex | Blocked by |
 |---|---|---|---|---|---|---|
-| **M7-0** | **Spec, contract and config** | | | **2 d** | | |
-| M7-0.1 | ADR-0019, threat model, this plan (this PR); then `MODULE-subscriptions.md` (domain rules, outcome table, error matrix) and PRD §7 note on App Review / comp | architect, security, pm | — | 0.5 d | — | owner approval of this plan |
+| **M7-0** | **Spec, contract and config** | | | **2.5 d** | | |
+| M7-0.1 | ADR-0019, threat model, this plan (PR #325, amended after the security BLOCK); then `MODULE-subscriptions.md` (domain rules, outcome table incl. `conflict_multi_user`, error matrix) and PRD §7 note on App Review / comp | architect, security, pm | — | 0.5 d | — | owner approval of this plan |
 | M7-0.2 | Contract 0.22.0 (§3): reshape + freeze, lint, CONTRACT.md row, flagmap and Dart client regeneration | architect | 0.1 | 0.5 d | medium | — |
-| M7-0.3 | Config loader for §2 variables (boot validation, fake only in `dev`, product-period map) + Terraform secret declarations gated by `subscriptions_enabled` (plan only, no apply) | backend-sr, devops-sr | 0.1 | 1 d | medium | — |
-| **M7-1** | **Data** | | M7-0.1 | **1.5 d** | | |
-| M7-1.1 | Migrations §4 (`subscriptions`, `revenuecat_events`, `comp_reason` expand + validate, definer functions), RLS isolation + privilege tests, EXPLAIN ANALYZE on both partial indexes | db-sr | 0.1 | 1 d | high | — |
-| M7-1.2 | `cc_webhook` login in local compose + `pgdb` second pool + role guard on both pools at boot | backend-sr | 1.1 | 0.5 d | high | — |
-| **M7-2** | **Domain, RC client, fake** | | M7-0.2 | **3.5 d** | | |
-| M7-2.1 | Domain: snapshot → plan state and `pro` decision (refund, grace, billing retry, paused, expired, product change, two stores, null expiry), user-set resolution, event outcomes, superseded rule; table tests ≥ 95 % coverage | backend-sr | 0.2 | 1 d | high | — |
-| M7-2.2 | RC REST v2 client on `net/http`: get customer + subscriptions (bounded pagination), error mapping, 3 s timeout, 2 attempts with full jitter and `Retry-After`, circuit breaker; RC docs / Context7 re-check first | backend-sr | 2.1 | 1.5 d | high | O1 for the live smoke only |
-| M7-2.3 | `rcfake` (httptest v2 subset, scripted faults, signed-webhook emitter) + `cmd/rcfake` for compose (`dev` only, control endpoint `POST /_fake/purchase` that mutates state and delivers the signed webhook) | backend-sr | 2.2 | 1 d | medium | — |
-| **M7-3** | **Ingestion** | | M7-1, M7-2 | **4 d** | | |
-| M7-3.1 | Webhook authenticator: raw-body capture within the 64 KiB limit, bearer (current + previous, constant time) + HMAC (±5 min), one `401`; registered under `revenueCatWebhookSecret` | backend-sr | 2.3, 1.2 | 1 d | high | — |
-| M7-3.2 | `SyncUser` use case: per-user advisory lock, RC read, monotonic upsert of `subscriptions`, `pro` insert/update/delete, environment filter; concurrency test (50 parallel syncs and events) | backend-sr | 2.1, 1.2 | 1 d | high | — |
-| M7-3.3 | Webhook handler + `IngestEvent`: validation, inbox insert, outcomes, inline processing within 10 s, response matrix (ADR-0019 D6), contract tests, flag ON/OFF, log-capture test | backend-sr | 3.1, 3.2, 0.2 | 1 d | high | — |
-| M7-3.4 | Worker jobs `subscriptions_reconcile` (backlog backoff 1 min → 1 h, give up + alert at 48 h; near-expiry re-reads; re-enable sweep) and `revenuecat_events_purge` (90 days) | backend-sr | 3.2 | 1 d | high | — |
-| **M7-4** | **User API, operations, observability** | | M7-3.2 | **3 d** | | |
+| M7-0.3 | Config loader for §2 variables (boot validation, HMAC secret required outside `dev`, fake only in `dev`, no base-URL variable, product-period map, sandbox allowlist) + Terraform: secret declarations gated by `subscriptions_enabled`, **one accessor binding per (secret, service account)**, separate worker service account, Terraform tests asserting no project-level accessor role and no worker binding on the webhook secrets (plan only, no apply) | backend-sr, devops-sr | 0.1 | 1.5 d | medium | — |
+| **M7-1** | **Data** | | M7-0.1 | **2.5 d** | | |
+| M7-1.1 | Migrations §4: `subscriptions`; `revenuecat_events` (projection + `body_sha256`, `user_ids`); `entitlements_pro_subscription_key` unique partial index (own non-transactional migration); `entitlement_audit` + definer trigger + redaction / purge definers; `cc_comp_admin` role and policy; `subscription_reconcile_users` (EXECUTE `cc_worker` only); inbox purge definers (90-day and per-user); RLS isolation, privilege, unique-index and audit-trigger tests; EXPLAIN ANALYZE on the partial indexes | db-sr | 0.1 | 2 d | high | — |
+| M7-1.2 | `cc_webhook` login in local compose + `pgdb` second pool in API and worker + role guard on every pool at boot; local operator login with `cc_comp_admin` | backend-sr | 1.1 | 0.5 d | high | — |
+| **M7-2** | **Domain, RC client, fake** | | M7-0.2 | **4.75 d** | | |
+| M7-2.1 | Domain: snapshot → plan state and `pro` decision (refund, grace, billing retry, paused, expired, product change, two stores, null expiry, sandbox 24 h cap), user-set resolution with **revoke-before-grant ordering**, **multi-user rule** (`conflict_multi_user`), event outcomes, superseded rule; table tests ≥ 95 % coverage | backend-sr | 0.2 | 1.5 d | high | — |
+| M7-2.2 | RC REST v2 client on `net/http`: **constant base URL**, get customer + subscriptions (bounded pagination), error mapping (`404` → state `none`), 3 s timeout, 2 attempts with full jitter and `Retry-After`, circuit breaker counting **only transport errors, timeouts and `5xx`** (never `429` / `404`; other `4xx` page), **shared Postgres token bucket** with reserved shares (ADR-0019 D8); RC docs / Context7 re-check first | backend-sr | 2.1 | 2 d | high | O1 for the live smoke only |
+| M7-2.3 | `rcfake` (httptest v2 subset, scripted faults, alias-merge and transfer scenarios, signed-webhook emitter) + `cmd/rcfake` for compose (`dev` only: refuses to start unless `APP_ENV=dev`, control endpoint `POST /_fake/purchase`), excluded from the production `Dockerfile`, CI check that production images and the Terraform workload list hold only `api`, `worker`, `migrate` | backend-sr | 2.2 | 1.25 d | medium | — |
+| **M7-3** | **Ingestion** | | M7-1, M7-2 | **5.25 d** | | |
+| M7-3.1 | Webhook authenticator: raw-body capture within the 64 KiB limit, bearer (current + previous, constant time) **and** HMAC (±5 min) in every environment but `dev`, strict signature-header parser (one `t`, one or more `v1`, ≤ 256 chars, duplicates / unknown keys rejected), one `401`; registered under `revenueCatWebhookSecret` | backend-sr | 2.3, 1.2 | 1 d | high | — |
+| M7-3.2 | `SyncUser` use case: record `sent_at`, **RC read outside any transaction**, then a short transaction (advisory lock, statement timeout 2 s, guarded upsert on `rc_state_at = sent_at`, `pro` write only if applied, audit source `revenuecat`); unique-index conflict → re-pull the current holder under its lock, retry once, never overwrite; environment filter; concurrency tests (50 parallel syncs and events; **slow older read answered last loses**; transfer events reversed and concurrent → never two holders) | backend-sr | 2.1, 1.2 | 1.5 d | high | — |
+| M7-3.3 | Webhook handler + `IngestEvent`: validation, **allowlisted projection + `body_sha256`** (no raw body), inbox insert, outcomes, inline processing within 10 s, response matrix (ADR-0019 D6), contract tests, flag ON/OFF, log-capture and storage-minimization tests | backend-sr | 3.1, 3.2, 0.2 | 1.25 d | high | — |
+| M7-3.4 | Worker jobs `subscriptions_reconcile` (ids via `cc_worker`, writes via cc_webhook; backlog backoff 1 min → 1 h, give up + alert at 48 h; near-expiry re-reads; re-enable sweep; **daily sweep of every active `pro` user**, `ceil(active / 288)` per run, ≤ 120 rpm bucket share, yields when spent, mismatch and lag metrics) and `revenuecat_events_purge` (90 days) + `entitlement_audit` purge (2 years) | backend-sr | 3.2 | 1.5 d | high | — |
+| **M7-4** | **User API, operations, observability** | | M7-3.2 | **4.25 d** | | |
 | M7-4.1 | `getSubscription` (cc_app read, `accesshttp.Summary`, plan mapping), budget, contract tests ON/OFF | backend-sr | 3.2, 0.2 | 0.5 d | medium | — |
 | M7-4.2 | `syncSubscription` (Idempotency-Key replay, `503`, budget), contract tests | backend-sr | 4.1 | 0.5 d | high | — |
-| M7-4.3 | `cmd/comp` grant / revoke / list (as `cc_owner`, required reason and expiry, audit log line) | backend-sr | 1.1 | 0.5 d | high | — |
+| M7-4.3 | `cmd/comp` grant / revoke / list: connects as the **operator's own login** (Cloud SQL IAM database user through the Auth Proxy in shared environments) and `SET ROLE cc_comp_admin`; operator = `session_user`; **dry run by default**, `-apply` to write; **typed `-confirm=<environment>`** for any non-local target; `-forever` refused outside `dev` without a second typed `-confirm-forever=<user uuid>`; reason required via `SET LOCAL app.audit_reason` (audit row by trigger, same transaction); log line with keyed user hash and **never the reason** | backend-sr | 1.1 | 1 d | high | — |
 | M7-4.4 | (Should) Account deletion enqueues RC customer deletion (worker, outbox, `read_write` key) | backend-sr | 3.4 | 1 d | high | O1 (key scope) |
-| M7-4.5 | Metrics and alerts: events by type/outcome, RC latency and breaker, backlog age, sandbox active in production, transfers per store subscription, webhook auth failures; `monitoring.tf` alert policies | devops-sr | 3.3 | 0.5 d | medium | — |
-| **M7-5** | **Mobile (Flutter, Cobalto)** | | M7-0.2 | **6 d** | | |
+| M7-4.5 | Metrics and alerts: events by type/outcome, RC latency, breaker state and bucket usage per share, backlog age, sweep mismatch (`pro_revoked` alerts) and sweep lag, `subscription_alias_conflict`, sandbox active in production and sandbox outside the allowlist, transfers per store subscription, webhook auth failures; `monitoring.tf` alert policies | devops-sr | 3.3 | 0.75 d | medium | — |
+| M7-4.6 | Account deletion (`deleteMe`): in its transaction, call `purge_revenuecat_events_for_user` and `redact_entitlement_audit_for_user`; the `pro` / `comp` cascade leaves `account_deletion` audit rows; integration test | backend-sr | 1.1, 3.3 | 0.5 d | high | — |
+| **M7-5** | **Mobile (Flutter, Cobalto)** | | M7-0.2 | **6.25 d** | | |
 | M7-5.1 | `PurchasesGateway` port (`configure`, `logIn`, `currentOffering`, `purchase`, `restore`), domain models (`PlanOffer`, `PurchaseOutcome`: success / cancelled / pending / failed), `FakePurchasesGateway` (in-memory, and a `dev` mode that drives `cmd/rcfake`), Riverpod wiring | frontend-sr | 0.2 | 1 d | medium | — |
 | M7-5.2 | Planes screen per `docs/design/cobalto/Planes.dc.html`: packages from the current offering (2 or 3), yearly preselected, savings line computed from store prices (never "2 meses gratis" literal), perks copy, platform legal copy (§7), Términos / Aviso links from `listLegalDocuments`, Restaurar compras; loading, offline, empty-offering and pending states; a11y ×2 text, light/dark goldens | frontend-sr | 5.1 | 2 d | medium | — |
 | M7-5.3 | Purchase and restore flow: store sheet → `syncSubscription` (one Idempotency-Key per attempt, reused on retry) → refresh `profileProvider` / `getSubscription` → `readOnlyAccessProvider.forget()`; cancelled, pending (Ask to Buy, slow card) and failure UX; sync on resume while pending | frontend-sr | 5.2, 4.2 | 1 d | medium | — |
 | M7-5.4 | Entry points: paywall sheet "Ver planes" (flag ON only), Ajustes plan row → Planes or "Administrar suscripción" (`management_url`, platform fallback URL), billing-issue banner (Should), Registro subtitle (Should); flag ON/OFF widget tests | frontend-sr | 5.3 | 1 d | medium | — |
-| M7-5.5 | `RevenueCatPurchasesGateway` with `purchases_flutter` 10.15.2 (ADR-0001 pin): configure with the user UUID after sign-in, `logIn` on account switch, never anonymous; iOS / Android project setup; public SDK keys per platform from build config | frontend-sr | 5.1 | 1 d | medium | **O6 SDK install**, O1 keys |
-| **M7-6** | **Store, RevenueCat and legal setup** | | | **owner + 1 d devops** | | |
-| M7-6.1 | RC project: iOS and Android apps, store credentials, entitlement `pro`, products, offering `default`, transfer behaviour "Transfer to new App User ID", two webhook integrations (staging: sandbox; production: both) with bearer + HMAC, v2 keys per environment | owner + devops-sr | O1, O2 | 0.5 d devops | — | **O1, O2** |
-| M7-6.2 | Secret Manager versions (staging, then production) and `terraform apply` with `subscriptions_enabled = true` | devops-sr | 0.3, 6.1 | 0.5 d | — | owner approval (deploy/apply) |
-| M7-6.3 | Términos and Aviso de privacidad update; App Store EULA choice; store listing subscription text | owner + lawyer, pm | — | owner | — | **O4** |
-| **M7-7** | **QA, gates, docs** | | M7-3..M7-5 | **5.5 d** | | |
-| M7-7.1 | Fake-backed E2E (backend + app against `cmd/rcfake`): purchase, renewal, cancel, refund, grace, billing retry, transfer, duplicate and out-of-order webhooks, RC down; flag ON/OFF; `demo_monetization` preset smoke | qa-sr | 5.4, 3.4 | 1 d | — | — |
+| M7-5.5 | `RevenueCatPurchasesGateway` with `purchases_flutter` 10.15.2 (ADR-0001 pin): configure with the user UUID after sign-in, `logIn` on account switch, never anonymous; **never `collectDeviceIdentifiers` / `setEmail` / `setDisplayName` / `setPhoneNumber` / `setAttributes`** (build-failing import / symbol check); iOS / Android project setup; public SDK keys per platform from build config | frontend-sr | 5.1 | 1.25 d | medium | **O6 SDK install**, O1 keys |
+| **M7-6** | **Store, RevenueCat and legal setup** | | | **owner + 1.5 d devops** | | |
+| M7-6.1 | RC project: iOS and Android apps, store credentials, entitlement `pro`, products, offering `default`, transfer behaviour "Transfer to new App User ID", two webhook integrations (staging: sandbox; production: both) with the Authorization header **and HMAC signing enabled on both**, v2 keys per environment | owner + devops-sr | O1, O2 | 0.5 d devops | — | **O1, O2** |
+| M7-6.2 | Secret Manager versions (staging, then production), per-secret bindings verified, Cloud SQL IAM database users for named operators granted `cc_comp_admin`, and `terraform apply` with `subscriptions_enabled = true` | devops-sr | 0.3, 6.1 | 1 d | — | owner approval (deploy/apply) |
+| M7-6.3 | Términos and Aviso de privacidad update (incl. the 90-day event retention and its purpose, RevenueCat as processor); App Store EULA choice; store listing subscription text | owner + lawyer, pm | — | owner | — | **O4** |
+| **M7-7** | **QA, gates, docs** | | M7-3..M7-5 | **5.75 d** | | |
+| M7-7.1 | Fake-backed E2E (backend + app against `cmd/rcfake`): purchase, renewal, cancel, refund, refund with no webhook (sweep), grace, billing retry, transfer, alias merge (`conflict_multi_user`), duplicate and out-of-order webhooks, RC down, RC `429` storm (breaker stays closed); flag ON/OFF; `demo_monetization` preset smoke | qa-sr | 5.4, 3.4 | 1.25 d | — | — |
 | M7-7.2 | k6 against the fake: webhook 50 rps × 5 min, sync and GET at budgets; p95/p99 vs §2 | qa-sr | 3.3, 4.2 | 0.5 d | — | — |
 | M7-7.3 | Store sandbox matrix on devices (§8) | qa-sr | 5.5, 6.2 | 1.5 d | — | **O2, O5, O6, O7**, OB6 |
-| M7-7.4 | Docs: MODULE doc final, `docs/modules/subscriptions.md`, runbook `subscriptions.md` (rotation, RC outage, comp, re-enable, backlog), c4.md sequence to REST v2, data-model roles, CHANGELOG | doc-writer | 7.1 | 0.5 d | low | — |
+| M7-7.4 | Docs: MODULE doc final, `docs/modules/subscriptions.md`, runbook `subscriptions.md` (rotation, RC outage, comp with IAM login and typed confirmation, alias-conflict resolution in RC, re-enable, backlog, sweep lag), c4.md sequence to REST v2 (read outside the transaction), data-model roles (`cc_comp_admin`, `cc_audit_definer`), CHANGELOG | doc-writer | 7.1 | 0.5 d | low | — |
 | M7-7.5 | Tech-lead gate | tech-lead | 7.1 | 0.5 d | — | — |
-| M7-7.6 | Security gate, ASVS L3, threat-model verification column, rotation dry run on staging | security | 7.1, 6.2 | 1.5 d | — | — |
+| M7-7.6 | Security gate, ASVS L3, threat-model verification column (T1–T13), rotation dry run on staging, comp CLI exercised through an IAM login | security | 7.1, 6.2 | 1.5 d | — | — |
 
-**Totals:** backend ≈ 14 d, mobile 6 d, QA / gates / docs 5.5 d, devops 1.5 d → **≈ 27 working
-days of effort, ≈ 14–16 elapsed** with the backend and mobile lanes in parallel, plus owner
-lead time (Apple tax/banking and product review can take days: start O2/O3 now).
+**Totals:** backend ≈ 19 d, mobile 6.25 d, QA / gates / docs 5.75 d, devops 2.75 d →
+**≈ 34 working days of effort, ≈ 17–19 elapsed** with the backend and mobile lanes in parallel,
+plus owner lead time (Apple tax/banking and product review can take days: start O2/O3 now).
+The security amendments (R1–R5, S1–S7) added ≈ 6.5 d: unique index and multi-user rule, daily
+sweep, comp CLI hardening and audit table, read-outside-transaction ordering, inbox
+minimization and deletion purge, RC bucket and breaker classification, secret bindings.
 
 ## 6. Dependency graph and critical path
 
@@ -340,6 +429,7 @@ M7-0.1 ─► M7-0.2 ─► M7-2.1 ─► M7-2.2 ─► M7-2.3 ─► M7-3.1 ─
    │         │                                            ├─► M7-3.3 ─► M7-4.5
    │         │        M7-1.1 ─► M7-1.2 ─► M7-3.2 ─────────┘     │
    │         │                              ├─► M7-3.4 ─► M7-4.4 (Should)
+   │         │        M7-1.1 ─► M7-4.3 (comp CLI), M7-4.6 (deletion purge; also after 3.3)
    │         │                              └─► M7-4.1 ─► M7-4.2 ─┐
    │         └─► M7-5.1 ─► M7-5.2 ─► M7-5.3 ◄──────────────────────┘ ─► M7-5.4 ─► M7-7.1 ─► M7-7.4/7.5/7.6
    │                   └─► M7-5.5 ◄── O6 (SDK approval), O1
@@ -347,7 +437,7 @@ M7-0.1 ─► M7-0.2 ─► M7-2.1 ─► M7-2.2 ─► M7-2.3 ─► M7-3.1 ─
 ```
 
 - **Critical path (no owner blocks):** 0.1 → 0.2 → 2.1 → 2.2 → 2.3 → 3.1 → 3.3 → 7.1 → 7.6
-  (≈ 9 d). With owner items, the path becomes O2 (store products and agreements) → 6.1 → 6.2 →
+  (≈ 11 d). With owner items, the path becomes O2 (store products and agreements) → 6.1 → 6.2 →
   7.3 → 7.6.
 - **Can start now** from `dev`, with no owner item: everything except 2.2's live smoke, 4.4's
   key scope, 5.5, 6.x and 7.3. The fakes make the whole flow demoable end to end in `dev`.
@@ -406,32 +496,40 @@ M7-0.1 ─► M7-0.2 ─► M7-2.1 ─► M7-2.2 ─► M7-2.3 ─► M7-3.1 ─
 | Upgrade monthly → yearly | `PRODUCT_CHANGE`; plan shows yearly at the store's switch time |
 | Duplicate and out-of-order deliveries (RC dashboard resend) | one inbox row; final state = RC's |
 | Webhook secret rotation dry run | zero lost state; RC retries cover the HMAC window |
+| Refund in the store console with the staging webhook integration paused | the daily sweep revokes `pro` within 24 h; mismatch metric +1 |
+| Same store account `logIn` under two of our users (alias merge, via RC dashboard / patched build) | neither user has `pro`; `conflict_multi_user` alert |
+| `cmd/comp` against staging without `-confirm=staging`, then with it | refused, then one comp row and one audit row with the IAM operator |
+| Delete an account that received webhooks | its inbox rows are gone, its audit reasons read `redacted` |
 | Flag OFF in staging with active `pro` | access kept; endpoints `404`; re-enable sweep re-reads |
 
 ## 9. Threat model (summary; full model in [threat-model-M7-subscriptions.md](../security/threat-model-M7-subscriptions.md))
 
 | Threat | Mitigation (ADR-0019) |
 |---|---|
-| Forged webhook | Bearer + HMAC, constant time; payload never trusted for state (pull) |
+| Forged webhook | Bearer **and** HMAC everywhere but `dev` (no bearer-only mode), strict header parser, constant time; payload never trusted for state (pull) |
 | Replay | Event-id PK, HMAC timestamp window, convergent pull, monotonic guard |
-| `app_user_id` spoofing | Payload only selects whom to re-read; sync uses the JWT subject; UUID + existence filter |
-| Refund not revoking | No per-event logic; pull deletes `pro`; near-expiry reconcile |
-| Receipt sharing | RC "Transfer to new App User ID" + `TRANSFER` handling + transfer alert |
-| Secret leakage | Secret Manager per workload, least-privilege v2 key, rotation runbook, redacting `Secret` type, gitleaks |
-| PII in logs | Hash of user id only, header redaction, service-only inbox, 90-day purge, log-capture tests |
+| `app_user_id` spoofing and alias merge | Payload only selects whom to re-read; sync uses the JWT subject; UUID + existence filter; more than one of our users on one RC customer → grant none + alert; unique index on the RC subscription id for `pro` |
+| Refund not revoking (incl. lost deliveries) | No per-event logic; pull deletes `pro`; near-expiry reconcile; daily re-read of every active `pro` user within 25 % of the RC budget |
+| Receipt sharing | RC "Transfer to new App User ID", transfers revoke before they grant, unique index, transfer alert |
+| Out-of-order / slow reads | RC read outside the transaction, `rc_state_at` = request-sent instant, short locked transaction |
+| Comp abuse / repudiation | Operator from the authenticated DB login, dry run + typed confirmation, second confirmation for `-forever`, append-only audit row in the same transaction, reason never logged |
+| Secret leakage | One Secret Manager binding per secret and service account, separate API / worker SAs, least-privilege v2 key, rotation runbook, redacting `Secret` type, gitleaks |
+| Endpoint redirection / fake in production | Constant RC base URL, fake refused outside `dev`, `cmd/rcfake` not in production images |
+| RC rate-limit DoS | Shared token bucket with reserved shares; `429` / `404` never open the breaker |
+| PII in logs and inbox | Keyed user hash only, header redaction, allowlisted projection (no raw body), 90-day purge, per-user purge on account deletion, log-capture tests |
 
 ## 10. Owner-gated items (the only open questions)
 
 | ID | Item | Unblocks | Until then |
 |---|---|---|---|
-| **O1** | **RevenueCat account**: project, iOS + Android apps, v2 secret keys (staging, production), public SDK keys, webhook integrations, HMAC availability on the chosen plan (ADR-0019 D5) | M7-2.2 live smoke, M7-4.4, M7-5.5, M7-6.1 | `rcfake`, `FakePurchasesGateway` |
+| **O1** | **RevenueCat account**: project, iOS + Android apps, v2 secret keys (staging, production), public SDK keys, webhook integrations with HMAC signing enabled (available on any integration; required, ADR-0019 D5) | M7-2.2 live smoke, M7-4.4, M7-5.5, M7-6.1 | `rcfake`, `FakePurchasesGateway` |
 | **O2** | **Store products and prices (OB1)**: subscription group / base plans `cc_pro_weekly`, `cc_pro_monthly`, `cc_pro_yearly` in MXN. Recommendation: monthly 299 MXN and yearly 2,990 MXN (the Cobalto design); weekly — recommend **not at launch** (it undercuts monthly and adds review surface), but the code shows whatever the offering holds | M7-6.1, M7-7.3 | Fake offering with three packages |
 | **O3** | **Store tax and banking**: Apple Paid Applications Agreement (tax forms, bank account, Small Business Program enrollment recommended for 15 %), Google Play payments profile / merchant account | Sales in either store | Sandbox only (Apple sandbox works only once the agreement is active) |
-| **O4** | **Términos and Aviso de privacidad update** (lawyer, Q10): auto-renewal, cancellation through the store, refunds handled by the store, RevenueCat / Apple / Google as processors, what is shared (user UUID, purchase data); EULA choice in App Store Connect | M7-6.3, REL-07, production flag ON | Draft copy in the app behind the flag |
+| **O4** | **Términos and Aviso de privacidad update** (lawyer, Q10): auto-renewal, cancellation through the store, refunds handled by the store, RevenueCat / Apple / Google as processors, what is shared (user UUID, purchase data), **the 90-day retention of subscription-event records and its purpose** (proving and replaying subscription changes; deleted with the account), and the 2-year retention of entitlement audit records; EULA choice in App Store Connect | M7-6.3, REL-07, production flag ON | Draft copy in the app behind the flag |
 | **O5** | **Apple Developer + Google Play Console accounts (OB7)** — prerequisite of O2/O3 | M7-6.1, M7-7.3 | — |
 | **O6** | **Approve installing `purchases_flutter`** (third-party install; pinned 10.15.2 in ADR-0001, re-checked for the latest patch at install time) | M7-5.5 | Fake gateway; full UI and flow built and tested |
 | **O7** | **Sandbox testers**: App Store Connect sandbox accounts and Play license testers (owner's emails, not committed anywhere) | M7-7.3 | Fake-backed E2E (M7-7.1) |
-| **O8** | **Production enablement**: Secret Manager values, `terraform apply`, flag ON in staging then production (each is an owner-approved deploy) | Launch | Flag OFF; trial and `comp` work |
+| **O8** | **Production enablement**: Secret Manager values, `terraform apply`, Cloud SQL IAM database users for the named comp operators, flag ON in staging then production (each is an owner-approved deploy) | Launch | Flag OFF; trial and `comp` work |
 
 Everything else in this plan is decided (ADR-0019).
 
@@ -460,7 +558,9 @@ Everything else in this plan is decided (ADR-0019).
 | Apple agreements / product review take days or weeks | Launch slips | O3 and O5 started now; all code proven against fakes; Android-first sandbox if Play is ready first |
 | RC REST v2 shape differs from the docs read on 2026-12-19 | Client rework | M7-2.2 re-checks docs first; the fake is generated from the same notes and updated together; live smoke as soon as O1 lands |
 | RC active-entitlement read briefly empty around a renewal (reported by RC users) | A renewing user flickers to read-only | Never delete `pro` from a read whose subscription still says `gives_access` with a future period end; the reconcile re-reads near expiry; covered by a domain test |
-| HMAC not available on the owner's RC plan | Weaker webhook auth | Bearer-only accepted only by an ADR-0019 amendment; payload is never trusted for state anyway |
+| HMAC signing misconfigured in an RC integration | Every delivery `401` | RC can sign any integration and HMAC is required (no bearer-only mode); M7-6.1 checklist enables it on both integrations; the `webhook_auth_failed` alert fires within 5 min; the daily sweep and sync cover the gap |
+| Alias-merge conflicts hit legitimate users (shared device, family) | Those users lose `pro` until support acts | Alert at the first occurrence, runbook step in RC, comp as a temporary bridge (audited) |
+| Daily sweep outgrows its 120 rpm share | Sweep period > 24 h | Lag metric and alert; capacity ≈ 170 k active `pro` users per day; revisit with RC then |
 | Sandbox purchases accepted in production (App Review) | Small free-access window | Flagged rows, alert > 5, accelerated sandbox renewals |
 | App Review rejection (3.1.2 copy, restore, EULA) | Resubmission | M7-AC8, REL-07 checklist, lawyer copy in O4 |
 | Webhook lag up to ≈ 2 h for cancellations | Refund revocation lag | Acceptable (PRD); near-expiry reconcile; sync on app resume |
@@ -470,7 +570,7 @@ Everything else in this plan is decided (ADR-0019).
 
 | Story | Status | Merged as |
 |---|---|---|
-| M7-0 Spec, contract and config | ADR-0019, threat model and this plan drafted (`docs/M7-plan`); waiting for owner approval | — |
+| M7-0 Spec, contract and config | ADR-0019, threat model and this plan in PR #325; security BLOCK (R1–R5, S1–S7) applied in the docs; waiting for security re-review and owner approval | — |
 | M7-1 Data | not started | — |
 | M7-2 Domain, RC client, fake | not started | — |
 | M7-3 Ingestion | not started | — |
