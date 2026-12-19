@@ -29,7 +29,23 @@ locals {
     RATE_LIMIT_BURST   = tostring(var.rate_limit_burst)
     REQUEST_TIMEOUT    = var.request_timeout
     GOMEMLIMIT         = var.api_gomemlimit
-  })
+  }, local.ai_env)
+
+  # module_aiassist settings (backend/internal/platform/config/ai.go). Only on the API and
+  # only when ai_enabled: with AI off the binary keeps its built-in defaults. Settings not
+  # listed here (timeouts, retries, monthly scan/advice limits, decode concurrency) keep
+  # the backend defaults.
+  ai_env = var.ai_enabled ? merge({
+    AI_EXTRACT_MODEL                   = var.ai_settings.extract_model
+    AI_ESCALATION_MODEL                = var.ai_settings.escalation_model
+    AI_PER_MINUTE_CALL_LIMIT           = tostring(var.ai_settings.per_minute_call_limit)
+    AI_TRIAL_DAILY_CALL_LIMIT          = tostring(var.ai_settings.trial_daily_call_limit)
+    AI_PAID_DAILY_CALL_LIMIT           = tostring(var.ai_settings.paid_daily_call_limit)
+    AI_USER_DAILY_COST_CAP_MICRO_USD   = tostring(var.ai_settings.user_daily_cost_cap_micro_usd)
+    AI_GLOBAL_DAILY_COST_CAP_MICRO_USD = tostring(var.ai_settings.global_daily_cost_cap_micro_usd)
+    AI_CIRCUIT_FAILURE_THRESHOLD       = tostring(var.ai_settings.circuit_failure_threshold)
+    AI_CIRCUIT_COOLDOWN                = var.ai_settings.circuit_cooldown
+  }, var.ai_settings.prices == null ? {} : { AI_PRICES = jsonencode(var.ai_settings.prices) }) : {}
 
   worker_env = merge(local.common_env, {
     GOMEMLIMIT = var.worker_gomemlimit

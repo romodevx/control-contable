@@ -166,3 +166,83 @@ variable "db_server_ca_cert" {
   description = "PEM of the Cloud SQL server CA (public), mounted for sslmode=verify-ca."
   type        = string
 }
+
+variable "ai_enabled" {
+  description = "Wire module_aiassist into the API: inject ANTHROPIC_API_KEY from Secret Manager, set the AI_* env and create the AI log alerts. True only after the secret has a version (runbooks/aiassist.md, Enable AI). The module flag itself stays a separate, per-account decision."
+  type        = bool
+  default     = false
+}
+
+variable "ai_settings" {
+  description = "AI_* settings of the API, used only when ai_enabled. Defaults equal the backend defaults (backend/internal/platform/config/ai.go). prices = null keeps the backend's built-in price table; otherwise micro-USD per million tokens per model, and it must price both models."
+  type = object({
+    extract_model                   = optional(string, "claude-haiku-5-5")
+    escalation_model                = optional(string, "claude-sonnet-5-5")
+    prices                          = optional(map(object({ input = number, output = number, cache_read = number, cache_write = number })))
+    per_minute_call_limit           = optional(number, 6)
+    trial_daily_call_limit          = optional(number, 30)
+    paid_daily_call_limit           = optional(number, 100)
+    user_daily_cost_cap_micro_usd   = optional(number, 500000)
+    global_daily_cost_cap_micro_usd = optional(number, 20000000)
+    circuit_failure_threshold       = optional(number, 5)
+    circuit_cooldown                = optional(string, "1m")
+  })
+  default = {}
+
+  validation {
+    condition     = trimspace(var.ai_settings.extract_model) != "" && trimspace(var.ai_settings.escalation_model) != ""
+    error_message = "ai_settings.extract_model and escalation_model must be non-empty."
+  }
+
+  validation {
+    condition = alltrue([
+      for v in [
+        var.ai_settings.per_minute_call_limit,
+        var.ai_settings.trial_daily_call_limit,
+        var.ai_settings.paid_daily_call_limit,
+        var.ai_settings.circuit_failure_threshold,
+      ] : v >= 1 && v <= 1000000 && floor(v) == v
+    ])
+    error_message = "ai_settings call limits and circuit_failure_threshold must be integers from 1 to 1000000."
+  }
+
+  validation {
+    condition = alltrue([
+      for v in [var.ai_settings.user_daily_cost_cap_micro_usd, var.ai_settings.global_daily_cost_cap_micro_usd] :
+      v >= 1 && v <= 1000000000000 && floor(v) == v
+    ])
+    error_message = "ai_settings cost caps must be integer micro-USD from 1 to 10^12."
+  }
+
+  validation {
+    condition     = var.ai_settings.global_daily_cost_cap_micro_usd >= var.ai_settings.user_daily_cost_cap_micro_usd
+    error_message = "ai_settings.global_daily_cost_cap_micro_usd must be at least user_daily_cost_cap_micro_usd."
+  }
+
+  validation {
+    condition     = can(regex("^([0-9]+(ms|s|m|h))+$", var.ai_settings.circuit_cooldown)) && !can(regex("^(0+(ms|s|m|h))+$", var.ai_settings.circuit_cooldown))
+    error_message = "ai_settings.circuit_cooldown must be a positive Go duration such as 1m or 30s."
+  }
+
+  validation {
+    condition = var.ai_settings.prices == null ? alltrue([
+      for m in [var.ai_settings.extract_model, var.ai_settings.escalation_model] :
+      contains(["claude-haiku-5-5", "claude-sonnet-5-5"], m)
+      ]) : (
+      contains(keys(var.ai_settings.prices), var.ai_settings.extract_model) &&
+      contains(keys(var.ai_settings.prices), var.ai_settings.escalation_model) &&
+      alltrue(flatten([
+        for p in values(var.ai_settings.prices) : [
+          for v in [p.input, p.output, p.cache_read, p.cache_write] : v >= 0 && floor(v) == v
+        ]
+      ]))
+    )
+    error_message = "ai_settings.prices must price both models with non-negative integer micro-USD values; with prices = null both models must be in the backend's built-in table (claude-haiku-5-5, claude-sonnet-5-5), or the API refuses to start."
+  }
+}
+
+variable "alert_notification_channels" {
+  description = "Cloud Monitoring notification channel ids for the AI log alerts (from the project module). Empty: alerts are recorded but notify nobody."
+  type        = list(string)
+  default     = []
+}

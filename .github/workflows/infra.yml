@@ -53,6 +53,13 @@ jobs:
             terraform -chdir="infra/gcp/envs/$env" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="infra/gcp/envs/$env" validate
           done
+      # Plan-only module tests with a mocked Google provider: no credentials, no GCP API.
+      # The module pins the provider through the staging lock file.
+      - name: test (modules/app)
+        run: |
+          cp infra/gcp/envs/staging/.terraform.lock.hcl infra/gcp/modules/app/
+          terraform -chdir=infra/gcp/modules/app init -backend=false -input=false -lockfile=readonly
+          terraform -chdir=infra/gcp/modules/app test
 
   image:
     name: docker build (no push)
