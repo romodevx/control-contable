@@ -3816,6 +3816,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoOptionsCard => 'Opciones';
+
+  @override
+  String get cobaltoAdviceAsk => 'Preguntar a la IA';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

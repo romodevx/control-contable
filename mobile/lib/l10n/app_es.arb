@@ -4911,5 +4911,9 @@
   "cobaltoOptionsCard": "Opciones",
   "@cobaltoOptionsCard": {
     "description": "OpcionesRegimen: heading of the card of option fields."
+  },
+  "cobaltoAdviceAsk": "Preguntar a la IA",
+  "@cobaltoAdviceAsk": {
+    "description": "Cobalto inline '¿Es deducible?' block: asks the AI advice (RD-6.3); the card heading already says '¿Es deducible?'."
   }
 }

@@ -7,9 +7,12 @@ import 'package:control_contable/api/generated/models/document_draft_direction.d
 import 'package:control_contable/core/access/paywall_sheet.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
+import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -42,6 +45,10 @@ class AiScanAction extends ConsumerStatefulWidget {
 class _AiScanActionState extends ConsumerState<AiScanAction> {
   late final AiScanController _controller;
   bool _sendingDraft = false;
+
+  /// Whether the Cobalto redesign was on at the last build: the sheets
+  /// follow the page's look.
+  bool _cobalto = false;
 
   @override
   void initState() {
@@ -115,35 +122,56 @@ class _AiScanActionState extends ConsumerState<AiScanAction> {
   }
 
   Future<void> _showScanState() async {
+    final cobalto = _cobalto;
     await showModalBottomSheet<void>(
       context: context,
       isDismissible: false,
       enableDrag: false,
-      builder: (context) => ListenableBuilder(
-        listenable: _controller,
-        builder: (context, _) => _ScanStateSheet(
-          controller: _controller,
-          expectedDirection: widget.direction,
-          onAccept: () async {
-            await _controller.acceptConsentAndContinue();
-          },
-          onCancelConsent: _controller.cancelConsent,
-          onRetry: _controller.retry,
-          onDraft: () {
-            final draft = _controller.result;
-            if (draft == null || _sendingDraft) return;
-            _sendingDraft = true;
-            Navigator.of(context).pop();
-            widget.onDraft(draft);
-          },
-        ),
-      ),
+      // The Cobalto review lists every read value: it may take the screen.
+      isScrollControlled: cobalto,
+      builder: (context) => cobalto
+          ? CobaltoScanSheet(
+              controller: _controller,
+              expectedDirection: widget.direction,
+              onAccept: () => unawaited(_controller.acceptConsentAndContinue()),
+              onCancelConsent: () {
+                _controller.cancelConsent();
+                Navigator.of(context).pop();
+              },
+              onRetry: () => unawaited(_controller.retry()),
+              onDraft: () => _useDraft(context),
+              onClose: () => Navigator.of(context).pop(),
+              onUpgrade: () => unawaited(_showUpgrade(context)),
+            )
+          : ListenableBuilder(
+              listenable: _controller,
+              builder: (context, _) => _ScanStateSheet(
+                controller: _controller,
+                expectedDirection: widget.direction,
+                onAccept: () async {
+                  await _controller.acceptConsentAndContinue();
+                },
+                onCancelConsent: _controller.cancelConsent,
+                onRetry: _controller.retry,
+                onDraft: () => _useDraft(context),
+              ),
+            ),
     );
+  }
+
+  /// Closes the sheet and hands the read draft to the form, once.
+  void _useDraft(BuildContext sheetContext) {
+    final draft = _controller.result;
+    if (draft == null || _sendingDraft) return;
+    _sendingDraft = true;
+    Navigator.of(sheetContext).pop();
+    widget.onDraft(draft);
   }
 
   @override
   Widget build(BuildContext context) {
     if (!ref.useFlag(AppModule.aiAssist)) return const SizedBox.shrink();
+    _cobalto = watchRedesign(ref);
     return ListenableBuilder(
       listenable: _controller,
       builder: (context, _) => OutlinedButton.icon(
@@ -323,19 +351,13 @@ class _ScanStateSheet extends ConsumerWidget {
           children: [
             if (controller.failure case final failure?)
               Text(
-                _failureMessage(l10n, failure, controller.retryAfterSeconds),
+                aiScanFailureText(l10n, failure, controller.retryAfterSeconds),
               ),
             if (controller.quota case final quota?)
               Text(l10n.aiScanQuota(quota.scans.used, quota.scans.limit)),
             if (controller.quota?.upgradeRequired == true)
               FilledButton.tonal(
-                onPressed: () async {
-                  await showPaywallSheet(
-                    context,
-                    title: AppLocalizations.of(context).onboardingPaywallTitle,
-                    body: AppLocalizations.of(context).paywallWriteBody,
-                  );
-                },
+                onPressed: () => _showUpgrade(context),
                 child: Text(l10n.aiScanUpgrade),
               ),
             if (state == AiScanStatus.failed)
@@ -349,27 +371,11 @@ class _ScanStateSheet extends ConsumerWidget {
       ),
     );
   }
-
-  String _failureMessage(
-    AppLocalizations l10n,
-    AiScanFailure failure,
-    int? retryAfterSeconds,
-  ) => switch (failure) {
-    AiScanFailure.photoOrPdfTooLarge => l10n.aiScanErrorPhotoTooLarge,
-    AiScanFailure.xmlTooLarge => l10n.aiScanErrorXmlTooLarge,
-    AiScanFailure.consentSaveFailed => l10n.aiScanErrorConsent,
-    AiScanFailure.quotaUnavailable => l10n.aiScanErrorQuota,
-    AiScanFailure.connectionFailed => l10n.aiScanErrorConnection,
-    AiScanFailure.unreadableDocument => l10n.aiScanErrorUnreadable,
-    AiScanFailure.unsupportedDocument => l10n.aiScanErrorUnsupported,
-    AiScanFailure.alreadyProcessed => l10n.aiScanErrorAlreadyProcessed,
-    AiScanFailure.uploadedDocumentTooLarge => l10n.aiScanErrorUploadTooLarge,
-    AiScanFailure.quotaExhausted => l10n.aiScanErrorQuotaExhausted,
-    AiScanFailure.quotaExhaustedUpgrade => l10n.aiScanErrorQuotaUpgrade,
-    AiScanFailure.rateLimited => l10n.aiScanErrorRateLimited(
-      retryAfterSeconds ?? 60,
-    ),
-    AiScanFailure.serviceUnavailable => l10n.aiScanErrorServiceUnavailable,
-    AiScanFailure.manualCaptureSuggested => l10n.aiScanErrorManualCapture,
-  };
 }
+
+/// The plans after a spent scan quota.
+Future<void> _showUpgrade(BuildContext context) => showPaywallSheet(
+  context,
+  title: AppLocalizations.of(context).onboardingPaywallTitle,
+  body: AppLocalizations.of(context).paywallWriteBody,
+);
