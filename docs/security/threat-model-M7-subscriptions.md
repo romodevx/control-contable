@@ -71,3 +71,13 @@ Mobile app ──(store sheet)──▶ App Store / Google Play ──▶ Revenu
 - Sandbox matrix (PLAN §8) passed on both stores, including refund and transfer.
 - `module_subscriptions` stays OFF in production until this gate is PASS and the owner-gated
   items O1–O8 (PLAN §10) are done.
+
+## Accepted risks
+
+- **Alias-merge griefing (accepted, security C2).** Without an opaque per-user RevenueCat id, an
+  attacker who learns a victim's user id can force a merge so both accounts hit the
+  one-customer-one-user rule and the victim loses `pro` until support resolves the conflict.
+  No one gains `pro` this way (the rule and the unique index refuse both users), and the
+  victim's subscription details exposed are low sensitivity. **Revisit the opaque id** if any
+  user id leaks (logs, URLs, support tooling, a breach) or if conflicts recur. The
+  subscriptions runbook checks for one attacker user id behind several conflicts.
