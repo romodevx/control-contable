@@ -1,5 +1,25 @@
 # MODULE-aiassist — AI-assisted capture (`module_aiassist`)
 
+## LG-3 implementation handoff (2026-12-19)
+
+LG-3.3 is implemented behind `module_legalgrounding` (which requires `module_aiassist`). The
+rules-only path resolves curated category/regime references for `paid_on`'s fiscal year and
+renders active passage citations without calling a model. The AI path reads the taxpayer's
+confirmed activity label and searches the combined expense/activity text against the active
+fiscal-year corpus, capped at eight passages. The grounded Haiku classifier receives those
+passages (at most 600 Unicode characters each and 4,800 total) and the allowed category codes;
+the use case accepts only candidate IDs whose content
+hash still matches an active passage. It renders citations from DB fields, places curated
+references first, de-duplicates and caps the response at six citations. A verdict with no active
+curated legal basis becomes `incierto`; retrieved passages are supplementary. `unrelated` or
+`unclear` activity only downgrades `deducible` or `parcial`. AI usage
+records carry `legal-grounded-advice-v1` and the active corpus version. With the flag OFF the
+legacy advice result and provider path are preserved.
+
+Known limitation: if an AI advice call succeeds and is billed, but a later rules or citation read
+fails, the idempotency claim remains consumed. Retrying with the same key returns a conflict, as in
+the legacy advice path.
+
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-11 · MoSCoW: **Must** ·
 Depends on: M2 (`module_taxpayers`), M3 (`module_incomes`), M4 (`module_expenses`)
 
@@ -106,6 +126,11 @@ See the [AI runbook](../runbooks/aiassist.md) for estimates and refusal response
 `AI_MAX_CONCURRENT_DECODES` bounds full image
 decodes process-wide and waits honor request cancellation. Across N application instances,
 the in-process per-user concurrency bound is N×this configured value.
+
+`AI_EXTRACT_MODEL` must name a Haiku model (default `claude-haiku-5-5`): the API refuses to
+start otherwise, because grounded deductibility advice (LG-3, ADR-0017) runs on it and its
+cost model assumes Haiku (owner decision: Haiku only). Both models also need an `AI_PRICES`
+entry.
 
 ### 2.4 Quotas and concurrency
 
@@ -288,6 +313,14 @@ With the flag OFF, client scan/advice controls are hidden.
 - Show extracted fields in the existing editable form with a “Leído de la factura” chip;
   low-confidence values use amber. Never save without an explicit user action.
 - Deductibility opens a bottom sheet with verdict, reasons, conditions, basis and legend.
+- With citations in the response (LG-3.4), the plain basis line becomes a "Fundamento" section:
+  per citation the document and reference ("LISR · Artículo 27, fracción I"), an excerpt
+  collapsed by default (announced expanded/collapsed), "Ver en fuente oficial" opening
+  `official_url` in the in-app browser view, and the stamp "Ley vigente {año} · versión
+  {corpus_version}". A present `activity_link` other than `not_evaluated` adds one line on
+  whether the expense relates to the activity. Without citations (flag OFF or an older server)
+  `legal_basis` shows as before. Same widget in the Cobalto inline answer and the legacy sheet;
+  all new copy awaits CPA review at LG-4.4.
 - Show quota and reset in the sheet. A first-use privacy notice precedes provider processing.
 - Keep manual form usable on all failures. Follow form accessibility labels and shared form
   validation mechanics.

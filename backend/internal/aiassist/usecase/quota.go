@@ -166,7 +166,7 @@ func (s *QuotaService) Run(ctx context.Context, userID string, kind domain.Kind,
 		if callErr != nil && call.Outcome == domain.OutcomeOK && len(result.Calls) == 0 {
 			call.Outcome = domain.OutcomeError
 		}
-		if err := s.record(ctx, userID, kind, requestID, call.PromptVersion, call.Usage, call.Outcome, call.CostMicroUSD); err != nil {
+		if err := s.record(ctx, userID, kind, requestID, call.PromptVersion, call.CorpusVersion, call.Usage, call.Outcome, call.CostMicroUSD); err != nil {
 			s.logger.ErrorContext(context.WithoutCancel(ctx), "AI usage metering failed", slog.String("event", "ai_metering_failed"), slog.String("severity", "ERROR"), slog.String("kind", string(kind)), slog.String("outcome", string(call.Outcome)), slog.String("model", call.Usage.Model), slog.String("request_id", requestID), slog.Any("error", err))
 		}
 	}
@@ -255,11 +255,11 @@ func rateLimitError(retryAfter time.Duration, message string) error {
 	return apperr.Wrap(&ErrRateLimited{RetryAfter: retryAfter}, apperr.CodeRateLimited, message)
 }
 
-func (s *QuotaService) record(ctx context.Context, userID string, kind domain.Kind, requestID, promptVersion string, usage domain.Usage, outcome domain.Outcome, cost int64) error {
+func (s *QuotaService) record(ctx context.Context, userID string, kind domain.Kind, requestID, promptVersion, corpusVersion string, usage domain.Usage, outcome domain.Outcome, cost int64) error {
 	recordCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), recordTimeout)
 	defer cancel()
 	return s.txm.ReadWrite(recordCtx, userID, func(ctx context.Context) error {
-		return s.ledger.Insert(ctx, UsageRecord{UserID: userID, Kind: kind, PromptVersion: promptVersion, Usage: usage, CostMicroUSD: cost, Outcome: outcome, RequestID: requestID})
+		return s.ledger.Insert(ctx, UsageRecord{UserID: userID, Kind: kind, PromptVersion: promptVersion, CorpusVersion: corpusVersion, Usage: usage, CostMicroUSD: cost, Outcome: outcome, RequestID: requestID})
 	})
 }
 

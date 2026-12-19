@@ -33,8 +33,10 @@ type Passage struct {
 	PassageKey   string
 	Reference    string
 	Text         string
+	ContentHash  string
 	DocumentCode string
 	OfficialURL  string
+	PublishedOn  string
 	Version      string
 }
 
@@ -42,4 +44,9 @@ type Passage struct {
 // corpus version.
 type PassageSearch interface {
 	Search(ctx context.Context, query string, filter SearchFilter, limit int) ([]Passage, error)
+}
+
+// PassageLookup resolves a stable passage key only in the active version for a fiscal year.
+type PassageLookup interface {
+	LookupByKey(ctx context.Context, fiscalYear int, passageKey string) (Passage, bool, error)
 }

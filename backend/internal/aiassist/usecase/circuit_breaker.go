@@ -135,6 +135,12 @@ type CircuitCategoryClassifier struct {
 	Breaker  *CircuitBreaker
 }
 
+// CircuitGroundedClassifier applies the shared provider breaker to grounded advice.
+type CircuitGroundedClassifier struct {
+	Provider GroundedClassifier
+	Breaker  *CircuitBreaker
+}
+
 // CircuitActivityClassifier applies the shared provider breaker to suggestions.
 type CircuitActivityClassifier struct {
 	Provider ActivityClassifier
@@ -179,6 +185,24 @@ func (c CircuitCategoryClassifier) Classify(ctx context.Context, description str
 	}
 	if err != nil {
 		return Classification{}, usage, fmt.Errorf("aiassist: classification provider: %w", err)
+	}
+	return result, usage, nil
+}
+
+// ClassifyGrounded classifies through the shared provider circuit breaker.
+func (c CircuitGroundedClassifier) ClassifyGrounded(ctx context.Context, description, activity string, categories []string, passages []GroundingPassage, model string) (GroundedClassification, domain.Usage, error) {
+	var result GroundedClassification
+	var usage domain.Usage
+	err := c.Breaker.Do(ctx, func(callCtx context.Context) error {
+		var callErr error
+		result, usage, callErr = c.Provider.ClassifyGrounded(callCtx, description, activity, categories, passages, model)
+		return callErr
+	})
+	if errors.Is(err, ErrCircuitOpen) {
+		return GroundedClassification{}, domain.Usage{}, domain.ErrUnavailable
+	}
+	if err != nil {
+		return GroundedClassification{}, usage, fmt.Errorf("aiassist: grounded classification provider: %w", err)
 	}
 	return result, usage, nil
 }

@@ -6801,6 +6801,84 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'{days, plural, =1{Prueba gratuita · queda 1 día} other{Prueba gratuita · quedan {days} días}}'**
   String cobaltoPlanTrialDays(int days);
+
+  /// Header of the advice's verified legal citations. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Fundamento'**
+  String get adviceFundamentoTitle;
+
+  /// One citation: document code and its article or regla, e.g. LISR · Artículo 27, fracción I.
+  ///
+  /// In es, this message translates to:
+  /// **'{document} · {reference}'**
+  String adviceCitationTitle(String document, String reference);
+
+  /// Document label of an annex of the Resolución Miscelánea Fiscal.
+  ///
+  /// In es, this message translates to:
+  /// **'RMF Anexo {number}'**
+  String adviceCitationAnnex(String number);
+
+  /// Expands a citation's verbatim excerpt.
+  ///
+  /// In es, this message translates to:
+  /// **'Ver texto'**
+  String get adviceCitationShowText;
+
+  /// Collapses a citation's verbatim excerpt.
+  ///
+  /// In es, this message translates to:
+  /// **'Ocultar texto'**
+  String get adviceCitationHideText;
+
+  /// Opens the citation's official source (DOF, SAT or Diputados).
+  ///
+  /// In es, this message translates to:
+  /// **'Ver en fuente oficial'**
+  String get adviceCitationOfficialSource;
+
+  /// Snack bar when the official source could not be opened.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la fuente oficial. Intenta más tarde.'**
+  String get adviceCitationOpenFailed;
+
+  /// Official publication date of the cited text. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Publicación oficial: {date}'**
+  String adviceCitationPublished(DateTime date);
+
+  /// Legal-version stamp of the citations: fiscal year and corpus version. It never says "vigente": the RMF changes within the year. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Textos legales del ejercicio {year} · versión {version}'**
+  String adviceCorpusStamp(String year, String version);
+
+  /// Legal-version stamp when the corpus version has no fiscal year. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Versión del fundamento: {version}'**
+  String adviceCorpusVersion(String version);
+
+  /// Activity link: the expense appears related to the taxpayer's activity. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Este gasto parece relacionado con tu actividad.'**
+  String get adviceActivityRelated;
+
+  /// Activity link: the expense appears unrelated to the taxpayer's activity. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'Este gasto no parece relacionado con tu actividad.'**
+  String get adviceActivityUnrelated;
+
+  /// Activity link: unclear whether the expense relates to the taxpayer's activity. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4.
+  ///
+  /// In es, this message translates to:
+  /// **'No está claro si este gasto se relaciona con tu actividad.'**
+  String get adviceActivityUnclear;
 }
 
 class _AppLocalizationsDelegate

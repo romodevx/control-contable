@@ -4,6 +4,17 @@ Status: **approved** (owner, 2026-12-18)
 Epic branch: `epic/LG-legal-grounding`, created from `dev` **after** `epic/AI-ai-assisted-capture`
 merges. LG-1 and the non-AI parts of LG-2 may start earlier from `dev` (§4).
 Decision record: [ADR-0017](../adr/0017-legal-grounding-and-taxpayer-activity.md).
+
+### LG-3 implementation handoff (2026-12-19)
+
+Domain citation validation and monotonic downgrade rules, a request-tagged grounded prompt
+adapter, active-version passage lookup, response-field mapping and ledger schema support landed
+on `feature/LG-3.1-3.2-grounding`. LG-3.3 now wires the rules-only and AI paths behind
+`module_legalgrounding`: rules-only renders active CPA mappings without a model call; AI searches
+the paid year's active corpus with the stored activity label, classifies against an eight-passage
+enum, then renders curated and validated model-selected passages from the database. Empty legal
+basis and unrelated/unclear activity can only downgrade advice. The AI ledger records prompt and
+corpus versions. Contract and repository integration coverage is named under Follow-ups 202–203.
 Owner requests (2026-12-15/16):
 
 1. Ask "¿A qué te dedicas?" at signup so the AI identifies the giro.
@@ -200,7 +211,7 @@ prints the canonical content digest for the CPA to sign. Approval uses
 | **LG-3** | **Grounded advisor** | | LG-1, LG-2.2 | **yes** | **4–5 d** |
 | LG-3.1 | Domain: citation value object, existence checks (in candidate set, resolves, hash), activity downgrade (monotonic), "no basis in force" → `incierto` | backend-sr | 1.3 | yes | 1 d |
 | LG-3.2 | Adapter: grounded structured prompt, passages and stored activity label in delimited untrusted-data blocks, `passage_ids` enum per request, `prompt_version`, no escalation | backend-sr | 3.1 | yes | 1 d |
-| LG-3.3 | Use case and endpoint: corpus for `paid_on`'s year, citations rendered from the DB, ledger `corpus_version`, contract tests, flag ON/OFF | backend-sr | 3.2, 0.2 | yes | 1–1.5 d |
+| LG-3.3 | Use case and endpoint: corpus for `paid_on`'s year, citations rendered from the DB, ledger `corpus_version`, contract tests, flag ON/OFF | backend-sr | 3.2, 0.2 | yes | 1–1.5 d | **Implemented** |
 | LG-3.4 | Mobile: "Fundamento" section in the advice sheet (expandable excerpts, official link, version stamp) | frontend-sr | 0.2 | yes | 1 d |
 | **LG-4** | **Eval and launch readiness** | | LG-2, LG-3 | yes | **3 d + owner** |
 | LG-4.1 | Golden set (§8), CPA-labelled, live eval runner (`anthropic_live` tag, never in CI), cost and latency report | qa-sr + CPA | 3.3, 2.4 | yes | 1.5 d |

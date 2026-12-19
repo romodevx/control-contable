@@ -48,6 +48,25 @@ func TestAdviceHandlerMapsAdviceAndQuota(t *testing.T) {
 	require.Equal(t, "00000000-0000-0000-0000-000000000000", checker.taxpayerID)
 }
 
+func TestAdviceHandlerMapsGroundingFields(t *testing.T) {
+	category := "services"
+	version := "2027.1"
+	link := domain.ActivityRelated
+	response, err := aiassisthttp.NewAdviceHandler(&advisorStub{result: usecase.AdviceResult{
+		Advice: domain.Advice{
+			Verdict:       domain.VerdictDeductible,
+			Citations:     []domain.LegalCitation{{ID: "LISR:27:I", Document: "LISR", Reference: "Artículo 27, fracción I", Excerpt: "Texto oficial.", OfficialURL: "https://www.diputados.gob.mx/LeyesBiblio/pdf/LISR.pdf", PublishedOn: time.Date(2026, 11, 13, 0, 0, 0, 0, time.UTC), Origin: "rule"}},
+			CorpusVersion: &version, ActivityLink: &link,
+		}, Source: "rules_ai", SuggestedCategoryCode: &category,
+	}}, &taxpayerCheckerStub{}, clock.NewSystem()).GetDeductibilityAdvice(principal.With(context.Background(), principal.Principal{UserID: "user-1"}), adviceRequestObject())
+	require.NoError(t, err)
+	mapped := response.(gen.GetDeductibilityAdvice200JSONResponse).Body
+	require.NotNil(t, mapped.Citations)
+	require.Equal(t, "LISR:27:I", (*mapped.Citations)[0].Id)
+	require.Equal(t, &version, mapped.CorpusVersion)
+	require.Equal(t, gen.ActivityLink(link), *mapped.ActivityLink)
+}
+
 func TestAdviceHandlerRequiresPrincipal(t *testing.T) {
 	response, err := aiassisthttp.NewAdviceHandler(&advisorStub{}, &taxpayerCheckerStub{}, clock.NewSystem()).GetDeductibilityAdvice(context.Background(), gen.GetDeductibilityAdviceRequestObject{})
 	require.NoError(t, err)

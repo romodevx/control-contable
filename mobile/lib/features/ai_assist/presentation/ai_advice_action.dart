@@ -9,6 +9,7 @@ import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/features/ai_assist/application/ai_advice_controller.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:control_contable/features/ai_assist/presentation/advice_fundamento.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
 import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_advice_cobalto.dart';
@@ -249,12 +250,20 @@ class _Result extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         for (final reason in advice.reasons) _Bullet(reason),
+        ?AdviceActivityLine.maybe(advice.activityLink),
         if (advice.conditions.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(l10n.aiAdviceConditions, style: theme.textTheme.titleSmall),
           for (final condition in advice.conditions) _Bullet(condition),
         ],
-        if (advice.legalBasis.isNotEmpty) ...[
+        if (advice.citations case final citations?
+            when citations.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          AdviceFundamento(
+            citations: citations,
+            corpusVersion: advice.corpusVersion,
+          ),
+        ] else if (advice.legalBasis.isNotEmpty) ...[
           const SizedBox(height: 12),
           Text(
             l10n.aiAdviceLegalBasis(advice.legalBasis),
