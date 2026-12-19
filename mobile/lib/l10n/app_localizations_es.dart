@@ -3327,6 +3327,50 @@ class AppLocalizationsEs extends AppLocalizations {
   String get cobaltoMovementsEmpty => 'Aún no hay movimientos que mostrar.';
 
   @override
+  String get cobaltoMovementsFilterLabel => 'Filtrar movimientos';
+
+  @override
+  String get cobaltoMovementsFilterAll => 'Todos';
+
+  @override
+  String get cobaltoMovementsFilterIncomes => 'Ingresos';
+
+  @override
+  String get cobaltoMovementsFilterExpenses => 'Gastos';
+
+  @override
+  String cobaltoMovementsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count movimientos',
+      one: '1 movimiento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String cobaltoMovementsSummaryAll(String movements, String incomes) {
+    return '$movements · $incomes';
+  }
+
+  @override
+  String cobaltoMovementsEmptyTitle(String month) {
+    return 'Sin movimientos en $month';
+  }
+
+  @override
+  String get cobaltoMovementsEmptyBody =>
+      'Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.';
+
+  @override
+  String get cobaltoMovementsLoading => 'Cargando movimientos…';
+
+  @override
+  String get cobaltoMovementsLoadFailed =>
+      'No se pudieron cargar los movimientos.';
+
+  @override
   String get cobaltoAnnualEmpty => 'Aún no hay información anual que mostrar.';
 
   @override

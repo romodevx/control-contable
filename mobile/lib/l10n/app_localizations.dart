@@ -5356,6 +5356,66 @@ abstract class AppLocalizations {
   /// **'Aún no hay movimientos que mostrar.'**
   String get cobaltoMovementsEmpty;
 
+  /// Movimientos: spoken name of the Todos/Ingresos/Gastos filter (Movimientos artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Filtrar movimientos'**
+  String get cobaltoMovementsFilterLabel;
+
+  /// Movimientos filter: incomes and expenses together.
+  ///
+  /// In es, this message translates to:
+  /// **'Todos'**
+  String get cobaltoMovementsFilterAll;
+
+  /// Movimientos filter: incomes only.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos'**
+  String get cobaltoMovementsFilterIncomes;
+
+  /// Movimientos filter: expenses only.
+  ///
+  /// In es, this message translates to:
+  /// **'Gastos'**
+  String get cobaltoMovementsFilterExpenses;
+
+  /// Movimientos summary: how many incomes and expenses the month has (server totals).
+  ///
+  /// In es, this message translates to:
+  /// **'{count, plural, =1{1 movimiento} other{{count} movimientos}}'**
+  String cobaltoMovementsCount(int count);
+
+  /// Movimientos summary under Todos: the month's movement count, then its income count (artboard: "6 movimientos · 3 ingresos").
+  ///
+  /// In es, this message translates to:
+  /// **'{movements} · {incomes}'**
+  String cobaltoMovementsSummaryAll(String movements, String incomes);
+
+  /// Movimientos empty month title; month is "octubre de 2026".
+  ///
+  /// In es, this message translates to:
+  /// **'Sin movimientos en {month}'**
+  String cobaltoMovementsEmptyTitle(String month);
+
+  /// Movimientos empty month body.
+  ///
+  /// In es, this message translates to:
+  /// **'Registra un ingreso o un gasto y aquí lo verás, del más reciente al más antiguo.'**
+  String get cobaltoMovementsEmptyBody;
+
+  /// Movimientos while the month loads.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando movimientos…'**
+  String get cobaltoMovementsLoading;
+
+  /// Movimientos when neither list could load.
+  ///
+  /// In es, this message translates to:
+  /// **'No se pudieron cargar los movimientos.'**
+  String get cobaltoMovementsLoadFailed;
+
   /// Cobalto Anual tab when neither History nor the annual estimate is available.
   ///
   /// In es, this message translates to:
