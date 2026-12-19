@@ -19,7 +19,7 @@ mixin _$EstimateTotals {
 /// Monthly IVA consolidated across the taxpayer's regimes.
  TaxResult get iva;/// Sum of the payable per-regime provisional ISR; favor balances stay per regime (OQ-T10).
  TaxResult get isr;/// Withheld ISR/IVA to remit in full, shown on its own line (never netted against IVA, LIVA 1-A).
-@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents get withholdingsToRemitCents;@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents get totalPayableRoundedCents;/// Optional taxpayer-level components from the server. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+@JsonKey(name: 'withholdings_to_remit_cents') NonNegativeCents get withholdingsToRemitCents;@JsonKey(name: 'total_payable_rounded_cents') NonNegativeCents get totalPayableRoundedCents;/// Optional for compatibility; this server always sends taxpayer-level components, including all zeros when nothing contributes. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
 @JsonKey(includeIfNull: false, name: 'iva_components') TaxpayerIvaComponents? get ivaComponents;
 /// Create a copy of EstimateTotals
 /// with the given fields replaced by the non-null parameter values.
@@ -263,7 +263,7 @@ class _EstimateTotals implements EstimateTotals {
 /// Withheld ISR/IVA to remit in full, shown on its own line (never netted against IVA, LIVA 1-A).
 @override@JsonKey(name: 'withholdings_to_remit_cents') final  NonNegativeCents withholdingsToRemitCents;
 @override@JsonKey(name: 'total_payable_rounded_cents') final  NonNegativeCents totalPayableRoundedCents;
-/// Optional taxpayer-level components from the server. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
+/// Optional for compatibility; this server always sends taxpayer-level components, including all zeros when nothing contributes. They reconcile exactly to `iva.amount_cents = charged_collected_cents - definitive_excluded_cents - creditable_paid_cents - withheld_from_taxpayer_cents`; clients never sum regimes.
 @override@JsonKey(includeIfNull: false, name: 'iva_components') final  TaxpayerIvaComponents? ivaComponents;
 
 /// Create a copy of EstimateTotals
