@@ -54,10 +54,10 @@ const double _maxLabelScale = 1.3;
 /// raised central button wearing the marigold `captureRing`.
 ///
 /// A pure widget: it draws [selected] and reports taps through
-/// [onSelected]; routing is the shell's (RD-2). Every
-/// slot is a ≥ 44×44 button with its label and selected state for screen
-/// readers; the selection also shows as weight, a filled icon and an
-/// indicator bar, never by color alone. No badges.
+/// [onSelected]; routing is the shell's (RD-2). Every slot is a ≥ 48×48
+/// button (Android's target, RD-11.1) with its label and selected state
+/// for screen readers; the selection also shows as weight, a filled icon
+/// and an indicator bar, never by color alone. No badges.
 class CobaltoBottomNav extends StatelessWidget {
   /// The nav with [selected] selected.
   const new({required this.selected, required this.onSelected, super.key});
@@ -161,11 +161,16 @@ class _Slot extends StatelessWidget {
         onTap: onTap,
         customBorder: const StadiumBorder(),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: AppSizes.minTarget),
+          constraints: const BoxConstraints(
+            minHeight: AppSizes.cobaltoMinTarget,
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xxs),
             child: Column(
               mainAxisSize: MainAxisSize.min,
+              // Content sits on the bar's baseline; any extra target height
+              // grows upward, invisible, so the drawn nav does not move.
+              mainAxisAlignment: MainAxisAlignment.end,
               children: [
                 if (isCapture)
                   const _CaptureButton()

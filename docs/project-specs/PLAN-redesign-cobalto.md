@@ -1,6 +1,7 @@
 # PLAN — Epic RD: "Cobalto" redesign of the Flutter app
 
-Status: **draft, waiting for owner approval** (2026-12-18) · Owner of the plan: @project-manager
+Status: **approved; RD-0..RD-10 done, RD-11 in progress** (2026-12-19) · Owner of the plan: @project-manager
+(see §4.3 for the status per story)
 Inputs: `docs/design/cobalto/*.dc.html` (27 artboards, 390×844, source of truth for the look),
 `docs/design/DIRECTIONS.md` (A "Confianza sobria", superseded), `mobile/lib/core/theme/`,
 PRD, MODULES, MODULE-*.md, FOLLOW-UPS, `origin/epic/AI-ai-assisted-capture` (not yet in `dev`).
@@ -36,7 +37,9 @@ backend changes beyond the one additive contract field in §6; new tax logic; Su
 - **TDD.** Failing widget test first for every new widget/screen; goldens per screen at
   390×844 with text scale 1.0 and 2.0, light (and dark if Q2 = yes); flag ON and OFF suites.
 - **Accessibility AA.** Contrast ≥ 4.5:1 text / 3:1 UI (unit test over token pairs, as today),
-  targets ≥ 44×44 (`AppSizes.minTarget`; the central Capturar button included), system text
+  targets ≥ 44×44 (`AppSizes.minTarget`; the central Capturar button included) and, since
+  RD-11.1, ≥ 48×48 dp on the Cobalto bottom navigation (`AppSizes.cobaltoMinTarget`, Android's
+  guideline; the old look keeps 44), system text
   scaling up to 200% without clipping, semantics labels on every icon-only control, amounts
   read as one phrase ("siete mil seiscientos sesenta pesos con sesenta centavos").
   - *Anual bars waiver (RD-8.1).* Twelve month slots cannot reach 48 dp wide on a 390–400 dp
@@ -58,7 +61,9 @@ backend changes beyond the one additive contract field in §6; new tax logic; Su
   contract change; it rides the existing `GET /v1/flags` → `FlagsNotifier` → `useFlag` path.
 - **Mechanism:**
   1. Migration seeds the flag OFF (same as every module flag), included in no preset at first;
-     add it to the `demo_core` preset once RD-10 passes. Local migration is pre-approved;
+     add it to the `demo_core` preset once RD-10 passes (done in RD-11.3: migration
+     `20261219170000_redesign_cobalto_in_demo_core.sql`, also in `demo_monetization`, never in
+     `demo_full`, which stays "every product module"). Local migration is pre-approved;
      applying it to a shared/remote DB needs owner approval.
   2. `AppModule.redesignCobalto('module_redesign_cobalto')`.
   3. `designDirectionProvider` watches the flag: ON → `cobalto`, OFF → `confianzaSobria`.
@@ -168,6 +173,44 @@ RD-3..RD-10 ──► RD-11 ──► epic PR to dev (owner approval)
 | M3 | RD-8, RD-9, RD-10 | Every non-AI screen done |
 | M4 | RD-6 (after AI epic), RD-11 | Gates (qa-sr, code-reviewer, tech-lead) → **owner approval** merge to `dev` |
 | M5 | Flag ON in staging → production | Security + tech-lead flag gates, **owner approval** per environment |
+
+### 4.3 Status per story (2026-12-19)
+
+| Story | Status | Merged as |
+|---|---|---|
+| RD-0 Foundations | done | #258 |
+| RD-1 Shared Cobalto components | done | #263 |
+| RD-2 Navigation shell | done | #269 |
+| RD-3 Inicio | done | #278 |
+| RD-4 Movimientos | done | #285 |
+| RD-5 Capture and record detail | done | #290 |
+| RD-6 AI capture screens | done | #294 |
+| RD-7 Estimate and monthly data | done | #295 |
+| RD-8 Anual tab | done | #299 |
+| RD-9 Ajustes and account | done | #305 |
+| RD-10 Auth and onboarding (RD-10.3 Giro is a shell until LG-2.5) | done | #304 |
+| RD-11.1 A11y audit and fixes | done in code; the TalkBack/VoiceOver pass is the owner's ([checklist](../qa/cobalto-a11y-checklist.md)) | `feature/RD-11-a11y-docs` |
+| RD-11.2 Visual QA (`/qa`) and preset E2E smoke ON/OFF | open | — |
+| RD-11.3 Docs and `demo_core` preset | done | `feature/RD-11-a11y-docs` |
+
+RD-11.1 in short: the Cobalto bottom nav slots are ≥ 48 dp (Android) at every text scale and
+the Anual tab runs the Android/iOS/labeled target and contrast guidelines as the tab at
+×1, ×1.3 and ×2 (the page-mode workaround is gone); every Cobalto screen runs the same four
+guidelines at text ×2 in light and dark (`mobile/test/features/cobalto_a11y_sweep_test.dart`,
+plus the onboarding steps, auth and "Nuevo régimen" suites); "Nuevo régimen" in Ajustes gets
+the Cobalto page header; one shared initials avatar. Overflows found at ×2 and fixed: the
+Contribuyentes inline edit rows, the Cobalto page header's trailing action, the old
+pre-dashboard Home. Decision: Registro and the Giro description keep no unsaved-changes guard
+(nothing is saved until submit, the password must not linger, the description is never sent;
+same as the old screens), covered by dirty-path tests.
+
+Screens for review: the committed goldens are the screenshots (light, text ×1 and ×2, dark,
+390×844), e.g. `mobile/test/features/home/goldens/inicio_payable_light_x1_0.png`,
+`…/movements/goldens/movements_todos_light_x1_0.png`,
+`…/capture/goldens/expense_form_light_x1_0.png`,
+`…/tax_engine/goldens/detalle_estimado_light_x1_0.png`,
+`…/annual/goldens/anual_light_x1_0.png`, `…/home/goldens/ajustes_light_x1_0.png`,
+`…/taxpayers/goldens/alta_light_x1_0.png`. `docs/` keeps no images, so none are copied.
 
 ## 5. Design file → current Flutter screen → story
 

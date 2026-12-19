@@ -48,8 +48,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final body = _ProfileBody(cobalto: watchRedesign(ref));
-    if (!watchRedesign(ref)) {
+    final isCobalto = watchRedesign(ref);
+    final body = _ProfileBody(cobalto: isCobalto);
+    if (!isCobalto) {
       return Scaffold(
         appBar: AppBar(title: Text(l10n.accountTitle)),
         body: body,
