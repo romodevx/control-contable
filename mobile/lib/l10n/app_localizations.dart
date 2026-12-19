@@ -3244,23 +3244,11 @@ abstract class AppLocalizations {
   /// **'Modo lectura: los datos siguen visibles. Para registrar, contrate un plan.'**
   String get dashboardReadOnlyBanner;
 
-  /// Opens the plans (paywall, M7).
+  /// Opens the Planes screen (M7, only with module_subscriptions).
   ///
   /// In es, this message translates to:
   /// **'Ver planes'**
   String get dashboardSeePlans;
-
-  /// Plans sheet title (placeholder until M7).
-  ///
-  /// In es, this message translates to:
-  /// **'Planes'**
-  String get dashboardPlansTitle;
-
-  /// Plans sheet body (placeholder until M7).
-  ///
-  /// In es, this message translates to:
-  /// **'La contratación de planes estará disponible próximamente.'**
-  String get dashboardPlansBody;
 
   /// Operation kind option (professional_services).
   ///
@@ -7179,6 +7167,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.'**
   String get plansNothingToRestore;
+
+  /// Ajustes row that opens the store's subscription management page (M7-5.4).
+  ///
+  /// In es, this message translates to:
+  /// **'Administrar suscripción'**
+  String get cobaltoSettingsManage;
+
+  /// Subtitle of 'Administrar suscripción': deleting the account does not cancel the store subscription (PRD §5, PLAN-subscriptions §7).
+  ///
+  /// In es, this message translates to:
+  /// **'Eliminar tu cuenta no cancela tu suscripción.'**
+  String get cobaltoSettingsManageHint;
+
+  /// Snack bar: the subscription management page could not be opened.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos abrir la tienda. Intenta de nuevo.'**
+  String get cobaltoSettingsManageFailed;
+
+  /// Inicio banner while the store retries a failed renewal (state grace_period or billing_retry), M7 Should.
+  ///
+  /// In es, this message translates to:
+  /// **'Hubo un problema con el pago de tu plan. Actualiza tu método de pago en la tienda para no perder el acceso.'**
+  String get billingIssueBanner;
+
+  /// Registro subtitle (owner product copy, RD-10 follow-up), only with module_subscriptions.
+  ///
+  /// In es, this message translates to:
+  /// **'Prueba gratis 7 días. Sin tarjeta.'**
+  String get registerTrialNote;
 }
 
 class _AppLocalizationsDelegate

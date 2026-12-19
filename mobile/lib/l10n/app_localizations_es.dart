@@ -1998,13 +1998,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dashboardSeePlans => 'Ver planes';
 
   @override
-  String get dashboardPlansTitle => 'Planes';
-
-  @override
-  String get dashboardPlansBody =>
-      'La contratación de planes estará disponible próximamente.';
-
-  @override
   String get withholdingOperationProfessional =>
       'Servicios profesionales (honorarios): asesoría, consultoría, diseño, salud…';
 
@@ -4433,6 +4426,24 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get plansNothingToRestore =>
       'No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.';
+
+  @override
+  String get cobaltoSettingsManage => 'Administrar suscripción';
+
+  @override
+  String get cobaltoSettingsManageHint =>
+      'Eliminar tu cuenta no cancela tu suscripción.';
+
+  @override
+  String get cobaltoSettingsManageFailed =>
+      'No pudimos abrir la tienda. Intenta de nuevo.';
+
+  @override
+  String get billingIssueBanner =>
+      'Hubo un problema con el pago de tu plan. Actualiza tu método de pago en la tienda para no perder el acceso.';
+
+  @override
+  String get registerTrialNote => 'Prueba gratis 7 días. Sin tarjeta.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).

@@ -2578,15 +2578,7 @@
   },
   "dashboardSeePlans": "Ver planes",
   "@dashboardSeePlans": {
-    "description": "Opens the plans (paywall, M7)."
-  },
-  "dashboardPlansTitle": "Planes",
-  "@dashboardPlansTitle": {
-    "description": "Plans sheet title (placeholder until M7)."
-  },
-  "dashboardPlansBody": "La contratación de planes estará disponible próximamente.",
-  "@dashboardPlansBody": {
-    "description": "Plans sheet body (placeholder until M7)."
+    "description": "Opens the Planes screen (M7, only with module_subscriptions)."
   },
   "withholdingOperationProfessional": "Servicios profesionales (honorarios): asesoría, consultoría, diseño, salud…",
   "@withholdingOperationProfessional": {
@@ -5739,5 +5731,25 @@
   "plansNothingToRestore": "No encontramos una suscripción activa para restaurar en esta cuenta de la tienda.",
   "@plansNothingToRestore": {
     "description": "Snack bar: a restore completed but the server shows no active plan for this account."
+  },
+  "cobaltoSettingsManage": "Administrar suscripción",
+  "@cobaltoSettingsManage": {
+    "description": "Ajustes row that opens the store's subscription management page (M7-5.4)."
+  },
+  "cobaltoSettingsManageHint": "Eliminar tu cuenta no cancela tu suscripción.",
+  "@cobaltoSettingsManageHint": {
+    "description": "Subtitle of 'Administrar suscripción': deleting the account does not cancel the store subscription (PRD §5, PLAN-subscriptions §7)."
+  },
+  "cobaltoSettingsManageFailed": "No pudimos abrir la tienda. Intenta de nuevo.",
+  "@cobaltoSettingsManageFailed": {
+    "description": "Snack bar: the subscription management page could not be opened."
+  },
+  "billingIssueBanner": "Hubo un problema con el pago de tu plan. Actualiza tu método de pago en la tienda para no perder el acceso.",
+  "@billingIssueBanner": {
+    "description": "Inicio banner while the store retries a failed renewal (state grace_period or billing_retry), M7 Should."
+  },
+  "registerTrialNote": "Prueba gratis 7 días. Sin tarjeta.",
+  "@registerTrialNote": {
+    "description": "Registro subtitle (owner product copy, RD-10 follow-up), only with module_subscriptions."
   }
 }
