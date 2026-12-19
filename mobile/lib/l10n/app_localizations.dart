@@ -6207,6 +6207,108 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'Preguntar a la IA'**
   String get cobaltoAdviceAsk;
+
+  /// Cobalto Login: the brand's tagline under the app name.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus impuestos del mes, claros y a tiempo.'**
+  String get cobaltoLoginTagline;
+
+  /// Cobalto Login: heading over the email and password fields.
+  ///
+  /// In es, this message translates to:
+  /// **'Entra a tu cuenta'**
+  String get cobaltoLoginHeading;
+
+  /// Cobalto Login footer: the connection to the API is TLS-encrypted.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu información viaja cifrada'**
+  String get cobaltoLoginEncrypted;
+
+  /// Cobalto Registro header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Crea tu cuenta'**
+  String get cobaltoRegisterTitle;
+
+  /// Cobalto Registro: heading of the card with name, email and password.
+  ///
+  /// In es, this message translates to:
+  /// **'Tus datos de acceso'**
+  String get cobaltoRegisterCard;
+
+  /// Cobalto VerificarCorreo header title.
+  ///
+  /// In es, this message translates to:
+  /// **'Confirma tu correo'**
+  String get cobaltoVerifyTitle;
+
+  /// Cobalto onboarding header title (Alta artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Alta de contribuyente'**
+  String get cobaltoOnboardingTitle;
+
+  /// Cobalto Alta: hint under the two person type choices.
+  ///
+  /// In es, this message translates to:
+  /// **'¿No sabes cuál eres? Revisa tu constancia de situación fiscal: ahí aparece.'**
+  String get cobaltoPersonTypeHint;
+
+  /// Cobalto onboarding identity step: heading of the card with display name and RFC.
+  ///
+  /// In es, this message translates to:
+  /// **'Datos del contribuyente'**
+  String get cobaltoIdentityCard;
+
+  /// Cobalto Regímenes: heading of the card with the regime list.
+  ///
+  /// In es, this message translates to:
+  /// **'Regímenes ante el SAT'**
+  String get cobaltoRegimesCard;
+
+  /// Giro step title (RD-10.3, module_activity).
+  ///
+  /// In es, this message translates to:
+  /// **'¿A qué te dedicas?'**
+  String get cobaltoActivityTitle;
+
+  /// Giro step intro. No AI claim: the activity API is wired later (LG-2.5).
+  ///
+  /// In es, this message translates to:
+  /// **'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.'**
+  String get cobaltoActivityIntro;
+
+  /// Giro step: label of the free-text description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu actividad'**
+  String get cobaltoActivityLabel;
+
+  /// Giro step: helper text of the description field.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.'**
+  String get cobaltoActivityHelp;
+
+  /// Giro step: heading of the area where matching SAT activities will be listed.
+  ///
+  /// In es, this message translates to:
+  /// **'Actividad identificada'**
+  String get cobaltoActivityMatchesTitle;
+
+  /// Giro step: placeholder of the activity list until LG-2.5 wires the catalog.
+  ///
+  /// In es, this message translates to:
+  /// **'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.'**
+  String get cobaltoActivityMatchesPending;
+
+  /// Giro step: skips the step; nothing is saved.
+  ///
+  /// In es, this message translates to:
+  /// **'Omitir por ahora'**
+  String get cobaltoActivitySkip;
 }
 
 class _AppLocalizationsDelegate

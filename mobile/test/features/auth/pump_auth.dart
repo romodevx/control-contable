@@ -1,5 +1,6 @@
 import 'package:control_contable/app/feature_modules.dart';
 import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/flags/flags_repository.dart';
 import 'package:control_contable/core/links/url_opener.dart';
 import 'package:control_contable/core/router/app_router.dart';
 import 'package:control_contable/core/router/feature_module.dart';
@@ -41,6 +42,8 @@ class AuthHarness {
   /// Boots the app with `module_auth` [enabled] (plus [alsoEnabled]),
   /// [signedIn] or not (a refresh token already stored), and opens
   /// [location]. The module slices are the app's own plus [extraFeatures].
+  /// A [flagsRepository] replaces that flags answer (one that is late, for
+  /// instance; pass [settle] `false` then).
   Future<void> pump(
     WidgetTester tester, {
     String? location,
@@ -50,6 +53,8 @@ class AuthHarness {
     List<FeatureModule> extraFeatures = const [],
     Brightness brightness = Brightness.light,
     List<Override> overrides = const [],
+    FlagsRepository? flagsRepository,
+    bool settle = true,
   }) async {
     if (signedIn) tokens.token = storedRefreshToken;
     await pumpControlContableApp(
@@ -57,6 +62,8 @@ class AuthHarness {
       brightness: brightness,
       enabledModules: {if (enabled) AppModule.auth, ...alsoEnabled},
       refreshTokens: tokens,
+      flagsRepository: flagsRepository,
+      settle: settle,
       features: [...appFeatureModules, ...extraFeatures],
       overrides: [
         authRepositoryProvider.overrideWithValue(repository),

@@ -1,16 +1,21 @@
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
+import 'package:control_contable/core/widgets/cobalto/step_header.dart';
 import 'package:control_contable/features/taxpayers/application/regime_wizard.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Height of the progress rule.
 const double _progressHeight = 4;
 
 /// The top of an onboarding step: where the user is ("Paso 2 de 4" and a
 /// segmented rule), the step's title (a heading for screen readers), and
-/// an optional plain explanation.
-class StepHeader extends StatelessWidget {
+/// an optional plain explanation. With `module_redesign_cobalto` on, the
+/// progress is the [CobaltoStepHeader] and the explanation is muted
+/// (RD-10.2); the back control lives in the page header.
+class StepHeader extends ConsumerWidget {
   /// The header of [flow]'s current step, titled [title].
   const new({required this.flow, required this.title, this.intro, super.key});
 
@@ -24,9 +29,10 @@ class StepHeader extends StatelessWidget {
   final String? intro;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final number = flow.stepNumber;
+    if (watchRedesign(ref)) return _cobalto(context, number);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -49,6 +55,29 @@ class StepHeader extends StatelessWidget {
         if (intro case final intro?) ...[
           const SizedBox(height: AppSpacing.xs),
           Text(intro, style: theme.textTheme.bodyMedium),
+        ],
+      ],
+    );
+  }
+
+  Widget _cobalto(BuildContext context, int? number) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (number != null) ...[
+          CobaltoStepHeader(step: number, total: flow.totalSteps),
+          const SizedBox(height: AppSpacing.lg),
+        ],
+        Semantics(header: true, child: Text(title, style: text.headlineMedium)),
+        if (intro case final intro?) ...[
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            intro,
+            style: text.bodyMedium?.copyWith(
+              color: context.tokens.colors.muted,
+            ),
+          ),
         ],
       ],
     );

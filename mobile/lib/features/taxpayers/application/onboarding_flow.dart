@@ -46,6 +46,11 @@ enum OnboardingStep {
   /// 1 · Persona física or moral (OD-3: nothing is asked before it).
   personType,
 
+  /// 2 · What the taxpayer does, in their words (the Giro shell, RD-10.3;
+  /// only while [OnboardingFlow.activityEnabled]). The numbers below move
+  /// up by one then.
+  activity,
+
   /// 2 · RFC and display name.
   identity,
 
@@ -109,6 +114,11 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
   /// screen keeps it in step with the flag; it notifies nobody.
   bool taxEngineEnabled;
 
+  /// Whether the Giro step is offered (`module_activity` and the Cobalto
+  /// redesign on, RD-10.3). The screen keeps it in step with the flags; it
+  /// notifies nobody. Off, the flow is the one of before the step existed.
+  bool activityEnabled = false;
+
   OnboardingStep _step;
   int _page = 0;
   PersonType? _personType;
@@ -154,6 +164,11 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
   /// The RFC as typed (normalized only when sent).
   String get rfc => _rfc;
 
+  /// The Giro description as typed (no rebuild), kept for going back
+  /// only: it is not part of the create (the activity API arrives with
+  /// LG-2.5).
+  String activityDescription = '';
+
   /// The chosen regimes, in selection order.
   @override
   List<Regime> get regimes => _regimes;
@@ -192,16 +207,20 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
 
   /// How many numbered steps the onboarding has.
   @override
-  int get totalSteps => taxEngineEnabled ? 5 : 4;
+  int get totalSteps => 4 + (taxEngineEnabled ? 1 : 0) + _activityShift;
+
+  /// One more numbered step after the person type while the Giro is on.
+  int get _activityShift => activityEnabled ? 1 : 0;
 
   /// The current step's number, or `null` outside the numbered steps.
   @override
   int? get stepNumber => switch (_step) {
     OnboardingStep.personType => 1,
-    OnboardingStep.identity => 2,
-    OnboardingStep.regimes => 3,
-    OnboardingStep.options => 4,
-    OnboardingStep.taxInputs => 5,
+    OnboardingStep.activity => 2,
+    OnboardingStep.identity => 2 + _activityShift,
+    OnboardingStep.regimes => 3 + _activityShift,
+    OnboardingStep.options => 4 + _activityShift,
+    OnboardingStep.taxInputs => 5 + _activityShift,
     _ => null,
   };
 
@@ -238,6 +257,18 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
       _options.clear();
     }
     _personType = type;
+    _go(activityEnabled ? OnboardingStep.activity : OnboardingStep.identity);
+  }
+
+  /// The Giro step done with [description]; on to the identity.
+  void submitActivity(String description) {
+    activityDescription = description;
+    _go(OnboardingStep.identity);
+  }
+
+  /// The Giro step skipped: nothing described, on to the identity.
+  void skipActivity() {
+    activityDescription = '';
     _go(OnboardingStep.identity);
   }
 
@@ -358,6 +389,8 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
   /// screen closes then.
   bool back() {
     final previous = switch (_step) {
+      OnboardingStep.activity => OnboardingStep.personType,
+      OnboardingStep.identity when activityEnabled => OnboardingStep.activity,
       OnboardingStep.identity => OnboardingStep.personType,
       OnboardingStep.regimes => OnboardingStep.identity,
       OnboardingStep.options when _page > 0 => OnboardingStep.options,
