@@ -36,6 +36,9 @@ class FakePurchasesGateway implements PurchasesGateway {
   /// When set, [currentOffering] throws it.
   Exception? offeringError;
 
+  /// Holds [currentOffering] open until completed (a loading state).
+  Completer<void>? offeringGate;
+
   /// What [purchase] answers.
   PurchaseOutcome purchaseOutcome = const PurchaseSucceeded();
 
@@ -68,6 +71,7 @@ class FakePurchasesGateway implements PurchasesGateway {
   Future<PlanOffering?> currentOffering() async {
     _requireUser();
     calls.add('currentOffering');
+    await offeringGate?.future;
     if (offeringError case final error?) throw error;
     return offering;
   }

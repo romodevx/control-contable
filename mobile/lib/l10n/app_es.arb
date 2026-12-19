@@ -5485,5 +5485,247 @@
   "adviceActivityUnclear": "No está claro si este gasto se relaciona con tu actividad.",
   "@adviceActivityUnclear": {
     "description": "Activity link: unclear whether the expense relates to the taxpayer's activity. Legal-grounding copy (LG-3.4): needs CPA review at LG-4.4."
+  },
+  "plansHeadline": "Tus impuestos claros, todo el año",
+  "@plansHeadline": {
+    "description": "Planes screen title (Planes artboard)."
+  },
+  "plansIntroTrial": "Al terminar la prueba puedes consultar tu información, pero registrar movimientos requiere un plan.",
+  "@plansIntroTrial": {
+    "description": "Planes screen: what happens when the trial ends (PRD §7 read-only mode)."
+  },
+  "plansIntroReadOnly": "Tu información sigue disponible para consulta; registrar movimientos requiere un plan.",
+  "@plansIntroReadOnly": {
+    "description": "Planes screen intro for a read-only user (trial over, no plan)."
+  },
+  "plansIntroActive": "Tu plan está activo. Para cambiarlo o cancelarlo, usa la tienda donde lo compraste.",
+  "@plansIntroActive": {
+    "description": "Planes screen intro for a user who already has a store plan or granted access."
+  },
+  "plansChipTrialDays": "{days, plural, =1{Prueba gratuita: queda 1 día} other{Prueba gratuita: quedan {days} días}}",
+  "@plansChipTrialDays": {
+    "description": "Planes header chip: the free trial runs, with the whole days left (server's trial_days_left).",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "plansChipTrialEnded": "Tu prueba terminó",
+  "@plansChipTrialEnded": {
+    "description": "Planes header chip: the trial is over and there is no plan (read-only)."
+  },
+  "plansGroupLabel": "Plan",
+  "@plansGroupLabel": {
+    "description": "Accessible name of the group of plan choices."
+  },
+  "planNameWeekly": "Semanal",
+  "@planNameWeekly": {
+    "description": "Name of a plan renewed every week."
+  },
+  "planNameMonthly": "Mensual",
+  "@planNameMonthly": {
+    "description": "Name of a plan renewed every month."
+  },
+  "planNameYearly": "Anual",
+  "@planNameYearly": {
+    "description": "Name of a plan renewed every year."
+  },
+  "planPerWeek": "{currency} a la semana",
+  "@planPerWeek": {
+    "description": "Under a weekly plan's store price: its currency and period.",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "MXN"
+      }
+    }
+  },
+  "planPerMonth": "{currency} al mes",
+  "@planPerMonth": {
+    "description": "Under a monthly plan's store price: its currency and period.",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "MXN"
+      }
+    }
+  },
+  "planPerYear": "{currency} al año",
+  "@planPerYear": {
+    "description": "Under a yearly plan's store price: its currency and period.",
+    "placeholders": {
+      "currency": {
+        "type": "String",
+        "example": "MXN"
+      }
+    }
+  },
+  "planNoteCancelAnytime": "Cancela cuando quieras",
+  "@planNoteCancelAnytime": {
+    "description": "Note of a weekly or monthly plan card."
+  },
+  "planNoteMonthlyEquivalent": "Equivale a {price} al mes",
+  "@planNoteMonthlyEquivalent": {
+    "description": "Note of a yearly plan card: its store price divided by 12, computed by the app.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$249.17"
+      }
+    }
+  },
+  "planSavings": "Ahorra {percent} %",
+  "@planSavings": {
+    "description": "Badge of a plan that costs less per year than the most expensive plan offered, computed from store prices (shown only from 10 %). The space before % is non-breaking.",
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "plansPerksTitle": "Incluye",
+  "@plansPerksTitle": {
+    "description": "Heading of the list of what a plan includes."
+  },
+  "plansPerkRecordsTitle": "Ingresos y gastos ilimitados,",
+  "@plansPerkRecordsTitle": {
+    "description": "Plan perk 1, bold part."
+  },
+  "plansPerkRecordsBody": "sin el tope de la prueba.",
+  "@plansPerkRecordsBody": {
+    "description": "Plan perk 1, rest."
+  },
+  "plansPerkEstimateTitle": "Estimado mensual de ISR e IVA",
+  "@plansPerkEstimateTitle": {
+    "description": "Plan perk 2, bold part."
+  },
+  "plansPerkEstimateBody": "con la fecha límite de pago.",
+  "@plansPerkEstimateBody": {
+    "description": "Plan perk 2, rest."
+  },
+  "plansPerkAiTitle": "Captura con IA:",
+  "@plansPerkAiTitle": {
+    "description": "Plan perk 3, bold part."
+  },
+  "plansPerkAiBody": "300 escaneos y 300 consultas de “¿Es deducible?” al mes.",
+  "@plansPerkAiBody": {
+    "description": "Plan perk 3, rest: the paid AI quotas of ADR-0016 (300 scans and 300 advice requests per calendar month)."
+  },
+  "plansPerkRemindersTitle": "Recordatorios",
+  "@plansPerkRemindersTitle": {
+    "description": "Plan perk 4, bold part."
+  },
+  "plansPerkRemindersBody": "antes de cada fecha de pago.",
+  "@plansPerkRemindersBody": {
+    "description": "Plan perk 4, rest."
+  },
+  "plansSubscribe": "Suscribirme",
+  "@plansSubscribe": {
+    "description": "Planes primary action: opens the store sheet for the selected plan."
+  },
+  "plansRestore": "Restaurar compras",
+  "@plansRestore": {
+    "description": "Planes secondary action: restores the store account's purchases (store-required)."
+  },
+  "plansPeriodWeek": "semana",
+  "@plansPeriodWeek": {
+    "description": "Period word inside the store legal copy: 'se renueva automáticamente cada semana'."
+  },
+  "plansPeriodMonth": "mes",
+  "@plansPeriodMonth": {
+    "description": "Period word inside the store legal copy: 'cada mes'."
+  },
+  "plansPeriodYear": "año",
+  "@plansPeriodYear": {
+    "description": "Period word inside the store legal copy: 'cada año'."
+  },
+  "plansLegalAppStore": "Se cobra {price} a tu cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente cada {period} por {price}, salvo que la canceles al menos 24 horas antes de que termine el periodo actual. Adminístrala o cancélala en Ajustes > Apple ID > Suscripciones.",
+  "@plansLegalAppStore": {
+    "description": "App Store auto-renew terms (App Review 3.1.2), PLAN-subscriptions §7; final wording by the lawyer in M7-6.3. Price and period come from the store package.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$2,990.00"
+      },
+      "period": {
+        "type": "String",
+        "example": "año"
+      }
+    }
+  },
+  "plansLegalPlayStore": "Se cobra {price} a tu cuenta de Google Play. La suscripción se renueva automáticamente cada {period} por {price} hasta que la canceles. Puedes cancelarla en cualquier momento en Google Play > Pagos y suscripciones; conservas el acceso hasta el fin del periodo pagado.",
+  "@plansLegalPlayStore": {
+    "description": "Google Play subscription terms, PLAN-subscriptions §7; final wording by the lawyer in M7-6.3. Price and period come from the store package.",
+    "placeholders": {
+      "price": {
+        "type": "String",
+        "example": "$2,990.00"
+      },
+      "period": {
+        "type": "String",
+        "example": "año"
+      }
+    }
+  },
+  "plansTerms": "Términos y condiciones",
+  "@plansTerms": {
+    "description": "Link to the current terms and conditions (listLegalDocuments 'terms')."
+  },
+  "plansPrivacy": "Aviso de privacidad",
+  "@plansPrivacy": {
+    "description": "Link to the current privacy notice (listLegalDocuments 'privacy_notice_integral')."
+  },
+  "plansLoading": "Cargando planes",
+  "@plansLoading": {
+    "description": "Accessible label of the progress shown while the store offering loads."
+  },
+  "plansOffline": "Sin conexión. Revisa tu internet e intenta de nuevo.",
+  "@plansOffline": {
+    "description": "Planes: the store or our server could not be reached."
+  },
+  "plansLoadFailed": "No pudimos cargar los planes de la tienda.",
+  "@plansLoadFailed": {
+    "description": "Planes: the store offering failed to load for another reason."
+  },
+  "plansRetry": "Reintentar",
+  "@plansRetry": {
+    "description": "Retries loading the plans."
+  },
+  "plansEmpty": "Por ahora la tienda no tiene planes disponibles. Intenta más tarde.",
+  "@plansEmpty": {
+    "description": "Planes: the store's current offering has no packages."
+  },
+  "plansPurchaseCancelled": "Compra cancelada. No se hizo ningún cargo.",
+  "@plansPurchaseCancelled": {
+    "description": "Snack bar: the person closed the store sheet."
+  },
+  "plansPurchasePending": "Tu compra está pendiente de aprobación en la tienda. Cuando la confirme, activaremos tu plan.",
+  "@plansPurchasePending": {
+    "description": "Planes notice: the store accepted the purchase but has not charged yet (Ask to Buy, a slow card)."
+  },
+  "plansPurchaseFailedNetwork": "No pudimos conectar con la tienda. Revisa tu internet e intenta de nuevo.",
+  "@plansPurchaseFailedNetwork": {
+    "description": "Snack bar: the store could not be reached during a purchase or restore."
+  },
+  "plansPurchaseNotAllowed": "Las compras están desactivadas en este dispositivo.",
+  "@plansPurchaseNotAllowed": {
+    "description": "Snack bar: purchases are disabled on the device (parental controls, device management)."
+  },
+  "plansStoreUnavailable": "Las compras no están disponibles en esta versión de la app.",
+  "@plansStoreUnavailable": {
+    "description": "Snack bar: this build has no store to buy through."
+  },
+  "plansPurchaseFailed": "La tienda no pudo completar la operación. Intenta de nuevo.",
+  "@plansPurchaseFailed": {
+    "description": "Snack bar: the store failed a purchase or restore for another reason."
+  },
+  "plansActivated": "¡Listo! Tu plan está activo.",
+  "@plansActivated": {
+    "description": "Snack bar: after a purchase, the server confirms the plan (access pro)."
+  },
+  "plansBusy": "Procesando",
+  "@plansBusy": {
+    "description": "Accessible label of the progress shown in the Suscribirme button while the store or our server works."
   }
 }

@@ -10,6 +10,7 @@ import 'package:control_contable/features/history/history_routes.dart';
 import 'package:control_contable/features/incomes/incomes_routes.dart';
 import 'package:control_contable/features/reminders/application/push_device.dart';
 import 'package:control_contable/features/reminders/reminders_routes.dart';
+import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:control_contable/features/tax_engine/application/estimate_rendered.dart';
 import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
@@ -27,6 +28,7 @@ final List<FeatureModule> appFeatureModules = [
   historyFeature,
   remindersFeature,
   annualFeature,
+  subscriptionsFeature,
 ];
 
 /// How the slices talk without importing each other, wired at the app

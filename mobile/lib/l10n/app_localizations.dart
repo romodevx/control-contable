@@ -6879,6 +6879,288 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'No está claro si este gasto se relaciona con tu actividad.'**
   String get adviceActivityUnclear;
+
+  /// Planes screen title (Planes artboard).
+  ///
+  /// In es, this message translates to:
+  /// **'Tus impuestos claros, todo el año'**
+  String get plansHeadline;
+
+  /// Planes screen: what happens when the trial ends (PRD §7 read-only mode).
+  ///
+  /// In es, this message translates to:
+  /// **'Al terminar la prueba puedes consultar tu información, pero registrar movimientos requiere un plan.'**
+  String get plansIntroTrial;
+
+  /// Planes screen intro for a read-only user (trial over, no plan).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu información sigue disponible para consulta; registrar movimientos requiere un plan.'**
+  String get plansIntroReadOnly;
+
+  /// Planes screen intro for a user who already has a store plan or granted access.
+  ///
+  /// In es, this message translates to:
+  /// **'Tu plan está activo. Para cambiarlo o cancelarlo, usa la tienda donde lo compraste.'**
+  String get plansIntroActive;
+
+  /// Planes header chip: the free trial runs, with the whole days left (server's trial_days_left).
+  ///
+  /// In es, this message translates to:
+  /// **'{days, plural, =1{Prueba gratuita: queda 1 día} other{Prueba gratuita: quedan {days} días}}'**
+  String plansChipTrialDays(int days);
+
+  /// Planes header chip: the trial is over and there is no plan (read-only).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu prueba terminó'**
+  String get plansChipTrialEnded;
+
+  /// Accessible name of the group of plan choices.
+  ///
+  /// In es, this message translates to:
+  /// **'Plan'**
+  String get plansGroupLabel;
+
+  /// Name of a plan renewed every week.
+  ///
+  /// In es, this message translates to:
+  /// **'Semanal'**
+  String get planNameWeekly;
+
+  /// Name of a plan renewed every month.
+  ///
+  /// In es, this message translates to:
+  /// **'Mensual'**
+  String get planNameMonthly;
+
+  /// Name of a plan renewed every year.
+  ///
+  /// In es, this message translates to:
+  /// **'Anual'**
+  String get planNameYearly;
+
+  /// Under a weekly plan's store price: its currency and period.
+  ///
+  /// In es, this message translates to:
+  /// **'{currency} a la semana'**
+  String planPerWeek(String currency);
+
+  /// Under a monthly plan's store price: its currency and period.
+  ///
+  /// In es, this message translates to:
+  /// **'{currency} al mes'**
+  String planPerMonth(String currency);
+
+  /// Under a yearly plan's store price: its currency and period.
+  ///
+  /// In es, this message translates to:
+  /// **'{currency} al año'**
+  String planPerYear(String currency);
+
+  /// Note of a weekly or monthly plan card.
+  ///
+  /// In es, this message translates to:
+  /// **'Cancela cuando quieras'**
+  String get planNoteCancelAnytime;
+
+  /// Note of a yearly plan card: its store price divided by 12, computed by the app.
+  ///
+  /// In es, this message translates to:
+  /// **'Equivale a {price} al mes'**
+  String planNoteMonthlyEquivalent(String price);
+
+  /// Badge of a plan that costs less per year than the most expensive plan offered, computed from store prices (shown only from 10 %). The space before % is non-breaking.
+  ///
+  /// In es, this message translates to:
+  /// **'Ahorra {percent} %'**
+  String planSavings(int percent);
+
+  /// Heading of the list of what a plan includes.
+  ///
+  /// In es, this message translates to:
+  /// **'Incluye'**
+  String get plansPerksTitle;
+
+  /// Plan perk 1, bold part.
+  ///
+  /// In es, this message translates to:
+  /// **'Ingresos y gastos ilimitados,'**
+  String get plansPerkRecordsTitle;
+
+  /// Plan perk 1, rest.
+  ///
+  /// In es, this message translates to:
+  /// **'sin el tope de la prueba.'**
+  String get plansPerkRecordsBody;
+
+  /// Plan perk 2, bold part.
+  ///
+  /// In es, this message translates to:
+  /// **'Estimado mensual de ISR e IVA'**
+  String get plansPerkEstimateTitle;
+
+  /// Plan perk 2, rest.
+  ///
+  /// In es, this message translates to:
+  /// **'con la fecha límite de pago.'**
+  String get plansPerkEstimateBody;
+
+  /// Plan perk 3, bold part.
+  ///
+  /// In es, this message translates to:
+  /// **'Captura con IA:'**
+  String get plansPerkAiTitle;
+
+  /// Plan perk 3, rest: the paid AI quotas of ADR-0016 (300 scans and 300 advice requests per calendar month).
+  ///
+  /// In es, this message translates to:
+  /// **'300 escaneos y 300 consultas de “¿Es deducible?” al mes.'**
+  String get plansPerkAiBody;
+
+  /// Plan perk 4, bold part.
+  ///
+  /// In es, this message translates to:
+  /// **'Recordatorios'**
+  String get plansPerkRemindersTitle;
+
+  /// Plan perk 4, rest.
+  ///
+  /// In es, this message translates to:
+  /// **'antes de cada fecha de pago.'**
+  String get plansPerkRemindersBody;
+
+  /// Planes primary action: opens the store sheet for the selected plan.
+  ///
+  /// In es, this message translates to:
+  /// **'Suscribirme'**
+  String get plansSubscribe;
+
+  /// Planes secondary action: restores the store account's purchases (store-required).
+  ///
+  /// In es, this message translates to:
+  /// **'Restaurar compras'**
+  String get plansRestore;
+
+  /// Period word inside the store legal copy: 'se renueva automáticamente cada semana'.
+  ///
+  /// In es, this message translates to:
+  /// **'semana'**
+  String get plansPeriodWeek;
+
+  /// Period word inside the store legal copy: 'cada mes'.
+  ///
+  /// In es, this message translates to:
+  /// **'mes'**
+  String get plansPeriodMonth;
+
+  /// Period word inside the store legal copy: 'cada año'.
+  ///
+  /// In es, this message translates to:
+  /// **'año'**
+  String get plansPeriodYear;
+
+  /// App Store auto-renew terms (App Review 3.1.2), PLAN-subscriptions §7; final wording by the lawyer in M7-6.3. Price and period come from the store package.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cobra {price} a tu cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente cada {period} por {price}, salvo que la canceles al menos 24 horas antes de que termine el periodo actual. Adminístrala o cancélala en Ajustes > Apple ID > Suscripciones.'**
+  String plansLegalAppStore(String price, String period);
+
+  /// Google Play subscription terms, PLAN-subscriptions §7; final wording by the lawyer in M7-6.3. Price and period come from the store package.
+  ///
+  /// In es, this message translates to:
+  /// **'Se cobra {price} a tu cuenta de Google Play. La suscripción se renueva automáticamente cada {period} por {price} hasta que la canceles. Puedes cancelarla en cualquier momento en Google Play > Pagos y suscripciones; conservas el acceso hasta el fin del periodo pagado.'**
+  String plansLegalPlayStore(String price, String period);
+
+  /// Link to the current terms and conditions (listLegalDocuments 'terms').
+  ///
+  /// In es, this message translates to:
+  /// **'Términos y condiciones'**
+  String get plansTerms;
+
+  /// Link to the current privacy notice (listLegalDocuments 'privacy_notice_integral').
+  ///
+  /// In es, this message translates to:
+  /// **'Aviso de privacidad'**
+  String get plansPrivacy;
+
+  /// Accessible label of the progress shown while the store offering loads.
+  ///
+  /// In es, this message translates to:
+  /// **'Cargando planes'**
+  String get plansLoading;
+
+  /// Planes: the store or our server could not be reached.
+  ///
+  /// In es, this message translates to:
+  /// **'Sin conexión. Revisa tu internet e intenta de nuevo.'**
+  String get plansOffline;
+
+  /// Planes: the store offering failed to load for another reason.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos cargar los planes de la tienda.'**
+  String get plansLoadFailed;
+
+  /// Retries loading the plans.
+  ///
+  /// In es, this message translates to:
+  /// **'Reintentar'**
+  String get plansRetry;
+
+  /// Planes: the store's current offering has no packages.
+  ///
+  /// In es, this message translates to:
+  /// **'Por ahora la tienda no tiene planes disponibles. Intenta más tarde.'**
+  String get plansEmpty;
+
+  /// Snack bar: the person closed the store sheet.
+  ///
+  /// In es, this message translates to:
+  /// **'Compra cancelada. No se hizo ningún cargo.'**
+  String get plansPurchaseCancelled;
+
+  /// Planes notice: the store accepted the purchase but has not charged yet (Ask to Buy, a slow card).
+  ///
+  /// In es, this message translates to:
+  /// **'Tu compra está pendiente de aprobación en la tienda. Cuando la confirme, activaremos tu plan.'**
+  String get plansPurchasePending;
+
+  /// Snack bar: the store could not be reached during a purchase or restore.
+  ///
+  /// In es, this message translates to:
+  /// **'No pudimos conectar con la tienda. Revisa tu internet e intenta de nuevo.'**
+  String get plansPurchaseFailedNetwork;
+
+  /// Snack bar: purchases are disabled on the device (parental controls, device management).
+  ///
+  /// In es, this message translates to:
+  /// **'Las compras están desactivadas en este dispositivo.'**
+  String get plansPurchaseNotAllowed;
+
+  /// Snack bar: this build has no store to buy through.
+  ///
+  /// In es, this message translates to:
+  /// **'Las compras no están disponibles en esta versión de la app.'**
+  String get plansStoreUnavailable;
+
+  /// Snack bar: the store failed a purchase or restore for another reason.
+  ///
+  /// In es, this message translates to:
+  /// **'La tienda no pudo completar la operación. Intenta de nuevo.'**
+  String get plansPurchaseFailed;
+
+  /// Snack bar: after a purchase, the server confirms the plan (access pro).
+  ///
+  /// In es, this message translates to:
+  /// **'¡Listo! Tu plan está activo.'**
+  String get plansActivated;
+
+  /// Accessible label of the progress shown in the Suscribirme button while the store or our server works.
+  ///
+  /// In es, this message translates to:
+  /// **'Procesando'**
+  String get plansBusy;
 }
 
 class _AppLocalizationsDelegate

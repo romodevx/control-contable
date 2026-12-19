@@ -4247,6 +4247,181 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get adviceActivityUnclear =>
       'No está claro si este gasto se relaciona con tu actividad.';
+
+  @override
+  String get plansHeadline => 'Tus impuestos claros, todo el año';
+
+  @override
+  String get plansIntroTrial =>
+      'Al terminar la prueba puedes consultar tu información, pero registrar movimientos requiere un plan.';
+
+  @override
+  String get plansIntroReadOnly =>
+      'Tu información sigue disponible para consulta; registrar movimientos requiere un plan.';
+
+  @override
+  String get plansIntroActive =>
+      'Tu plan está activo. Para cambiarlo o cancelarlo, usa la tienda donde lo compraste.';
+
+  @override
+  String plansChipTrialDays(int days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      days,
+      locale: localeName,
+      other: 'Prueba gratuita: quedan $days días',
+      one: 'Prueba gratuita: queda 1 día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plansChipTrialEnded => 'Tu prueba terminó';
+
+  @override
+  String get plansGroupLabel => 'Plan';
+
+  @override
+  String get planNameWeekly => 'Semanal';
+
+  @override
+  String get planNameMonthly => 'Mensual';
+
+  @override
+  String get planNameYearly => 'Anual';
+
+  @override
+  String planPerWeek(String currency) {
+    return '$currency a la semana';
+  }
+
+  @override
+  String planPerMonth(String currency) {
+    return '$currency al mes';
+  }
+
+  @override
+  String planPerYear(String currency) {
+    return '$currency al año';
+  }
+
+  @override
+  String get planNoteCancelAnytime => 'Cancela cuando quieras';
+
+  @override
+  String planNoteMonthlyEquivalent(String price) {
+    return 'Equivale a $price al mes';
+  }
+
+  @override
+  String planSavings(int percent) {
+    return 'Ahorra $percent %';
+  }
+
+  @override
+  String get plansPerksTitle => 'Incluye';
+
+  @override
+  String get plansPerkRecordsTitle => 'Ingresos y gastos ilimitados,';
+
+  @override
+  String get plansPerkRecordsBody => 'sin el tope de la prueba.';
+
+  @override
+  String get plansPerkEstimateTitle => 'Estimado mensual de ISR e IVA';
+
+  @override
+  String get plansPerkEstimateBody => 'con la fecha límite de pago.';
+
+  @override
+  String get plansPerkAiTitle => 'Captura con IA:';
+
+  @override
+  String get plansPerkAiBody =>
+      '300 escaneos y 300 consultas de “¿Es deducible?” al mes.';
+
+  @override
+  String get plansPerkRemindersTitle => 'Recordatorios';
+
+  @override
+  String get plansPerkRemindersBody => 'antes de cada fecha de pago.';
+
+  @override
+  String get plansSubscribe => 'Suscribirme';
+
+  @override
+  String get plansRestore => 'Restaurar compras';
+
+  @override
+  String get plansPeriodWeek => 'semana';
+
+  @override
+  String get plansPeriodMonth => 'mes';
+
+  @override
+  String get plansPeriodYear => 'año';
+
+  @override
+  String plansLegalAppStore(String price, String period) {
+    return 'Se cobra $price a tu cuenta de Apple al confirmar la compra. La suscripción se renueva automáticamente cada $period por $price, salvo que la canceles al menos 24 horas antes de que termine el periodo actual. Adminístrala o cancélala en Ajustes > Apple ID > Suscripciones.';
+  }
+
+  @override
+  String plansLegalPlayStore(String price, String period) {
+    return 'Se cobra $price a tu cuenta de Google Play. La suscripción se renueva automáticamente cada $period por $price hasta que la canceles. Puedes cancelarla en cualquier momento en Google Play > Pagos y suscripciones; conservas el acceso hasta el fin del periodo pagado.';
+  }
+
+  @override
+  String get plansTerms => 'Términos y condiciones';
+
+  @override
+  String get plansPrivacy => 'Aviso de privacidad';
+
+  @override
+  String get plansLoading => 'Cargando planes';
+
+  @override
+  String get plansOffline =>
+      'Sin conexión. Revisa tu internet e intenta de nuevo.';
+
+  @override
+  String get plansLoadFailed => 'No pudimos cargar los planes de la tienda.';
+
+  @override
+  String get plansRetry => 'Reintentar';
+
+  @override
+  String get plansEmpty =>
+      'Por ahora la tienda no tiene planes disponibles. Intenta más tarde.';
+
+  @override
+  String get plansPurchaseCancelled =>
+      'Compra cancelada. No se hizo ningún cargo.';
+
+  @override
+  String get plansPurchasePending =>
+      'Tu compra está pendiente de aprobación en la tienda. Cuando la confirme, activaremos tu plan.';
+
+  @override
+  String get plansPurchaseFailedNetwork =>
+      'No pudimos conectar con la tienda. Revisa tu internet e intenta de nuevo.';
+
+  @override
+  String get plansPurchaseNotAllowed =>
+      'Las compras están desactivadas en este dispositivo.';
+
+  @override
+  String get plansStoreUnavailable =>
+      'Las compras no están disponibles en esta versión de la app.';
+
+  @override
+  String get plansPurchaseFailed =>
+      'La tienda no pudo completar la operación. Intenta de nuevo.';
+
+  @override
+  String get plansActivated => '¡Listo! Tu plan está activo.';
+
+  @override
+  String get plansBusy => 'Procesando';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
