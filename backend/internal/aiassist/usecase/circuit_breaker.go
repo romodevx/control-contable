@@ -16,15 +16,20 @@ var ErrCircuitOpen = errors.New("aiassist: provider circuit is open")
 
 // CircuitBreaker serializes state transitions while allowing provider calls to
 // run without holding its mutex. One probe is admitted after the cooldown.
+//
+// Every open or close bumps generation; a call that finishes after the state it
+// started in has changed is stale and does not move the counters, so a late
+// answer can neither release the probe slot nor re-trip a freshly closed circuit.
 type CircuitBreaker struct {
-	mu        sync.Mutex
-	clock     clock.Clock
-	threshold int
-	cooldown  time.Duration
-	failures  int
-	openedAt  time.Time
-	open      bool
-	probe     bool
+	mu         sync.Mutex
+	clock      clock.Clock
+	threshold  int
+	cooldown   time.Duration
+	failures   int
+	openedAt   time.Time
+	open       bool
+	probe      bool
+	generation uint64
 }
 
 // NewCircuitBreaker constructs a breaker with a consecutive failure threshold.
@@ -40,31 +45,69 @@ func (b *CircuitBreaker) Do(ctx context.Context, call func(context.Context) erro
 	if call == nil {
 		return errors.New("aiassist: nil provider call")
 	}
-	b.mu.Lock()
-	if b.open {
-		if b.clock.Now().Before(b.openedAt.Add(b.cooldown)) || b.probe {
-			b.mu.Unlock()
-			return ErrCircuitOpen
-		}
-		b.probe = true
-	}
-	b.mu.Unlock()
-	err := call(ctx)
-	b.mu.Lock()
-	defer b.mu.Unlock()
-	b.probe = false
-	if !isProviderFailure(ctx, err) {
-		// The provider answered (or the caller gave up): it is reachable.
-		if err == nil || ctx.Err() == nil {
-			b.failures, b.open = 0, false
-		}
+	isProbe, generation, err := b.admit()
+	if err != nil {
 		return err
 	}
-	b.failures++
-	if b.failures >= b.threshold {
-		b.open, b.openedAt = true, b.clock.Now()
-	}
+	completed := false
+	defer func() {
+		if !completed { // call panicked: free the probe slot, count nothing
+			b.release(isProbe)
+		}
+	}()
+	err = call(ctx)
+	completed = true
+	b.settle(ctx, isProbe, generation, err)
 	return err
+}
+
+func (b *CircuitBreaker) admit() (isProbe bool, generation uint64, err error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if b.open {
+		if b.probe || b.clock.Now().Before(b.openedAt.Add(b.cooldown)) {
+			return false, 0, ErrCircuitOpen
+		}
+		b.probe = true
+		isProbe = true
+	}
+	return isProbe, b.generation, nil
+}
+
+func (b *CircuitBreaker) release(isProbe bool) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if isProbe {
+		b.probe = false
+	}
+}
+
+func (b *CircuitBreaker) settle(ctx context.Context, isProbe bool, generation uint64, err error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	if isProbe {
+		b.probe = false
+	}
+	if generation != b.generation {
+		return // stale: the circuit changed state while this call was in flight
+	}
+	switch {
+	case isProviderFailure(ctx, err):
+		b.failures++
+		if isProbe || b.failures >= b.threshold {
+			b.open, b.openedAt = true, b.clock.Now()
+			b.generation++
+		}
+	case err == nil || ctx.Err() == nil:
+		// The provider answered: it is reachable.
+		b.failures = 0
+		if b.open {
+			b.open = false
+			b.generation++
+		}
+	}
+	// A caller that gave up tells us nothing; a cancelled probe leaves the circuit
+	// open with the slot freed, so the next call probes.
 }
 
 // isProviderFailure reports whether err means the provider itself is failing.

@@ -86,13 +86,8 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		reader = anthropicai.New(w.config)
 	}
 	if w.reader == nil && w.config.APIKey.Reveal() == "" {
-		level := aiKeyMissingLogLevel(w.env, true, false)
-		switch level {
-		case slog.LevelError:
-			w.logger.Error("AI module unavailable: ANTHROPIC_API_KEY is not configured", slog.String("event", "ai_provider_key_missing"))
-		case slog.LevelWarn:
-			w.logger.Warn("AI document extraction unavailable: ANTHROPIC_API_KEY is not configured", slog.String("event", "ai_provider_key_missing"))
-		}
+		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
+			slog.String("event", "ai_provider_key_missing"))
 		reader = unavailableDocumentReader{}
 	}
 	breaker, err := aiassistusecase.NewCircuitBreaker(w.config.CircuitFailureThreshold, w.config.CircuitCooldown, w.clock)
@@ -136,10 +131,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}, nil
 }
 
-func aiKeyMissingLogLevel(env config.Environment, moduleCanBeEnabled, keyPresent bool) slog.Level {
-	if !moduleCanBeEnabled || keyPresent {
-		return slog.LevelInfo
-	}
+// aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
+// WARN locally where running without a key is normal.
+func aiKeyMissingLogLevel(env config.Environment) slog.Level {
 	if env == config.EnvStaging || env == config.EnvProduction {
 		return slog.LevelError
 	}

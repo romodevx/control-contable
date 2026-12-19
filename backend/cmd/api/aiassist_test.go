@@ -45,22 +45,20 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
 }
 
+// The flag is read per request (it can flip at runtime), so a missing key is
+// always reported at startup; only the severity depends on the environment.
 func TestAIMissingKeySeverity(t *testing.T) {
 	for _, tc := range []struct {
-		name        string
-		env         config.Environment
-		flagEnabled bool
-		keyPresent  bool
-		want        slog.Level
+		name string
+		env  config.Environment
+		want slog.Level
 	}{
-		{name: "local warns", env: config.EnvDev, flagEnabled: true, want: slog.LevelWarn},
-		{name: "staging enabled errors", env: config.EnvStaging, flagEnabled: true, want: slog.LevelError},
-		{name: "production enabled errors", env: config.EnvProduction, flagEnabled: true, want: slog.LevelError},
-		{name: "flag off no alert", env: config.EnvProduction, want: slog.LevelInfo},
-		{name: "key present no alert", env: config.EnvProduction, flagEnabled: true, keyPresent: true, want: slog.LevelInfo},
+		{name: "local warns", env: config.EnvDev, want: slog.LevelWarn},
+		{name: "staging errors", env: config.EnvStaging, want: slog.LevelError},
+		{name: "production errors", env: config.EnvProduction, want: slog.LevelError},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env, tc.flagEnabled, tc.keyPresent))
+			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env))
 		})
 	}
 }

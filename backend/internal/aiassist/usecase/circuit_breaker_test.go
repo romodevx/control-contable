@@ -81,6 +81,63 @@ func TestCircuitBreakerCountsMisconfiguredProvider(t *testing.T) {
 	require.ErrorIs(t, breaker.Do(context.Background(), func(context.Context) error { return nil }), ErrCircuitOpen)
 }
 
+// A call that started before the circuit opened must not clear the half-open
+// probe slot when it finishes late, or a second probe would be admitted.
+func TestCircuitBreakerStaleCallDoesNotReleaseProbe(t *testing.T) {
+	clk := &breakerTestClock{now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)}
+	breaker, err := NewCircuitBreaker(1, time.Second, clk)
+	require.NoError(t, err)
+	staleStarted, staleFinish := make(chan struct{}), make(chan struct{})
+	probeStarted, probeFinish := make(chan struct{}), make(chan struct{})
+	var staleDone, wg sync.WaitGroup
+	staleDone.Add(1)
+	wg.Add(1)
+	go func() {
+		defer staleDone.Done()
+		_ = breaker.Do(context.Background(), func(context.Context) error { close(staleStarted); <-staleFinish; return nil })
+	}()
+	<-staleStarted
+	require.Error(t, breaker.Do(context.Background(), func(context.Context) error { return domain.ErrUnavailable }))
+	clk.Advance(time.Second)
+	go func() {
+		defer wg.Done()
+		_ = breaker.Do(context.Background(), func(context.Context) error { close(probeStarted); <-probeFinish; return nil })
+	}()
+	<-probeStarted
+	close(staleFinish)
+	staleDone.Wait()
+	require.ErrorIs(t, breaker.Do(context.Background(), func(context.Context) error { return nil }), ErrCircuitOpen)
+	close(probeFinish)
+	wg.Wait()
+	require.NoError(t, breaker.Do(context.Background(), func(context.Context) error { return nil }))
+}
+
+// A panicking probe must free the probe slot so the circuit can recover.
+func TestCircuitBreakerPanickingProbeReleasesSlot(t *testing.T) {
+	clk := &breakerTestClock{now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)}
+	breaker, err := NewCircuitBreaker(1, time.Second, clk)
+	require.NoError(t, err)
+	require.Error(t, breaker.Do(context.Background(), func(context.Context) error { return domain.ErrUnavailable }))
+	clk.Advance(time.Second)
+	require.Panics(t, func() {
+		_ = breaker.Do(context.Background(), func(context.Context) error { panic("provider bug") })
+	})
+	require.NoError(t, breaker.Do(context.Background(), func(context.Context) error { return nil }))
+}
+
+// A probe whose caller gave up leaves the circuit open but lets the next call probe.
+func TestCircuitBreakerCancelledProbeKeepsCircuitOpen(t *testing.T) {
+	clk := &breakerTestClock{now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)}
+	breaker, err := NewCircuitBreaker(1, time.Second, clk)
+	require.NoError(t, err)
+	require.Error(t, breaker.Do(context.Background(), func(context.Context) error { return domain.ErrUnavailable }))
+	clk.Advance(time.Second)
+	cancelled, cancel := context.WithCancel(context.Background())
+	cancel()
+	require.Error(t, breaker.Do(cancelled, func(context.Context) error { return context.Canceled }))
+	require.NoError(t, breaker.Do(context.Background(), func(context.Context) error { return nil }))
+}
+
 type breakerTestClock struct {
 	mu  sync.Mutex
 	now time.Time
