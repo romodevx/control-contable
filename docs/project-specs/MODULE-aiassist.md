@@ -79,6 +79,9 @@ legend. With multiple regimes, use the regime selected on the form.
 `204` when consent was withdrawn or was already inactive. Consent records remain as an audit
 trail; accepting the current notice again creates a new active record. Provider-backed scans
 and advice require active consent, while XML imports and rules-only advice remain available.
+Consent is checked once before each provider call, so a withdrawal during an in-flight call does
+not stop that call. During a rolling deploy, old instances ignore `withdrawn_at` until they have
+been replaced; complete the deploy before announcing consent withdrawal.
 
 ### 2.4a Configuration (env, 12-factor)
 

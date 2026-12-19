@@ -130,14 +130,33 @@ func TestAIConsentWithdrawal_RLSAndColumnPrivileges(t *testing.T) {
 		requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	}
 
-	// Withdrawn consent cannot be restored by clearing withdrawn_at; re-accepting
-	// always inserts a new row.
-	_, err := execAsUser(t, app, userB, `UPDATE ai_consents SET withdrawn_at = NULL WHERE user_id = $1`, userB)
+	// A withdrawn row is outside the USING clause, so clearing withdrawn_at to
+	// restore consent touches nothing.
+	cleared, err := execAsUser(t, app, userB, `UPDATE ai_consents SET withdrawn_at = NULL WHERE user_id = $1`, userB)
+	require.NoError(t, err)
+	assert.Zero(t, cleared)
+
+	// On an active row, any update must withdraw it: the RLS WITH CHECK (not the
+	// column grant) rejects a new row whose withdrawn_at is still NULL.
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userB, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(t.Context(), `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2027-01-v3')`, userB)
+		return err
+	}))
+	_, err = execAsUser(t, app, userB, `UPDATE ai_consents SET withdrawn_at = NULL WHERE user_id = $1 AND version = '2027-01-v3'`, userB)
+	requireSQLState(t, err, sqlstateInsufficientPrivilege)
+
+	// A withdrawn audit record cannot be rewritten with another timestamp.
+	rows, err := execAsUser(t, app, userB, `UPDATE ai_consents SET withdrawn_at = now() WHERE user_id = $1 AND version = '2026-12-v2'`, userB)
+	require.NoError(t, err)
+	assert.Zero(t, rows, "already withdrawn consent is immutable")
+
+	// The application role cannot delete consent history.
+	_, err = execAsUser(t, app, userB, `DELETE FROM ai_consents WHERE user_id = $1`, userB)
 	requireSQLState(t, err, sqlstateInsufficientPrivilege)
 
 	require.NoError(t, pgtest.AsUser(t.Context(), app, userB, func(tx *sql.Tx) error {
 		var withdrawn sql.NullTime
-		if err := tx.QueryRowContext(t.Context(), `SELECT withdrawn_at FROM ai_consents WHERE user_id = $1`, userB).Scan(&withdrawn); err != nil {
+		if err := tx.QueryRowContext(t.Context(), `SELECT withdrawn_at FROM ai_consents WHERE user_id = $1 AND version = '2026-12-v2'`, userB).Scan(&withdrawn); err != nil {
 			return err
 		}
 		assert.True(t, withdrawn.Valid, "B can withdraw their own consent")
@@ -172,6 +191,35 @@ func TestAIConsentWithdrawalMigration_DownRefusesRepeatedHistory(t *testing.T) {
 			return err
 		}
 		assert.Equal(t, 2, rows, "consent history is never deleted")
+		return nil
+	}))
+}
+
+func TestAIConsentWithdrawalMigration_DownRefusesWithdrawnRow(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	app := db.Connect(t, pgtest.RoleApp)
+	seedUsers(t, app, userA)
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(t.Context(), `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`, userA)
+		if err != nil {
+			return err
+		}
+		_, err = tx.ExecContext(t.Context(), `UPDATE ai_consents SET withdrawn_at = now() WHERE user_id = $1`, userA)
+		return err
+	}))
+	p, err := migrations.NewProvider(owner)
+	require.NoError(t, err)
+	_, err = p.DownTo(t.Context(), aiConsentIdempotencyVersion)
+	require.ErrorContains(t, err, "roll forward instead")
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
+		var rows int
+		var withdrawn sql.NullTime
+		if err := tx.QueryRowContext(t.Context(), `SELECT count(*), max(withdrawn_at) FROM ai_consents`).Scan(&rows, &withdrawn); err != nil {
+			return err
+		}
+		assert.Equal(t, 1, rows, "consent row remains after refused rollback")
+		assert.True(t, withdrawn.Valid, "withdrawal remains recorded")
 		return nil
 	}))
 }

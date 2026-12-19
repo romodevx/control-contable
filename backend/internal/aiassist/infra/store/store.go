@@ -24,8 +24,9 @@ var _ usecase.IdempotencyStore = Store{}
 func New() Store { return Store{} }
 
 type consentRow struct {
-	UserID      string     `gorm:"column:user_id;primaryKey"`
-	Version     string     `gorm:"column:version;primaryKey"`
+	// ai_consents has no primary key; active rows use a partial unique index.
+	UserID      string     `gorm:"column:user_id"`
+	Version     string     `gorm:"column:version"`
 	AcceptedAt  time.Time  `gorm:"column:accepted_at"`
 	WithdrawnAt *time.Time `gorm:"column:withdrawn_at"`
 }
