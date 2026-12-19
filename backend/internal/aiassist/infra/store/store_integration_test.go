@@ -89,6 +89,48 @@ func TestStoreCountsOnlySuccessfulRowsForTheRLSUserAndWindow(t *testing.T) {
 	assert.Zero(t, count, "the created_at window is applied")
 }
 
+func TestStoreRecordsEconomicActivityLedgerKind(t *testing.T) {
+	e := newEnv(t)
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Insert(ctx, usecase.UsageRecord{
+			UserID: userA, Kind: domain.KindActivity, PromptVersion: "activity-suggestion-v1",
+			Usage:        domain.Usage{Model: "claude-haiku-5-5", InputTokens: 17, OutputTokens: 8},
+			CostMicroUSD: 42, Outcome: domain.OutcomeOK, RequestID: "activity-test-request",
+		})
+	}))
+	var kind, model, promptVersion, requestID string
+	var inputTokens, outputTokens int64
+	var cost int64
+	// ai_usage has FORCE RLS: read it back as its user, not as the owner.
+	require.NoError(t, pgtest.AsUser(t.Context(), e.app, userA, func(tx *sql.Tx) error {
+		return tx.QueryRowContext(t.Context(), `SELECT kind, model, prompt_version, input_tokens, output_tokens, cost_micro_usd, request_id FROM ai_usage WHERE user_id=$1`, userA).
+			Scan(&kind, &model, &promptVersion, &inputTokens, &outputTokens, &cost, &requestID)
+	}))
+	assert.Equal(t, "activity", kind)
+	assert.Equal(t, "claude-haiku-5-5", model)
+	assert.Equal(t, "activity-suggestion-v1", promptVersion)
+	assert.EqualValues(t, 17, inputTokens)
+	assert.EqualValues(t, 8, outputTokens)
+	assert.EqualValues(t, 42, cost)
+	assert.Equal(t, "activity-test-request", requestID)
+}
+
+func TestStoreWritesAndReadsCorpusVersion(t *testing.T) {
+	e := newEnv(t)
+	require.NoError(t, e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
+		return e.store.Insert(ctx, usecase.UsageRecord{
+			UserID: userA, Kind: domain.KindAdvice, PromptVersion: "legal-grounded-advice-v1",
+			CorpusVersion: "2027.1", Usage: domain.Usage{Model: "claude-haiku-5-5", InputTokens: 21, OutputTokens: 9},
+			CostMicroUSD: 12, Outcome: domain.OutcomeOK, RequestID: "grounded-corpus-version",
+		})
+	}))
+	var corpusVersion string
+	require.NoError(t, pgtest.AsUser(t.Context(), e.app, userA, func(tx *sql.Tx) error {
+		return tx.QueryRowContext(t.Context(), `SELECT corpus_version FROM ai_usage WHERE user_id=$1 AND request_id=$2`, userA, "grounded-corpus-version").Scan(&corpusVersion)
+	}))
+	assert.Equal(t, "2027.1", corpusVersion)
+}
+
 func TestStoreLockedCountAndInsertSerializesConcurrentQuotaSpends(t *testing.T) {
 	e := newEnv(t)
 	const cap = 3

@@ -49,10 +49,10 @@ func TestRunDryRunDoesNotConstructReader(t *testing.T) {
 	factoryCalled := false
 	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10", "invoice-20"), "-dry-run"}, &output, func() time.Time {
 		return time.Date(2026, time.December, 12, 0, 0, 0, 0, time.UTC)
-	}, func(config.AI) usecase.DocumentReader {
+	}, runDeps{newReader: func(config.AI) usecase.DocumentReader {
 		factoryCalled = true
 		return &fakeReader{}
-	})
+	}})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -67,10 +67,10 @@ func TestRunDryRunDoesNotConstructReader(t *testing.T) {
 func TestRunLiveWithoutAPIKeyFailsBeforeReaderCall(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "")
 	called := false
-	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10")}, io.Discard, time.Now, func(config.AI) usecase.DocumentReader {
+	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10")}, io.Discard, time.Now, runDeps{newReader: func(config.AI) usecase.DocumentReader {
 		called = true
 		return &fakeReader{}
-	})
+	}})
 	if err == nil || !strings.Contains(err.Error(), "ANTHROPIC_API_KEY") {
 		t.Fatalf("expected missing API key error, got %v", err)
 	}
@@ -85,7 +85,7 @@ func TestRunScoresCasesWithFakeReader(t *testing.T) {
 	var output strings.Builder
 	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10", "invoice-20")}, &output, func() time.Time {
 		return time.Date(2026, time.December, 12, 0, 0, 0, 0, time.UTC)
-	}, func(config.AI) usecase.DocumentReader { return reader })
+	}, runDeps{newReader: func(config.AI) usecase.DocumentReader { return reader }})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +101,7 @@ func TestRunProviderErrorWithEscalationOffScoresZeroAccuracy(t *testing.T) {
 	t.Setenv("ANTHROPIC_API_KEY", "fake-key")
 	reader := &fakeReader{err: errors.New("fake provider failure")}
 	var output strings.Builder
-	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10")}, &output, time.Now, func(config.AI) usecase.DocumentReader { return reader })
+	err := run(context.Background(), []string{"-dir=" + pdfFixtureDir(t, "invoice-10")}, &output, time.Now, runDeps{newReader: func(config.AI) usecase.DocumentReader { return reader }})
 	if err != nil {
 		t.Fatal(err)
 	}

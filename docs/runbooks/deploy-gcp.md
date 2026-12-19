@@ -10,7 +10,7 @@ first deploy, everyday deploys, rollback, and what it costs at launch. Hosting d
 | Owner | devops-sr (IaC, pipeline), owner (accounts, approvals, secret values, every apply and deploy) |
 | Code | `infra/gcp/` (Terraform), `backend/Dockerfile`, `.github/workflows/deploy.yml`, `infra/gcp/db/bootstrap-roles.sql` |
 | Approvals | Every `terraform apply`, every production deploy and the `DEPLOY_ENABLED` switch need the owner's yes |
-| Related | [key-rotation](key-rotation.md) (§0 roles, rotations), [withholdings-backfill](withholdings-backfill.md) §0, [reminders](reminders.md) (Firebase, OB9), [records-purge](records-purge.md) |
+| Related | [legal-corpus-update](legal-corpus-update.md), [key-rotation](key-rotation.md) (§0 roles, rotations), [withholdings-backfill](withholdings-backfill.md) §0, [reminders](reminders.md) (Firebase, OB9), [records-purge](records-purge.md) |
 
 **Never** put a project id, account, email, password, key or DSN in the repository, a
 ticket, chat or shell history. Commands below use `<placeholders>`; the real values live in
@@ -160,6 +160,30 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
+**Every shared database (staging, then production) needs `cc_legal_loader` before the LG
+migrations.** Migration `20261219180100_legal_corpus.sql` raises if the role is missing, so the
+migrate job of the release that carries the LG epic fails on a database without it. A database
+bootstrapped with the current `infra/gcp/db/bootstrap-roles.sql` (step 4 above; the local twin is
+`infra/local/postgres/bootstrap/roles.sql`) already has it. Staging and production were
+bootstrapped before the role was added, so each needs this step once, before that release's
+`migrate up`. It is a schema change on a shared database: owner approval first. Connect as the
+administrative bootstrap role (`postgres` on Cloud SQL, through the proxy of steps 1–3 and 6–7)
+and run this idempotent step:
+
+```sql
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_legal_loader') THEN
+    CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  END IF;
+END
+$$;
+GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
+```
+
+Run it before `migrate up`. The migration checks the role's least-privilege attributes and
+membership and will stop if an existing role does not have the expected posture.
+
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
 `secret_ids` leaves out the optional `anthropic-api-key` (`terraform output ai_secret_id`):
@@ -294,6 +318,10 @@ was serving before it.
 - **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
   `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
   migrations are a no-op.
+- **Migration `20261219180600_ai_activity_suggestions` Down** deletes every `ai_usage` and
+  `ai_idempotency_keys` row of kind `activity` before narrowing the kind constraints. That
+  loses the activity-suggestion metering history and frees that day's billed-call caps by
+  the deleted calls. Prefer rolling the API back (above) and leaving the schema expanded.
 - **Worker**: `gcloud run worker-pools update-instance-split cc-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
   or redeploy the previous image: `gcloud run worker-pools deploy cc-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
 - **Schema**: migrations are expand/contract, so the previous revision runs on the new
@@ -350,6 +378,167 @@ The always-on worker is the largest line. Cheaper options, both owner decisions:
 staging worker between test windows (`worker_instances = 0`), or have backend-sr add a
 run-once mode to `cmd/worker` so it runs as a Cloud Scheduler-triggered Cloud Run job
 (a few dollars a month; the jobs already tolerate gaps: leader lock, idempotent runs).
+
+## Load and activate a legal corpus version
+
+Run `corpusingest` from a reviewed source configuration, then inspect the manifest, source
+snapshots and passage JSONL in the corpus PR. `corpusload` verifies the official URL and source
+SHA-256, then runs the same extractor and splitter on each `.source` snapshot. It rejects the
+dataset unless every passage's key, reference, ordinal, text, normalized text and content
+SHA-256 exactly match the derived output in the same order. The passage SHA-256 is over the
+exact UTF-8 `text` bytes. Keep the generated files together; each document has a `.source`
+snapshot for independent source-hash verification.
+
+Regenerate the catalog rule-reference seed after any migration that changes
+`category_regime_rules`, using a migrated database, then review the complete JSON diff:
+
+```sh
+cd backend
+DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/rulerefs -output internal/legalcorpus/refs/rule_refs.json
+```
+
+`rule_refs.json` is a draft transcription of catalog `legal_basis` strings. Its `low`
+confidence and source metadata are deliberate; the CPA must review each rule, preserve the
+basis text, and sign off at LG-4.4. After loading a draft, check all references against that
+version before approval:
+
+```sh
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload verify-refs -version <year.version>
+```
+
+Before any database write, have the CPA review the dry-run key diff and sign off the changed
+legal passages and the rule/article and activity-hint maps:
+
+```sh
+cd backend
+# Dry-run first; it is read-only and prints the canonical content digest for the CPA to sign:
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -dry-run
+# Load only after the CPA reviews and approves the diff:
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir ../legalcorpus/<year>/<version> -confirm-production
+```
+
+`corpusload` and `activityload` need `APP_ENV` (`dev`, `staging` or `production`) and, outside
+dev, an owner DSN with `sslmode=verify-ca` or `verify-full` (the `cmd/migrate` guard). In staging
+and production every write (`load`, `approve`, `activate`, `retire`) is refused unless it carries
+`-confirm-production`, and it prints `target: <host>:<port>/<database> (APP_ENV=...)` before
+writing: check that line names the database you meant. `load -dry-run`, `diff`, `verify` and
+`verify-refs` are read-only and need no flag. `rulerefs` only reads the catalog and writes the
+local seed file.
+
+The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
+transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
+active corpus first, use `-dry-run`; it reports added, removed and changed stable passage keys
+and a canonical digest over the documents, passages and refs. Record that digest in the CPA
+sign-off. A shared-environment load is an owner-approved deploy step.
+
+After the CPA has approved the reviewed diff, the owner records the CPA reference and advances
+the lifecycle using the owner-only connection:
+
+```sh
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest> -confirm-production
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload activate -version <year.version> -confirm-production
+```
+
+Approval refuses while the committed seed contains `confidence: low`. After the CPA has
+reviewed the rule map, the owner must explicitly pass `-allow-low-confidence`; the CLI logs
+that override. This preserves the draft confidence metadata for LG-4.4 rather than silently
+upgrading it.
+
+Activation atomically retires the prior active release for that fiscal year. Use the explicit
+retire command only when retiring a release without an immediate replacement:
+
+```sh
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload retire -version <previous-active-version> -confirm-production
+```
+
+To roll back, retire the faulty active release, load the previous content under a new version,
+repeat CPA review and approval, then activate that version. The database lifecycle is
+forward-only; the version that was active before the faulty release is now `retired` and cannot
+be reactivated. This preserves the audit trail while restoring the reviewed legal content.
+
+The Down migration for `20261219180200_versioned_rule_legal_refs.sql` can restore its old
+primary key only when no passage key is shared across corpus versions. If a ref exists in two
+versions, rolling that migration back fails while recreating the old key; treat it as one-way
+after versioned refs have been loaded. Its Up was intended for environments where the earlier
+LG-1.5 table was still empty.
+
+The legal-corpus p95 performance test (`TestSearch_p95AtTwentyVirtualUsers`, p95 ≤ 50 ms) is
+environment-gated by `LEGALCORPUS_PERF_DOCUMENTS` and `LEGALCORPUS_PERF_PASSAGES`: CI skips it, so
+**run it manually at every release that changes the corpus schema, the search query or the corpus
+size**. Set both variables to the exact document and passage counts of the approved corpus version
+(from its `manifest.json` and passage JSONL), with Docker running:
+
+```sh
+cd backend
+LEGALCORPUS_PERF_DOCUMENTS=<documents> LEGALCORPUS_PERF_PASSAGES=<passages> \
+  go test -tags=integration -count=1 -timeout 15m -run '^TestSearch_p95AtTwentyVirtualUsers$' -v \
+  ./internal/legalcorpus/infra/postgres/
+```
+
+It seeds a synthetic corpus of that size, runs the 20-VU protocol (one-minute warm-up plus five
+minutes) and logs p50/p95/p99 with the seed manifest hash. Attach that log line to the release PR.
+
+## Load and activate the economic-activity catalog
+
+LG-2.1 includes only loader tooling and the schema. It intentionally contains no real Anexo 6
+rows. Before preparing real input, the owner must decide how the official SAT/DOF PDF will be
+handled and reviewed. A CPA must review the catalog diff and every activity-to-expense-category
+hint before approval. Use synthetic fixtures only in ordinary tests.
+
+Create a dataset directory with exactly these inputs:
+
+- `source.snapshot`: exact source bytes, saved without modification so its hash can be verified.
+- `manifest.json`: `version` (`YYYY.N`), `source_description`, allow-listed HTTPS `official_url`,
+  lowercase `source_sha256` of the exact source bytes, and `retrieved_at` (`YYYY-MM-DD`).
+- `activities.jsonl`: one JSON object per line with `code`, `group`, `subgroup`, `description`,
+  and `includes`. Keep rows sorted by code; do not include a header or blank lines.
+- `hints.jsonl`: one JSON object per line with `group`, `category_code`, numeric `confidence`
+  from 0 to 1, and boolean `reviewed`. Keep rows sorted by group and category code.
+
+Example format only; these are synthetic values, not SAT content:
+
+```json
+{"version":"2099.0","source_description":"synthetic fixture","official_url":"https://www.sat.gob.mx/example.pdf","source_sha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","retrieved_at":"2099-01-01"}
+```
+
+```json
+{"code":"101010","group":"Agricultura","subgroup":"Cultivo","description":"Cultivo sintético","includes":"Granos"}
+```
+
+```json
+{"group":"Agricultura","category_code":"mercancia","confidence":0.8,"reviewed":false}
+```
+
+The reader rejects unknown JSON fields, invalid codes, duplicate rows, unlisted URL hosts,
+unknown groups and malformed category codes. PostgreSQL enforces that each hint's category exists.
+The loader runs in one transaction as `cc_legal_loader`; an identical version reload is a no-op,
+and changed content for an existing version is rejected.
+
+Review the diff against the active version, then load the dataset:
+
+```sh
+cd backend
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload diff -dir ../activity-catalog/<year>/<version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload load -dir ../activity-catalog/<year>/<version> -confirm-production
+```
+
+The diff prints the canonical digest and added, removed and changed activity codes. Give that
+digest to the CPA. The owner-only lifecycle command checks the supplied digest against stored
+catalog rows before recording approval. Activation retires the previous active version in the
+same transaction; retired versions are retained and never reactivated.
+
+```sh
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload verify -version <year.version>
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload approve -version <year.version> -cpa-reference <CPA-reference> -content-digest <CPA-signed-hex-digest> -confirm-production
+APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/activityload activate -version <year.version> -confirm-production
+```
+
+Use `retire -version <version>` only when retiring without a replacement. A shared-environment
+load remains an owner-approved deploy step.
+
+If a catalog was approved but never activated and should be replaced, retire it first, then load
+the corrected dataset under a new version. Approved catalogs cannot return to draft, and catalog
+versions are never reused; retirement preserves the approval record and history.
 
 The AI wiring (§10) adds nothing while `ai_enabled = false`: a secret with no version and no
 alert policy cost nothing. Enabled, it adds one secret version (~$0.06/month) and four

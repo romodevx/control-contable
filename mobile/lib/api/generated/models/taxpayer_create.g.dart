@@ -15,6 +15,11 @@ _TaxpayerCreate _$TaxpayerCreateFromJson(Map<String, dynamic> json) =>
           .map((e) => TaxpayerRegimeCreate.fromJson(e as Map<String, dynamic>))
           .toList(),
       id: json['id'] as Uuid?,
+      economicActivity: json['economic_activity'] == null
+          ? null
+          : EconomicActivitySelection.fromJson(
+              json['economic_activity'] as Map<String, dynamic>,
+            ),
     );
 
 Map<String, dynamic> _$TaxpayerCreateToJson(_TaxpayerCreate instance) =>
@@ -24,6 +29,7 @@ Map<String, dynamic> _$TaxpayerCreateToJson(_TaxpayerCreate instance) =>
       'display_name': instance.displayName,
       'regimes': instance.regimes,
       'id': ?instance.id,
+      'economic_activity': ?instance.economicActivity,
     };
 
 const _$PersonTypeEnumMap = {

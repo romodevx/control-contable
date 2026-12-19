@@ -88,6 +88,29 @@ func TestCircuitBreakerCountsMisconfiguredProvider(t *testing.T) {
 	require.ErrorIs(t, breaker.Do(context.Background(), func(context.Context) error { return nil }), ErrCircuitOpen)
 }
 
+func TestCircuitGroundedClassifierUsesSharedBreaker(t *testing.T) {
+	clk := &breakerTestClock{now: time.Date(2026, 12, 18, 0, 0, 0, 0, time.UTC)}
+	breaker, err := NewCircuitBreaker(1, time.Minute, clk)
+	require.NoError(t, err)
+	provider := &groundedClassifierStub{err: domain.ErrUnavailable}
+	classifier := CircuitGroundedClassifier{Provider: provider, Breaker: breaker}
+	_, _, err = classifier.ClassifyGrounded(context.Background(), "expense", "activity", []string{"services"}, nil, "haiku")
+	require.ErrorIs(t, err, domain.ErrUnavailable)
+	_, _, err = classifier.ClassifyGrounded(context.Background(), "expense", "activity", []string{"services"}, nil, "haiku")
+	require.ErrorIs(t, err, domain.ErrUnavailable)
+	require.Equal(t, 1, provider.calls, "open circuit rejects before the provider call")
+}
+
+type groundedClassifierStub struct {
+	calls int
+	err   error
+}
+
+func (s *groundedClassifierStub) ClassifyGrounded(context.Context, string, string, []string, []GroundingPassage, string) (GroundedClassification, domain.Usage, error) {
+	s.calls++
+	return GroundedClassification{}, domain.Usage{}, s.err
+}
+
 // A call that started before the circuit opened must not clear the half-open
 // probe slot when it finishes late, or a second probe would be admitted.
 func TestCircuitBreakerStaleCallDoesNotReleaseProbe(t *testing.T) {

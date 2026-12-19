@@ -51,6 +51,8 @@ const (
 	// character: control, format (zero width, bidi) or line separator
 	// (usertext; validation_failed).
 	ErrDisplayNameInvisible Error = "taxpayers: display name has invisible characters"
+	ErrInvalidActivity      Error = "taxpayers: invalid economic activity"
+	ErrActivityInvisible    Error = "taxpayers: economic activity label has invisible characters"
 )
 
 // OptionError ties an option error to the key it concerns, so the adapter

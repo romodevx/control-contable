@@ -1,0 +1,30 @@
+{
+  "code": "LIVA",
+  "text": "Artículo 1o.-A. Están obligados a efectuar la retención del impuesto:\nI. Las instituciones de crédito que adquieran bienes.\nII. Las personas morales que reciban servicios.\n",
+  "passages": [
+    {
+      "passage_key": "LIVA:1o.-A",
+      "reference": "Artículo 1o.-A",
+      "ordinal": 1,
+      "text": "Artículo 1o.-A. Están obligados a efectuar la retención del impuesto:",
+      "normalized_text": "articulo 1o.-a. estan obligados a efectuar la retencion del impuesto:",
+      "content_sha256": "4297974bd8f060694f8d571e6d9bd9c01ed12037cb955bb442431d1bfaaf38e1"
+    },
+    {
+      "passage_key": "LIVA:1o.-A:I",
+      "reference": "Artículo 1o.-A fracción I",
+      "ordinal": 2,
+      "text": "I. Las instituciones de crédito que adquieran bienes.",
+      "normalized_text": "i. las instituciones de credito que adquieran bienes.",
+      "content_sha256": "bddcca960b05754cac7ddd4c4a2395b3650e443423a511cf82e680b0696edf3a"
+    },
+    {
+      "passage_key": "LIVA:1o.-A:II",
+      "reference": "Artículo 1o.-A fracción II",
+      "ordinal": 3,
+      "text": "II. Las personas morales que reciban servicios.",
+      "normalized_text": "ii. las personas morales que reciban servicios.",
+      "content_sha256": "a8e3e3d54e51df810ae6fc6b15773b5074a68fb5128ad3596b08f0b1241cb49e"
+    }
+  ]
+}

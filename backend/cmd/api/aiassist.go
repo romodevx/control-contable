@@ -5,27 +5,35 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	activitypostgres "github.com/romodevx/control-contable/backend/internal/activitycatalog/adapter/postgres"
+	activitydomain "github.com/romodevx/control-contable/backend/internal/activitycatalog/domain"
 	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/anthropicai"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/cfdixml"
+	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/fakeai"
 	aiassiststore "github.com/romodevx/control-contable/backend/internal/aiassist/infra/store"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	expensesdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	legalpostgres "github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgres"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	taxpayerdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
 	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
 
@@ -41,13 +49,16 @@ type aiQuotaWiring struct {
 	categories expensesusecase.CategoryCodeReader
 	reader     aiassistusecase.DocumentReader
 	rules      aiassistusecase.AdviceRules
+	flags      router.FlagGate
 }
 
 type aiQuotaModule struct {
-	handler           *aiQuotaHandler
-	extractionHandler *aiassisthttp.ExtractionHandler
-	adviceHandler     *aiassisthttp.AdviceHandler
-	userLimits        map[string]router.Limiter
+	handler                   *aiQuotaHandler
+	extractionHandler         *aiassisthttp.ExtractionHandler
+	adviceHandler             *aiassisthttp.AdviceHandler
+	activitySuggestionHandler *aiassisthttp.ActivitySuggestionHandler
+	userLimits                map[string]router.Limiter
+	operationLimits           map[string]router.Limiter
 }
 
 // 100,000 tokens conservatively covers document vision/PDF input and advice context.
@@ -59,6 +70,21 @@ func aiassistCostReservation(extractModel, escalationModel string, prices domain
 		domain.CostReservationMicroUSD(escalationModel, prices, aiInputReservationTokens, anthropicai.MaxOutputTokens)
 }
 
+// requireHaikuForRealProvider enforces the owner's Haiku-only rule for grounded
+// advice (MODULE-aiassist 2.4a) when the real Anthropic provider is configured:
+// AI_PROVIDER=anthropic and an API key. A fake or keyless setup never calls a
+// model, so the check is skipped and does not block the boot. The adapter
+// (anthropicai grounded advice) still fails closed per call.
+func requireHaikuForRealProvider(cfg config.AI) error {
+	if cfg.Provider != "anthropic" || cfg.APIKey.IsZero() {
+		return nil
+	}
+	if !strings.Contains(strings.ToLower(cfg.ExtractModel), "haiku") {
+		return errors.New("AI_EXTRACT_MODEL must be a Haiku model for grounded deductibility advice")
+	}
+	return nil
+}
+
 func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	if w.tx == nil || w.clock == nil || w.logger == nil {
 		return aiQuotaModule{}, fmt.Errorf("%w: quota wiring", aiassistusecase.ErrMissingQuotaDependency)
@@ -67,6 +93,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		if _, ok := w.config.Prices[model]; !ok {
 			return aiQuotaModule{}, fmt.Errorf("AI model %q has no configured price in AI_PRICES", model)
 		}
+	}
+	if err := requireHaikuForRealProvider(w.config); err != nil {
+		return aiQuotaModule{}, err
 	}
 	scanReservation := aiassistCostReservation(w.config.ExtractModel, w.config.EscalationModel, aiPrices(w.config.Prices))
 	if w.config.UserDailyCostCapMicroUSD < scanReservation {
@@ -77,6 +106,10 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	perMinute := ratelimit.PerWindow("user_ai_document_extraction", w.config.PerMinuteCallLimit, time.Minute)
 	if err := perMinute.Validate(); err != nil {
+		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
+	}
+	activityPerMinute := ratelimit.PerWindow("ip_activity_suggestions", w.config.PerMinuteCallLimit, time.Minute)
+	if err := activityPerMinute.Validate(); err != nil {
 		return aiQuotaModule{}, fmt.Errorf("AI_PER_MINUTE_CALL_LIMIT: %w", err)
 	}
 	if w.limits == nil || w.taxpayers == nil || w.categories == nil || w.rules == nil {
@@ -102,9 +135,13 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	reader := w.reader
 	if reader == nil {
-		reader = anthropicai.New(w.config)
+		if w.config.Provider == "fake" {
+			reader = fakeai.New()
+		} else {
+			reader = anthropicai.New(w.config)
+		}
 	}
-	if w.reader == nil && w.config.APIKey.Reveal() == "" {
+	if w.reader == nil && w.config.Provider != "fake" && w.config.APIKey.Reveal() == "" {
 		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
 			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env)))
 		reader = unavailableDocumentReader{}
@@ -129,10 +166,36 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		classifier = unavailableCategoryClassifier{}
 	}
 	classifier = aiassistusecase.CircuitCategoryClassifier{Provider: classifier, Breaker: breaker}
+	groundedClassifier, ok := reader.(aiassistusecase.GroundedClassifier)
+	if !ok {
+		groundedClassifier = unavailableGroundedClassifier{}
+	}
+	passages, err := legalpostgres.NewRepository(legaldomain.MaxSearchResults)
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
 	advisor, err := aiassistusecase.NewAdvisor(aiassistusecase.AdvisorDependencies{
 		Tx: w.tx, Rules: w.rules, Consent: consent, Idempotency: store, Limiter: inFlight,
-		Quota: quota, Classifier: classifier, Model: w.config.ExtractModel,
+		Quota: quota, Classifier: classifier, GroundedClassifier: aiassistusecase.CircuitGroundedClassifier{Provider: groundedClassifier, Breaker: breaker}, GroundingFlag: w.flags,
+		Activity: taxpayerAdviceActivity{}, RuleRefs: adviceRuleRefs{repo: legalpostgres.NewRuleRefsRepository()}, Passages: advicePassages{repo: passages}, Model: w.config.ExtractModel,
 		Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger,
+	})
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	activityClassifier, ok := reader.(aiassistusecase.ActivityClassifier)
+	if !ok {
+		activityClassifier = unavailableActivityClassifier{}
+	}
+	activitySearch, err := activitypostgres.NewRepository(activitydomain.MaxSearchResults)
+	if err != nil {
+		return aiQuotaModule{}, err
+	}
+	activitySuggester, err := aiassistusecase.NewActivitySuggester(aiassistusecase.ActivitySuggestionDependencies{
+		Tx: w.tx, Consent: consent, Idempotency: store, Limiter: inFlight, Quota: quota,
+		Search: activityCatalogAdapter{search: activitySearch}, Sanitizer: taxpayerActivityLabelSanitizer{},
+		Classifier: aiassistusecase.CircuitActivityClassifier{Provider: activityClassifier, Breaker: breaker},
+		Model:      w.config.ExtractModel, Prices: aiPrices(w.config.Prices), Clock: w.clock, Logger: w.logger, Timeout: w.config.RequestTimeout,
 	})
 	if err != nil {
 		return aiQuotaModule{}, err
@@ -142,12 +205,86 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{
 			Extractor: extractor, Taxpayers: dashboardTaxpayers{reader: w.taxpayers}, Clock: w.clock,
 		}),
-		adviceHandler: aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
+		adviceHandler:             aiassisthttp.NewAdviceHandler(advisor, dashboardTaxpayers{reader: w.taxpayers}, w.clock),
+		activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggester, w.clock),
 		userLimits: map[string]router.Limiter{
-			"createDocumentExtraction": w.limits.Bucket(perMinute),
-			"getDeductibilityAdvice":   w.limits.Bucket(perMinute),
+			"createDocumentExtraction":  w.limits.Bucket(perMinute),
+			"getDeductibilityAdvice":    w.limits.Bucket(perMinute),
+			"suggestEconomicActivities": w.limits.Bucket(perMinute),
+		},
+		operationLimits: map[string]router.Limiter{
+			"suggestEconomicActivities": w.limits.Bucket(activityPerMinute),
 		},
 	}, nil
+}
+
+type adviceRuleRefs struct {
+	repo legalpostgres.RuleRefsRepository
+}
+
+func (a adviceRuleRefs) Refs(ctx context.Context, category, regime string, year int) ([]string, error) {
+	return a.repo.Refs(ctx, category, regime, year)
+}
+
+type advicePassages struct{ repo legalpostgres.Repository }
+
+func (a advicePassages) Search(ctx context.Context, query string, year, limit int) ([]aiassistusecase.LegalPassage, error) {
+	found, err := a.repo.Search(ctx, query, legaldomain.SearchFilter{FiscalYear: year}, limit)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]aiassistusecase.LegalPassage, 0, len(found))
+	for _, passage := range found {
+		mapped, err := adviceLegalPassage(passage)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, mapped)
+	}
+	return out, nil
+}
+
+func (a advicePassages) LookupByKey(ctx context.Context, year int, key string) (aiassistusecase.LegalPassage, bool, error) {
+	passage, found, err := a.repo.LookupByKey(ctx, year, key)
+	if err != nil || !found {
+		return aiassistusecase.LegalPassage{}, found, err
+	}
+	mapped, err := adviceLegalPassage(passage)
+	return mapped, found, err
+}
+
+func (a advicePassages) ActiveVersion(ctx context.Context, year int) (string, bool, error) {
+	return a.repo.ActiveVersion(ctx, year)
+}
+
+func adviceLegalPassage(passage legaldomain.Passage) (aiassistusecase.LegalPassage, error) {
+	publishedOn, err := time.Parse(time.DateOnly, passage.PublishedOn)
+	if err != nil {
+		return aiassistusecase.LegalPassage{}, fmt.Errorf("parse legal passage published date: %w", err)
+	}
+	return aiassistusecase.LegalPassage{ID: passage.PassageKey, Text: passage.Text, ContentHash: passage.ContentHash,
+		Document: passage.DocumentCode, Reference: passage.Reference, OfficialURL: passage.OfficialURL,
+		Version: passage.Version, PublishedOn: publishedOn}, nil
+}
+
+type taxpayerAdviceActivity struct{}
+
+func (taxpayerAdviceActivity) Activity(ctx context.Context, userID, taxpayerID string) (string, string, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return "", "", false, err
+	}
+	var row struct {
+		Label *string `gorm:"column:economic_activity_label"`
+		Code  *string `gorm:"column:economic_activity_code"`
+	}
+	if err := db.Raw(`SELECT economic_activity_label, economic_activity_code FROM taxpayers WHERE id=? AND user_id=?`, taxpayerID, userID).Scan(&row).Error; err != nil {
+		return "", "", false, fmt.Errorf("read taxpayer activity: %w", err)
+	}
+	if row.Label == nil || row.Code == nil {
+		return "", "", false, nil
+	}
+	return *row.Label, *row.Code, true, nil
 }
 
 // aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
@@ -200,6 +337,38 @@ type unavailableCategoryClassifier struct{}
 
 func (unavailableCategoryClassifier) Classify(context.Context, string, []string, string) (aiassistusecase.Classification, domain.Usage, error) {
 	return aiassistusecase.Classification{}, domain.Usage{}, domain.ErrUnavailable
+}
+
+type unavailableGroundedClassifier struct{}
+
+func (unavailableGroundedClassifier) ClassifyGrounded(context.Context, string, string, []string, []aiassistusecase.GroundingPassage, string) (aiassistusecase.GroundedClassification, domain.Usage, error) {
+	return aiassistusecase.GroundedClassification{}, domain.Usage{}, domain.ErrUnavailable
+}
+
+type unavailableActivityClassifier struct{}
+
+func (unavailableActivityClassifier) SuggestActivities(context.Context, string, []string, string) ([]aiassistusecase.ActivityClassification, domain.Usage, error) {
+	return nil, domain.Usage{}, domain.ErrUnavailable
+}
+
+type activityCatalogAdapter struct{ search activitydomain.ActivitySearch }
+
+func (a activityCatalogAdapter) TopN(ctx context.Context, query string, limit int) ([]aiassistusecase.ActivityCandidate, error) {
+	activities, err := a.search.TopN(ctx, query, limit)
+	if err != nil {
+		return nil, err
+	}
+	candidates := make([]aiassistusecase.ActivityCandidate, 0, len(activities))
+	for _, activity := range activities {
+		candidates = append(candidates, aiassistusecase.ActivityCandidate{Code: activity.Code, Description: activity.Description})
+	}
+	return candidates, nil
+}
+
+type taxpayerActivityLabelSanitizer struct{}
+
+func (taxpayerActivityLabelSanitizer) SanitizeLabel(raw string) (string, error) {
+	return taxpayerdomain.SanitizeEconomicActivityLabel(raw)
 }
 
 const aiassistUploadLimit = int64(upload.MaxUploadBytes + (64 << 10))

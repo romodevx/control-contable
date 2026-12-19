@@ -1,4 +1,6 @@
-// Package main runs the AI extraction evaluation harness.
+// Package main runs the AI evaluation harness: document extraction (the
+// default) and the legal grounding modes (-mode legal-advice, legal-activity,
+// legal-giro and legal-retrieval).
 package main
 
 import (
@@ -42,20 +44,38 @@ type evalCase struct {
 
 type readerFactory func(config.AI) usecase.DocumentReader
 
+// runDeps holds the constructors main wires; tests replace them so no test can
+// reach the Anthropic API or a database it did not ask for.
+type runDeps struct {
+	newReader        readerFactory
+	newLegalProvider legalProviderFactory
+	openCorpus       corpusOpener
+}
+
 func main() {
-	if err := run(context.Background(), os.Args[1:], os.Stdout, time.Now, func(cfg config.AI) usecase.DocumentReader {
-		return anthropicai.New(cfg)
-	}); err != nil {
+	deps := runDeps{
+		newReader:        func(cfg config.AI) usecase.DocumentReader { return anthropicai.New(cfg) },
+		newLegalProvider: func(cfg config.AI) legalProvider { return anthropicai.New(cfg) },
+		openCorpus:       openPostgresCorpus,
+	}
+	if err := run(context.Background(), os.Args[1:], os.Stdout, time.Now, deps); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, args []string, out io.Writer, now func() time.Time, newReader readerFactory) error {
+func run(ctx context.Context, args []string, out io.Writer, now func() time.Time, deps runDeps) error {
 	opts, err := parseFlags(args)
 	if err != nil {
 		return err
 	}
+	if opts.mode != modeExtraction {
+		return runLegalMode(ctx, opts, out, now, deps)
+	}
+	return runExtraction(ctx, opts, out, now, deps.newReader)
+}
+
+func runExtraction(ctx context.Context, opts runOptions, out io.Writer, now func() time.Time, newReader readerFactory) error {
 	cfg, model, err := loadAIConfig(ctx, opts.model)
 	if err != nil {
 		return err
@@ -84,6 +104,10 @@ type runOptions struct {
 	limit      int
 	dryRun     bool
 	escalation bool
+	mode       string
+	live       bool
+	legalDir   string
+	fiscalYear int
 }
 
 func parseFlags(args []string) (runOptions, error) {
@@ -94,6 +118,10 @@ func parseFlags(args []string) (runOptions, error) {
 	flags.BoolVar(&opts.escalation, "escalation", false, "retry failed validation with AI_ESCALATION_MODEL")
 	flags.IntVar(&opts.limit, "limit", 0, "maximum cases to run (0 means all)")
 	flags.BoolVar(&opts.dryRun, "dry-run", false, "list fixtures and estimate maximum token cost without API calls")
+	flags.StringVar(&opts.mode, "mode", modeExtraction, "evaluation mode: extraction, legal-advice, legal-activity, legal-giro or legal-retrieval")
+	flags.BoolVar(&opts.live, "live", false, "legal model modes only: call the real provider (also requires ANTHROPIC_API_KEY)")
+	flags.StringVar(&opts.legalDir, "legal-dir", "internal/aiassist/eval/testdata/legal", "legal golden-set directory")
+	flags.IntVar(&opts.fiscalYear, "fiscal-year", 0, "legal-retrieval default fiscal year for cases without fiscal_year (0 means the current year)")
 	if err := flags.Parse(args); err != nil {
 		return opts, err
 	}
@@ -103,7 +131,7 @@ func parseFlags(args []string) (runOptions, error) {
 	if opts.limit < 0 {
 		return opts, errors.New("-limit must not be negative")
 	}
-	return opts, nil
+	return opts, validateLegalFlags(opts)
 }
 
 func loadAIConfig(ctx context.Context, requestedModel string) (config.AI, string, error) {

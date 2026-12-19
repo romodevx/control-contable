@@ -21,6 +21,7 @@ var pendingOperations = map[string]string{
 	"getSubscription":          "M7-06",
 	"syncSubscription":         "M7-06",
 	"receiveRevenueCatWebhook": "M7-05",
+	// LG-2.4 AI suggestions.
 }
 
 // backendRoot is the Go module root, three levels above this package.

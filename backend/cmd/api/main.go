@@ -31,6 +31,8 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
 	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags"
@@ -106,6 +108,14 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
+	corpusFallback := probe.CheckStartup(ctx, postgresprobe.New(pool), corpusProbeYear(clock.NewSystem()), flagSvc.Enabled(ctx, "module_legalgrounding"))
+	if corpusFallback.Reason != "" {
+		attrs := []slog.Attr{slog.String("reason_code", corpusFallback.Reason), slog.Int("fiscal_year", corpusFallback.FiscalYear)}
+		if corpusFallback.Err != nil {
+			attrs = append(attrs, slog.Any("err", corpusFallback.Err))
+		}
+		logger.LogAttrs(ctx, slog.LevelWarn, "legal corpus unavailable; rules-only fallback enabled", attrs...)
+	}
 	// appTx is the one cc_app unit of work every module shares: a port that
 	// joins its caller's transaction (CheckRegime, the access policy, the
 	// estimate's profile read) works only through the same manager
@@ -120,7 +130,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	records, err := newRecordModules(recordWiring{
-		env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, taxpayersClock: clock.NewSystem(), logger: logger,
+		env: cfg.Env, keys: taxpayerKeys, tx: appTx, auth: auth, flags: flagSvc, taxpayersClock: clock.NewSystem(), logger: logger,
 	})
 	if err != nil {
 		return err
@@ -164,13 +174,14 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	aiQuota, err := newAIQuotaModule(aiQuotaWiring{
 		env: cfg.Env, config: cfg.AI, tx: appTx, clock: clock.NewSystem(), logger: logger, limits: auth.limits,
+		flags:     flagSvc,
 		taxpayers: records.taxpayers.queries, categories: records.expenses.expenses,
 		rules: adviceRulesAdapter{expenses: records.expenses.expenses},
 	})
 	if err != nil {
 		return err
 	}
-	handler, err := newHandler(cfg, deps{
+	apiDeps := deps{
 		logger:    logger,
 		db:        pgdb.NewPinger(pool),
 		flags:     flagSvc,
@@ -185,7 +196,9 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		reminders: reminders,
 		aiQuota:   aiQuota,
 		now:       time.Now,
-	})
+	}
+	apiDeps = withLegalCorpusFallback(apiDeps, corpusFallback)
+	handler, err := newHandler(cfg, apiDeps)
 	if err != nil {
 		return err
 	}
@@ -208,6 +221,7 @@ type recordWiring struct {
 	keys   config.Taxpayers
 	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
 	auth   authModule
+	flags  router.FlagGate
 	logger *slog.Logger
 	// Record rule clocks; nil means system time (tests can pin a day).
 	taxpayersClock clock.Clock
@@ -229,7 +243,7 @@ type recordModules struct {
 // expenses inside the taxpayers' own.
 func newRecordModules(w recordWiring) (recordModules, error) {
 	taxpayers, err := newTaxpayersModule(taxpayersWiring{
-		env: w.env, keys: w.keys, tx: w.tx, limits: w.auth.limits, clock: w.taxpayersClock, logger: w.logger,
+		env: w.env, keys: w.keys, flags: w.flags, tx: w.tx, limits: w.auth.limits, clock: w.taxpayersClock, logger: w.logger,
 	})
 	if err != nil {
 		return recordModules{}, err
@@ -290,20 +304,26 @@ func closeDatabase(pool *sql.DB, logger *slog.Logger) {
 
 // deps are the adapters newHandler wires; tests substitute them.
 type deps struct {
-	logger    *slog.Logger
-	db        health.Pinger
-	flags     flagService
-	auth      authModule
-	taxpayers taxpayersModule
-	incomes   incomesModule
-	expenses  expensesModule
-	taxEngine taxEngineModule
-	dashboard dashboardModule
-	history   historyModule
-	annual    annualModule
-	reminders remindersModule
-	aiQuota   aiQuotaModule
-	now       func() time.Time
+	logger              *slog.Logger
+	legalCorpusFallback probe.Status
+	db                  health.Pinger
+	flags               flagService
+	auth                authModule
+	taxpayers           taxpayersModule
+	incomes             incomesModule
+	expenses            expensesModule
+	taxEngine           taxEngineModule
+	dashboard           dashboardModule
+	history             historyModule
+	annual              annualModule
+	reminders           remindersModule
+	aiQuota             aiQuotaModule
+	now                 func() time.Time
+}
+
+func withLegalCorpusFallback(dependencies deps, status probe.Status) deps {
+	dependencies.legalCorpusFallback = status
+	return dependencies
 }
 
 // flagService is what the HTTP layer needs from the flags service: the
@@ -330,22 +350,23 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		return nil, fmt.Errorf("load embedded contract: %w", err)
 	}
 	server := api{
-		Handler:             health.New(d.db, version, d.logger),
-		flagsHandler:        flagshttp.New(d.flags, d.logger),
-		authHandler:         d.auth.handler,
-		accountHandler:      d.auth.account,
-		SessionHandler:      d.auth.sessions,
-		taxpayersHandler:    d.taxpayers.handler,
-		incomesHandler:      d.incomes.handler,
-		expensesHandler:     d.expenses.handler,
-		taxEngineHandler:    d.taxEngine.handler,
-		dashboardHandler:    d.dashboard.handler,
-		historyHandler:      d.history.handler,
-		annualHandler:       d.annual.handler,
-		remindersHandler:    d.reminders.handler,
-		aiQuotaHandler:      d.aiQuota.handler,
-		aiExtractionHandler: d.aiQuota.extractionHandler,
-		aiAdviceHandler:     d.aiQuota.adviceHandler,
+		Handler:                     health.New(d.db, version, d.logger),
+		flagsHandler:                flagshttp.New(d.flags, d.logger),
+		authHandler:                 d.auth.handler,
+		accountHandler:              d.auth.account,
+		SessionHandler:              d.auth.sessions,
+		taxpayersHandler:            d.taxpayers.handler,
+		incomesHandler:              d.incomes.handler,
+		expensesHandler:             d.expenses.handler,
+		taxEngineHandler:            d.taxEngine.handler,
+		dashboardHandler:            d.dashboard.handler,
+		historyHandler:              d.history.handler,
+		annualHandler:               d.annual.handler,
+		remindersHandler:            d.reminders.handler,
+		aiQuotaHandler:              d.aiQuota.handler,
+		aiExtractionHandler:         d.aiQuota.extractionHandler,
+		aiAdviceHandler:             d.aiQuota.adviceHandler,
+		aiActivitySuggestionHandler: d.aiQuota.activitySuggestionHandler,
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -383,8 +404,15 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 	if d.aiQuota.adviceHandler == nil {
 		return nil, errors.New("api: no AI advice handler: module_aiassist operations would panic")
 	}
+	if d.aiQuota.activitySuggestionHandler == nil {
+		return nil, errors.New("api: no AI activity suggestion handler: module_activity operations would panic")
+	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
 		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
+	if err != nil {
+		return nil, err
+	}
+	operationLimits, err := mergeLimits(d.auth.clientLimits, d.aiQuota.operationLimits)
 	if err != nil {
 		return nil, err
 	}
@@ -402,7 +430,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		OperationBodyLimits: map[string]int64{"createDocumentExtraction": aiassistUploadLimit},
 		// Per-client limits of each auth operation, after the flag gate
 		// (MODULE-auth §5), keyed like the edge limiter.
-		OperationLimits: d.auth.clientLimits,
+		OperationLimits: operationLimits,
 		ClientKey:       middleware.ClientIP(cfg.TrustedProxyHops),
 		// The per-user write budgets (MODULE-taxpayers S-10, incomes M3-06,
 		// expenses M4-07, MODULE-tax-engine §5), keyed by the authenticated
@@ -467,3 +495,7 @@ func serve(ctx context.Context, srv *http.Server, ln net.Listener, logger *slog.
 	}
 	return nil
 }
+
+// corpusProbeYear is the fiscal year the startup corpus probe checks: the
+// America/Mexico_City calendar year (clock.Location), whatever zone c reports in.
+func corpusProbeYear(c clock.Clock) int { return c.Now().In(clock.Location()).Year() }

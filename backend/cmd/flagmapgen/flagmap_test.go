@@ -37,6 +37,15 @@ paths:
 			},
 		},
 		{
+			name: "collects operation prerequisites",
+			spec: `
+paths:
+  /v1/economic-activity-suggestions:
+    post: { operationId: suggestEconomicActivities, x-module: module_activity, x-prerequisites: [module_aiassist] }
+`,
+			want: []Operation{{ID: "suggestEconomicActivities", Method: "POST", Path: "/v1/economic-activity-suggestions", Module: "module_activity", Prerequisites: []string{"module_aiassist"}}},
+		},
+		{
 			name: "every HTTP method is an operation",
 			spec: `
 paths:

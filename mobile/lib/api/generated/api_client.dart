@@ -7,6 +7,7 @@ import 'package:dio/dio.dart';
 import 'clients/platform_client.dart';
 import 'clients/auth_client.dart';
 import 'clients/taxpayers_client.dart';
+import 'clients/ai_assist_client.dart';
 import 'clients/incomes_client.dart';
 import 'clients/expenses_client.dart';
 import 'clients/tax_engine_client.dart';
@@ -15,9 +16,8 @@ import 'clients/subscriptions_client.dart';
 import 'clients/history_client.dart';
 import 'clients/annual_client.dart';
 import 'clients/reminders_client.dart';
-import 'clients/ai_assist_client.dart';
 
-/// Control Contable API `v0.20.0`.
+/// Control Contable API `v0.21.0`.
 ///
 /// Monthly IVA and provisional ISR estimates for Mexican taxpayers.
 ///
@@ -51,11 +51,12 @@ class ApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '0.20.0';
+  static String get version => '0.21.0';
 
   PlatformClient? _platform;
   AuthClient? _auth;
   TaxpayersClient? _taxpayers;
+  AiAssistClient? _aiAssist;
   IncomesClient? _incomes;
   ExpensesClient? _expenses;
   TaxEngineClient? _taxEngine;
@@ -64,7 +65,6 @@ class ApiClient {
   HistoryClient? _history;
   AnnualClient? _annual;
   RemindersClient? _reminders;
-  AiAssistClient? _aiAssist;
 
   PlatformClient get platform =>
       _platform ??= PlatformClient(_dio, baseUrl: _baseUrl);
@@ -73,6 +73,9 @@ class ApiClient {
 
   TaxpayersClient get taxpayers =>
       _taxpayers ??= TaxpayersClient(_dio, baseUrl: _baseUrl);
+
+  AiAssistClient get aiAssist =>
+      _aiAssist ??= AiAssistClient(_dio, baseUrl: _baseUrl);
 
   IncomesClient get incomes =>
       _incomes ??= IncomesClient(_dio, baseUrl: _baseUrl);
@@ -96,7 +99,4 @@ class ApiClient {
 
   RemindersClient get reminders =>
       _reminders ??= RemindersClient(_dio, baseUrl: _baseUrl);
-
-  AiAssistClient get aiAssist =>
-      _aiAssist ??= AiAssistClient(_dio, baseUrl: _baseUrl);
 }

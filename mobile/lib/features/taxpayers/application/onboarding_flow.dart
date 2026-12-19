@@ -13,6 +13,7 @@ import 'package:control_contable/core/time/clock.dart';
 import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
 import 'package:control_contable/features/taxpayers/application/regime_wizard.dart';
 import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:control_contable/features/taxpayers/domain/chosen_activity.dart';
 import 'package:control_contable/features/taxpayers/domain/periods.dart'
     as periods;
 import 'package:control_contable/features/taxpayers/domain/regime_compatibility.dart';
@@ -38,6 +39,9 @@ typedef CpaReview = ({List<Regime> regimes, String reason});
 /// later regime of the pair in the request.
 final RegExp _sentRegimeField = RegExp(r'^regimes\.(\d+)\.regime_code$');
 
+/// The create field of the taxpayer's SAT activity (and its `.code`).
+const String _activityField = 'economic_activity';
+
 /// Mexico City's offset from UTC (no daylight saving time since 2022).
 const Duration _mexicoCityOffset = Duration(hours: -6);
 
@@ -46,9 +50,10 @@ enum OnboardingStep {
   /// 1 · Persona física or moral (OD-3: nothing is asked before it).
   personType,
 
-  /// 2 · What the taxpayer does, in their words (the Giro shell, RD-10.3;
-  /// only while [OnboardingFlow.activityEnabled]). The numbers below move
-  /// up by one then.
+  /// 2 · What the taxpayer does: the SAT activity, picked from the catalog
+  /// or from AI suggestions (the Giro, RD-10.3 wired by LG-2.5; only while
+  /// [OnboardingFlow.activityEnabled]). The numbers below move up by one
+  /// then.
   activity,
 
   /// 2 · RFC and display name.
@@ -165,9 +170,13 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
   String get rfc => _rfc;
 
   /// The Giro description as typed (no rebuild), kept for going back
-  /// only: it is not part of the create (the activity API arrives with
-  /// LG-2.5).
+  /// only: it is never part of the create (ADR-0017, owner decision D1).
   String activityDescription = '';
+
+  /// The SAT activity chosen in the Giro step with its confirmed label
+  /// (no rebuild), sent as `economic_activity` with the create while
+  /// [activityEnabled].
+  ChosenActivity? chosenActivity;
 
   /// The chosen regimes, in selection order.
   @override
@@ -260,15 +269,18 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
     _go(activityEnabled ? OnboardingStep.activity : OnboardingStep.identity);
   }
 
-  /// The Giro step done with [description]; on to the identity.
-  void submitActivity(String description) {
-    activityDescription = description;
+  /// The Giro step done with [chosen] (`null`: none chosen); on to the
+  /// identity.
+  void submitActivity(ChosenActivity? chosen) {
+    chosenActivity = chosen;
     _go(OnboardingStep.identity);
   }
 
-  /// The Giro step skipped: nothing described, on to the identity.
+  /// The Giro step skipped: nothing described or chosen, on to the
+  /// identity.
   void skipActivity() {
     activityDescription = '';
+    chosenActivity = null;
     _go(OnboardingStep.identity);
   }
 
@@ -419,6 +431,7 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
     personType: _personType!,
     rfc: normalizeRfc(_rfc),
     displayName: _displayName.trim(),
+    economicActivity: activityEnabled ? chosenActivity?.selection : null,
     regimes: [
       for (final regime in _regimes)
         TaxpayerRegimeCreate(
@@ -446,6 +459,9 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
       case ApiRejected(code: ErrorCode.invalidRegimeCombination):
         _go(OnboardingStep.regimes);
         _notice = OnboardingNotice.combinationRejected;
+      case ApiRejected(:final details) || ApiValidationFailure(:final details)
+          when details.any(_isActivityField):
+        _rejectActivity();
       case ApiValidationFailure(:final details) when details.isNotEmpty:
         _routeDetails(details);
       default:
@@ -453,6 +469,19 @@ class OnboardingFlow extends ChangeNotifier implements RegimeWizard {
     }
     notifyListeners();
   }
+
+  /// The chosen activity was refused (`422 unknown_or_retired_activity`, or
+  /// `400 module_disabled` when the module went off): back to the Giro to
+  /// choose again or skip.
+  void _rejectActivity() {
+    chosenActivity = null;
+    _go(activityEnabled ? OnboardingStep.activity : OnboardingStep.identity);
+    _notice = OnboardingNotice.activityRejected;
+  }
+
+  static bool _isActivityField(api.FieldError detail) =>
+      detail.field == _activityField ||
+      detail.field.startsWith('$_activityField.');
 
   /// Sends the user to the earliest step owning a rejected field.
   void _routeDetails(List<api.FieldError> details) {

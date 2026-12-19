@@ -5,6 +5,8 @@ import (
 	"errors"
 	"time"
 
+	openapi_types "github.com/oapi-codegen/runtime/types"
+
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
 	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
@@ -69,12 +71,32 @@ func (h *AdviceHandler) GetDeductibilityAdvice(ctx context.Context, request gen.
 	}
 	quota := result.Quota.Advice
 	cache := "no-store"
-	return gen.GetDeductibilityAdvice200JSONResponse{Body: gen.DeductibilityAdvice{
+	body := gen.DeductibilityAdvice{
 		Verdict: gen.DeductibilityAdviceVerdict(result.Advice.Verdict), Reasons: result.Advice.Reasons,
-		LegalBasis: result.Advice.LegalBasis, Conditions: result.Advice.Conditions, Legend: result.Advice.Legend,
+		LegalBasis: result.Advice.LegalBasis,
+		Conditions: result.Advice.Conditions, Legend: result.Advice.Legend,
 		Source: gen.DeductibilityAdviceSource(result.Source), SuggestedCategoryCode: result.SuggestedCategoryCode,
 		Quota: gen.AiQuotaState{Used: quota.Used, Limit: quota.Limit, ResetsAt: quota.ResetsAt, UpgradeRequired: quota.UpgradeRequired},
-	}, Headers: gen.GetDeductibilityAdvice200ResponseHeaders{CacheControl: &cache}}, nil
+	}
+	if result.Advice.Citations != nil {
+		citations := make([]gen.LegalCitation, 0, len(result.Advice.Citations))
+		for _, citation := range result.Advice.Citations {
+			citations = append(citations, gen.LegalCitation{
+				Id: citation.ID, Document: gen.LegalDocumentCode(citation.Document), Reference: citation.Reference,
+				Excerpt: citation.Excerpt, OfficialUrl: citation.OfficialURL,
+				PublishedOn: openapi_types.Date{Time: citation.PublishedOn}, Origin: gen.LegalCitationOrigin(citation.Origin),
+			})
+		}
+		body.Citations = &citations
+	}
+	if result.Advice.CorpusVersion != nil {
+		body.CorpusVersion = result.Advice.CorpusVersion
+	}
+	if result.Advice.ActivityLink != nil {
+		link := gen.ActivityLink(*result.Advice.ActivityLink)
+		body.ActivityLink = &link
+	}
+	return gen.GetDeductibilityAdvice200JSONResponse{Body: body, Headers: gen.GetDeductibilityAdvice200ResponseHeaders{CacheControl: &cache}}, nil
 }
 
 func adviceError(ctx context.Context, err error, now time.Time) gen.GetDeductibilityAdviceResponseObject {

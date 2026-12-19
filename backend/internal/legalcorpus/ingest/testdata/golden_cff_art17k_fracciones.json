@@ -1,0 +1,30 @@
+{
+  "code": "CFF",
+  "text": "Artículo 17-K. Las personas físicas y morales inscritas en el registro federal de contribuyentes tendrán asignado un buzón tributario.\nI. Revisar los mensajes de autoridad.\nII. Presentar promociones.\n",
+  "passages": [
+    {
+      "passage_key": "CFF:17-K",
+      "reference": "Artículo 17-K",
+      "ordinal": 1,
+      "text": "Artículo 17-K. Las personas físicas y morales inscritas en el registro federal de contribuyentes tendrán asignado un buzón tributario.",
+      "normalized_text": "articulo 17-k. las personas fisicas y morales inscritas en el registro federal de contribuyentes tendran asignado un buzon tributario.",
+      "content_sha256": "6d722a713c2caebaf8c87bdff7bbaf6db118de0f351c871635656b87a1cca601"
+    },
+    {
+      "passage_key": "CFF:17-K:I",
+      "reference": "Artículo 17-K fracción I",
+      "ordinal": 2,
+      "text": "I. Revisar los mensajes de autoridad.",
+      "normalized_text": "i. revisar los mensajes de autoridad.",
+      "content_sha256": "646e6d1ac981aa5df5fa21e708839f65d953b3051208dc9be871cda2ab5dbd52"
+    },
+    {
+      "passage_key": "CFF:17-K:II",
+      "reference": "Artículo 17-K fracción II",
+      "ordinal": 3,
+      "text": "II. Presentar promociones.",
+      "normalized_text": "ii. presentar promociones.",
+      "content_sha256": "0abec193c5f1109a91a8e9b1f5144bc85c523b0efae1092149501640a1afe48e"
+    }
+  ]
+}

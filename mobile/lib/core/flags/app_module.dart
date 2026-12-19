@@ -33,19 +33,21 @@ enum AppModule {
   /// AI-assisted document capture.
   aiAssist('module_aiassist'),
 
+  /// SAT economic activity catalog and taxpayer selection (ADR-0017,
+  /// PLAN-ai-legal-grounding). Seeded OFF and in no preset until the LG
+  /// launch gate; the onboarding Giro step (RD-10.3) shows only with it and
+  /// [redesignCobalto] on.
+  activity('module_activity'),
+
+  /// Legal citations and activity link in advice.
+  legalGrounding('module_legalgrounding'),
+
   /// Annual estimate (declaración anual, MODULE-annual).
   annual('module_annual'),
 
   /// Cobalto redesign (PLAN-redesign-cobalto §3): client only, it picks the
   /// Cobalto direction and gates no API operation.
-  redesignCobalto('module_redesign_cobalto'),
-
-  /// Taxpayer economic activity (ADR-0017, PLAN-ai-legal-grounding). Today
-  /// it only shows the onboarding Giro step's UI shell (RD-10.3), and only
-  /// with [redesignCobalto] on too. No migration seeds it yet (the
-  /// legal-grounding epic does), so the server never sends it and it stays
-  /// OFF, the fail-closed default of every module.
-  activity('module_activity');
+  redesignCobalto('module_redesign_cobalto');
 
   new(this.key);
 

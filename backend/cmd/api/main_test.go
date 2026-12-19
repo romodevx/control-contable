@@ -26,6 +26,7 @@ import (
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
 	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/access"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
@@ -141,14 +142,14 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 		})
 		require.NoError(t, err)
 	}
-	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem())}
+	aiQuota := aiQuotaModule{handler: aiassisthttp.NewHandler(quotaStateStub{}, nil), extractionHandler: aiassisthttp.NewExtractionHandler(aiassisthttp.ExtractionDependencies{Extractor: extractionStub{}, Taxpayers: taxpayerCheckStub{}}), adviceHandler: aiassisthttp.NewAdviceHandler(advisorStub{}, taxpayerCheckStub{}, clock.NewSystem()), activitySuggestionHandler: aiassisthttp.NewActivitySuggestionHandler(activitySuggestionStub{}, clock.NewSystem())}
 	if records.taxpayers.tx != nil {
 		var err error
 		var reader aiassistusecase.DocumentReader
 		if len(readers) > 0 {
 			reader = readers[0]
 		}
-		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger,
+		aiQuota, err = newAIQuotaModule(aiQuotaWiring{config: cfg.AI, tx: records.taxpayers.tx, clock: clock.NewSystem(), logger: logger, flags: f,
 			limits: auth.limits, taxpayers: records.taxpayers.queries, categories: records.expenses.expenses, reader: reader,
 			rules: adviceRulesAdapter{expenses: records.expenses.expenses}})
 		require.NoError(t, err)
@@ -161,6 +162,12 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 }
 
 type quotaStateStub struct{}
+
+type activitySuggestionStub struct{}
+
+func (activitySuggestionStub) Suggest(context.Context, aiassistusecase.ActivitySuggestionRequest) (aiassistusecase.ActivitySuggestionResult, error) {
+	return aiassistusecase.ActivitySuggestionResult{Suggestions: []aiassistusecase.ActivitySuggestion{}}, nil
+}
 
 type extractionStub struct{}
 
@@ -269,6 +276,21 @@ func TestHealthz(t *testing.T) {
 	}
 }
 
+func TestStartupFallbackIsWiredIntoDependenciesWhenCorpusMissingAndFlagEnabled(t *testing.T) {
+	status := probe.CheckStartup(t.Context(), activeCorpusCheckerFunc(func(context.Context, int) (bool, error) {
+		return false, nil
+	}), 2027, true)
+	dependencies := withLegalCorpusFallback(deps{}, status)
+	require.Equal(t, "corpus_missing", dependencies.legalCorpusFallback.Reason)
+	assert.Equal(t, 2027, dependencies.legalCorpusFallback.FiscalYear)
+}
+
+type activeCorpusCheckerFunc func(context.Context, int) (bool, error)
+
+func (f activeCorpusCheckerFunc) HasActiveVersion(ctx context.Context, year int) (bool, error) {
+	return f(ctx, year)
+}
+
 // Every response is uncacheable, including a 404 written before any
 // operation is matched (S-11, M3/M4 security gate G-1).
 func TestNoStore_onResponsesOutsideTheContract(t *testing.T) {
@@ -321,6 +343,12 @@ func TestFlagGate_throughTheRealRouter(t *testing.T) {
 		assert.Equal(t, http.StatusBadRequest, rec.Code, "an enabled module is routed past the gate")
 		conforms(t, req, rec)
 	})
+}
+
+func TestEconomicActivitiesRouteIsHiddenWhenModuleActivityIsOff(t *testing.T) {
+	req, rec := get(newFlaggedHandler(t, testConfig(), pingOK{}, flagtest.Static{"module_auth": true}), "/v1/economic-activities")
+	flagtest.AssertHidden(t, rec)
+	conforms(t, req, rec)
 }
 
 // P0-29 FU2: an operation of an enabled module that is not built yet answers

@@ -98,6 +98,90 @@ func TestContract_getDeductibilityAdviceRulesAndAI(t *testing.T) {
 	require.Equal(t, 1, uncertainBody.Quota.Used)
 }
 
+func TestContract_getDeductibilityAdviceLegalGroundingUsesStoredActivityAndActiveDBCitations(t *testing.T) {
+	contract := contracttest.Load(t)
+	reader := &adviceGroundedReader{category: usecase.Classification{CategoryCode: "servicios_profesionales", Confidence: .9}, grounded: usecase.GroundedClassification{
+		CategoryCode: "servicios_profesionales", Confidence: .9, ActivityLink: domain.ActivityRelated, PassageIDs: []string{"LISR:27:I"},
+	}}
+	env := newContractEnv(t, pingOK{}, withAIReader(reader))
+	env.apply(t, []string{"module_auth", "module_taxpayers", "module_activity", "module_incomes", "module_expenses", "module_aiassist", "module_legalgrounding"}, flagtest.Static{
+		"module_auth": true, "module_taxpayers": true, "module_activity": true, "module_incomes": true, "module_expenses": true, "module_aiassist": true, "module_legalgrounding": true,
+	})
+	seedContractActivity(t, env)
+	seedAdviceCorpus(t, env)
+	user := env.signUp(t, "advice.grounded@example.mx", acceptableSample)
+	created := contract.ServeOp(t, contracttest.Op("createTaxpayer"), env.handler, env.send(http.MethodPost, "/v1/taxpayers",
+		createJSON("", "fisica", "GOMA800101AB6", "Contribuyente", `{"regime_code":"612","start_period":"2026-01"}`), user.Tokens.AccessToken))
+	require.Equal(t, http.StatusCreated, created.Code, created.Body.String())
+	var taxpayer gen.Taxpayer
+	require.NoError(t, json.Unmarshal(created.Body.Bytes(), &taxpayer))
+	activityUpdate := contract.ServeOp(t, contracttest.Op("updateTaxpayer"), env.handler, env.send(http.MethodPatch,
+		"/v1/taxpayers/"+taxpayer.Id.String(), `{"economic_activity":{"code":"999001","label":"Sensitive stored activity label 771"}}`, user.Tokens.AccessToken))
+	require.Equal(t, http.StatusOK, activityUpdate.Code, activityUpdate.Body.String())
+	consent := contract.ServeOp(t, contracttest.Op("acceptAiConsent"), env.handler,
+		env.send(http.MethodPut, "/v1/me/ai-consent", `{"version":"2026-12-v2"}`, user.Tokens.AccessToken))
+	require.Equal(t, http.StatusNoContent, consent.Code)
+	path := "/v1/taxpayers/" + taxpayer.Id.String() + "/deductibility-advice"
+	request := func(key string) *http.Request {
+		req := env.send(http.MethodPost, path, `{"regime_code":"612","description":"Sensitive private expense 772 asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
+		req.Header.Set("Idempotency-Key", key)
+		return req
+	}
+	grounded := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, request("grounded-on"))
+	require.Equal(t, http.StatusOK, grounded.Code, grounded.Body.String())
+	var body gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(grounded.Body.Bytes(), &body))
+	require.NotNil(t, body.Citations)
+	require.Len(t, *body.Citations, 1)
+	require.Equal(t, "LISR:27:I", (*body.Citations)[0].Id)
+	require.Equal(t, "Texto legal oficial 773: asesoría contable estrictamente indispensable.", (*body.Citations)[0].Excerpt)
+	require.Equal(t, "2026.1", *body.CorpusVersion)
+	require.Equal(t, "Sensitive stored activity label 771", reader.activity)
+	require.NotContains(t, env.logs.String(), "Sensitive stored activity label 771")
+	require.NotContains(t, env.logs.String(), "Sensitive private expense 772")
+	require.NotContains(t, env.logs.String(), "Texto legal oficial 773")
+
+	rulesRequest := env.send(http.MethodPost, path, `{"regime_code":"612","category_code":"servicios_profesionales","description":"Asesoría contable","amount_cents":125000,"payment_method":"transfer","has_cfdi":true,"paid_on":"2026-09-12"}`, user.Tokens.AccessToken)
+	rulesRequest.Header.Set("Idempotency-Key", "grounded-rules-only")
+	rulesResponse := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, rulesRequest)
+	require.Equal(t, http.StatusOK, rulesResponse.Code, rulesResponse.Body.String())
+	var rulesBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(rulesResponse.Body.Bytes(), &rulesBody))
+	require.Equal(t, "rules", string(rulesBody.Source))
+	require.Len(t, *rulesBody.Citations, 1)
+	require.Equal(t, "LISR:27:I", (*rulesBody.Citations)[0].Id)
+	require.Equal(t, 1, reader.groundedCall, "rules-only request must not call the model")
+
+	// The same AI endpoint with only module_legalgrounding OFF follows the pre-LG classifier path.
+	env.apply(t, []string{"module_legalgrounding"}, flagtest.Static{"module_legalgrounding": false})
+	legacy := contract.ServeOp(t, contracttest.Op("getDeductibilityAdvice"), env.handler, request("grounded-off"))
+	require.Equal(t, http.StatusOK, legacy.Code, legacy.Body.String())
+	var legacyBody gen.DeductibilityAdvice
+	require.NoError(t, json.Unmarshal(legacy.Body.Bytes(), &legacyBody))
+	require.Empty(t, legacyBody.Citations)
+	require.Nil(t, legacyBody.CorpusVersion)
+	require.Equal(t, 1, reader.legacyCalls)
+}
+
+func seedAdviceCorpus(t *testing.T, env contractEnv) {
+	t.Helper()
+	var versionID, documentID string
+	require.NoError(t, env.owner.QueryRowContext(t.Context(), `INSERT INTO corpus_versions(fiscal_year,version) VALUES (2026,'2026.1') RETURNING id`).Scan(&versionID))
+	require.NoError(t, env.owner.QueryRowContext(t.Context(), `INSERT INTO corpus_documents(corpus_version_id,code,publisher,dof_date,effective_from,official_url,source_sha256,retrieved_at)
+		VALUES ($1,'LISR','DOF','2026-01-01','2026-01-01','https://www.diputados.gob.mx/LISR',repeat('a',64),now()) RETURNING id`, versionID).Scan(&documentID))
+	text := "Texto legal oficial 773: asesoría contable estrictamente indispensable."
+	_, err := env.owner.ExecContext(t.Context(), `INSERT INTO corpus_passages(document_id,passage_key,reference,ordinal,text,normalized_text,content_sha256)
+		VALUES ($1,'LISR:27:I','Artículo 27, fracción I',1,$2,'texto legal oficial 773 asesoria contable estrictamente indispensable',encode(sha256(convert_to($2,'UTF8')),'hex'))`, documentID, text)
+	require.NoError(t, err)
+	_, err = env.owner.ExecContext(t.Context(), `INSERT INTO rule_legal_refs(corpus_version_id,regime_code,person_type,category_code,passage_key,confidence)
+		VALUES ($1,'612','fisica','servicios_profesionales','LISR:27:I','reviewed')`, versionID)
+	require.NoError(t, err)
+	_, err = env.owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='approved',approved_at=now(),approved_by='integration-cpa',content_digest=repeat('b',64) WHERE id=$1`, versionID)
+	require.NoError(t, err)
+	_, err = env.owner.ExecContext(t.Context(), `UPDATE corpus_versions SET status='active' WHERE id=$1`, versionID)
+	require.NoError(t, err)
+}
+
 // An invalid body answers 400 and a provider outage answers the contract's 503. It runs on its own user so the
 // per-minute AI bucket of the main flow above is not spent.
 func TestContract_getDeductibilityAdviceProviderUnavailable(t *testing.T) {
@@ -202,6 +286,29 @@ type adviceClassificationReader struct {
 	err    error
 	calls  int
 	models []string
+}
+
+type adviceGroundedReader struct {
+	category     usecase.Classification
+	grounded     usecase.GroundedClassification
+	activity     string
+	legacyCalls  int
+	groundedCall int
+}
+
+func (r *adviceGroundedReader) Read(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {
+	return domain.RawDraft{}, domain.Usage{}, domain.ErrNotReadable
+}
+
+func (r *adviceGroundedReader) Classify(_ context.Context, _ string, _ []string, model string) (usecase.Classification, domain.Usage, error) {
+	r.legacyCalls++
+	return r.category, domain.Usage{Model: model, InputTokens: 1}, nil
+}
+
+func (r *adviceGroundedReader) ClassifyGrounded(_ context.Context, _, activity string, _ []string, _ []usecase.GroundingPassage, model string) (usecase.GroundedClassification, domain.Usage, error) {
+	r.groundedCall++
+	r.activity = activity
+	return r.grounded, domain.Usage{Model: model, InputTokens: 1}, nil
 }
 
 func (r *adviceClassificationReader) Read(context.Context, domain.Document, string, []string) (domain.RawDraft, domain.Usage, error) {

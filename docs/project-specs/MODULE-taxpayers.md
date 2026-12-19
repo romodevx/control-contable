@@ -212,6 +212,55 @@ some income, art. 80; a Cap. VI group company stays under Título II, art. 59 ¶
 - Client: these actions open the paywall (UX only); onboarding a first taxpayer after expiry
   is therefore paywalled too.
 
+## 2.7 Economic activity (giro)
+
+Each taxpayer may have one confirmed economic activity selected from the versioned SAT
+economic-activities catalog (RMF Anexo 6). The taxpayer stores the catalog version and SAT
+activity code, a short user-confirmed label, its source (`manual`, `ai` or `csf`) and the
+confirmation timestamp. The raw answer to “¿A qué te dedicas?” is never stored or logged.
+
+- Activity is optional during onboarding and editable later in Ajustes.
+- The catalog, picker and taxpayer activity field require `module_activity`.
+- With `module_activity` ON, onboarding may request suggestions from
+  `POST /v1/economic-activity-suggestions` only when `module_aiassist` is also ON and current
+  AI consent exists; the user confirms or chooses another activity.
+- Suggestions require a verified-email bearer account and an `Idempotency-Key`. The server
+  searches the active catalog for at most 30 FTS candidates, asks Haiku to select among only
+  those codes, and returns catalog descriptions with a sanitized label. The request description
+  is never stored or logged. Reusing a key within 24 hours returns `409 idempotency_conflict`;
+  neither descriptions nor suggestions are persisted or replayed. Calls use the shared daily
+  billed-call cap, per-minute limit and per-IP limit, with no separate success quota. Empty
+  catalog matches or no usable model codes return `400 validation_failed` on `description` with
+  code `no_match` and a Spanish prompt to describe the activity differently.
+- Without AI consent, the user can search the cursor-paginated
+  `GET /v1/economic-activities` catalog. This picker makes no AI call.
+- `economic_activity: {code, label}` is optional on create and PATCH. PATCH `null` clears it.
+  A code not in the current catalog is rejected with 422. The returned activity also includes
+  the SAT description, source and `confirmed_at`.
+- When `module_activity` is OFF, any create or PATCH payload that includes
+  `economic_activity` (including `null`) returns `400 validation_failed` with a field error on
+  `economic_activity`, code `module_disabled`. Reads omit `economic_activity` entirely while
+  the flag is OFF, even if a value is stored. This is field-level behavior in the handler;
+  operation-level flag mapping cannot express it.
+- Amendment 2026-12-18 (LG-0 review): suggestions also require module_aiassist, since AI
+  consent lives there; the catalog and picker work without AI.
+- The columns are additive, nullable and protected by the existing taxpayer ENABLE + FORCE
+  RLS and ownership checks. They have a composite FK to the versioned catalog.
+- The server currently records `economic_activity_source='manual'` for user-confirmed picks.
+  The `ai` CHECK value remains reserved for LG-2.5, which will set it when a user confirms a
+  suggestion; clients cannot supply the source.
+
+LG-2.1 supplies the catalog through `activityload`. Dataset directories contain a strict
+`manifest.json`, exact `source.snapshot`, code-sorted `activities.jsonl`, and group/category-sorted `hints.jsonl`; the
+manifest pins the source description, allow-listed official URL, source SHA-256 and retrieval
+date. No SAT payload is checked in by LG-2.1. Before loading the real Anexo 6, the owner must
+decide the PDF/source handling, and a CPA must review the catalog diff and all category hints.
+Catalog versions are retained after retirement so taxpayer references remain auditable.
+
+The activity informs advice about whether an expense appears related to the taxpayer's work.
+It cannot upgrade a rules verdict. `unrelated` or `unclear` can only make the result
+`incierto`; the user-facing reason is “Verifica que sea indispensable para tu actividad”.
+
 ## 3. User stories (Given / When / Then)
 
 ### US-T1 Onboard a persona física

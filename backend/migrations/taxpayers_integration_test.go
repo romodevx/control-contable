@@ -144,6 +144,41 @@ func TestTaxpayerTables_CrossUserWritesMatchNoRow(t *testing.T) {
 	})
 }
 
+func TestTaxpayers_EconomicActivityIsCompleteAndRLSScoped(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	app := db.Connect(t, pgtest.RoleApp)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	seedUsers(t, app, userA, userB)
+	seedTaxpayer(t, app, userA, taxpayerA, "fisica")
+	seedTaxpayer(t, app, userB, taxpayerB, "fisica")
+	var catalogID string
+	require.NoError(t, owner.QueryRowContext(t.Context(), `INSERT INTO economic_activity_catalogs
+		(version,source_description,official_url,source_sha256,retrieved_at)
+		VALUES ('2099.1','synthetic test catalog','https://sat.gob.mx/test',$1,'2099-01-01') RETURNING id`, strings.Repeat("a", 64)).Scan(&catalogID))
+	_, err := owner.ExecContext(t.Context(), `INSERT INTO economic_activities(catalog_version,code,group_name,subgroup_name,description)
+		VALUES ($1,'999001','Prueba','Synthetic','Actividad de prueba')`, catalogID)
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE economic_activity_catalogs SET status='approved',content_digest=$2,approved_at=now(),approved_by='TEST' WHERE id=$1`, catalogID, strings.Repeat("b", 64))
+	require.NoError(t, err)
+	_, err = owner.ExecContext(t.Context(), `UPDATE economic_activity_catalogs SET status='active' WHERE id=$1`, catalogID)
+	require.NoError(t, err)
+
+	update := `UPDATE taxpayers SET economic_activity_catalog_version=$1,economic_activity_code='999001',
+		economic_activity_label='Actividad confirmada',economic_activity_source='manual',economic_activity_confirmed_at=now() WHERE id=$2`
+	_, err = execAsUser(t, app, userB, update, catalogID, taxpayerB)
+	require.NoError(t, err)
+	var seen int
+	queryAsUser(t, app, userA, fmt.Sprintf(`SELECT count(*) FROM taxpayers WHERE id='%s' AND economic_activity_code='999001'`, taxpayerB), &seen)
+	assert.Zero(t, seen, "user A cannot read user B's activity")
+	changed, err := execAsUser(t, app, userA, `UPDATE taxpayers SET economic_activity_label='cambio' WHERE id=$1`, taxpayerB)
+	require.NoError(t, err)
+	assert.Zero(t, changed, "user A cannot write user B's activity")
+	_, err = execAsUser(t, app, userA, update, catalogID, taxpayerA)
+	require.NoError(t, err)
+	_, err = execAsUser(t, app, userA, `UPDATE taxpayers SET economic_activity_label=NULL WHERE id=$1`, taxpayerA)
+	require.Error(t, err, "all activity columns must be cleared atomically")
+}
+
 // The composite foreign keys make a cross-user reference impossible even when the
 // application forges ids: RLS checks user_id, the FK checks that the taxpayer, its owner
 // and its person type belong together, and that the regime exists for that person type.

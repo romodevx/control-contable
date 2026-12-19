@@ -13,6 +13,7 @@ import (
 	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
 	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
 	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
@@ -42,11 +43,53 @@ func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {
 	}
 }
 
+// The Haiku-only rule guards the real provider: it fails closed when Anthropic
+// is configured (AI_PROVIDER=anthropic and a key) and is skipped otherwise, so a
+// fake or keyless setup never blocks the API's boot (LG epic review, minor 1).
+func TestNewAIQuotaModuleHaikuCheckOnlyWithTheRealProvider(t *testing.T) {
+	const sonnet = "claude-sonnet-5-5"
+	for _, tc := range []struct {
+		name      string
+		provider  string
+		apiKey    string
+		extract   string
+		wantHaiku bool
+	}{
+		{name: "anthropic with key, non-Haiku", provider: "anthropic", apiKey: "k", extract: sonnet, wantHaiku: true},
+		{name: "anthropic without key, non-Haiku", provider: "anthropic", extract: sonnet},
+		{name: "fake with key, non-Haiku", provider: "fake", apiKey: "k", extract: sonnet},
+		{name: "fake without key, non-Haiku", provider: "fake", extract: sonnet},
+		{name: "anthropic with key, Haiku", provider: "anthropic", apiKey: "k", extract: "claude-haiku-5-5"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cfg := config.AI{Provider: tc.provider, APIKey: config.NewSecret(tc.apiKey), ExtractModel: tc.extract, EscalationModel: sonnet,
+				Prices: config.DefaultAIPrices(), UserDailyCostCapMicroUSD: 2_000_000, GlobalDailyCostCapMicroUSD: 20_000_000, PerMinuteCallLimit: 6}
+			// Without the extraction wiring the module stops at its first missing
+			// dependency, after the model checks: any error but the Haiku one means
+			// the check was skipped.
+			_, err := newAIQuotaModule(aiQuotaWiring{config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)), logger: slog.Default()})
+			require.Error(t, err)
+			if tc.wantHaiku {
+				require.ErrorContains(t, err, "AI_EXTRACT_MODEL must be a Haiku model")
+				return
+			}
+			require.NotContains(t, err.Error(), "Haiku")
+			require.ErrorIs(t, err, aiassistusecase.ErrMissingExtractionDependency)
+		})
+	}
+}
+
+func TestAdviceLegalPassageRejectsInvalidPublishedDate(t *testing.T) {
+	_, err := adviceLegalPassage(legaldomain.Passage{PublishedOn: "bad"})
+	require.ErrorContains(t, err, "parse legal passage published date")
+}
+
 func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T) {
 	var logs bytes.Buffer
 	cfg := config.AI{
 		ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
-		Prices: config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+		RequestTimeout: 20 * time.Second,
+		Prices:         config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
 		TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
 		MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 	}
@@ -59,6 +102,7 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.NotNil(t, module.adviceHandler)
 	require.Contains(t, module.userLimits, "createDocumentExtraction")
 	require.Contains(t, module.userLimits, "getDeductibilityAdvice")
+	require.Contains(t, module.userLimits, "suggestEconomicActivities")
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
 }
 

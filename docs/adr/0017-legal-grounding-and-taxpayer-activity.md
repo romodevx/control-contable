@@ -2,9 +2,9 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposed** |
+| Status | **Accepted** |
 | Date | 2026-12-18 |
-| Related | [PLAN-ai-legal-grounding.md](../project-specs/PLAN-ai-legal-grounding.md), ADR-0015 (LLM provider) and ADR-0016 (AI metering), both on `epic/AI-ai-assisted-capture`; [ADR-0004](0004-domain-unicode-normalization.md), [ADR-0011](0011-access-and-authorization.md), [MODULE-expenses](../project-specs/MODULE-expenses.md) §2.2, design `docs/design/cobalto/Giro.dc.html`, `Capturar.dc.html`, `Ajustes.dc.html` |
+| Related | [PLAN-ai-legal-grounding.md](../project-specs/PLAN-ai-legal-grounding.md), [ADR-0015](0015-llm-provider-and-integration.md) (LLM provider) and [ADR-0016](0016-ai-metering-and-quotas.md) (AI metering); [ADR-0004](0004-domain-unicode-normalization.md), [ADR-0011](0011-access-and-authorization.md), [MODULE-expenses](../project-specs/MODULE-expenses.md) §2.2, design `docs/design/cobalto/Giro.dc.html`, `Capturar.dc.html`, `Ajustes.dc.html` |
 | Owner | architect |
 
 ## Context
@@ -25,7 +25,7 @@ then had at least five *resoluciones de modificaciones* during 2026, and the SAT
 index shows a reform published in the DOF on 2026-11-13. The text in force therefore changes
 during the year, not only on January 1.
 
-What exists today, on the AI epic branch and not yet on `dev`:
+What existed before this ADR (the AI epic, merged to `dev`):
 
 - The deductibility verdict comes from a deterministic, CPA-pending rules catalog: per regime,
   category codes and a `legal_basis` string.
@@ -141,18 +141,21 @@ the law.
 - A version goes from `draft` to `approved` (CPA sign-off) to `active` to `retired`.
 - Retired versions stay in the database, so past answers stay auditable.
 
-**Ingestion.** An offline CLI (`cmd/legalcorpus`):
+**Ingestion.** Offline CLIs (`cmd/corpusingest`, `cmd/corpusload`, and `cmd/rulerefs`):
 
 - downloads the sources;
 - verifies TLS and the pinned hashes;
 - splits the text into passages: *artículo / fracción / inciso*, and *regla* for the RMF;
-- writes a reviewable JSONL manifest to the repo, where the yearly diff shows exactly which
-  articles changed;
-- loads the manifest idempotently.
+- writes a reviewable dataset directory with `manifest.json`, `.source` snapshots and JSONL
+  passage files, where the yearly diff shows exactly which articles changed;
+- loads the directory idempotently with `corpusload load -dir <dataset-dir>`. The loader
+  re-extracts and re-splits each verified source snapshot and compares every passage field in
+  order. The CPA signs the canonical content digest shown by dry-run; approval requires that
+  value with `-content-digest`.
 
-The API checks at startup that each fiscal year's active version is present. If it is missing,
-the advisor falls back to rules-only and shows a "fundamento pendiente" reason. It never
-answers from a stale or partial corpus without saying so.
+The API checks at startup that the configured fiscal year's active version is present. If it is
+missing, the advisor falls back to rules-only and logs a reason code. It never answers from a
+stale or partial corpus without saying so.
 
 ### 2. Curated citations are the primary basis, and the model only selects extras
 
@@ -316,8 +319,8 @@ public text.
 **Privacy.** No new processor and no new data category sent to Anthropic beyond what the AI
 consent covers. The aviso still needs a line for the stored activity code and label.
 
-**Dependencies.** Everything that calls the model depends on the AI epic merging to `dev`.
-The corpus, the catalog, the activity columns and the manual picker do not.
+**Dependencies.** Everything that calls the model builds on the AI epic (`module_aiassist`),
+which is on `dev`. The corpus, the catalog, the activity columns and the manual picker do not.
 
 **Reversibility.** The module is behind the flags `module_legalgrounding` and
 `module_activity`. Turning the flags OFF falls back to the current advisor. The schema change

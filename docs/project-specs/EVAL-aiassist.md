@@ -41,3 +41,5 @@ draft, marks its status as `error`, and records zero accuracy for every field in
   codes and descriptions.
 - Fonts are a single bitmap face; real invoices vary in layout, logos and tables. Treat results as a
   regression baseline, not a production accuracy estimate.
+
+The legal grounding modes (`-mode legal-advice|legal-activity|legal-giro|legal-retrieval`, two-flag `-live` guard) are documented in MODULE-aiassist.md §8.5. The model modes are a classifier-level surrogate (`"level": "classifier"`): they gate only category accuracy, activity-link accuracy and giro top-1/top-3, and report the end-to-end verdict and citation targets as `not_measured_at_classifier_level`. The Advisor-level run that measures those targets is LG-4.1b (FOLLOW-UPS).

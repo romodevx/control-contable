@@ -1,7 +1,8 @@
 -- One-time role bootstrap of a Cloud SQL environment (runbooks/deploy-gcp.md §3).
 -- The Cloud SQL counterpart of infra/local/postgres/bootstrap/roles.sql: same roles,
 -- attributes, memberships, timeouts and grants (roles: docs/architecture/data-model.md;
--- definer roles: runbooks/key-rotation.md §0, withholdings-backfill.md §0). Keep both
+-- definer/loader roles: runbooks/key-rotation.md §0, withholdings-backfill.md §0,
+-- deploy-gcp.md §3.2). Keep both
 -- files in step.
 --
 -- Run ONCE per environment as the Cloud SQL `postgres` user (a cloudsqlsuperuser
@@ -65,6 +66,8 @@ CREATE ROLE cc_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPL
 GRANT cc_worker_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
 GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
 
 ALTER ROLE cc_app     SET statement_timeout = '15s';
 ALTER ROLE cc_app     SET idle_in_transaction_session_timeout = '30s';

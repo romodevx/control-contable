@@ -102,3 +102,8 @@ actions:
       x-go-type: nullable.Nullable[string]
       x-go-type-import: { path: github.com/oapi-codegen/nullable }
       x-go-type-skip-optional-pointer: true
+  - target: $.components.schemas.TaxpayerUpdate.properties.economic_activity
+    update:
+      x-go-type: nullable.Nullable[EconomicActivitySelection]
+      x-go-type-import: { path: github.com/oapi-codegen/nullable }
+      x-go-type-skip-optional-pointer: true

@@ -120,6 +120,8 @@ type usageRow struct {
 	UserID          string    `gorm:"column:user_id"`
 	Kind            string    `gorm:"column:kind"`
 	Model           string    `gorm:"column:model"`
+	PromptVersion   string    `gorm:"column:prompt_version"`
+	CorpusVersion   *string   `gorm:"column:corpus_version"`
 	InputTokens     int64     `gorm:"column:input_tokens"`
 	OutputTokens    int64     `gorm:"column:output_tokens"`
 	CacheReadTokens int64     `gorm:"column:cache_read_tokens"`
@@ -210,10 +212,13 @@ func (Store) Insert(ctx context.Context, record usecase.UsageRecord) error {
 		return err
 	}
 	row := usageRow{
-		UserID: record.UserID, Kind: string(record.Kind), Model: record.Usage.Model,
+		UserID: record.UserID, Kind: string(record.Kind), Model: record.Usage.Model, PromptVersion: record.PromptVersion,
 		InputTokens: record.Usage.InputTokens, OutputTokens: record.Usage.OutputTokens,
 		CacheReadTokens: record.Usage.CacheReadTokens, CostMicroUSD: record.CostMicroUSD,
 		Outcome: string(record.Outcome),
+	}
+	if record.CorpusVersion != "" {
+		row.CorpusVersion = &record.CorpusVersion
 	}
 	if record.RequestID != "" {
 		row.RequestID = &record.RequestID

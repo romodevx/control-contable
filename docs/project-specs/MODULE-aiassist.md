@@ -1,5 +1,25 @@
 # MODULE-aiassist — AI-assisted capture (`module_aiassist`)
 
+## LG-3 implementation handoff (2026-12-19)
+
+LG-3.3 is implemented behind `module_legalgrounding` (which requires `module_aiassist`). The
+rules-only path resolves curated category/regime references for `paid_on`'s fiscal year and
+renders active passage citations without calling a model. The AI path reads the taxpayer's
+confirmed activity label and searches the combined expense/activity text against the active
+fiscal-year corpus, capped at eight passages. The grounded Haiku classifier receives those
+passages (at most 600 Unicode characters each and 4,800 total) and the allowed category codes;
+the use case accepts only candidate IDs whose content
+hash still matches an active passage. It renders citations from DB fields, places curated
+references first, de-duplicates and caps the response at six citations. A verdict with no active
+curated legal basis becomes `incierto`; retrieved passages are supplementary. `unrelated` or
+`unclear` activity only downgrades `deducible` or `parcial`. AI usage
+records carry `legal-grounded-advice-v1` and the active corpus version. With the flag OFF the
+legacy advice result and provider path are preserved.
+
+Known limitation: if an AI advice call succeeds and is billed, but a later rules or citation read
+fails, the idempotency claim remains consumed. Retrying with the same key returns a conflict, as in
+the legacy advice path.
+
 Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-11 · MoSCoW: **Must** ·
 Depends on: M2 (`module_taxpayers`), M3 (`module_incomes`), M4 (`module_expenses`)
 
@@ -106,6 +126,13 @@ See the [AI runbook](../runbooks/aiassist.md) for estimates and refusal response
 `AI_MAX_CONCURRENT_DECODES` bounds full image
 decodes process-wide and waits honor request cancellation. Across N application instances,
 the in-process per-user concurrency bound is N×this configured value.
+
+`AI_EXTRACT_MODEL` must name a Haiku model (default `claude-haiku-5-5`) when the real provider
+is configured (`AI_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` set): the API refuses to start
+otherwise. With `AI_PROVIDER=fake` or no key no model is called, so the check is skipped; the
+grounded-advice adapter still refuses a non-Haiku model per call. The rule exists because grounded deductibility advice (LG-3, ADR-0017) runs on it and its
+cost model assumes Haiku (owner decision: Haiku only). Both models also need an `AI_PRICES`
+entry.
 
 ### 2.4 Quotas and concurrency
 
@@ -288,6 +315,14 @@ With the flag OFF, client scan/advice controls are hidden.
 - Show extracted fields in the existing editable form with a “Leído de la factura” chip;
   low-confidence values use amber. Never save without an explicit user action.
 - Deductibility opens a bottom sheet with verdict, reasons, conditions, basis and legend.
+- With citations in the response (LG-3.4), the plain basis line becomes a "Fundamento" section:
+  per citation the document and reference ("LISR · Artículo 27, fracción I"), an excerpt
+  collapsed by default (announced expanded/collapsed), "Ver en fuente oficial" opening
+  `official_url` in the in-app browser view, and the stamp "Ley vigente {año} · versión
+  {corpus_version}". A present `activity_link` other than `not_evaluated` adds one line on
+  whether the expense relates to the activity. Without citations (flag OFF or an older server)
+  `legal_basis` shows as before. Same widget in the Cobalto inline answer and the legacy sheet;
+  all new copy awaits CPA review at LG-4.4.
 - Show quota and reset in the sheet. A first-use privacy notice precedes provider processing.
 - Keep manual form usable on all failures. Follow form accessibility labels and shared form
   validation mechanics.
@@ -315,6 +350,21 @@ With the flag OFF, client scan/advice controls are hidden.
    resets_at, upgrade_required, consent: {current_version, accepted}}`.
 4. `PUT /v1/me/ai-consent`: accepts `{version}` for the configured current notice; repeated
    acceptance is idempotent. Extraction and advice require this consent before provider use.
+- `POST /v1/economic-activity-suggestions` (LG-2.4) requires the verified-email bearer
+  account, current consent, and an idempotency key. It searches at most 30 active SAT activity
+  candidates, constrains Haiku output to those codes, sanitizes the returned label through the
+  taxpayer activity value object. `sat_description` is copied from the matched active SAT catalog
+  row in the database; the model supplies only the separate user-facing `label`. Empty FTS results or no
+  model code surviving validation return `400 validation_failed` with `description/no_match`,
+  asking the user in Spanish to describe the activity differently; empty FTS results do not call
+  the provider. Provider failures/timeouts return `503`. This operation uses the shared
+  billed-call cap, per-minute and per-IP limits, and writes `kind=activity` metering rows, with
+  no separate success quota. A failure after a billed `no_match` releases its idempotency key, so
+  retrying that key can incur another billed call; the shared per-user and per-IP per-minute
+  limits and shared daily billed-call cap bound repeated attempts. Reusing a key after a successful
+  response within 24 hours returns `409 idempotency_conflict`;
+  only user, key hash, kind and timestamp are retained. Descriptions and suggestions are never
+  stored or replayed.
 - Extracted RFCs are returned in the draft because they pre-fill the form; the existing
   warning `rfc_check_digit_mismatch` is reused for a check-digit mismatch.
 
@@ -325,8 +375,8 @@ client from the contract (ADR-0003); add contract tests for each endpoint.
 
 User-scoped table with RLS ENABLE + FORCE and per-user policies:
 
-`id, user_id, kind (extract|advise), model, input_tokens, output_tokens,`
-`cache_read_tokens, cost_micro_usd, outcome (ok|not_readable|refused|error), request_id,`
+`id, user_id, kind (extract|advise|activity), model, input_tokens, output_tokens,`
+`cache_read_tokens, cost_micro_usd, prompt_version, outcome (ok|not_readable|refused|error), request_id,`
 `created_at`. No `taxpayer_id`: quota is per user, and a taxpayer foreign key would have to
 cascade (account-deletion guard), so deleting a taxpayer would reset quota.
 
@@ -355,13 +405,101 @@ no lo usa para entrenar modelos y puede conservarlo por un tiempo limitado segú
 It links to the privacy notice. **This text awaits lawyer review before production.** The active
 consent version is `2026-12-v2` so prior acceptance of the previous wording is requested again.
 
-`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores only the
-SHA-256 digest of a client key for 24 hours; request content, raw keys and generated drafts are
-never persisted. Both tables use RLS ENABLE + FORCE and cascade only when the account is deleted.
+`ai_consents` stores accepted notice versions per user. `ai_idempotency_keys` stores the
+SHA-256 digest of a client key for 24 hours. AI extraction and advice retain their documented
+idempotency metadata; activity suggestions retain only the user's key digest, kind and creation
+time to reject reuse with `409 idempotency_conflict`. Suggestion responses, raw keys, request
+descriptions, prompts and extraction drafts are never persisted. Both tables use RLS ENABLE +
+FORCE and cascade only when the account is deleted.
 
 The AI-2.2a pre-release contract change adds consent state to `getAiQuota`, adds
 `PUT /v1/me/ai-consent`, and documents consent-required and idempotency-conflict responses.
 The module flag remains OFF by default and this contract has not shipped.
+
+## 8.5 Legal evaluation and local fake provider (LG-4)
+
+`cmd/aieval` has four legal modes next to the default extraction evaluation, which keeps its
+original flags and output: `-mode legal-advice` (advice and out-of-scope sets), `-mode
+legal-activity`, `-mode legal-giro`, and `-mode legal-retrieval`. Golden sets are read from
+`-legal-dir` (default `internal/aiassist/eval/testdata/legal`).
+
+**Two-flag live guard.** The model modes (advice, activity, giro) call the real provider only
+with both `-live` and `ANTHROPIC_API_KEY`. `-live` without a key fails before any client is
+built. Without `-live`, or with `-dry-run`, they run against the deterministic `fakeai`
+provider, make no network calls, and report `dry_run: true`. A unit test proves no provider is
+constructed without `-live`. `-live` is rejected for extraction and retrieval.
+
+**What each mode measures (PLAN-ai-legal-grounding §8).** The model modes are a
+**classifier-level surrogate**, and their reports say so with `"level": "classifier"` (dry run
+and live). They call the same `GroundedClassifier` and `ActivityClassifier` ports as the use
+cases, but not the Advisor. The candidate set is built from the golden set: its categories, and
+every citation key it names as a passage whose text is only the key. It is not FTS retrieval,
+the rules engine, payment facts, DB-rendered citations, quota, consent or the circuit breaker.
+They do not need a database. Only classifier-scoped metrics gate (`"gating": true`); the
+others are reported with `"gating": false`.
+
+- `legal-advice` gates **category accuracy** (≥ 90%). Out-of-scope `incierto` (≥ 95%) and
+  forbidden citations (0) replay the Advisor's decisions on the classifier output and are
+  informational. The §8 end-to-end targets are listed under `not_measured` with status
+  `not_measured_at_classifier_level` and never gate here: AI-path verdict accuracy (≥ 95%),
+  rules-only verdict accuracy (100%), curated-citation recall (100%) and retrieved-citation
+  precision (≥ 0.9). **LG-4.1b** measures them through the real Advisor against a seeded
+  synthetic staging database; it is required before `module_legalgrounding` is ON.
+- `legal-activity` gates **activity-link accuracy** (≥ 85%; the CPA's `borderline` label is the
+  model's `unclear`). Related-on-unrelated errors (0) are informational.
+- `legal-giro` ranks suggestions the way the use case sanitizes them (candidate codes, first
+  occurrence wins, at most three). It gates **top-1** (≥ 75%) and **top-3** (≥ 90%).
+- All three report p95 latency (advice and activity ≤ 5 s, giro ≤ 4 s) and mean cost
+  (≤ $0.0006). These §8 budgets are per full request, so at classifier level they are
+  informational.
+- `legal-retrieval` needs only `DATABASE_URL` (the `cc_app` role) and no model; `-dry-run` is
+  rejected. For each case, it reads the active corpus for the case's `fiscal_year` in a
+  read-only transaction. A case without `fiscal_year` uses `-fiscal-year`, or the current year
+  when that flag is not set. It runs the PostgreSQL FTS search and reports micro-averaged
+  recall@8 (≥ 0.85). A fiscal year with no active corpus fails the run. Draft and retired
+  versions are never read. An integration test pins this behavior.
+
+**Report and exit code.** Each run prints one JSON report to stdout with these fields:
+
+- `mode`, `level` (`classifier` for the model modes), `dry_run`, `live` and `label_status`;
+- the primary metric's `numerator` and `denominator`, with a 95% Wilson interval;
+- `model`, `prompt_version` and `corpus_version`;
+- `cost_usd`, `mean_cost_usd` and `latency_p95_ms`;
+- a `thresholds` list, with a pass/fail result and a `gating` flag for each measured target;
+- for `legal-advice`, a `not_measured` list of the end-to-end §8 targets.
+
+The command exits non-zero only when the run is live, the labels are `accepted`, and a gating
+threshold failed. A retrieval run reads a real database, so it counts as live; its recall@8
+gates. Draft labels and dry runs are informational and always exit 0.
+
+**Label provenance.** Each golden-set row is either `label_status: draft` with no
+`labelled_by` and no `adjudicated_by`, or `label_status: accepted` with a non-empty
+`labelled_by` (the CPA who labelled it) and an optional `adjudicated_by` (a different CPA who
+resolved a disagreement). The loader rejects every other combination. A set reports `accepted`
+only when every row is accepted. Legal labels remain draft until the CPA review at LG-4.4.
+
+**Evaluating a new corpus version.** Retrieval reads only the active version of a fiscal year,
+so an inactive version cannot be evaluated. A new version is activated in staging first,
+evaluated there, and only then activated in production
+([legal-corpus-update runbook](../runbooks/legal-corpus-update.md)).
+
+**Prompt-injection suite (LG-4.2).** `backend/internal/aiassist/infra/anthropicai/injection_suite_test.go`
+runs 100 cases (25 each: giro description, expense description, stored activity label, corpus
+passage) through the real use cases (`ActivitySuggester`, grounded `Advisor`) and the real
+Anthropic adapter, against an adversarial model served over HTTP whose output obeys the attack:
+upgraded category and confidence, passage IDs and activity codes outside the request,
+forbidden extra JSON fields, malformed JSON, out-of-enum values, and injected labels (zalgo,
+URLs, bidi, closing tags). Each case asserts, from its own payload and request facts: the final
+verdict never exceeds the rules verdict; unknown fields never reach the result and malformed
+output is the not-readable contract answer; citations are request candidates or curated refs,
+rendered from the stored row; suggestion labels obey the taxpayer label rules; the attack text
+appears only inside its random-tag block; and the logs hold none of it. It runs in
+`go test ./...` without Docker.
+
+The API supports `AI_PROVIDER=fake` for local testing and k6 only. `APP_ENV=dev` is required;
+startup rejects this value in staging and production. The default `AI_PROVIDER=anthropic` keeps
+the existing Anthropic adapter. The fake provider is deterministic and never makes network
+calls. Terraform under `infra/gcp/` does not set `AI_PROVIDER`.
 
 ## 9. Out of scope
 

@@ -3856,7 +3856,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get cobaltoActivityIntro =>
-      'Descríbelo con tus palabras. Con esto te ayudaremos a identificar tu actividad ante el SAT.';
+      'Descríbelo con tus palabras y te sugerimos tu actividad ante el SAT, o búscala en el catálogo.';
 
   @override
   String get cobaltoActivityLabel => 'Tu actividad';
@@ -3866,14 +3866,176 @@ class AppLocalizationsEs extends AppLocalizations {
       'Por ejemplo: diseño gráfico para pequeños negocios, desde casa.';
 
   @override
-  String get cobaltoActivityMatchesTitle => 'Actividad identificada';
-
-  @override
-  String get cobaltoActivityMatchesPending =>
-      'Pronto verás aquí la actividad del SAT que corresponde a lo que haces. Por ahora puedes seguir sin ella.';
+  String get cobaltoActivityMatchesTitle => 'Sugerencias de la IA';
 
   @override
   String get cobaltoActivitySkip => 'Omitir por ahora';
+
+  @override
+  String get cobaltoActivityIntroCatalog =>
+      'Busca tu actividad en el catálogo del SAT. Es opcional.';
+
+  @override
+  String get activitySuggest => 'Sugerir con IA';
+
+  @override
+  String get activitySuggesting => 'Buscando tu actividad…';
+
+  @override
+  String get activitySuggestionsHint =>
+      'Elige la que mejor te describa y revísala antes de seguir.';
+
+  @override
+  String get activityChosenTitle => 'Tu actividad ante el SAT';
+
+  @override
+  String activityCode(String code) {
+    return 'Código SAT $code';
+  }
+
+  @override
+  String get activityLabelField => 'Nombre corto';
+
+  @override
+  String get activityLabelHelp =>
+      'Así la verás en la app. Máximo 80 caracteres.';
+
+  @override
+  String get activityLabelTooLong => 'Usa máximo 80 caracteres.';
+
+  @override
+  String get activityBrowse => 'Buscar en el catálogo del SAT';
+
+  @override
+  String get activityChooseOther => '¿No es correcto? Elegir otra';
+
+  @override
+  String get activityChangeLater => 'Puedes cambiarla después en Ajustes.';
+
+  @override
+  String get activityRejected =>
+      'Esa actividad ya no está en el catálogo del SAT. Elige otra o sigue sin ella.';
+
+  @override
+  String get activityPickerTitle => 'Catálogo de actividades del SAT';
+
+  @override
+  String get activityPickerSearch => 'Buscar actividad';
+
+  @override
+  String get activityPickerSearchHint =>
+      'Por ejemplo: diseño, panadería, consultoría';
+
+  @override
+  String get activityPickerClose => 'Cerrar';
+
+  @override
+  String get activityPickerMore => 'Ver más';
+
+  @override
+  String get activityPickerEmpty =>
+      'No encontramos actividades con esa búsqueda. Prueba con otra palabra.';
+
+  @override
+  String get activityPickerLoading => 'Cargando actividades…';
+
+  @override
+  String activityPickerRateLimited(String wait) {
+    return 'Hiciste muchas búsquedas seguidas. Intenta de nuevo en $wait.';
+  }
+
+  @override
+  String get activityPickerFailed =>
+      'No pudimos cargar el catálogo. Intenta de nuevo.';
+
+  @override
+  String get activityOffline =>
+      'Sin conexión. Revisa tu internet e intenta de nuevo.';
+
+  @override
+  String get activityErrorTooShort =>
+      'Escribe al menos 3 letras para sugerir tu actividad.';
+
+  @override
+  String get activityErrorNoMatch =>
+      'No encontramos una actividad con esa descripción. Descríbela de otra forma o búscala en el catálogo.';
+
+  @override
+  String get activityErrorInvalid =>
+      'Escribe tu actividad en una sola línea, sin símbolos especiales.';
+
+  @override
+  String get activityErrorAlreadyProcessed =>
+      'Esta solicitud ya se procesó. Vuelve a intentarlo.';
+
+  @override
+  String activityErrorRateLimited(String wait) {
+    return 'Hiciste muchas solicitudes seguidas. Intenta de nuevo en $wait.';
+  }
+
+  @override
+  String activityErrorQuota(String wait) {
+    return 'Llegaste al límite de consultas con IA. Busca tu actividad en el catálogo o intenta de nuevo en $wait.';
+  }
+
+  @override
+  String get activityErrorUnavailable =>
+      'La sugerencia con IA no está disponible ahora. Busca tu actividad en el catálogo.';
+
+  @override
+  String get activityErrorConsentSave =>
+      'No pudimos guardar tu aceptación. Intenta de nuevo.';
+
+  @override
+  String get activityErrorUnexpected =>
+      'No pudimos sugerir tu actividad. Intenta de nuevo.';
+
+  @override
+  String activityWaitSeconds(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count segundos',
+      one: '1 segundo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String activityWaitMinutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get aiActivityPrivacyBody =>
+      'Para sugerir tu actividad enviamos la descripción que escribiste a Anthropic, un proveedor de inteligencia artificial en Estados Unidos. No la guardamos en nuestros servidores. El proveedor no la usa para entrenar modelos y puede conservarla por un tiempo limitado según sus políticas.';
+
+  @override
+  String get activitySettingsTitle => 'Actividad';
+
+  @override
+  String get activitySettingsNone => 'Sin actividad registrada.';
+
+  @override
+  String get activitySettingsChoose => 'Elegir actividad';
+
+  @override
+  String get activitySettingsChange => 'Cambiar';
+
+  @override
+  String get activitySettingsRemove => 'Quitar';
+
+  @override
+  String get activitySettingsSaved => 'Actividad guardada';
+
+  @override
+  String get activitySettingsRemoved => 'Actividad quitada';
 
   @override
   String cobaltoAnnualTitle(String year) {
@@ -4029,6 +4191,62 @@ class AppLocalizationsEs extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get adviceFundamentoTitle => 'Fundamento';
+
+  @override
+  String adviceCitationTitle(String document, String reference) {
+    return '$document · $reference';
+  }
+
+  @override
+  String adviceCitationAnnex(String number) {
+    return 'RMF Anexo $number';
+  }
+
+  @override
+  String get adviceCitationShowText => 'Ver texto';
+
+  @override
+  String get adviceCitationHideText => 'Ocultar texto';
+
+  @override
+  String get adviceCitationOfficialSource => 'Ver en fuente oficial';
+
+  @override
+  String get adviceCitationOpenFailed =>
+      'No pudimos abrir la fuente oficial. Intenta más tarde.';
+
+  @override
+  String adviceCitationPublished(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.yMMMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Publicación oficial: $dateString';
+  }
+
+  @override
+  String adviceCorpusStamp(String year, String version) {
+    return 'Textos legales del ejercicio $year · versión $version';
+  }
+
+  @override
+  String adviceCorpusVersion(String version) {
+    return 'Versión del fundamento: $version';
+  }
+
+  @override
+  String get adviceActivityRelated =>
+      'Este gasto parece relacionado con tu actividad.';
+
+  @override
+  String get adviceActivityUnrelated =>
+      'Este gasto no parece relacionado con tu actividad.';
+
+  @override
+  String get adviceActivityUnclear =>
+      'No está claro si este gasto se relaciona con tu actividad.';
 }
 
 /// The translations for Spanish Castilian, as used in Mexico (`es_MX`).
