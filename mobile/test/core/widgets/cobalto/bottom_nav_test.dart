@@ -10,16 +10,16 @@ const _labels = ['Inicio', 'Movimientos', 'Capturar', 'Anual', 'Ajustes'];
 
 /// A screen with the nav at the bottom, as the shell will place it.
 class _NavScreen extends StatelessWidget {
-  const new({required this.selectedIndex, this.onSelected});
+  const new({required this.selected, this.onSelected});
 
-  final int selectedIndex;
-  final ValueChanged<int>? onSelected;
+  final CobaltoNavSlot selected;
+  final ValueChanged<CobaltoNavSlot>? onSelected;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     body: const SizedBox.expand(),
     bottomNavigationBar: CobaltoBottomNav(
-      selectedIndex: selectedIndex,
+      selected: selected,
       onSelected: onSelected ?? (_) {},
     ),
   );
@@ -30,12 +30,12 @@ void main() {
 
   Future<void> pumpNav(
     WidgetTester tester, {
-    int selectedIndex = 0,
-    ValueChanged<int>? onSelected,
+    CobaltoNavSlot selected = CobaltoNavSlot.inicio,
+    ValueChanged<CobaltoNavSlot>? onSelected,
     GoldenCase? golden,
   }) => pumpGolden(
     tester,
-    _NavScreen(selectedIndex: selectedIndex, onSelected: onSelected),
+    _NavScreen(selected: selected, onSelected: onSelected),
     golden ?? cobaltoCase(),
   );
 
@@ -47,15 +47,13 @@ void main() {
       for (final label in _labels) tester.getCenter(find.text(label)).dx,
     ];
     expect(xs, orderedEquals([...xs]..sort()));
-    expect(CobaltoNavSlot.values.map((slot) => slot.index), [0, 1, 2, 3, 4]);
-    expect(CobaltoNavSlot.capturar.index, 2);
   });
 
   testWidgets('every slot is a labeled button that says if it is selected', (
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await pumpNav(tester, selectedIndex: 1);
+    await pumpNav(tester, selected: CobaltoNavSlot.movimientos);
 
     for (final (index, label) in _labels.indexed) {
       expect(
@@ -73,24 +71,22 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('tapping a slot reports its index, Capturar included', (
-    tester,
-  ) async {
-    final taps = <int>[];
+  testWidgets('tapping a slot reports it, Capturar included', (tester) async {
+    final taps = <CobaltoNavSlot>[];
     await pumpNav(tester, onSelected: taps.add);
 
     for (final label in _labels) {
       await tester.tap(find.text(label));
     }
-    expect(taps, [0, 1, 2, 3, 4]);
+    expect(taps, CobaltoNavSlot.values);
   });
 
   testWidgets('tapping the central button itself is Capturar', (tester) async {
-    final taps = <int>[];
+    final taps = <CobaltoNavSlot>[];
     await pumpNav(tester, onSelected: taps.add);
 
     await tester.tap(find.byKey(const ValueKey('capture-button')));
-    expect(taps, [2]);
+    expect(taps, [CobaltoNavSlot.capturar]);
   });
 
   testWidgets('every slot is at least 44×44, the central button included', (
@@ -131,7 +127,7 @@ void main() {
   });
 
   testWidgets('the selected slot is not told by color alone', (tester) async {
-    await pumpNav(tester, selectedIndex: 3);
+    await pumpNav(tester, selected: CobaltoNavSlot.anual);
 
     final selected = tester.widget<Text>(find.text('Anual')).style!;
     final other = tester.widget<Text>(find.text('Inicio')).style!;
@@ -151,7 +147,7 @@ void main() {
     ) async {
       await pumpNav(
         tester,
-        selectedIndex: 1,
+        selected: CobaltoNavSlot.movimientos,
         golden: cobaltoCase(brightness: brightness, textScale: 2),
       );
 
@@ -168,7 +164,11 @@ void main() {
       'bottom_nav golden [${golden.name}]',
       skip: goldenSkipReason != null,
       (tester) async {
-        await pumpNav(tester, selectedIndex: 1, golden: golden);
+        await pumpNav(
+          tester,
+          selected: CobaltoNavSlot.movimientos,
+          golden: golden,
+        );
 
         await expectLater(
           find.byType(MaterialApp),

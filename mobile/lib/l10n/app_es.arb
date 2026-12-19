@@ -4161,8 +4161,8 @@
   "@cobaltoMovementExpense": {
     "description": "Cobalto movement row, spoken kind of an expense."
   },
-  "cobaltoMovementIncomeAmount": "Más {amount}",
-  "@cobaltoMovementIncomeAmount": {
+  "cobaltoMovementIncomeSpoken": "Más {amount}",
+  "@cobaltoMovementIncomeSpoken": {
     "description": "Cobalto movement row, spoken income amount (the sign as a word).",
     "placeholders": {
       "amount": {
@@ -4170,8 +4170,8 @@
       }
     }
   },
-  "cobaltoMovementExpenseAmount": "Menos {amount}",
-  "@cobaltoMovementExpenseAmount": {
+  "cobaltoMovementExpenseSpoken": "Menos {amount}",
+  "@cobaltoMovementExpenseSpoken": {
     "description": "Cobalto movement row, spoken expense amount (the sign as a word).",
     "placeholders": {
       "amount": {
@@ -4263,6 +4263,46 @@
   "cobaltoNavLabel": "Navegación principal",
   "@cobaltoNavLabel": {
     "description": "Cobalto bottom nav, the landmark read by screen readers."
+  },
+  "cobaltoCaptureTitle": "¿Qué quieres capturar?",
+  "@cobaltoCaptureTitle": {
+    "description": "Cobalto Capturar action sheet title (RD-2.2)."
+  },
+  "cobaltoCaptureExpense": "Gasto",
+  "@cobaltoCaptureExpense": {
+    "description": "Capturar sheet option: opens the new-expense form."
+  },
+  "cobaltoCaptureExpenseHint": "Lo que pagaste para tu actividad",
+  "@cobaltoCaptureExpenseHint": {
+    "description": "Capturar sheet, under the Gasto option."
+  },
+  "cobaltoCaptureIncome": "Ingreso",
+  "@cobaltoCaptureIncome": {
+    "description": "Capturar sheet option: opens the new-income form."
+  },
+  "cobaltoCaptureIncomeHint": "Lo que cobraste por tu trabajo",
+  "@cobaltoCaptureIncomeHint": {
+    "description": "Capturar sheet, under the Ingreso option."
+  },
+  "cobaltoCaptureScan": "Escanear comprobante",
+  "@cobaltoCaptureScan": {
+    "description": "Capturar sheet option (module_aiassist): capture from an invoice photo, PDF or XML."
+  },
+  "cobaltoCaptureScanHint": "Toma foto o sube tu factura y llenamos el formulario",
+  "@cobaltoCaptureScanHint": {
+    "description": "Capturar sheet, under the scan option (Capturar artboard copy)."
+  },
+  "cobaltoMovementsEmpty": "Aún no hay movimientos que mostrar.",
+  "@cobaltoMovementsEmpty": {
+    "description": "Cobalto Movimientos tab when neither incomes nor expenses are available."
+  },
+  "cobaltoAnnualEmpty": "Aún no hay información anual que mostrar.",
+  "@cobaltoAnnualEmpty": {
+    "description": "Cobalto Anual tab when neither History nor the annual estimate is available."
+  },
+  "cobaltoSettingsTaxpayer": "Contribuyente",
+  "@cobaltoSettingsTaxpayer": {
+    "description": "Cobalto Ajustes tab row: the active taxpayer's settings."
   },
   "aiScanAction": "Escanear factura",
   "@aiScanAction": {
