@@ -16,6 +16,8 @@ import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/forms/server_field_errors.dart';
 import 'package:control_contable/core/records/record_save.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:control_contable/core/widgets/cobalto/page_header.dart';
+import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
 import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
@@ -27,6 +29,7 @@ import 'package:control_contable/features/expenses/application/expense_records.d
 import 'package:control_contable/features/expenses/application/expense_save.dart';
 import 'package:control_contable/features/expenses/data/expenses_repository.dart';
 import 'package:control_contable/features/expenses/domain/expense_preview_query.dart';
+import 'package:control_contable/features/expenses/presentation/cobalto/expense_form_cobalto.dart';
 import 'package:control_contable/features/expenses/presentation/expense_copy.dart';
 import 'package:control_contable/features/expenses/presentation/expense_form_fields.dart';
 import 'package:control_contable/features/expenses/presentation/expense_save_feedback.dart';
@@ -241,17 +244,43 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
   @override
   Widget build(BuildContext context) => FormLeaveGuard(
     onLeave: _requestLeave,
-    child: Scaffold(
-      appBar: AppBar(
-        title: Text(
-          _model.isEditing ? _l10n.expenseEditTitle : _l10n.expenseFormTitle,
-        ),
+    child: watchRedesign(ref) ? _cobalto() : _legacy(),
+  );
+
+  Widget _legacy() => Scaffold(
+    appBar: AppBar(
+      title: Text(
+        _model.isEditing ? _l10n.expenseEditTitle : _l10n.expenseFormTitle,
       ),
-      body: ListenableBuilder(listenable: _model, builder: _body),
+    ),
+    body: ListenableBuilder(listenable: _model, builder: _body),
+  );
+
+  /// Capturar (RD-5.2): the same form, its header with a close control
+  /// (the guarded leave, in place of *Cancelar*) and its cards.
+  Widget _cobalto() => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          CobaltoPageHeader(
+            title: _model.isEditing
+                ? _l10n.expenseEditTitle
+                : _l10n.cobaltoExpenseFormTitle,
+            onAction: () => unawaited(_requestLeave()),
+          ),
+          Expanded(
+            child: ListenableBuilder(
+              listenable: _model,
+              builder: (context, _) => _body(context, null, cobalto: true),
+            ),
+          ),
+        ],
+      ),
     ),
   );
 
-  Widget _body(BuildContext context, Widget? _) {
+  Widget _body(BuildContext context, Widget? _, {bool cobalto = false}) {
     final catalog = _model.catalog;
     if (catalog == null) {
       return Padding(
@@ -269,12 +298,31 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
       moreOpen: _moreOpen,
       supplierOpen: _supplierOpen,
     );
+    final parts = expenseFormParts(
+      context,
+      model: _model,
+      legend: catalog.legend,
+      categoryUsage: ref.watch(categoryUsageProvider),
+      open: open,
+      onToggleMore: () => setState(() => _moreOpen = !open.more),
+      onToggleSupplier: () => setState(() => _supplierOpen = !open.supplier),
+      card: _model.isMoral
+          ? ExpenseWithholdingCard(model: _model, loader: _preview)
+          : null,
+      advice: AiAdviceAction(
+        taxpayerId: widget.taxpayerId,
+        request: () => _model.adviceRequest,
+      ),
+    );
     return AppForm(
       controller: _model.form,
       onSave: _save,
       onSaveForNext: _model.isEditing ? null : _saveForNext,
       allowCreateAnother: !_model.isEditing,
-      onCancel: () => unawaited(_requestLeave()),
+      onCancel: cobalto ? null : () => unawaited(_requestLeave()),
+      primaryLabel: cobalto && !_model.isEditing
+          ? _l10n.cobaltoExpenseSave
+          : null,
       children: [
         AiScanAction(
           taxpayerId: widget.taxpayerId,
@@ -288,23 +336,10 @@ class _ExpenseFormPageState extends ConsumerState<ExpenseFormPage> {
             message: _l10n.expenseCategoriesLoadFailed,
             tone: FormNoticeTone.info,
           ),
-        ...expenseFormFields(
-          context,
-          model: _model,
-          legend: catalog.legend,
-          categoryUsage: ref.watch(categoryUsageProvider),
-          open: open,
-          onToggleMore: () => setState(() => _moreOpen = !open.more),
-          onToggleSupplier: () =>
-              setState(() => _supplierOpen = !open.supplier),
-          card: _model.isMoral
-              ? ExpenseWithholdingCard(model: _model, loader: _preview)
-              : null,
-          advice: AiAdviceAction(
-            taxpayerId: widget.taxpayerId,
-            request: () => _model.adviceRequest,
-          ),
-        ),
+        if (cobalto)
+          ...cobaltoExpenseFormSections(context, parts)
+        else
+          ...expenseFormFieldsOf(parts),
       ],
     );
   }

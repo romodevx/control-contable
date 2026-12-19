@@ -49,6 +49,19 @@ ExpenseSections expenseSections(
   );
 }
 
+/// The expense page's fields in named groups, so each look lays them out
+/// its own way without changing a field (RD-5.2).
+typedef ExpenseFormParts = ({
+  Widget category,
+  List<Widget> deductibility,
+  List<Widget> supplier,
+  Widget amount,
+  List<Widget> ivaRate,
+  List<Widget> payment,
+  List<Widget> regime,
+  Widget more,
+});
+
 /// The fields of the expense page (MODULE-expenses §7, WH-12): the
 /// category with its hint and the mandatory legend, "Tu proveedor" and
 /// the [advice] entry under the legend, the derived [card] of a persona
@@ -66,35 +79,81 @@ List<Widget> expenseFormFields(
   Widget? card,
   Widget? advice,
 }) {
+  final parts = expenseFormParts(
+    context,
+    model: model,
+    legend: legend,
+    categoryUsage: categoryUsage,
+    open: open,
+    onToggleMore: onToggleMore,
+    onToggleSupplier: onToggleSupplier,
+    card: card,
+    advice: advice,
+  );
+  return expenseFormFieldsOf(parts);
+}
+
+/// [parts] in the order of the original page (see [expenseFormFields]).
+List<Widget> expenseFormFieldsOf(ExpenseFormParts parts) => [
+  parts.category,
+  ...parts.deductibility,
+  ...parts.supplier,
+  parts.amount,
+  ...parts.ivaRate,
+  ...parts.payment,
+  ...parts.regime,
+  parts.more,
+];
+
+/// The groups of [expenseFormFields]: the category; its hint, the legend
+/// and the [advice] entry; "Tu proveedor" and the [card] (persona moral
+/// only); the amount with its live total (a draft preview of the form
+/// model, never a stored figure); the IVA rate; the date, how it was paid
+/// and the CFDI; the regime with a choice; "Más detalles".
+ExpenseFormParts expenseFormParts(
+  BuildContext context, {
+  required ExpenseFormModel model,
+  required String legend,
+  required Map<String, int> categoryUsage,
+  required ExpenseSections open,
+  required VoidCallback onToggleMore,
+  required VoidCallback onToggleSupplier,
+  Widget? card,
+  Widget? advice,
+}) {
   final l10n = AppLocalizations.of(context);
   final chosen = model.chosenCategory;
   final hint = model.hint;
   final risk = model.cashRisk;
   final limit = model.catalog?.cashPaymentLimitCents;
-  return [
-    ExpenseCategoryField(
+  return (
+    category: ExpenseCategoryField(
       field: model.category,
       categories: model.categoriesByUse(categoryUsage),
     ),
-    if (chosen != null && hint != null)
-      CategoryHint(
-        key: const ValueKey('category-hint'),
-        lines: hintLines(hint, l10n),
-        note: chosen.note,
-        basis: chosen.legalBasis,
-      ),
-    EstimateLegend(text: legend),
-    ?advice,
-    if (model.isMoral) ...[
-      _supplierSection(
-        model,
-        l10n,
-        isOpen: open.supplier,
-        onToggle: onToggleSupplier,
-      ),
-      ?card,
+    deductibility: [
+      if (chosen != null && hint != null)
+        CategoryHint(
+          key: const ValueKey('category-hint'),
+          lines: hintLines(hint, l10n),
+          note: chosen.note,
+          basis: chosen.legalBasis,
+        ),
+      EstimateLegend(text: legend),
+      ?advice,
     ],
-    Column(
+    supplier: [
+      if (model.isMoral) ...[
+        _supplierSection(
+          model,
+          l10n,
+          isOpen: open.supplier,
+          onToggle: onToggleSupplier,
+        ),
+        ?card,
+      ],
+    ],
+    amount: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppMoneyField(
@@ -108,51 +167,57 @@ List<Widget> expenseFormFields(
         ),
       ],
     ),
-    if (model.asksIvaRate)
-      AppChoiceField(
-        field: model.ivaRate,
-        options: [
-          for (final rate in model.ivaRatesOffered)
-            (value: rate.json!, label: ivaRateLabel(rate, l10n)),
+    ivaRate: [
+      if (model.asksIvaRate)
+        AppChoiceField(
+          field: model.ivaRate,
+          options: [
+            for (final rate in model.ivaRatesOffered)
+              (value: rate.json!, label: ivaRateLabel(rate, l10n)),
+          ],
+        ),
+    ],
+    payment: [
+      AppDateField(field: model.paidOn, textInputAction: TextInputAction.next),
+      InlineWarnings(
+        key: const ValueKey('payment-warnings'),
+        field: AppChoiceField(
+          field: model.paymentMethod,
+          options: [
+            for (final method in PaymentMethod.$valuesDefined)
+              (value: method.json!, label: paymentMethodLabel(method, l10n)),
+          ],
+        ),
+        warnings: [
+          if (risk != null && limit != null) ...[
+            cashRiskText(risk, limit, l10n),
+            l10n.expenseCashIva,
+          ],
         ],
       ),
-    AppDateField(field: model.paidOn, textInputAction: TextInputAction.next),
-    InlineWarnings(
-      key: const ValueKey('payment-warnings'),
-      field: AppChoiceField(
-        field: model.paymentMethod,
-        options: [
-          for (final method in PaymentMethod.$valuesDefined)
-            (value: method.json!, label: paymentMethodLabel(method, l10n)),
-        ],
+      InlineWarnings(
+        key: const ValueKey('cfdi-warnings'),
+        field: AppChoiceField(
+          field: model.hasCfdi,
+          options: [
+            (value: yes, label: l10n.expenseHasCfdiYes),
+            (value: no, label: l10n.expenseHasCfdiNo),
+          ],
+        ),
+        warnings: [if (!model.withCfdi) l10n.expenseNoCfdi],
       ),
-      warnings: [
-        if (risk != null && limit != null) ...[
-          cashRiskText(risk, limit, l10n),
-          l10n.expenseCashIva,
-        ],
-      ],
-    ),
-    InlineWarnings(
-      key: const ValueKey('cfdi-warnings'),
-      field: AppChoiceField(
-        field: model.hasCfdi,
-        options: [
-          (value: yes, label: l10n.expenseHasCfdiYes),
-          (value: no, label: l10n.expenseHasCfdiNo),
-        ],
-      ),
-      warnings: [if (!model.withCfdi) l10n.expenseNoCfdi],
-    ),
-    if (model.regimes.length > 1)
-      AppChoiceField(
-        field: model.regime,
-        options: [
-          for (final regime in model.regimes)
-            (value: regime.regimeCode, label: regime.name),
-        ],
-      ),
-    FormDisclosure(
+    ],
+    regime: [
+      if (model.regimes.length > 1)
+        AppChoiceField(
+          field: model.regime,
+          options: [
+            for (final regime in model.regimes)
+              (value: regime.regimeCode, label: regime.name),
+          ],
+        ),
+    ],
+    more: FormDisclosure(
       title: l10n.expenseSectionMore,
       isOpen: open.more,
       onToggle: onToggleMore,
@@ -183,7 +248,7 @@ List<Widget> expenseFormFields(
         ),
       ],
     ),
-  ];
+  );
 }
 
 /// "Tu proveedor" (E1–E4): each question only when its answer can change
