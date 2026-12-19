@@ -221,6 +221,8 @@ CREATE TABLE rule_legal_refs (
   FOREIGN KEY (regime_code, person_type, category_code)
     REFERENCES category_regime_rules (regime_code, person_type, category_code) ON DELETE RESTRICT
 );
+COMMENT ON CONSTRAINT rule_legal_refs_passage_key_format ON rule_legal_refs IS
+  'Article keys such as LISR:25 resolve to an exact passage or any child passage LISR:25:*; deeper keys require exact resolution.';
 COMMENT ON TABLE rule_legal_refs IS
   'CPA-reviewed mapping from a tax-engine catalog rule to a stable legal passage key resolved per corpus version (LG-1.1).';
 CREATE INDEX rule_legal_refs_passage_key_idx ON rule_legal_refs (passage_key);

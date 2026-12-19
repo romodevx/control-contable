@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 )
 
 func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {
@@ -56,6 +57,18 @@ func TestComparePassagesReportsRemovedReferenceAndOrdinalChanges(t *testing.T) {
 	}
 	if len(diff.Changed) != 1 || diff.Changed[0] != "LISR:1" {
 		t.Fatalf("changed = %v, want [LISR:1] for citation metadata changes", diff.Changed)
+	}
+}
+
+func TestCompareRuleRefsReportsAddedAndRemovedKeys(t *testing.T) {
+	old := []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:103"}}}
+	current := []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:103:I", "LISR:103"}}}
+	added, removed := CompareRuleRefs(old, current)
+	if len(added) != 1 || added[0] != "612/fisica/papeleria/LISR:103:I" {
+		t.Fatalf("added = %v, want one newly added fraction ref", added)
+	}
+	if len(removed) != 0 {
+		t.Fatalf("removed = %v, want none", removed)
 	}
 }
 

@@ -89,7 +89,7 @@ func (d Downloader) Fetch(ctx context.Context, source Source) ([]byte, error) {
 
 // ValidateSource enforces the database-compatible document metadata contract.
 func ValidateSource(source Source) error {
-	if !regexp.MustCompile(`^[A-Z][A-Z0-9_]{0,31}$`).MatchString(source.Code) {
+	if !AllowedDocumentCode(source.Code) {
 		return fmt.Errorf("invalid document code %q", source.Code)
 	}
 	if strings.TrimSpace(source.Publisher) == "" {
@@ -108,6 +108,16 @@ func ValidateSource(source Source) error {
 		return errors.New("pinned sha256 must contain 64 lowercase hexadecimal characters")
 	}
 	return ValidateOfficialURL(source.URL)
+}
+
+// AllowedDocumentCode reports whether a code belongs to the initial official corpus source set.
+func AllowedDocumentCode(code string) bool {
+	switch code {
+	case "LISR", "LIVA", "CFF", "RLISR", "RLIVA", "RCFF", "RMF", "RMF_ANEXO_3", "RMF_ANEXO_7":
+		return true
+	default:
+		return false
+	}
 }
 
 // allowedHosts are the exact official hosts (MODULE-legalcorpus: subdomains only

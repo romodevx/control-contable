@@ -57,7 +57,7 @@ erDiagram
     corpus_versions ||--o{ corpus_documents : contains
     corpus_documents ||--o{ corpus_passages : split_into
     category_regime_rules ||--o{ rule_legal_refs : cites
-    corpus_passages ||--o{ rule_legal_refs : cited_by
+    corpus_versions ||--o{ rule_legal_refs : owns
     users ||--o{ devices : registers
     users ||--o| reminder_settings : configures
     users ||--o{ notification_log : receives
@@ -388,6 +388,9 @@ erDiagram
         smallint fiscal_year
         text version
         text status "draft|approved|active|retired"
+        timestamptz approved_at
+        text approved_by
+        text approval_note
     }
     corpus_documents {
         uuid id PK
@@ -412,10 +415,12 @@ erDiagram
         tsvector search_vector "Spanish; GIN"
     }
     rule_legal_refs {
+        uuid corpus_version_id PK,FK
         text regime_code PK,FK
         text person_type PK,FK
         text category_code PK,FK
-        uuid passage_id PK,FK
+        text passage_key PK
+        text confidence
     }
     holiday_years {
         smallint year PK

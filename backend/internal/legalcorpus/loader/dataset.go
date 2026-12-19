@@ -13,6 +13,7 @@ import (
 
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 )
 
 var (
@@ -30,6 +31,7 @@ type Passage struct {
 type Dataset struct {
 	Manifest ingest.Manifest
 	Passages []Passage
+	RuleRefs []refs.Entry
 	Sources  map[string][]byte
 }
 
@@ -47,6 +49,9 @@ func ValidateDataset(d Dataset) error {
 	}
 	if len(d.Manifest.Documents) == 0 {
 		return errors.New("corpus manifest has no documents")
+	}
+	if err := refs.ValidateSeed(refs.Seed{Status: "draft", Notice: "requires CPA sign-off at LG-4.4", Entries: d.RuleRefs}); err != nil {
+		return fmt.Errorf("invalid catalog rule refs: %w", err)
 	}
 	docs := make(map[string]ingest.DocumentManifest, len(d.Manifest.Documents))
 	counts := map[string]int{}
@@ -125,8 +130,11 @@ func ParseFiscalYear(version string) (int, error) {
 	return year, nil
 }
 
-// Diff lists added, removed, changed and metadata-changed passage keys.
-type Diff struct{ Added, Removed, Changed []string }
+// Diff lists passage changes and curated rule-reference changes.
+type Diff struct {
+	Added, Removed, Changed []string
+	RefsAdded, RefsRemoved  []string
+}
 
 // ComparePassages computes a stable diff using both content and citation metadata.
 func ComparePassages(old, current []Passage) Diff {
@@ -156,4 +164,36 @@ func ComparePassages(old, current []Passage) Diff {
 	sort.Strings(diff.Removed)
 	sort.Strings(diff.Changed)
 	return diff
+}
+
+// CompareRuleRefs computes stable added and removed rule-to-passage mappings.
+func CompareRuleRefs(old, current []refs.Entry) (added, removed []string) {
+	oldKeys, currentKeys := make(map[string]bool), make(map[string]bool)
+	for _, entry := range old {
+		for _, key := range entry.Keys {
+			oldKeys[referenceID(entry, key)] = true
+		}
+	}
+	for _, entry := range current {
+		for _, key := range entry.Keys {
+			currentKeys[referenceID(entry, key)] = true
+		}
+	}
+	for key := range currentKeys {
+		if !oldKeys[key] {
+			added = append(added, key)
+		}
+	}
+	for key := range oldKeys {
+		if !currentKeys[key] {
+			removed = append(removed, key)
+		}
+	}
+	sort.Strings(added)
+	sort.Strings(removed)
+	return added, removed
+}
+
+func referenceID(entry refs.Entry, key string) string {
+	return entry.RegimeCode + "/" + entry.PersonType + "/" + entry.Category + "/" + key
 }

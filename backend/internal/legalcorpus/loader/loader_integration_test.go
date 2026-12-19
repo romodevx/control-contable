@@ -19,6 +19,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
 	"github.com/romodevx/control-contable/backend/migrations"
 )
@@ -30,6 +31,9 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	owner := db.Connect(t, pgtest.RoleOwner)
 	dataset := integrationDataset()
 	require.NoError(t, postgres.Load(t.Context(), owner, dataset))
+	var storedConfidence string
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT confidence FROM rule_legal_refs WHERE corpus_version_id=(SELECT id FROM corpus_versions WHERE version='2027.0')`).Scan(&storedConfidence))
+	assert.Equal(t, refs.Confidence, storedConfidence, "low confidence is persisted per ref row")
 	require.NoError(t, postgres.Load(t.Context(), owner, dataset), "same data is idempotent")
 	changedDraft := integrationDatasetChanged()
 	changedDraft.Manifest.Version = "2027.0"
@@ -52,14 +56,27 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 
 	status := probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
 	assert.Equal(t, "corpus_missing", status.Reason)
-	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027"))
-	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "activate", "2027.0", ""))
+	require.ErrorContains(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027", postgres.LifecycleOptions{}),
+		"low-confidence", "draft rule refs block approval without the explicit flag")
+	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "approve", "2027.0", "CPA-ref-2027", postgres.LifecycleOptions{AllowLowConfidence: true}))
+	var approvalNote string
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT approval_note FROM corpus_versions WHERE version='2027.0'").Scan(&approvalNote))
+	assert.Contains(t, approvalNote, "explicit override")
+	require.NoError(t, postgres.Lifecycle(t.Context(), owner, "activate", "2027.0", "", postgres.LifecycleOptions{}))
 	status = probe.CheckStartup(t.Context(), postgresprobe.New(db.Connect(t, pgtest.RoleApp)), 2027, true)
 	assert.Empty(t, status.Reason)
 
 	draft := integrationDataset()
 	draft.Manifest.Version = "2027.2"
 	require.NoError(t, postgres.Load(t.Context(), owner, draft))
+	var activeRefCount, draftRefCount int
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.0'`).Scan(&activeRefCount))
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.2'`).Scan(&draftRefCount))
+	assert.Equal(t, 1, activeRefCount, "loading a new draft leaves active refs untouched")
+	assert.Equal(t, 1, draftRefCount, "new draft receives its own refs")
+	require.NoError(t, postgres.Load(t.Context(), owner, draft), "same draft can be reloaded idempotently")
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.0'`).Scan(&activeRefCount))
+	assert.Equal(t, 1, activeRefCount, "idempotent draft reload does not delete active refs")
 	loaderTx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader")
@@ -100,11 +117,15 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 		assert.Zero(t, remaining, "failed load must roll back all rows: %s", query)
 	}
 
-	diff, err := postgres.CompareActive(t.Context(), owner, integrationDatasetChanged())
+	diffData := integrationDatasetChanged()
+	diffData.RuleRefs[0].Keys = []string{"LISR:2"}
+	diff, err := postgres.CompareActive(t.Context(), owner, diffData)
 	require.NoError(t, err)
 	assert.Equal(t, []string{"LISR:2"}, diff.Added)
 	assert.Equal(t, []string{"LISR:1"}, diff.Changed)
 	assert.Empty(t, diff.Removed)
+	assert.Equal(t, []string{"612/fisica/papeleria/LISR:2"}, diff.RefsAdded)
+	assert.Equal(t, []string{"612/fisica/papeleria/LISR:1"}, diff.RefsRemoved)
 	metadataChange := integrationDataset()
 	metadataChange.Passages[0].Reference = "Artículo 1 reformado"
 	metadataChange.Passages[0].Ordinal = 2
@@ -113,10 +134,45 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	assert.Equal(t, []string{"LISR:1"}, diff.Changed, "reference and ordinal changes must appear in dry-run")
 }
 
+func TestVerifyRuleRefsArticlePrefixAndUnknownArticle(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	dataset := integrationDataset()
+	dataset.RuleRefs = []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:1", "LISR:999"}, BasisText: "LISR art. 1, 999", Confidence: refs.Confidence, Source: refs.SourceDescription}}
+	require.NoError(t, postgres.Load(t.Context(), owner, dataset))
+	var refCount int
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM rule_legal_refs WHERE corpus_version_id=(SELECT id FROM corpus_versions WHERE version='2027.0') AND category_code='papeleria'").Scan(&refCount))
+	assert.Equal(t, 2, refCount, "rule refs are written in the corpus transaction")
+	unresolved, err := postgres.VerifyRefs(t.Context(), owner, "2027.0")
+	require.NoError(t, err)
+	require.Len(t, unresolved, 1)
+	assert.Contains(t, unresolved[0], "LISR:999")
+}
+
+func TestApproveAlwaysRequiresStoredRefsToResolve(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	dataset := integrationDataset()
+	dataset.Manifest.Version = "2028.0"
+	dataset.RuleRefs[0].Keys = []string{"LISR:2"}
+	require.NoError(t, postgres.Load(t.Context(), owner, dataset))
+	err := postgres.Lifecycle(t.Context(), owner, "approve", "2028.0", "CPA-ref-2028", postgres.LifecycleOptions{AllowLowConfidence: true})
+	require.ErrorContains(t, err, "unresolved rule refs", "confidence override must not skip resolution")
+
+	empty := integrationDataset()
+	empty.Manifest.Version = "2029.0"
+	empty.RuleRefs = []refs.Entry{}
+	require.NoError(t, postgres.Load(t.Context(), owner, empty))
+	err = postgres.Lifecycle(t.Context(), owner, "approve", "2029.0", "CPA-ref-2029", postgres.LifecycleOptions{AllowLowConfidence: true})
+	require.ErrorContains(t, err, "zero rule refs", "confidence override cannot approve an empty map")
+	_, err = postgres.VerifyRefs(t.Context(), owner, "2029.0")
+	require.ErrorContains(t, err, "zero rule refs", "verification rejects an empty ref set")
+}
+
 func integrationDataset() loader.Dataset {
 	source := []byte("official legal source")
 	text := "Artículo 1: Deducción estrictamente indispensable."
-	return loader.Dataset{Manifest: ingest.Manifest{Version: "2027.0", Documents: []ingest.DocumentManifest{{Code: "LISR", Publisher: "DOF", OfficialURL: "https://www.dof.gob.mx/lisr", DOFDate: "2026-12-01", EffectiveFrom: "2027-01-01", RetrievedAt: "2026-12-02T00:00:00Z", SHA256: hashBytes(source), PassageCount: 1}}}, Sources: map[string][]byte{"LISR": source}, Passages: []loader.Passage{{DocumentCode: "LISR", Passage: ingest.Passage{Key: "LISR:1", Reference: "Artículo 1", Ordinal: 1, Text: text, NormalizedText: "articulo 1: deduccion estrictamente indispensable.", SHA256: hashText(text)}}}}
+	return loader.Dataset{Manifest: ingest.Manifest{Version: "2027.0", Documents: []ingest.DocumentManifest{{Code: "LISR", Publisher: "DOF", OfficialURL: "https://www.dof.gob.mx/lisr", DOFDate: "2026-12-01", EffectiveFrom: "2027-01-01", RetrievedAt: "2026-12-02T00:00:00Z", SHA256: hashBytes(source), PassageCount: 1}}}, Sources: map[string][]byte{"LISR": source}, Passages: []loader.Passage{{DocumentCode: "LISR", Passage: ingest.Passage{Key: "LISR:1", Reference: "Artículo 1", Ordinal: 1, Text: text, NormalizedText: "articulo 1: deduccion estrictamente indispensable.", SHA256: hashText(text)}}}, RuleRefs: []refs.Entry{{RegimeCode: "612", PersonType: "fisica", Category: "papeleria", Keys: []string{"LISR:1"}, BasisText: "LISR art. 1", Confidence: refs.Confidence, Source: refs.SourceDescription}}}
 }
 
 func integrationDatasetChanged() loader.Dataset {

@@ -149,7 +149,7 @@ cannot write.
 | `legal_corpus_versions` | `version` PK, `fiscal_year`, `status` (`draft\|approved\|active\|retired`), `manifest_sha256`, `approved_at`, `approved_by` (CPA reference, not PII). Partial unique index: one `active` version per fiscal year. |
 | `corpus_documents` | `(version, code)` PK, `title`, `publisher` (DOF/Diputados/SAT), `dof_date`, `effective_from`, `source_url`, `sha256`, `retrieved_at` |
 | `corpus_passages` | `(version, passage_key)` PK, `document_code`, `reference`, `text`, `text_norm`, `tsv tsvector GENERATED … to_tsvector('spanish', text_norm) STORED`, `sha256`, `ordinal`. GIN index on `tsv`. |
-| `rule_legal_refs` | `(regime_code, person_type, category_code, passage_key)`, CPA-reviewed seed; the key has no passage-row FK and resolves within the selected corpus version |
+| `rule_legal_refs` | `(corpus_version_id, regime_code, person_type, category_code, passage_key)`, with persisted confidence; the key has no passage-row FK and resolves within its owning corpus version |
 | `economic_activities` | `(catalog_version, code)` PK, `group_name`, `subgroup_name`, `description`, `includes`, `tsv` + GIN index |
 | `activity_category_hints` | `(catalog_version, group_name, category_code)`, CPA-reviewed |
 
