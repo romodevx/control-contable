@@ -68,7 +68,7 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	accessPolicy := access.NewPolicy(w.tx, accessgorm.NewStore(), accessgorm.NewStore(), w.clock)
 	store := aiassiststore.New()
-	consent, err := aiassistusecase.NewConsentService(w.tx, store, w.config.ConsentVersion)
+	consent, err := aiassistusecase.NewConsentService(w.tx, store, w.config.ConsentVersion, w.clock)
 	if err != nil {
 		return aiQuotaModule{}, err
 	}

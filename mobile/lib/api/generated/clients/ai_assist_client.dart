@@ -54,6 +54,12 @@ abstract class AiAssistClient {
   @GET('/v1/me/ai-quota')
   Future<AiQuota> getAiQuota();
 
+  /// Withdraw consent to AI processing.
+  ///
+  /// Marks the caller's active AI consent as withdrawn. Repeating the request is safe.
+  @DELETE('/v1/me/ai-consent')
+  Future<void> withdrawAiConsent();
+
   /// Accept the current AI notice.
   ///
   /// Records consent for the current notice version. Repeating the same version is safe.

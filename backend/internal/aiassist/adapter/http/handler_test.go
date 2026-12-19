@@ -56,6 +56,28 @@ func TestHandlerAcceptsConsentForAuthenticatedUser(t *testing.T) {
 	require.Equal(t, "2026-12-v2", consent.version)
 }
 
+func TestHandlerWithdrawsConsentForAuthenticatedUser(t *testing.T) {
+	consent := &consentAcceptorStub{}
+	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
+	response, err := aiassisthttp.NewHandler(quotaReaderStub{}, consent).WithdrawAiConsent(ctx,
+		gen.WithdrawAiConsentRequestObject{})
+	require.NoError(t, err)
+	withdrawn, ok := response.(gen.WithdrawAiConsent204Response)
+	require.True(t, ok)
+	require.NotNil(t, withdrawn.Headers.CacheControl)
+	require.Equal(t, "no-store", *withdrawn.Headers.CacheControl)
+	require.Equal(t, "user-1", consent.withdrawnUserID)
+}
+
+func TestHandlerRequiresPrincipalToWithdrawConsent(t *testing.T) {
+	response, err := aiassisthttp.NewHandler(quotaReaderStub{}, &consentAcceptorStub{}).WithdrawAiConsent(context.Background(),
+		gen.WithdrawAiConsentRequestObject{})
+	require.NoError(t, err)
+	unauthorized, ok := response.(gen.WithdrawAiConsent401JSONResponse)
+	require.True(t, ok)
+	require.Equal(t, gen.ErrorCodeUnauthorized, unauthorized.Body.Error.Code)
+}
+
 func TestHandlerRejectsMissingConsentBody(t *testing.T) {
 	ctx := principal.With(context.Background(), principal.Principal{UserID: "user-1"})
 	_, err := aiassisthttp.NewHandler(quotaReaderStub{}, &consentAcceptorStub{}).AcceptAiConsent(ctx,
@@ -79,12 +101,18 @@ type quotaReaderStub struct {
 }
 
 type consentAcceptorStub struct {
-	userID  string
-	version string
+	userID          string
+	version         string
+	withdrawnUserID string
 }
 
 func (s *consentAcceptorStub) Accept(_ context.Context, userID, version string) error {
 	s.userID, s.version = userID, version
+	return nil
+}
+
+func (s *consentAcceptorStub) Withdraw(_ context.Context, userID string) error {
+	s.withdrawnUserID = userID
 	return nil
 }
 

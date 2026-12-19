@@ -73,6 +73,13 @@ legend. With multiple regimes, use the regime selected on the form.
 - A classification with confidence below `0.6` is still a successful advice call: it consumes
   advice success quota and returns `incierto`.
 
+### 2.3.1 AI consent withdrawal
+
+`DELETE /v1/me/ai-consent` withdraws the authenticated user's active AI consent and returns
+`204` when consent was withdrawn or was already inactive. Consent records remain as an audit
+trail; accepting the current notice again creates a new active record. Provider-backed scans
+and advice require active consent, while XML imports and rules-only advice remain available.
+
 ### 2.4a Configuration (env, 12-factor)
 
 `ANTHROPIC_API_KEY` (secret source), `AI_BASE_URL` (https, default

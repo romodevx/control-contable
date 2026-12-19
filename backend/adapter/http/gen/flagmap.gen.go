@@ -83,6 +83,7 @@ var operationModules = map[string]string{
 	"updateTaxpayer":             "module_taxpayers",     // PATCH /v1/taxpayers/{taxpayerId}
 	"updateTaxpayerRegime":       "module_taxpayers",     // PATCH /v1/taxpayers/{taxpayerId}/regimes/{regimeCode}
 	"verifyEmail":                "module_auth",          // POST /v1/auth/verify-email
+	"withdrawAiConsent":          "module_aiassist",      // DELETE /v1/me/ai-consent
 }
 
 // OperationModule returns the x-module of an operation: a module_<name> flag key,
@@ -102,6 +103,7 @@ func OperationModules() map[string]string {
 var routeModules = map[string]string{
 	"DELETE /v1/devices/{deviceId}":                                       "module_reminders", // unregisterDevice
 	"DELETE /v1/me":                                                       "module_auth",      // deleteMe
+	"DELETE /v1/me/ai-consent":                                            "module_aiassist",  // withdrawAiConsent
 	"DELETE /v1/taxpayers/{taxpayerId}":                                   "module_taxpayers", // deleteTaxpayer
 	"DELETE /v1/taxpayers/{taxpayerId}/expenses/{expenseId}":              "module_expenses",  // deleteExpense
 	"DELETE /v1/taxpayers/{taxpayerId}/incomes/{incomeId}":                "module_incomes",   // deleteIncome

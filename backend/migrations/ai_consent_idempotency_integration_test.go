@@ -15,6 +15,7 @@ import (
 )
 
 const aiConsentIdempotencyVersion = 20261212100000
+const aiConsentWithdrawalVersion = 20261218100000
 
 func TestAIConsentAndIdempotency_RLSIsolatesUsers(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -94,4 +95,63 @@ func TestAIConsentAndIdempotencyMigration_DownUp(t *testing.T) {
 	_, err = p.Up(t.Context())
 	require.NoError(t, err)
 	assert.Equal(t, goose.StateApplied, migrationState(t, p, aiConsentIdempotencyVersion))
+}
+
+func TestAIConsentWithdrawal_RLSAndColumnPrivileges(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	app := db.Connect(t, pgtest.RoleApp)
+	seedUsers(t, app, userA, userB)
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userB, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(t.Context(), `INSERT INTO ai_consents (user_id, version) VALUES ($1, '2026-12-v2')`, userB)
+		return err
+	}))
+
+	// A cannot withdraw B's row through the RLS-filtered update predicate.
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
+		result, err := tx.ExecContext(t.Context(), `UPDATE ai_consents SET withdrawn_at = now() WHERE user_id = $1`, userB)
+		if err != nil {
+			return err
+		}
+		rows, err := result.RowsAffected()
+		if err != nil {
+			return err
+		}
+		assert.Zero(t, rows)
+		return nil
+	}))
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userB, func(tx *sql.Tx) error {
+		_, err := tx.ExecContext(t.Context(), `UPDATE ai_consents SET withdrawn_at = now() WHERE user_id = $1`, userB)
+		return err
+	}))
+
+	// The application role receives UPDATE on withdrawn_at only.
+	for _, column := range []string{"accepted_at", "user_id", "version"} {
+		_, err := execAsUser(t, app, userB, `UPDATE ai_consents SET `+column+` = `+column+` WHERE user_id = $1`, userB)
+		requireSQLState(t, err, sqlstateInsufficientPrivilege)
+	}
+
+	// Withdrawn consent cannot be restored by clearing withdrawn_at; re-accepting
+	// always inserts a new row.
+	_, err := execAsUser(t, app, userB, `UPDATE ai_consents SET withdrawn_at = NULL WHERE user_id = $1`, userB)
+	requireSQLState(t, err, sqlstateInsufficientPrivilege)
+
+	require.NoError(t, pgtest.AsUser(t.Context(), app, userB, func(tx *sql.Tx) error {
+		var withdrawn sql.NullTime
+		if err := tx.QueryRowContext(t.Context(), `SELECT withdrawn_at FROM ai_consents WHERE user_id = $1`, userB).Scan(&withdrawn); err != nil {
+			return err
+		}
+		assert.True(t, withdrawn.Valid, "B can withdraw their own consent")
+		return nil
+	}))
+}
+
+func TestAIConsentWithdrawalMigration_DownUp(t *testing.T) {
+	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
+	p, err := migrations.NewProvider(owner)
+	require.NoError(t, err)
+	_, err = p.DownTo(t.Context(), aiConsentIdempotencyVersion)
+	require.NoError(t, err)
+	_, err = p.Up(t.Context())
+	require.NoError(t, err)
+	assert.Equal(t, goose.StateApplied, migrationState(t, p, aiConsentWithdrawalVersion))
 }

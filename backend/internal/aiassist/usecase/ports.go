@@ -21,6 +21,7 @@ type QuotaLedger interface {
 type ConsentStore interface {
 	HasAccepted(ctx context.Context, userID string, version domain.ConsentVersion) (bool, error)
 	Accept(ctx context.Context, userID string, version domain.ConsentVersion) error
+	Withdraw(ctx context.Context, userID string, at time.Time) error
 }
 
 // ConsentReader reads the configured consent version inside the caller's transaction.
