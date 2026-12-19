@@ -551,6 +551,17 @@ func TestCheckRuntimeRole(t *testing.T) {
 		assert.Contains(t, err.Error(), "expected runtime role cc_webhook, got cc_app")
 		assert.NoError(t, pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleWebhook), "cc_webhook"))
 	})
+	t.Run("a login that SET ROLE to the expected role is refused (M7-1 F3)", func(t *testing.T) {
+		// cc_owner may SET ROLE cc_comp_admin, an unprivileged role: current_user then
+		// matches, but session_user (who can RESET ROLE) does not.
+		owner := database.Connect(t, pgtest.RoleOwner)
+		owner.SetMaxOpenConns(1)
+		_, err := owner.ExecContext(t.Context(), "SET ROLE cc_comp_admin")
+		require.NoError(t, err)
+		err = pgdb.CheckRuntimeRoleAs(t.Context(), owner, "cc_comp_admin")
+		require.Error(t, err)
+		assert.Contains(t, err.Error(), "session user cc_owner")
+	})
 	t.Run("the schema owner is refused", func(t *testing.T) {
 		err := pgdb.CheckRuntimeRole(t.Context(), database.Connect(t, pgtest.RoleOwner))
 		require.ErrorIs(t, err, pgdb.ErrPrivilegedRole)
