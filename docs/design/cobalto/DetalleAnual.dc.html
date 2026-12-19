@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Declaración anual 2026</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 16px 0 8px">
+    <a href="Anual.dc.html" aria-label="Regresar a Anual" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div>
+      <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;letter-spacing:-0.01em">Declaración anual 2026</h1>
+      <p style="margin:0;font-size:13px;color:#4B5675">Personas físicas · régimen 612 y sueldos</p>
+    </div>
+  </header>
+
+  <section aria-label="Resultado estimado" style="margin:10px 16px 0;background:#14267F;border-radius:24px;padding:16px 20px 14px;color:#FFFFFF">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <p style="margin:0;font-size:15px;color:#C9D2FF">Saldo a cargo</p>
+      <span style="height:24px;padding:0 10px;border-radius:12px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600;display:inline-flex;align-items:center">Estimado</span>
+    </div>
+    <p style="margin:6px 0 0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:42px;line-height:1;letter-spacing:-0.03em">$8,614<span style="font-size:26px;color:#C9D2FF">.63</span></p>
+    <p style="margin:10px 0 0;font-size:14px;line-height:1.4">La declaración anual se presenta en abril 2027. Fecha límite: 30 de abril de 2027.</p>
+    <p style="margin:4px 0 0;font-size:13px;color:#C9D2FF">Estás obligado a presentarla.</p>
+  </section>
+
+  <section aria-labelledby="paso1" style="margin:12px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:12px 16px">
+    <h2 id="paso1" style="margin:0 0 6px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px">1. Sobre cuánto pagas</h2>
+    <div style="display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;row-gap:5px;align-items:baseline;font-size:14px">
+      <span aria-hidden="true"></span><span>Ingresos de tu actividad</span><span style="text-align:right">$512,300.00</span>
+      <span style="color:#4B5675;font-weight:600">−</span><span>Deducciones autorizadas</span><span style="text-align:right">$138,450.00</span>
+      <span style="color:#4B5675;font-weight:600">+</span><span>Sueldos gravados</span><span style="text-align:right">$96,000.00</span>
+      <span aria-hidden="true" style="grid-column:1 / 4;height:1px;background:#DCE1EE;margin:2px 0"></span>
+      <span style="color:#4B5675;font-weight:600">=</span><span style="font-weight:600">Ingresos acumulables</span><span style="text-align:right;font-weight:600">$469,850.00</span>
+      <span style="color:#4B5675;font-weight:600">−</span><a href="DeduccionesPersonales.dc.html" style="min-height:28px;display:inline-flex;align-items:center;font-weight:600;color:#2340C8">Deducciones personales</a><span style="text-align:right">$49,650.00</span>
+      <span aria-hidden="true" style="grid-column:1 / 4;height:2px;background:#0F1A3D;margin:2px 0"></span>
+      <span style="color:#2340C8;font-weight:700">=</span><span style="font-weight:700">Base gravable</span><span style="text-align:right;font-weight:700;color:#2340C8">$420,200.00</span>
+    </div>
+  </section>
+
+  <section aria-labelledby="paso2" style="margin:10px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:12px 16px">
+    <h2 id="paso2" style="margin:0 0 6px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:16px">2. Cuánto te falta pagar</h2>
+    <div style="display:grid;grid-template-columns:14px 1fr auto;column-gap:8px;row-gap:5px;align-items:baseline;font-size:14px">
+      <span aria-hidden="true"></span>
+      <button type="button" aria-expanded="{{ tarifaAria }}" onClick="{{ toggleTarifa }}" style="min-height:28px;display:inline-flex;align-items:center;gap:4px">ISR del ejercicio
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2340C8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform:{{ tarifaRot }}"><path d="M6 9l6 6 6-6"></path></svg>
+      </button><span style="text-align:right">$67,094.63</span>
+      <sc-if value="{{ tarifaOpen }}" hint-placeholder-val="{{ false }}">
+        <p style="grid-column:2 / 4;margin:0 0 4px;padding:8px 10px;border-radius:12px;background:#F3F5FB;font-size:13px;line-height:1.4;color:#4B5675">Tarifa anual (LISR art. 152): cuota fija de $22,282.14 más 21.36% sobre lo que pasa de $210,403.70.</p>
+      </sc-if>
+      <span style="color:#4B5675;font-weight:600">−</span><a href="PagosPresentados.dc.html" style="min-height:28px;display:inline-flex;align-items:center;font-weight:600;color:#2340C8">Pagos provisionales</a><span style="text-align:right">$48,600.00</span>
+      <span style="color:#4B5675;font-weight:600">−</span><a href="ConstanciasSueldo.dc.html" style="min-height:28px;display:inline-flex;align-items:center;font-weight:600;color:#2340C8">ISR retenido por sueldos</a><span style="text-align:right">$9,880.00</span>
+      <span aria-hidden="true" style="grid-column:1 / 4;height:2px;background:#0F1A3D;margin:2px 0"></span>
+      <span style="color:#2340C8;font-weight:700">=</span><span style="font-weight:700">ISR a cargo</span><span style="text-align:right;font-weight:700;font-size:16px;color:#2340C8">$8,614.63</span>
+    </div>
+    <p style="margin:8px 0 0;font-size:13px;line-height:1.4;color:#4B5675">Si lo que ya pagaste fuera mayor que el ISR del ejercicio, tendrías saldo a favor.</p>
+  </section>
+
+  <footer style="position:absolute;left:16px;right:16px;bottom:24px">
+    <p style="margin:0;display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#2340C8" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      Valídalo con tu contador antes de presentarla.
+    </p>
+    <p style="margin:6px 0 0;font-size:12px;line-height:1.4;color:#4B5675">Esto es un aproximado. No todos los gastos aplican para tu giro comercial. Parámetros 2026 v1.</p>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { tarifa: false };
+  renderVals() {
+    const open = this.state.tarifa;
+    return {
+      tarifaOpen: open,
+      tarifaAria: open ? 'true' : 'false',
+      tarifaRot: open ? 'rotate(180deg)' : 'none',
+      toggleTarifa: () => this.setState({ tarifa: !open })
+    };
+  }
+}
+</script>
+</body>
+</html>

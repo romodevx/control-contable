@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Contribuyentes</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D;">
+
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 16px 0 8px">
+    <a href="Ajustes.dc.html" aria-label="Regresar a Ajustes" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;letter-spacing:-0.01em">Contribuyentes</h1>
+  </header>
+
+  <div role="tablist" aria-label="Elige contribuyente" style="display:flex;margin:10px 16px 0;padding:3px;border-radius:24px;background:#FFFFFF;border:1px solid #DCE1EE">
+    <sc-for list="{{ tabs }}" as="t" hint-placeholder-count="2">
+      <button type="button" role="tab" aria-selected="{{ t.selected }}" onClick="{{ t.pick }}" style="flex:1;height:44px;border-radius:21px;background:{{ t.bg }};color:{{ t.color }};font-size:14px;font-weight:600;text-align:center">{{ t.label }}</button>
+    </sc-for>
+  </div>
+
+  <section aria-label="Datos del contribuyente" style="margin:12px 16px 0;background:#14267F;border-radius:24px;padding:16px 18px 6px;color:#FFFFFF">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span aria-hidden="true" style="flex:none;width:48px;height:48px;border-radius:50%;background:#FFFFFF;color:#14267F;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px">{{ p.initials }}</span>
+      <div style="flex:1;min-width:0">
+        <p style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:21px;letter-spacing:-0.01em">{{ p.name }}</p>
+        <p style="margin:2px 0 0;font-size:14px;color:#C9D2FF;letter-spacing:.02em">RFC {{ p.rfc }} · {{ p.kind }}</p>
+      </div>
+    </div>
+    <a href="Giro.dc.html" style="margin-top:12px;display:flex;align-items:center;gap:10px;min-height:52px;border-top:1px solid rgba(255,255,255,.18);text-decoration:none">
+      <span style="flex:1"><span style="display:block;font-size:13px;color:#C9D2FF">Actividad</span><span style="display:block;font-size:15px;font-weight:600">{{ p.activity }}</span></span>
+      <span style="font-size:14px;font-weight:600">Editar</span>
+    </a>
+    <div style="display:flex;gap:18px;border-top:1px solid rgba(255,255,255,.18)">
+      <button type="button" style="min-height:44px;font-size:14px;font-weight:600">Editar nombre</button>
+      <button type="button" style="min-height:44px;font-size:14px;font-weight:600">Corregir RFC</button>
+    </div>
+  </section>
+
+  <h2 style="margin:16px 20px 6px;font-size:14px;font-weight:600;color:#4B5675">Regímenes</h2>
+  <ul style="list-style:none;margin:0 16px;padding:0 16px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE">
+    <sc-for list="{{ regimes }}" as="r" hint-placeholder-count="2">
+      <li style="border-bottom:1px solid #DCE1EE">
+        <a href="OpcionesRegimen.dc.html" aria-label="{{ r.aria }}" style="display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 0;text-decoration:none">
+          <span aria-hidden="true" style="flex:none;width:40px;height:40px;border-radius:12px;background:#EEF1FD;color:#14267F;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px">{{ r.code }}</span>
+          <span style="flex:1;min-width:0">
+            <span style="display:block;font-size:15px;font-weight:600">{{ r.name }}</span>
+            <span style="display:block;font-size:13px;color:#4B5675">{{ r.since }}</span>
+            <span style="display:block;font-size:13px;color:{{ r.supportColor }};font-weight:600">{{ r.support }}</span>
+          </span>
+          <span style="font-size:14px;font-weight:600;color:#2340C8">Opciones</span>
+        </a>
+      </li>
+    </sc-for>
+    <sc-if value="{{ p.canAdd }}" hint-placeholder-val="{{ true }}"><li>
+      <a href="#" style="display:flex;align-items:center;gap:10px;min-height:52px;text-decoration:none;font-size:15px;font-weight:600;color:#2340C8">
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Agregar régimen
+      </a>
+    </li></sc-if>
+  </ul>
+  <p style="margin:6px 20px 0;font-size:13px;line-height:1.4;color:#4B5675">{{ p.note }}</p>
+
+  <section aria-labelledby="manage" style="position:absolute;left:0;right:0;bottom:28px">
+  <h2 id="manage" style="margin:0 20px 6px;font-size:14px;font-weight:600;color:#4B5675">Archivar o eliminar</h2>
+  <div style="margin:0 16px;display:flex;gap:10px">
+    <button type="button" style="flex:1;height:48px;border-radius:24px;border:1px solid #AEB6CC;background:#FFFFFF;font-size:15px;font-weight:600;text-align:center">Archivar</button>
+    <button type="button" style="flex:1;height:48px;border-radius:24px;border:1px solid #E7C2B6;background:#FFFFFF;color:#B3401F;font-size:15px;font-weight:600;text-align:center">Eliminar</button>
+  </div>
+  <p style="margin:8px 20px 0;font-size:12px;line-height:1.4;color:#4B5675">Archivar lo oculta de tu lista y conserva su información. Eliminar borra al contribuyente y todos sus registros; no se puede deshacer.</p>
+  </section>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { who: 0 };
+  renderVals() {
+    const people = [
+      {
+        tab: 'Mariana López', initials: 'ML', name: 'Mariana López', rfc: 'GOMA800101AB6', kind: 'Persona física', canAdd: true,
+        activity: 'Servicios de diseño gráfico',
+        note: 'Al agregar un régimen eliges el mes desde el que tributas en él.',
+        regimes: [
+          ['612', 'Actividades empresariales y profesionales', 'Desde enero de 2026', 'Cálculo completo', '#1F7A55'],
+          ['625', 'Plataformas tecnológicas', 'Desde marzo de 2026', 'Cálculo completo', '#1F7A55']
+        ]
+      },
+      {
+        tab: 'Estudio Lumen S.C.', initials: 'EL', name: 'Estudio Lumen S.C.', rfc: 'ABC010101AB1', kind: 'Persona moral', canAdd: false,
+        activity: 'Servicios de diseño gráfico',
+        note: 'Una persona moral tiene un solo régimen a la vez.',
+        regimes: [
+          ['601', 'General de ley personas morales', 'Desde enero de 2026', 'Cálculo completo', '#1F7A55']
+        ]
+      }
+    ];
+    const who = this.state.who;
+    const p = people[who];
+    return {
+      p,
+      tabs: people.map((x, i) => ({
+        label: x.tab,
+        selected: i === who ? 'true' : 'false',
+        bg: i === who ? '#14267F' : 'transparent',
+        color: i === who ? '#FFFFFF' : '#4B5675',
+        pick: () => this.setState({ who: i })
+      })),
+      regimes: p.regimes.map(r => ({
+        code: r[0], name: r[1], since: r[2], support: r[3], supportColor: r[4],
+        aria: 'Opciones del régimen ' + r[0] + ', ' + r[1]
+      }))
+    };
+  }
+}
+</script>
+</body>
+</html>

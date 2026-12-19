@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Nueva deducción</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input{font:inherit;color:inherit;border:0;background:transparent;outline:none;text-align:right;min-width:0}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 16px 0 8px">
+    <a href="DeduccionesPersonales.dc.html" aria-label="Regresar a deducciones personales" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:24px;letter-spacing:-0.01em">Nueva deducción</h1>
+  </header>
+
+  <section aria-label="Escanear con IA" style="margin:10px 16px 0;background:#14267F;border-radius:22px;padding:12px 12px 12px 16px;color:#FFFFFF;display:flex;align-items:center;gap:12px">
+    <span style="flex:1">
+      <span style="display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:11px;background:rgba(255,255,255,.14);font-size:12px;font-weight:600"><svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.2 6.8L21 11l-6.8 2.2L12 20l-2.2-6.8L3 11l6.8-2.2z"></path></svg>IA</span>
+      <span style="display:block;margin-top:4px;font-size:15px;line-height:1.3;font-weight:500">Escanea tu factura y llenamos los datos</span>
+    </span>
+    <button type="button" style="flex:none;height:44px;padding:0 16px;border-radius:22px;background:#FFFFFF;color:#14267F;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Escanear
+    </button>
+  </section>
+
+  <h2 id="tipo" style="margin:14px 20px 6px;font-size:14px;font-weight:600">Tipo de deducción</h2>
+  <div role="radiogroup" aria-labelledby="tipo" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 16px">
+    <sc-for list="{{ types }}" as="t" hint-placeholder-count="6">
+      <button type="button" role="radio" aria-checked="{{ t.checked }}" onClick="{{ t.pick }}" style="display:inline-flex;align-items:center;gap:5px;height:44px;padding:0 11px;border-radius:22px;background:{{ t.bg }};border:1px solid {{ t.border }};color:{{ t.color }};font-size:14px;font-weight:600">
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:{{ t.check }}"><path d="M5 12l5 5L20 7"></path></svg>{{ t.label }}
+      </button>
+    </sc-for>
+  </div>
+  <p style="margin:6px 20px 0;font-size:13px;color:#4B5675">{{ typeFull }}</p>
+
+  <form style="margin:12px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:0 16px">
+    <div style="display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid #DCE1EE">
+      <label for="rfc" style="flex:none;font-size:14px;color:#4B5675">RFC del emisor</label>
+      <input id="rfc" value="GOMA800101AB6" style="flex:1;font-size:15px;font-weight:500;letter-spacing:.02em">
+      <span aria-hidden="true" title="Llenado con IA" style="flex:none;width:6px;height:6px;border-radius:50%;background:#2340C8"></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px;height:46px;border-bottom:1px solid #DCE1EE">
+      <label for="fecha" style="flex:none;font-size:14px;color:#4B5675">Fecha de pago</label>
+      <input id="fecha" value="28 nov 2026" style="flex:1;font-size:15px;font-weight:500">
+      <span aria-hidden="true" title="Llenado con IA" style="flex:none;width:6px;height:6px;border-radius:50%;background:#2340C8"></span>
+    </div>
+    <div style="padding:8px 0;border-bottom:1px solid #DCE1EE">
+      <div style="display:flex;align-items:center;gap:12px;min-height:30px">
+        <label for="monto" style="flex:none;font-size:14px;color:#4B5675">Monto</label>
+        <input id="monto" value="$1,800.00" aria-describedby="montoHelp" style="flex:1;font-size:17px;font-weight:700">
+        <span aria-hidden="true" title="Llenado con IA" style="flex:none;width:6px;height:6px;border-radius:50%;background:#2340C8"></span>
+      </div>
+      <p id="montoHelp" style="margin:2px 0 0;font-size:13px;color:#4B5675">{{ amountHelp }}</p>
+    </div>
+    <button type="button" style="width:100%;display:flex;align-items:center;gap:12px;height:46px">
+      <span style="flex:none;font-size:14px;color:#4B5675">¿Para quién fue?</span>
+      <span style="flex:1;text-align:right;font-size:15px;font-weight:500">Para mí</span>
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#4B5675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+    </button>
+  </form>
+
+  <h2 id="pago" style="margin:14px 20px 6px;font-size:14px;font-weight:600">Forma de pago</h2>
+  <div role="radiogroup" aria-labelledby="pago" style="display:flex;margin:0 16px;padding:3px;border-radius:24px;background:#FFFFFF;border:1px solid #DCE1EE">
+    <sc-for list="{{ pays }}" as="p" hint-placeholder-count="4">
+      <button type="button" role="radio" aria-checked="{{ p.checked }}" onClick="{{ p.pick }}" style="flex:1;height:44px;border-radius:21px;background:{{ p.bg }};color:{{ p.color }};font-size:13px;font-weight:600;text-align:center">{{ p.label }}</button>
+    </sc-for>
+  </div>
+  <p style="margin:8px 20px 0;display:flex;gap:8px;font-size:13px;line-height:1.4;color:{{ payNoteColor }}">
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;margin-top:1px"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16.5v.01"></path></svg>
+    {{ payNote }}
+  </p>
+
+  <button type="button" aria-expanded="false" style="margin:8px 16px 0;width:358px;display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 4px;font-size:14px;font-weight:600;color:#2340C8">
+    Más datos (folio fiscal del CFDI)
+    <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>
+  </button>
+
+  <footer style="position:absolute;left:0;right:0;bottom:0;padding:12px 16px 28px;background:#F3F5FB">
+    <a href="DeduccionesPersonales.dc.html" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600;box-shadow:0 6px 16px rgba(35,64,200,.25)">Guardar deducción</a>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { type: 'med', pay: 'tarjeta' };
+  renderVals() {
+    const types = [
+      ['med', 'Médicos', 'Honorarios médicos y hospitalarios'],
+      ['seg', 'Seguro médico', 'Primas de seguros de gastos médicos'],
+      ['col', 'Colegiaturas', 'Colegiaturas (con su propio tope por alumno)'],
+      ['hip', 'Hipoteca', 'Intereses reales de crédito hipotecario'],
+      ['don', 'Donativos', 'Donativos a donatarias autorizadas o al gobierno'],
+      ['ret', 'Retiro', 'Aportaciones voluntarias para el retiro']
+    ];
+    const pays = [['tarjeta', 'Tarjeta'], ['transf', 'Transferencia'], ['cheque', 'Cheque'], ['efectivo', 'Efectivo']];
+    const s = this.state;
+    const cur = types.find(t => t[0] === s.type);
+    const cash = s.pay === 'efectivo';
+    return {
+      typeFull: cur[2],
+      amountHelp: s.type === 'col' ? 'Sólo la colegiatura, sin inscripción ni reinscripción.' : 'El total de tu factura o constancia.',
+      payNote: cash ? 'En efectivo no es deducible: la guardamos, pero la estimación la deja fuera.' : 'Bien: con tarjeta, transferencia o cheque sí cuenta para tu deducción.',
+      payNoteColor: cash ? '#B3401F' : '#4B5675',
+      types: types.map(t => {
+        const on = t[0] === s.type;
+        return {
+          label: t[1], checked: on ? 'true' : 'false',
+          bg: on ? '#EEF1FD' : '#FFFFFF', border: on ? '#2340C8' : '#AEB6CC',
+          color: on ? '#14267F' : '#4B5675', check: on ? 'block' : 'none',
+          pick: () => this.setState({ type: t[0] })
+        };
+      }),
+      pays: pays.map(p => {
+        const on = p[0] === s.pay;
+        return {
+          label: p[1], checked: on ? 'true' : 'false',
+          bg: on ? '#14267F' : 'transparent', color: on ? '#FFFFFF' : '#4B5675',
+          pick: () => this.setState({ pay: p[0] })
+        };
+      })
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Mi cuenta</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+input{font:inherit;color:inherit;outline:none}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D;">
+
+  <header style="padding:12px 20px 0 12px;display:flex;align-items:center;gap:4px">
+    <a href="Ajustes.dc.html" aria-label="Regresar a Ajustes" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.02em">Mi cuenta</h1>
+  </header>
+
+  <section aria-label="Tus datos" style="margin:12px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:16px">
+    <div style="display:flex;align-items:center;gap:14px">
+      <span aria-hidden="true" style="width:52px;height:52px;border-radius:50%;background:#14267F;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:19px">ML</span>
+      <div style="flex:1;min-width:0">
+        <label for="nombre" style="display:block;font-size:13px;color:#4B5675">Nombre</label>
+        <input id="nombre" type="text" autocomplete="name" value="Mariana López" style="width:100%;height:36px;border:0;border-bottom:1px solid #AEB6CC;background:transparent;padding:0;font-size:17px;font-weight:600">
+      </div>
+    </div>
+    <div style="margin-top:14px;padding-top:12px;border-top:1px solid #DCE1EE;display:flex;align-items:center;gap:10px">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5675" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+      <p style="margin:0;flex:1;font-size:15px"><span style="display:block;font-weight:600">mariana.lopez@correo.mx</span><span style="display:block;font-size:13px;color:#4B5675">El correo no se puede cambiar.</span></p>
+    </div>
+    <button type="button" style="margin-top:12px;width:100%;height:44px;border-radius:22px;border:1px solid #2340C8;color:#2340C8;font-size:15px;font-weight:600;text-align:center">Guardar cambios</button>
+  </section>
+
+  <h2 style="margin:18px 20px 6px;font-size:14px;font-weight:600;color:#4B5675">Seguridad y datos</h2>
+  <ul style="list-style:none;margin:0 16px;padding:0 16px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE">
+    <sc-for list="{{ rows }}" as="r" hint-placeholder-count="3">
+      <li style="border-bottom:{{ r.line }}">
+        <a href="#" style="display:flex;align-items:center;gap:14px;min-height:62px;text-decoration:none">
+          <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2340C8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="{{ r.icon }}"></path></svg>
+          <span style="flex:1"><span style="display:block;font-size:15px;font-weight:600">{{ r.title }}</span><span style="display:block;font-size:13px;color:#4B5675">{{ r.sub }}</span></span>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"></path></svg>
+        </a>
+      </li>
+    </sc-for>
+  </ul>
+
+  <section aria-labelledby="del" style="margin:28px 16px 0;padding:16px;border-radius:20px;border:1px dashed #E7C2B6">
+    <h2 id="del" style="margin:0;font-size:15px;font-weight:600;color:#B3401F">Eliminar cuenta</h2>
+    <p style="margin:4px 0 0;font-size:14px;line-height:1.45;color:#4B5675">Borra tu cuenta y todos sus datos de forma permanente.</p>
+    <button type="button" onClick="{{ openDelete }}" style="margin-top:12px;width:100%;height:48px;border-radius:24px;border:1px solid #E7C2B6;background:#FFFFFF;color:#B3401F;font-size:16px;font-weight:600;text-align:center">Eliminar mi cuenta</button>
+  </section>
+
+  <sc-if value="{{ deleting }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(15,26,61,.55)"></div>
+    <section role="alertdialog" aria-modal="true" aria-labelledby="dt" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:28px 28px 0 0;padding:10px 24px 28px">
+      <span aria-hidden="true" style="display:block;width:40px;height:5px;border-radius:3px;background:#DCE1EE;margin:0 auto 14px"></span>
+      <h2 id="dt" style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:26px;letter-spacing:-0.02em">¿Eliminar tu cuenta?</h2>
+      <ul style="margin:12px 0 0;padding:0 0 0 18px;font-size:14px;line-height:1.5;color:#4B5675">
+        <li style="margin-bottom:6px"><strong style="color:#0F1A3D;font-weight:600">Se borra para siempre todo lo que guardaste:</strong> contribuyentes, ingresos, gastos, estimados y recordatorios. No se puede deshacer.</li>
+        <li style="margin-bottom:6px">La prueba gratuita no se reinicia: si vuelves a registrarte con este correo, no tendrás otra.</li>
+        <li>Si pagas una suscripción, cancélala en App Store o Google Play: eliminar la cuenta no la cancela.</li>
+      </ul>
+      <label for="pw" style="display:block;margin:14px 0 6px;font-size:14px;font-weight:600">Contraseña actual</label>
+      <input id="pw" type="password" autocomplete="current-password" style="width:100%;height:52px;border:1px solid #DCE1EE;border-radius:14px;background:#F7F8FC;padding:0 16px;font-size:16px">
+      <a href="Login.dc.html" style="margin-top:16px;display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:#B3401F;color:#FFFFFF;text-decoration:none;font-size:17px;font-weight:600">Eliminar cuenta</a>
+      <button type="button" onClick="{{ closeDelete }}" style="margin-top:6px;width:100%;min-height:44px;font-size:16px;font-weight:600;color:#2340C8;text-align:center">Cancelar</button>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { deleting: false };
+  renderVals() {
+    const list = [
+      ['M5 11h14v10H5zM8 11V8a4 4 0 0 1 8 0v3', 'Cambiar contraseña', 'Al menos 12 caracteres'],
+      ['M4 5h16v11H4zM2 20h20M9 16v4M15 16v4', 'Sesiones y dispositivos', 'Este iPhone y 1 más · cerrar las demás'],
+      ['M12 4v11M7 10l5 5 5-5M4 20h16', 'Exportar mis datos', 'Contribuyentes, ingresos y gastos en un archivo']
+    ];
+    return {
+      rows: list.map(([icon, title, sub], i) => ({ icon, title, sub, line: i === list.length - 1 ? '0' : '1px solid #DCE1EE' })),
+      deleting: this.state.deleting,
+      openDelete: () => this.setState({ deleting: true }),
+      closeDelete: () => this.setState({ deleting: false })
+    };
+  }
+}
+</script>
+</body>
+</html>

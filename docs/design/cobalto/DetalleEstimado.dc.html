@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cómo se calcula tu pago</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D; font-variant-numeric: tabular-nums;">
+
+  <header style="display:flex;align-items:center;gap:4px;padding:10px 12px 0">
+    <a href="Inicio.dc.html" aria-label="Regresar a inicio" style="flex:none;width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+    </a>
+    <div style="flex:1;min-width:0">
+      <h1 style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px;line-height:1.15;letter-spacing:-0.01em">Cómo se calcula</h1>
+      <p style="margin:2px 0 0;font-size:13px;color:#4B5675">Diciembre 2026 · Régimen 612</p>
+    </div>
+    <a href="DatosDelMes.dc.html" style="flex:none;min-height:44px;padding:0 8px;display:flex;align-items:center;font-size:14px;font-weight:600;color:#2340C8;text-decoration:none">Tus datos</a>
+  </header>
+
+  <div role="radiogroup" aria-label="Forma de explicar" style="display:flex;margin:10px 16px 0;padding:4px;background:#E4E8F4;border-radius:16px">
+    <sc-for list="{{ modes }}" as="m" hint-placeholder-count="2">
+      <button type="button" role="radio" aria-checked="{{ m.checked }}" onClick="{{ m.pick }}" style="flex:1;height:38px;border-radius:12px;font-size:14px;font-weight:600;background:{{ m.bg }};color:{{ m.color }};box-shadow:{{ m.shadow }}">{{ m.label }}</button>
+    </sc-for>
+  </div>
+
+  <section aria-labelledby="isr" style="margin:10px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:12px 16px 10px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <h2 id="isr" style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">ISR</h2>
+      <span style="font-size:12px;color:#4B5675">Enero a diciembre</span>
+    </div>
+    <p style="margin:2px 0 6px;font-size:13px;line-height:1.35;color:#4B5675">Se calcula con todo el año y se resta lo que ya pagaste.</p>
+    <div style="display:grid;grid-template-columns:22px 14px 1fr auto;column-gap:6px;align-items:center;font-size:14px">
+      <sc-for list="{{ isrRows }}" as="r" hint-placeholder-count="9">
+        <span aria-hidden="true" style="grid-column:1 / 5;height:{{ r.ruleH }};background:#0F1A3D;margin:{{ r.ruleM }}"></span>
+        <span style="width:20px;height:20px;border-radius:50%;background:{{ r.stepBg }};color:#FFFFFF;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center">{{ r.step }}</span>
+        <span style="color:{{ r.opColor }};font-weight:700;text-align:center">{{ r.op }}</span>
+        <span style="min-height:28px;display:flex;align-items:center;font-weight:{{ r.weight }};line-height:1.25">{{ r.label }}</span>
+        <span style="text-align:right;font-weight:{{ r.weight }};font-size:{{ r.size }};color:{{ r.color }}">{{ r.amount }}</span>
+        <sc-if value="{{ r.note }}" hint-placeholder-val="{{ false }}">
+          <span style="grid-column:3 / 5;margin:0 0 4px;font-size:12px;line-height:1.35;color:#4B5675">Va por tramos: solo lo que pasa de $374,837.89 paga 23.52 %.</span>
+        </sc-if>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-labelledby="iva" style="margin:10px 16px 0;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE;padding:12px 16px">
+    <div style="display:flex;align-items:baseline;justify-content:space-between">
+      <h2 id="iva" style="margin:0;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:18px">IVA</h2>
+      <span style="font-size:12px;color:#4B5675">Solo diciembre</span>
+    </div>
+    <div style="display:grid;grid-template-columns:14px 1fr auto;column-gap:6px;align-items:center;font-size:14px;margin-top:4px">
+      <sc-for list="{{ ivaRows }}" as="r" hint-placeholder-count="3">
+        <span aria-hidden="true" style="grid-column:1 / 4;height:{{ r.ruleH }};background:#0F1A3D;margin:{{ r.ruleM }}"></span>
+        <span style="color:{{ r.opColor }};font-weight:700;text-align:center">{{ r.op }}</span>
+        <span style="min-height:28px;display:flex;align-items:center;font-weight:{{ r.weight }}">{{ r.label }}</span>
+        <span style="text-align:right;font-weight:{{ r.weight }};font-size:{{ r.size }};color:{{ r.color }}">{{ r.amount }}</span>
+      </sc-for>
+    </div>
+  </section>
+
+  <section aria-label="Total a pagar" style="margin:10px 16px 0;background:#14267F;border-radius:22px;padding:12px 18px;color:#FFFFFF">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <span>
+        <span style="display:block;font-size:13px;color:#C9D2FF">ISR $1,875.00 + IVA $5,785.60</span>
+        <span style="display:block;font-size:15px;font-weight:600;margin-top:2px">Total a pagar</span>
+      </span>
+      <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:32px;letter-spacing:-0.03em;line-height:1">$7,660<span style="font-size:20px;color:#C9D2FF">.60</span></span>
+    </div>
+    <p style="margin:8px 0 0;padding-top:8px;border-top:1px solid rgba(255,255,255,.18);display:flex;align-items:center;gap:8px;font-size:13px;color:#C9D2FF">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path></svg>
+      Vence el 17 de enero. Valídalo con tu contador antes de pagar.
+    </p>
+  </section>
+
+  <p style="margin:8px 24px 0;font-size:12px;line-height:1.4;color:#4B5675">Esto es un aproximado. No todos los gastos aplican para tu giro comercial. Tarifa oficial del SAT · LISR art. 106.</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { sat: false };
+  row(step, op, plain, term, amount, kind, note) {
+    const result = kind === 'result' || kind === 'final';
+    return {
+      step: step || '', stepBg: step ? '#2340C8' : 'transparent',
+      op, opColor: op === '=' ? '#2340C8' : '#4B5675',
+      label: this.state.sat ? term : plain,
+      amount,
+      weight: result ? '700' : '500',
+      size: kind === 'final' ? '17px' : '14px',
+      color: kind === 'final' ? '#2340C8' : '#0F1A3D',
+      ruleH: result ? '2px' : '0',
+      ruleM: result ? '3px 0 1px' : '0',
+      note: !!note
+    };
+  }
+  renderVals() {
+    const r = (...a) => this.row(...a);
+    const modes = [[false, 'Explicado fácil'], [true, 'Términos del SAT']];
+    return {
+      modes: modes.map(([val, label]) => {
+        const on = this.state.sat === val;
+        return {
+          label, checked: on ? 'true' : 'false',
+          bg: on ? '#FFFFFF' : 'transparent', color: on ? '#0F1A3D' : '#4B5675', shadow: on ? '0 1px 3px rgba(15,26,61,.15)' : 'none',
+          pick: () => this.setState({ sat: val })
+        };
+      }),
+      isrRows: [
+        r('1', '', 'Lo que cobraste en el año', 'Ingresos acumulables', '$540,000.00'),
+        r('', '−', 'Tus gastos deducibles', 'Deducciones autorizadas', '$138,500.00'),
+        r('', '=', 'Ganancia que paga ISR', 'Base gravable', '$401,500.00', 'result'),
+        r('2', '', 'Cuota fija de la tarifa', 'Cuota fija', '$60,049.40'),
+        r('', '+', '23.52 % sobre $26,662.11', 'Excedente × 23.52 %', '$6,270.93', '', true),
+        r('', '=', 'ISR del año hasta hoy', 'ISR causado', '$66,320.33', 'result'),
+        r('3', '−', 'Ya pagaste este año', 'Pagos provisionales anteriores', '$43,145.33'),
+        r('', '−', 'Te retuvieron tus clientes', 'Retenciones de ISR', '$21,300.00'),
+        r('', '=', 'ISR a pagar en diciembre', 'ISR a cargo del mes', '$1,875.00', 'final')
+      ],
+      ivaRows: [
+        r('', '', 'IVA que cobraste', 'IVA trasladado cobrado', '$7,760.00'),
+        r('', '−', 'IVA que pagaste en gastos', 'IVA acreditable', '$1,974.40'),
+        r('', '=', 'IVA a pagar', 'IVA a cargo del mes', '$5,785.60', 'final')
+      ]
+    };
+  }
+}
+</script>
+</body>
+</html>

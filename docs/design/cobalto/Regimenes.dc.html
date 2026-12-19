@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Regímenes fiscales</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600..800&family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:inherit}
+*{box-sizing:border-box}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+select{font:inherit;color:inherit;appearance:none;-webkit-appearance:none;outline:none}
+:focus-visible{outline:3px solid #2340C8;outline-offset:2px}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; overflow: hidden; position: relative; background: #F3F5FB; font-family: 'Instrument Sans', system-ui, sans-serif; color: #0F1A3D;">
+
+  <header style="padding:12px 24px 0 12px">
+    <div style="display:flex;align-items:center;gap:4px">
+      <a href="Giro.dc.html" aria-label="Regresar al paso 2" style="width:44px;height:44px;display:flex;align-items:center;justify-content:center;border-radius:50%">
+        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"></path></svg>
+      </a>
+      <p style="margin:0;font-size:14px;font-weight:600;color:#4B5675">Paso 3 de 3</p>
+    </div>
+    <div role="progressbar" aria-label="Progreso del alta" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3" style="display:flex;gap:6px;margin:4px 0 0 12px">
+      <span style="flex:1;height:6px;border-radius:3px;background:#2340C8"></span>
+      <span style="flex:1;height:6px;border-radius:3px;background:#2340C8"></span>
+      <span style="flex:1;height:6px;border-radius:3px;background:#2340C8"></span>
+    </div>
+  </header>
+
+  <main style="padding:20px 16px 0">
+    <h1 style="margin:0 8px;font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:30px;line-height:1.1;letter-spacing:-0.02em">Tus regímenes fiscales</h1>
+    <p style="margin:8px 8px 0;font-size:15px;line-height:1.45;color:#4B5675">Elige todos los que tienes ante el SAT. Aparecen en tu constancia de situación fiscal.</p>
+    <button type="button" onClick="{{ openLegend }}" style="margin:2px 8px 0;min-height:40px;display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:#2340C8">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>¿Qué calcula la app en cada uno?
+    </button>
+
+    <ul role="group" aria-label="Regímenes" style="list-style:none;margin:6px 0 0;padding:0 14px;background:#FFFFFF;border-radius:20px;border:1px solid #DCE1EE">
+      <sc-for list="{{ rows }}" as="r" hint-placeholder-count="5">
+        <li style="border-bottom:{{ r.line }}">
+          <button type="button" role="checkbox" aria-checked="{{ r.checked }}" aria-disabled="{{ r.disabled }}" onClick="{{ r.pick }}" style="width:100%;display:flex;align-items:flex-start;gap:12px;padding:10px 0;min-height:56px;cursor:{{ r.cursor }}">
+            <span aria-hidden="true" style="flex:none;margin-top:2px;width:24px;height:24px;border-radius:7px;border:2px {{ r.boxStyle }} {{ r.boxBorder }};background:{{ r.boxBg }};color:#FFFFFF;display:flex;align-items:center;justify-content:center">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" style="display:{{ r.tick }}"><path d="M5 12l5 5L20 7"></path></svg>
+            </span>
+            <span style="flex:1;min-width:0;color:{{ r.ink }}">
+              <span style="display:flex;align-items:baseline;gap:8px">
+                <span style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:17px">{{ r.code }}</span>
+                <span style="font-size:15px;font-weight:600;line-height:1.3">{{ r.name }}</span>
+              </span>
+              <span style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:13px;color:{{ r.sub }}">
+                <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12"><circle cx="6" cy="6" r="4.5" fill="{{ r.dotFill }}" stroke="currentColor" stroke-width="1.5"></circle></svg>{{ r.level }}
+              </span>
+              <sc-if value="{{ r.hasReason }}" hint-placeholder-val="{{ true }}">
+                <span style="display:block;margin-top:4px;font-size:13px;line-height:1.4;color:#4B5675"><span style="font-weight:600;color:#B3401F">{{ r.reasonLead }}</span> {{ r.reason }}</span>
+              </sc-if>
+            </span>
+          </button>
+        </li>
+      </sc-for>
+    </ul>
+
+    <label for="mes" style="display:block;margin:16px 8px 6px;font-size:14px;font-weight:600">¿Desde qué mes tributas en estos regímenes?</label>
+    <div style="position:relative;margin:0">
+      <select id="mes" aria-describedby="mes-help" style="width:100%;height:52px;border:1px solid #AEB6CC;border-radius:14px;background:#FFFFFF;padding:0 44px 0 16px;font-size:16px">
+        <option>Enero de 2026</option><option>Febrero de 2026</option><option>Marzo de 2026</option><option>Abril de 2026</option><option>Mayo de 2026</option><option>Junio de 2026</option><option>Julio de 2026</option><option>Agosto de 2026</option><option>Septiembre de 2026</option><option>Octubre de 2026</option><option>Noviembre de 2026</option><option>Diciembre de 2026</option>
+      </select>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B5675" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute;right:16px;top:16px;pointer-events:none"><path d="M6 9l6 6 6-6"></path></svg>
+    </div>
+    <p id="mes-help" style="margin:6px 8px 0;font-size:13px;line-height:1.45;color:#4B5675">Solo podrás registrar ingresos y gastos desde ese mes. Si empezaste antes de 2026, elige enero de 2026.</p>
+  </main>
+
+  <footer style="position:absolute;left:24px;right:24px;bottom:32px">
+    <a href="Inicio.dc.html" aria-disabled="{{ noneSelected }}" style="display:flex;align-items:center;justify-content:center;height:52px;border-radius:26px;background:{{ ctaBg }};color:{{ ctaInk }};text-decoration:none;font-size:17px;font-weight:600">Crear contribuyente</a>
+  </footer>
+
+  <sc-if value="{{ legendOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;inset:0;background:rgba(15,26,61,.5)"></div>
+    <section role="dialog" aria-modal="true" aria-labelledby="lvl" style="position:absolute;left:0;right:0;bottom:0;background:#FFFFFF;border-radius:28px 28px 0 0;padding:10px 24px 32px">
+      <span aria-hidden="true" style="display:block;width:40px;height:5px;border-radius:3px;background:#DCE1EE;margin:0 auto 14px"></span>
+      <h2 id="lvl" style="margin:0 0 6px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:22px">Lo que calcula la app</h2>
+      <sc-for list="{{ levels }}" as="l" hint-placeholder-count="3">
+        <div style="display:flex;gap:12px;padding:12px 0;border-bottom:{{ l.line }}">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 12 12" style="flex:none;margin-top:3px;color:#2340C8"><circle cx="6" cy="6" r="4.5" fill="{{ l.fill }}" stroke="currentColor" stroke-width="1.5"></circle></svg>
+          <p style="margin:0;font-size:15px;line-height:1.45;color:#4B5675"><strong style="display:block;color:#0F1A3D;font-weight:600">{{ l.title }}</strong>{{ l.body }}</p>
+        </div>
+      </sc-for>
+      <button type="button" onClick="{{ closeLegend }}" style="margin-top:14px;width:100%;height:52px;border-radius:26px;background:#2340C8;color:#FFFFFF;font-size:17px;font-weight:600;text-align:center">Entendido</button>
+    </section>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { on: { '612': true, '625': true }, legend: false };
+  toggle(code, blocked) {
+    if (blocked) return;
+    const on = Object.assign({}, this.state.on);
+    on[code] = !on[code];
+    this.setState({ on });
+  }
+  renderVals() {
+    const full = 'Cálculo completo';
+    const regimes = [
+      ['612', 'Actividades empresariales y profesionales', full, '#2340C8'],
+      ['625', 'Ventas o servicios por plataformas', full, '#2340C8'],
+      ['626', 'RESICO', full, '#2340C8'],
+      ['606', 'Arrendamiento (rentas)', full, '#2340C8'],
+      ['605', 'Sueldos y salarios', 'Solo explicación', 'transparent']
+    ];
+    const conflicts = {
+      '626': [['612', 'El RESICO sustituye a este régimen para esos ingresos.'], ['606', 'Las rentas tributan dentro del RESICO.']],
+      '612': [['626', 'El RESICO sustituye a este régimen para esos ingresos.']],
+      '606': [['626', 'Las rentas tributan dentro del RESICO.']]
+    };
+    const on = this.state.on;
+    const rows = regimes.map(([code, name, level, dotFill], i) => {
+      const hit = (conflicts[code] || []).find(([other]) => on[other]);
+      const blocked = !!hit && !on[code];
+      const sel = !!on[code];
+      return {
+        code, name, level, dotFill,
+        checked: sel ? 'true' : 'false',
+        disabled: blocked ? 'true' : 'false',
+        cursor: blocked ? 'not-allowed' : 'pointer',
+        boxStyle: blocked ? 'dashed' : 'solid',
+        boxBorder: sel ? '#2340C8' : (blocked ? '#AEB6CC' : '#6B7491'),
+        boxBg: sel ? '#2340C8' : (blocked ? '#F3F5FB' : '#FFFFFF'),
+        tick: sel ? 'block' : 'none',
+        ink: blocked ? '#4B5675' : '#0F1A3D',
+        sub: '#4B5675',
+        hasReason: blocked,
+        reasonLead: blocked ? 'No se puede combinar con el ' + hit[0] + '.' : '',
+        reason: blocked ? hit[1] : '',
+        line: i === regimes.length - 1 ? '0' : '1px solid #DCE1EE',
+        pick: () => this.toggle(code, blocked)
+      };
+    });
+    const any = Object.keys(on).some((k) => on[k]);
+    const lv = [
+      ['#2340C8', 'Cálculo completo', 'Estimamos cada mes el ISR y el IVA a pagar con lo que registres.'],
+      ['#C9D2FF', 'Cálculo parcial', 'Estimamos solo una parte, por ejemplo el IVA. Lo demás conviene revisarlo con un contador.'],
+      ['transparent', 'Solo explicación', 'No calculamos impuestos: te explicamos en palabras sencillas qué obligaciones tienes.']
+    ];
+    return {
+      rows,
+      noneSelected: any ? 'false' : 'true',
+      ctaBg: any ? '#2340C8' : '#DCE1EE',
+      ctaInk: any ? '#FFFFFF' : '#4B5675',
+      legendOpen: this.state.legend,
+      levels: lv.map(([fill, title, body], i) => ({ fill, title, body, line: i === lv.length - 1 ? '0' : '1px solid #DCE1EE' })),
+      openLegend: () => this.setState({ legend: true }),
+      closeLegend: () => this.setState({ legend: false })
+    };
+  }
+}
+</script>
+</body>
+</html>
