@@ -17,7 +17,7 @@ import (
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/webhookauth"
+	"github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http/webhookauth"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
