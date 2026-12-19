@@ -99,6 +99,13 @@ void main() {
           find.text(_l10n.adviceCorpusStamp('2027', '2027.0')),
           findsOneWidget,
         );
+        expect(
+          find.textContaining('vigente'),
+          findsNothing,
+          reason:
+              'the RMF changes within the year; the stamp never claims '
+              'the text is in force today',
+        );
         expect(find.text(_l10n.aiAdviceLegalBasis('LISR 28')), findsNothing);
       });
 
@@ -139,6 +146,25 @@ void main() {
         expect(find.text(_l10n.adviceCitationOpenFailed), findsNothing);
       });
 
+      testWidgets('a non-https official URL is never opened', (tester) async {
+        answer(
+          aiAdviceGrounded.copyWith(
+            citations: [
+              aiCitationRule.copyWith(
+                officialUrl: 'http://www.diputados.gob.mx/LISR',
+              ),
+            ],
+          ),
+        );
+        await showAdvice(tester, flags: flags);
+
+        await tester.tap(find.text(_l10n.adviceCitationOfficialSource).first);
+        await tester.pumpAndSettle();
+
+        expect(opened, isEmpty);
+        expect(find.text(_l10n.adviceCitationOpenFailed), findsOneWidget);
+      });
+
       testWidgets('a link that cannot open says so', (tester) async {
         opens = false;
         answer(aiAdviceGrounded);
@@ -169,7 +195,7 @@ void main() {
         await showAdvice(tester, flags: flags);
 
         expect(find.byType(AdviceFundamento), findsOneWidget);
-        expect(find.textContaining('Ley vigente'), findsNothing);
+        expect(find.textContaining('versión 2027'), findsNothing);
       });
 
       final activityLines = <ActivityLink?, String?>{
