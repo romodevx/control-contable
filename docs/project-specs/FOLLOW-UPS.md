@@ -61,6 +61,12 @@ scope.
 | AI entry in AgregarIngreso / Capturar is the existing `AiScanAction` button (only with `module_aiassist`), not the artboard's cobalt card; restyle in RD-6 | RD-5 | open (RD-5) | flutter |
 | No income detail artboard: income rows in Movimientos keep opening the edit page | RD-5.3 | open (RD-5) | product-owner |
 | DetalleGasto hero shows the server total as a positive "Pagaste $…" (the artboard draws "−$1,450"), so the amount is read without "menos" | RD-5.3 | open (RD-5) | product-owner |
+| AI entry in Capturar / AgregarIngreso is still the `AiScanAction` button and source sheet (carried from RD-5): RD-6 restyled the notice, the scan sheet and the advice, not the artboard's cobalt "Toma foto o sube tu factura" card, which needs new copy | RD-6 | open (RD-6) | flutter + product-owner |
+| ConsentimientoIA artboard copy (lead "una sola vez", the four points "Qué enviamos / A quién / Qué guardamos / Tú decides" with trial quotas and "Apágalo en Ajustes", "Ahora no"): not used, the notice text and its server version stay the AI epic's word for word. Adopting it is a privacy-notice change (legal review, new consent version); "Apágalo en Ajustes" also needs the deferred AI switch | RD-6.1 | open (RD-6) | product-owner + security |
+| Escaneando: the artboard's file name and size line, per-step checklist ("Proveedor y fecha", "Montos e IVA", "Forma de pago") and percent bar need progress events the extraction API does not send; RD-6.2 shows an indeterminate bar. Review rows are read-only (values are corrected in the form after "Usar datos"), the quota keeps the existing "Escaneos: 3/10" copy, and chips have two bands (Alta / Baja) because the AI contract has one review threshold | RD-6.2 | open (RD-6) | flutter + product-owner |
+| Inline "¿Es deducible?": once the advice answers, the card shows two legends (the stored/catalog one and the advice's own, both required by §8.1); decide whether to show one when the texts match | RD-6.3 | open (RD-6) | product-owner |
+| Inline advice shows the server `legal_basis` string as "Fundamento: …" (as the old sheet did); the corpus citation UI ("Fundamento" with the law source) arrives with LG-3 | RD-6.3 | open (RD-6) | flutter (after LG-3) |
+| The post-scan review banner in the form (`AiDraftReview`: "Leído de la factura" chip and low-confidence notes) keeps its old look under Cobalto; restyle together with the amber field highlight item of AI-2 | RD-6 | open (RD-6) | flutter |
 
 ## AI-assisted capture (AI-4)
 

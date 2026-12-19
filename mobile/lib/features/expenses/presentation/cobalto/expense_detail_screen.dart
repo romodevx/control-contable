@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:control_contable/api/generated/models/expense.dart';
 import 'package:control_contable/api/generated/models/taxpayer.dart';
 import 'package:control_contable/core/fiscal/iva_labels.dart';
+import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/forms/money.dart';
 import 'package:control_contable/core/records/record_list.dart';
 import 'package:control_contable/core/records/record_month.dart';
@@ -12,8 +14,11 @@ import 'package:control_contable/core/widgets/cobalto/form_card.dart';
 import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
 import 'package:control_contable/core/widgets/cobalto/page_header.dart';
 import 'package:control_contable/core/widgets/cobalto/section_card.dart';
+import 'package:control_contable/core/widgets/cobalto/verdict_pill.dart';
 import 'package:control_contable/core/widgets/estimate_legend.dart';
 import 'package:control_contable/core/widgets/load_status.dart';
+import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
+import 'package:control_contable/features/expenses/application/expense_advice_request.dart';
 import 'package:control_contable/features/expenses/expenses_routes.dart';
 import 'package:control_contable/features/expenses/presentation/expense_category_names.dart';
 import 'package:control_contable/features/expenses/presentation/expense_copy.dart';
@@ -29,8 +34,10 @@ import 'package:go_router/go_router.dart';
 const String _factSeparator = ' · ';
 
 /// DetalleGasto (PLAN-redesign-cobalto RD-5.3): one expense, read-only,
-/// with *Editar* (the existing edit page) and *Eliminar* (the existing
-/// delete: at once, with Undo; allowed while read-only).
+/// its stored verdict with the legend and, with `module_aiassist` on, the
+/// inline AI advice (RD-6.3), with *Editar* (the existing edit page) and
+/// *Eliminar* (the existing delete: at once, with Undo; allowed while
+/// read-only).
 ///
 /// Every amount is a server field shown as sent: the hero is
 /// `total_cents`; `amount_cents`, `iva_cents` and the withholdings are
@@ -129,6 +136,7 @@ class _ExpenseDetailScreenState extends ConsumerState<ExpenseDetailScreen> {
                 taxpayer: taxpayer,
                 categoryName:
                     names[expense.categoryCode] ?? expense.categoryCode,
+                showAdvice: ref.useFlag(AppModule.aiAssist),
               ),
             ),
           ],
@@ -148,11 +156,16 @@ class _DetailBody extends StatelessWidget {
     required this.expense,
     required this.taxpayer,
     required this.categoryName,
+    required this.showAdvice,
   });
 
   final Expense expense;
   final Taxpayer taxpayer;
   final String categoryName;
+
+  /// Whether `module_aiassist` is on: only then does the card hold the
+  /// advice (and its spacing).
+  final bool showAdvice;
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +198,12 @@ class _DetailBody extends StatelessWidget {
               child: _Verdict(deductible: expense.deductible),
             ),
             EstimateLegend(text: expense.legend),
+            // RD-6.3: the AI advice, inline.
+            if (showAdvice)
+              AiAdviceAction(
+                taxpayerId: expense.taxpayerId,
+                request: () => expenseAdviceRequest(expense),
+              ),
           ],
         ),
         const SizedBox(height: AppSpacing.sm),
@@ -261,43 +280,14 @@ class _Verdict extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final tokens = context.tokens;
-    final color = deductible ? tokens.colors.favor : tokens.colors.muted;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: _verdictTintAlpha),
-        borderRadius: BorderRadius.circular(tokens.radii.control),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xxs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          spacing: AppSpacing.xxs,
-          children: [
-            Icon(
-              deductible ? Icons.check : Icons.block,
-              size: AppSpacing.md,
-              color: color,
-            ),
-            Flexible(
-              child: Text(
-                deductible ? l10n.cobaltoDeductible : l10n.cobaltoNotDeductible,
-                style: Theme.of(context).textTheme.labelLarge
-                    ?.copyWith(color: color),
-              ),
-            ),
-          ],
-        ),
-      ),
+    final colors = context.tokens.colors;
+    return CobaltoVerdictPill(
+      label: deductible ? l10n.cobaltoDeductible : l10n.cobaltoNotDeductible,
+      icon: deductible ? Icons.check : Icons.block,
+      color: deductible ? colors.favor : colors.muted,
     );
   }
 }
-
-/// Alpha of the verdict pill's tint over the card surface.
-const double _verdictTintAlpha = 0.12;
 
 /// One fact: its label and value on a line (wrapping at large text), read
 /// as one phrase.
