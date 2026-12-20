@@ -5,6 +5,8 @@ package migrations_test
 import (
 	"context"
 	"database/sql"
+	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -77,34 +79,66 @@ SELECT coalesce(current_setting('app.device_claim_id', true), ''),
 	}
 }
 
-// Catalog guard: no function other than claim_push_token that runs as a role named by a
-// devices_claim_* policy may reference devices: such a function would see and delete
-// any user's device once a caller pre-sets the claim settings. Invoker functions count
-// too, since a definer calling one runs it as the definer.
+// Catalog guard: no function other than claim_push_token that runs with the privileges
+// of a role named by a devices_claim_* policy may reference devices: such a function
+// would see and delete any user's device once a caller pre-sets the claim settings.
+//   - "runs as": owned by the role or by any role inheriting its privileges (RLS applies a
+//     policy to every role that has the privileges of its target), superusers aside
+//     (they bypass RLS); every schema, trigger functions included.
+//   - "references": the word devices anywhere in the definition, or a pg_depend edge to
+//     the table (SQL-standard bodies record one).
+//   - invoker functions count too: a definer that calls one, or a trigger it fires (no
+//     EXECUTE check at fire time), runs it with the definer's privileges.
+//   - dynamic SQL (plpgsql EXECUTE) in a definer function owned that way cannot be
+//     checked statically, so it is refused outright (security review PR-2 F2).
 func TestDevicesClaimPolicies_OnlyClaimPushTokenRunsUnderThem(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
+	assertClaimScopeGuard(t, owner, nil)
+}
 
-	roles := queryStrings(t, owner, `
+// claimPolicyRolesSQL lists the roles the devices_claim_* policies apply to.
+const claimPolicyRolesSQL = `
 SELECT DISTINCT r.rolname FROM pg_policy p
 JOIN pg_class c ON c.oid = p.polrelid
 CROSS JOIN LATERAL unnest(p.polroles) AS pr(oid)
 JOIN pg_roles r ON r.oid = pr.oid
-WHERE c.relname = 'devices' AND c.relnamespace = 'public'::regnamespace AND p.polname LIKE 'devices\_claim\_%'
-ORDER BY 1`)
-	require.Equal(t, []string{authDefinerRole}, roles, "the claim policies name one role; extend this guard if that changes")
+WHERE c.oid = 'public.devices'::regclass AND p.polname LIKE 'devices\_claim\_%'
+ORDER BY 1`
 
-	referencing := func(extra string) []string {
-		return queryStrings(t, owner, `
-SELECT p.oid::regprocedure::text FROM pg_proc p
+// claimScopeFunctionsSQL lists the functions matching %s (a predicate on p, o = owner,
+// r = policy role) among non-superuser-owned functions in every schema.
+const claimScopeFunctionsSQL = `
+SELECT DISTINCT p.oid::regprocedure::text FROM pg_proc p
+JOIN pg_roles o ON o.oid = p.proowner AND NOT o.rolsuper
 JOIN pg_roles r ON r.rolname = ANY ($1::text[])
-WHERE p.prokind IN ('f', 'p') AND p.pronamespace = 'public'::regnamespace
-  AND pg_get_functiondef(p.oid) ~* '\mdevices\M' AND `+extra+`
-ORDER BY 1`, "{"+roles[0]+"}")
+WHERE p.prokind IN ('f', 'p') AND (%s)
+ORDER BY 1`
+
+const (
+	runsAsClaimRole  = "pg_has_role(o.oid, r.oid, 'USAGE')"
+	referencesDevice = "(pg_get_functiondef(p.oid) ~* '\\mdevices\\M' OR EXISTS (SELECT 1 FROM pg_depend d WHERE d.classid = 'pg_proc'::regclass AND d.objid = p.oid AND d.refclassid = 'pg_class'::regclass AND d.refobjid = 'public.devices'::regclass))"
+	reachableInvoker = "NOT p.prosecdef AND (has_function_privilege(r.oid, p.oid, 'EXECUTE') OR p.prorettype = 'trigger'::regtype)"
+	dynamicSQL       = "p.prolang = (SELECT oid FROM pg_language WHERE lanname = 'plpgsql') AND p.prosrc ~* '\\mEXECUTE\\M'"
+)
+
+// assertClaimScopeGuard runs the guard's assertions; mutate (nil in the real test) lets
+// the mutation checks plant a violation first.
+func assertClaimScopeGuard(t *testing.T, owner *sql.DB, mutate func()) {
+	t.Helper()
+	roles := queryStrings(t, owner, claimPolicyRolesSQL)
+	require.Equal(t, []string{authDefinerRole}, roles, "the claim policies name one role; extend this guard if that changes")
+	if mutate != nil {
+		mutate()
 	}
-	assert.Equal(t, []string{claimPushTokenFn}, referencing("p.prosecdef AND p.proowner = r.oid"),
+	functions := func(predicate string) []string {
+		return queryStrings(t, owner, fmt.Sprintf(claimScopeFunctionsSQL, predicate), "{"+strings.Join(roles, ",")+"}")
+	}
+	assert.Equal(t, []string{claimPushTokenFn}, functions(runsAsClaimRole+" AND p.prosecdef AND "+referencesDevice),
 		"only claim_push_token may be a claim-role definer function that references devices")
-	assert.Empty(t, referencing("NOT p.prosecdef AND has_function_privilege(r.oid, p.oid, 'EXECUTE')"),
-		"an invoker function a claim-role definer could call must not reference devices")
+	assert.Empty(t, functions(reachableInvoker+" AND "+referencesDevice),
+		"an invoker or trigger function a claim-role definer can run must not reference devices")
+	assert.Empty(t, functions(runsAsClaimRole+" AND p.prosecdef AND "+dynamicSQL),
+		"a claim-role definer function must not run dynamic SQL: its reach cannot be checked")
 }
 
 // asUserOn is pgtest.AsUser on one pinned session, so a session-level setting can be
