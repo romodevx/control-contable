@@ -27,6 +27,7 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/gen"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcfake"
@@ -54,10 +55,12 @@ func newWebhookEnv(t *testing.T) webhookEnv {
 	t.Cleanup(server.Close)
 	e := webhookEnv{c: contracttest.Load(t), fake: fake, bearer: rand.Text(), signing: rand.Text()}
 	e.contractEnv = newContractEnv(t, pingOK{}, func(w *contractWiring) {
-		w.subscriptions = func(t *testing.T, pg *pgtest.Database, app *sql.DB, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule {
+		w.subscriptions = func(t *testing.T, pg *pgtest.Database, app *sql.DB, appTx *pgdb.TxManager, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule {
 			e.webhook = pg.Connect(t, pgtest.RoleWebhook)
+			// Production's pool size, so pool exhaustion shows here too.
+			e.webhook.SetMaxOpenConns(pgdb.DefaultMaxOpenConns)
 			module, err := newSubscriptionsModule(subscriptionsWiring{
-				env: config.EnvDev, webhookPool: e.webhook, appPool: app, limits: limits, logger: logger, now: time.Now,
+				env: config.EnvDev, webhookPool: e.webhook, appPool: app, appTx: appTx, limits: limits, logger: logger, now: time.Now,
 				cfg: config.Subscriptions{
 					Enabled: true, Mode: "fake", FakeBaseURL: server.URL, ProjectID: rcfake.DefaultProjectID,
 					EntitlementID: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},

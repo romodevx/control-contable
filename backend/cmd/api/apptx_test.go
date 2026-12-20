@@ -71,7 +71,7 @@ func isTxManagerCall(n ast.Node) bool {
 func TestCompositionRoot_opensOneAppUnitOfWork(t *testing.T) {
 	assert.Equal(t, []txManagerCall{
 		{file: "main.go", function: "run"},
-		{file: "subscriptions.go", function: "newIngestor"},
+		{file: "subscriptions.go", function: "newSubscriptionsCore"},
 	}, txManagerCalls(t))
 }
 

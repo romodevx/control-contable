@@ -95,6 +95,9 @@ type Inbox interface {
 	Retry(ctx context.Context, eventID string, attempts int, next time.Time, users []domain.UserID) error
 	// Due returns unprocessed rows whose next attempt is due, oldest first.
 	Due(ctx context.Context, now time.Time, limit int) ([]InboxRow, error)
+	// OldestPending returns the received_at of the oldest unprocessed row; found is
+	// false when the backlog is empty.
+	OldestPending(ctx context.Context) (receivedAt time.Time, found bool, err error)
 }
 
 // IngestDeps are the Ingestor's ports.
@@ -212,6 +215,33 @@ func (i *Ingestor) record(in EventInput, bodySHA256 [32]byte) (InboxRecord, erro
 // transferType is the RevenueCat event that moves a purchase between app user ids.
 const transferType = "TRANSFER"
 
+// The ingestion metric lines (M7-4.5).
+const (
+	eventOutcome  = "subscription_event_outcome"
+	eventTransfer = "subscription_transfer"
+	// subscriptionHashPrefix separates a store subscription id's keyed hash from a
+	// user id's under the same key.
+	subscriptionHashPrefix = "subscription:"
+)
+
+// metricTypes are RevenueCat's webhook event types: the closed set a log line may
+// name, so a crafted type cannot inflate a metric label's cardinality (security
+// review M7-4 I5).
+var metricTypes = map[string]bool{
+	"TEST": true, "INITIAL_PURCHASE": true, "RENEWAL": true, "CANCELLATION": true, "UNCANCELLATION": true,
+	"NON_RENEWING_PURCHASE": true, "SUBSCRIPTION_PAUSED": true, "EXPIRATION": true, "BILLING_ISSUE": true,
+	"PRODUCT_CHANGE": true, "TRANSFER": true, "SUBSCRIPTION_EXTENDED": true, "TEMPORARY_ENTITLEMENT_GRANT": true,
+	"REFUND_REVERSED": true, "INVOICE_ISSUANCE": true, "VIRTUAL_CURRENCY_TRANSACTION": true, "EXPERIMENT_ENROLLMENT": true,
+}
+
+// metricType is typ when RevenueCat documents it, otherwise "other".
+func metricType(typ string) string {
+	if metricTypes[typ] {
+		return typ
+	}
+	return "other"
+}
+
 // subjectOf is the id the inbox row is filed under: app_user_id, or on a TRANSFER
 // (which RevenueCat sends without one) the first destination.
 func subjectOf(in EventInput) string {
@@ -273,6 +303,22 @@ func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, l
 	return report, nil
 }
 
+// BacklogAge is how long the oldest unprocessed event has waited (zero when the
+// backlog is empty): the backlog age metric (M7-4.5).
+func (i *Ingestor) BacklogAge(ctx context.Context) (time.Duration, error) {
+	var oldest time.Time
+	var found bool
+	err := i.system.System(ctx, func(ctx context.Context) error {
+		var err error
+		oldest, found, err = i.inbox.OldestPending(ctx)
+		return err
+	})
+	if err != nil || !found {
+		return 0, err
+	}
+	return max(i.now().Sub(oldest), 0), nil
+}
+
 // process decides and applies one stored event. A spent budget share on the backlog
 // path leaves the row untouched and is returned; every other failure is recorded as
 // a retry.
@@ -281,6 +327,14 @@ func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, l
 type pullMemo map[domain.UserID]error
 
 func (i *Ingestor) process(ctx context.Context, row InboxRow, purpose domain.ReadPurpose, pulls pullMemo) (domain.EventOutcome, error) {
+	outcome, err := i.apply(ctx, row, purpose, pulls)
+	// The events-by-type-and-outcome metric (M7-4.5); a retry is failed_upstream.
+	i.logger.InfoContext(ctx, eventOutcome, slog.String("event", eventOutcome), slog.String("type", metricType(row.Type)),
+		slog.String("outcome", string(outcome)))
+	return outcome, err
+}
+
+func (i *Ingestor) apply(ctx context.Context, row InboxRow, purpose domain.ReadPurpose, pulls pullMemo) (domain.EventOutcome, error) {
 	var in EventInput
 	if err := json.Unmarshal(row.Projection, &in); err != nil {
 		return i.retry(ctx, row, nil, fmt.Errorf("decode projection: %w", err))
@@ -335,7 +389,10 @@ func (i *Ingestor) pullEach(ctx context.Context, row InboxRow, event domain.Even
 		if superseded {
 			continue
 		}
-		_, err = i.syncer.SyncUser(ctx, action.UserID, purpose)
+		result, err := i.syncer.SyncUser(ctx, action.UserID, purpose)
+		if err == nil && row.Type == transferType && action.Grant {
+			i.logTransfer(ctx, result)
+		}
 		if err != nil && !yields(ctx, purpose, err) && pulls != nil {
 			pulls[action.UserID] = err
 		}
@@ -394,7 +451,7 @@ func yields(ctx context.Context, purpose domain.ReadPurpose, err error) bool {
 func (i *Ingestor) retry(ctx context.Context, row InboxRow, users []domain.UserID, cause error) (domain.EventOutcome, error) {
 	attempts := row.Attempts + 1
 	next := i.now().Add(backoff(attempts, i.jitter()))
-	i.logger.WarnContext(ctx, "subscription_event_retry", slog.Int("attempts", attempts), slog.String("type", row.Type),
+	i.logger.WarnContext(ctx, "subscription_event_retry", slog.Int("attempts", attempts), slog.String("type", metricType(row.Type)),
 		slog.String("cause", errorClass(cause)))
 	// The stored row must record the attempt even when the inline budget ran out.
 	store, cancel := context.WithTimeout(context.WithoutCancel(ctx), InlineBudget)
@@ -418,8 +475,19 @@ func (i *Ingestor) finish(ctx context.Context, eventID string, outcome domain.Ev
 	return outcome, nil
 }
 
+// logTransfer counts a transfer that gave the destination pro, per store
+// subscription (keyed hash, never the store id): repeated transfers of one
+// subscription alert (M7-4.5).
+func (i *Ingestor) logTransfer(ctx context.Context, result SyncResult) {
+	if !result.Plan.GrantsPro || result.Plan.SubscriptionID == "" {
+		return
+	}
+	i.logger.InfoContext(ctx, eventTransfer, slog.String("event", eventTransfer),
+		slog.String("subscription_hash", i.syncer.hasher.Hash(domain.UserID(subscriptionHashPrefix+result.Plan.SubscriptionID))))
+}
+
 func (i *Ingestor) giveUp(ctx context.Context, row InboxRow) error {
-	i.logger.ErrorContext(ctx, "subscription_event_gave_up", alertEvent("subscription_event_gave_up"), slog.Int("attempts", row.Attempts), slog.String("type", row.Type))
+	i.logger.ErrorContext(ctx, "subscription_event_gave_up", alertEvent("subscription_event_gave_up"), slog.Int("attempts", row.Attempts), slog.String("type", metricType(row.Type)))
 	_, err := i.finish(ctx, row.EventID, domain.OutcomeFailedUpstream, row.UserIDs)
 	return err
 }

@@ -129,7 +129,7 @@ func stubSubscriptionsModule(t *testing.T) subscriptionsModule {
 		Bearer: []byte(rand.Text()), RequireSignature: false, MaxBodyBytes: subscriptionshttp.WebhookBodyLimit,
 	})
 	require.NoError(t, err)
-	return newWebhookModule(authn, unconfiguredIngestor{}, nil)
+	return newWebhookModule(authn, unconfiguredIngestor{}, subscriptionshttp.NewStatusHandler(unconfiguredStatus{}, unconfiguredStatus{}), nil)
 }
 
 func newHandlerWithSubscriptions(t *testing.T, cfg config.Config, db health.Pinger, f flagService, auth authModule,
@@ -372,17 +372,25 @@ func TestEconomicActivitiesRouteIsHiddenWhenModuleActivityIsOff(t *testing.T) {
 	conforms(t, req, rec)
 }
 
-// P0-29 FU2: an operation of an enabled module that is not built yet answers
-// exactly like a hidden module: no panic, no 500, nothing about its schema.
+// P0-29 FU2: an operation of an enabled module that is not built (here: not
+// configured, SUBSCRIPTIONS_ENABLED unset) answers exactly like a hidden module:
+// no panic, no 500, nothing about its schema.
 func TestNotBuilt_isHiddenEvenWithItsModuleOn(t *testing.T) {
 	svc := flags.NewService(keysReader{keys: []string{"module_auth", "module_subscriptions"}})
-	h := newFlaggedHandler(t, testConfig(), pingOK{}, svc)
+	h := newHandlerWithSubscriptions(t, testConfig(), pingOK{}, svc, stubAuthModule(t), recordModules{
+		taxpayers: stubTaxpayersModule(), incomes: stubIncomesModule(), expenses: stubExpensesModule(),
+	}, stubTaxEngineModule(), logging.New(io.Discard, nil), subscriptionsModule{})
 
 	for _, target := range []string{"/v1/subscription"} {
 		req, rec := get(h, target)
 		flagtest.AssertHidden(t, rec)
 		conforms(t, req, rec)
 	}
+	req := httptest.NewRequest(http.MethodPost, "/v1/subscription/sync", nil)
+	req.Header.Set("Idempotency-Key", "k")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	flagtest.AssertHidden(t, rec)
 }
 
 func TestFlagGate_failsClosedWhenFlagsAreUnreadable(t *testing.T) {

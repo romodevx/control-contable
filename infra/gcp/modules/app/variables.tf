@@ -304,7 +304,7 @@ variable "ai_settings" {
 }
 
 variable "alert_notification_channels" {
-  description = "Cloud Monitoring notification channel ids for the AI log alerts (from the project module). Empty: alerts are recorded but notify nobody."
+  description = "Cloud Monitoring notification channel ids for AI and subscriptions alerts (from the project module). Empty: alerts are recorded but notify nobody."
   type        = list(string)
   default     = []
 }

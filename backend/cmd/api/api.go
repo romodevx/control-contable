@@ -15,7 +15,7 @@ import (
 // per module (ADR-0001). Each module adds its handler struct here and deletes
 // the stubs of the operations it builds from notbuilt.go.
 type api struct {
-	notBuilt
+	notBuilt //nolint:unused // empty while every operation is built; the next contract operation's stub goes on it (P0-29 FU2)
 	*health.Handler
 	*flagsHandler
 	*authHandler
@@ -34,6 +34,7 @@ type api struct {
 	*aiAdviceHandler
 	*aiActivitySuggestionHandler
 	*webhookHandler
+	*subscriptionStatusHandler
 }
 
 // flagsHandler and authHandler name the embedded handlers: health.Handler,

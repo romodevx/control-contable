@@ -39,14 +39,19 @@ const (
 )
 
 var rolePasswords = map[Role]string{
-	RoleOwner:   "pgtest-cc-owner",
+	RoleOwner:   ownerPassword,
 	RoleApp:     "pgtest-cc-app",
 	RoleWebhook: "pgtest-cc-webhook",
 	RoleWorker:  "pgtest-cc-worker",
+	// roles.sql gives the local operator login the owner's password.
+	RoleCompOperator: ownerPassword,
 }
 
+// ownerPassword is cc_owner's (and the local comp operator's) test password.
+const ownerPassword = "pgtest-cc-owner" //nolint:gosec // G101: the throwaway test cluster's password
+
 // runtimeRoles get CONNECT on every test database, as roles.sql grants on the real one.
-var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker}
+var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker, RoleCompOperator}
 
 // Option configures Start.
 type Option func(*options)
@@ -219,6 +224,18 @@ func (c *Cluster) NewDatabase(t testing.TB) *Database {
 		}
 	}
 	return &Database{Name: name, cluster: c}
+}
+
+// SetDeploymentEnv writes the database's deployment_marker row as cc_owner, as each
+// environment's operator does after the migrations.
+func (d *Database) SetDeploymentEnv(t testing.TB, env string) {
+	t.Helper()
+	owner := d.Connect(t, RoleOwner)
+	_, err := owner.ExecContext(t.Context(), `INSERT INTO deployment_marker (environment) VALUES ($1)
+ON CONFLICT (singleton) DO UPDATE SET environment = excluded.environment, set_at = now()`, env)
+	if err != nil {
+		t.Fatalf("pgtest: mark %s: %v", d.Name, err)
+	}
 }
 
 // Connect logs in to the database as role (with its own password, never SET ROLE)

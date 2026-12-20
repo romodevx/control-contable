@@ -1,12 +1,10 @@
 package main
 
 import (
-	"context"
 	"reflect"
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
 	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
 )
 
@@ -40,13 +38,3 @@ func lowerFirst(s string) string {
 	r, size := utf8.DecodeRuneInString(s)
 	return string(unicode.ToLower(r)) + s[size:]
 }
-
-func (notBuilt) GetSubscription(context.Context, gen.GetSubscriptionRequestObject) (gen.GetSubscriptionResponseObject, error) {
-	return nil, errNotBuilt
-}
-
-func (notBuilt) SyncSubscription(context.Context, gen.SyncSubscriptionRequestObject) (gen.SyncSubscriptionResponseObject, error) {
-	return nil, errNotBuilt
-}
-
-// M10 module_aiassist: quota, extraction and advice are built in AI-1.4, AI-2.2 and AI-3.2.

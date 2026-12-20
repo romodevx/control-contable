@@ -196,8 +196,10 @@ WHERE $1 = ANY (roles) AND tablename <> 'users' AND policyname LIKE '%\_purge\_%
 	} {
 		want = append(want, target+" DELETE", target+" SELECT")
 	}
-	// revenuecat_events (M7-1.1) is purged by its own definer functions on the same role.
-	want = append(want, "revenuecat_events DELETE", "revenuecat_events SELECT")
+	// revenuecat_events (M7-1.1) is purged by its own definer functions on the same role;
+	// the per-user purge pseudonymizes rows that name another user (M7-4.6, F2) through a
+	// column-scoped UPDATE (app_user_id, user_ids, projection).
+	want = append(want, "revenuecat_events DELETE", "revenuecat_events SELECT", "revenuecat_events UPDATE")
 	assert.Equal(t, want, policies)
 
 	writes := queryStrings(t, owner, `

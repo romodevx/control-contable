@@ -89,6 +89,21 @@ func (f *fakeInbox) Due(ctx context.Context, now time.Time, limit int) ([]InboxR
 	return due, nil
 }
 
+func (f *fakeInbox) OldestPending(ctx context.Context) (time.Time, bool, error) {
+	if err := f.system(ctx); err != nil {
+		return time.Time{}, false, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var oldest time.Time
+	for _, row := range f.rows {
+		if !row.Processed && (oldest.IsZero() || row.ReceivedAt.Before(oldest)) {
+			oldest = row.ReceivedAt
+		}
+	}
+	return oldest, !oldest.IsZero(), nil
+}
+
 func (f *fakeInbox) row(id string) InboxRow {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -153,6 +168,9 @@ func TestIngest_StoresTheAllowlistedProjectionThenPullsInline(t *testing.T) {
 	}, slices.Collect(maps.Keys(keys)), "only allowlisted keys, never the raw body")
 	assert.Equal(t, []domain.ReadPurpose{domain.PurposeWebhook}, env.source.purposes)
 	assert.True(t, env.state.pros[userA].grant.EndsAt.After(t0))
+	assert.Contains(t, env.logs.String(), `"event":"subscription_event_outcome","type":"RENEWAL","outcome":"processed"`,
+		"the events-by-type-and-outcome metric (M7-4.5)")
+	assert.NotContains(t, env.logs.String(), `"event":"subscription_transfer"`)
 }
 
 func TestIngest_DuplicateIsANoOp(t *testing.T) {
@@ -310,6 +328,10 @@ func TestIngest_TransferPullsSourceThenDestination(t *testing.T) {
 		"the source loses pro before the destination gains it")
 	assert.Equal(t, string(userB), env.inbox.row("evt-1").AppUserID)
 	assert.ElementsMatch(t, []domain.UserID{userA, userB}, env.inbox.row("evt-1").UserIDs)
+	logs := env.logs.String()
+	assert.Equal(t, 1, strings.Count(logs, `"event":"subscription_transfer"`), "one line: the destination gained pro")
+	assert.Contains(t, logs, `"subscription_hash":"`+fakeHasher{}.Hash(domain.UserID("subscription:sub-1"))+`"`)
+	assert.NotContains(t, logs, `"sub-1"`, "the store subscription id is hashed")
 }
 
 // An event naming two recipients revokes every matched user, grants none, and alerts.
@@ -424,4 +446,28 @@ func TestIngest_ProcessingOutlivesTheRequestContext(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.Equal(t, domain.OutcomeProcessed, result.Outcome)
+}
+
+// TestMetricType: the outcome metric's type label is a closed set, so a crafted
+// webhook type cannot inflate the label's cardinality (security review M7-4 I5).
+func TestMetricType(t *testing.T) {
+	for in, want := range map[string]string{
+		"RENEWAL": "RENEWAL", "TRANSFER": "TRANSFER", "TEST": "TEST", "INITIAL_PURCHASE": "INITIAL_PURCHASE",
+		"renewal": "other", "MADE_UP_TYPE_1": "other", "": "other",
+	} {
+		assert.Equal(t, want, metricType(in), in)
+	}
+}
+
+func TestIngest_UnknownTypeIsLoggedAsOther(t *testing.T) {
+	env := newIngestEnv(t, userA)
+	env.source.snapshots[userA] = snapshotOf(userA, t0.Add(time.Minute), activeSub("sub-1", t0.Add(30*24*time.Hour)))
+	in := event("evt-odd", userA)
+	in.Type = "SOMETHING_NEW_42"
+
+	_, err := env.ingestor.IngestEvent(t.Context(), in, digest)
+
+	require.NoError(t, err)
+	assert.Contains(t, env.logs.String(), `"event":"subscription_event_outcome","type":"other"`)
+	assert.NotContains(t, env.logs.String(), "SOMETHING_NEW_42")
 }

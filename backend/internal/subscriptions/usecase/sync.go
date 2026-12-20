@@ -171,8 +171,17 @@ func (s *Syncer) decide(snapshot domain.Snapshot, existing []domain.UserID) doma
 	if access == domain.SandboxDenied {
 		return decision
 	}
-	return domain.DecidePull(snapshot, existing, s.mapping(access))
+	decision = domain.DecidePull(snapshot, existing, s.mapping(access))
+	if s.policy.Production && decision.Plan.GrantsPro && decision.Plan.Environment == sandboxEnvironment {
+		// An allowlisted reviewer holds pro from a sandbox purchase in production.
+		s.logger.Warn("subscription_sandbox_active", alertEvent("subscription_sandbox_active"),
+			slog.String("user_hash", s.hasher.Hash(user)))
+	}
+	return decision
 }
+
+// sandboxEnvironment is a mapped plan's sandbox environment.
+const sandboxEnvironment = "sandbox"
 
 func (s *Syncer) mapping(sandbox domain.SandboxAccess) domain.MappingConfig {
 	return domain.MappingConfig{

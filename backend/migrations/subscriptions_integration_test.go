@@ -140,7 +140,7 @@ func TestSubscriptions_PrivilegeMatrix(t *testing.T) {
 			"SELECT 1 FROM subscriptions",
 			"SELECT 1 FROM revenuecat_events",
 			"SELECT 1 FROM entitlement_audit",
-			"SELECT purge_revenuecat_events_for_user('" + userA + "')",
+			"SELECT purge_revenuecat_events_for_user('" + userA + "', '" + attackerHash + "')",
 			"SELECT redact_entitlement_audit_for_user('" + userA + "')",
 		},
 		pgtest.RoleWebhook: {
@@ -152,7 +152,7 @@ func TestSubscriptions_PrivilegeMatrix(t *testing.T) {
 			"DELETE FROM revenuecat_events",
 			"UPDATE revenuecat_events SET body_sha256 = body_sha256",
 			"SELECT purge_revenuecat_events(90)",
-			"SELECT purge_revenuecat_events_for_user('" + userA + "')",
+			"SELECT purge_revenuecat_events_for_user('" + userA + "', '" + attackerHash + "')",
 			"SELECT redact_entitlement_audit_for_user('" + userA + "')",
 		},
 	}
@@ -309,7 +309,7 @@ func TestSubscriptions_PerUserDefinersRefuseOtherUsers(t *testing.T) {
 	}
 
 	for _, call := range []string{
-		"SELECT purge_revenuecat_events_for_user($1::uuid)",
+		"SELECT purge_revenuecat_events_for_user($1::uuid, '" + attackerHash + "')",
 		"SELECT redact_entitlement_audit_for_user($1::uuid)",
 	} {
 		t.Run(call+" as A on B", func(t *testing.T) {
@@ -329,7 +329,7 @@ func TestSubscriptions_PerUserDefinersRefuseOtherUsers(t *testing.T) {
 
 	var purged, redacted int
 	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
-		if err := tx.QueryRowContext(t.Context(), "SELECT purge_revenuecat_events_for_user($1::uuid)", userA).Scan(&purged); err != nil {
+		if err := tx.QueryRowContext(t.Context(), purgeForUser, userA, attackerHash).Scan(&purged); err != nil {
 			return err
 		}
 		return tx.QueryRowContext(t.Context(), "SELECT redact_entitlement_audit_for_user($1::uuid)", userA).Scan(&redacted)

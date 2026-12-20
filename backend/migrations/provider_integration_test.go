@@ -30,7 +30,7 @@ var baselineObjects = []string{
 	"to_regclass('public.entitlement_audit')",
 	"to_regclass('public.entitlements_pro_subscription_key')",
 	"to_regprocedure('public.subscription_reconcile_users(text,interval,uuid,integer)')",
-	"to_regprocedure('public.purge_revenuecat_events_for_user(uuid)')",
+	"to_regprocedure('public.purge_revenuecat_events_for_user(uuid,text)')",
 	"to_regprocedure('public.redact_entitlement_audit_for_user(uuid)')",
 	"to_regclass('public.email_verifications')",
 	"to_regclass('public.regimes')",

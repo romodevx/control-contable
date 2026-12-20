@@ -216,7 +216,7 @@ func (e accountEnv) storedHash(t *testing.T, id domain.UserID) string {
 // no trial entitlement.
 func TestDeleteAccount_reRegisteringTheSameEmailGetsNoNewTrial(t *testing.T) {
 	e := newAccountEnv(t)
-	remove := usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: e.txm, Passwords: e.passwords, Accounts: e.store, Attempts: e.limits.Bucket(usecase.DeleteAttemptsPolicy)})
+	remove := usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: e.txm, Passwords: e.passwords, Accounts: e.store, Attempts: e.limits.Bucket(usecase.DeleteAttemptsPolicy), Purger: noAccountData{}})
 	require.NoError(t, remove.Execute(t.Context(), e.ana, firstSample))
 
 	again, err := domain.ParseUserID(e.signUp(t, anaEmail, secondSample))
@@ -230,7 +230,7 @@ func TestDeleteAccount_reRegisteringTheSameEmailGetsNoNewTrial(t *testing.T) {
 
 func TestDeleteAccount_wrongPasswordDeletesNothing(t *testing.T) {
 	e := newAccountEnv(t)
-	remove := usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: e.txm, Passwords: e.passwords, Accounts: e.store, Attempts: e.limits.Bucket(usecase.DeleteAttemptsPolicy)})
+	remove := usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: e.txm, Passwords: e.passwords, Accounts: e.store, Attempts: e.limits.Bucket(usecase.DeleteAttemptsPolicy), Purger: noAccountData{}})
 	before := e.owned(t, e.ana)
 
 	err := remove.Execute(t.Context(), e.ana, secondSample)
@@ -267,3 +267,9 @@ func TestLegalDocumentStore_currentDocuments(t *testing.T) {
 	kinds := []domain.DocumentKind{docs[0].Kind, docs[1].Kind, docs[2].Kind}
 	assert.IsIncreasing(t, kinds, "stable order by kind")
 }
+
+// noAccountData is the deletion's purger in the auth store tests, which seed no
+// subscription data (cmd/api's contract tests run the real one).
+type noAccountData struct{}
+
+func (noAccountData) PurgeAccountData(context.Context, domain.UserID) error { return nil }

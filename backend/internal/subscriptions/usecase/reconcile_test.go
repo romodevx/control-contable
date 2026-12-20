@@ -170,6 +170,16 @@ func TestReconcile_SkipsWhileTheModuleIsOff(t *testing.T) {
 	assert.Empty(t, env.candidates.calls)
 	assert.Equal(t, "subscriptions_reconcile", job.Name())
 	assert.Equal(t, 5*time.Minute, job.Interval())
+	assert.Contains(t, env.logs.String(), `"event":"subscriptions_reconcile_heartbeat","module_enabled":false`,
+		"the worker is alive even while the module is off: the absence alert stays quiet")
+}
+
+func TestReconcile_HeartbeatEveryRun(t *testing.T) {
+	env := newReconcileEnv(t)
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	assert.Contains(t, env.logs.String(), `"event":"subscriptions_reconcile_heartbeat","module_enabled":true`)
 }
 
 func TestReconcile_RetriesTheBacklog(t *testing.T) {
@@ -184,6 +194,20 @@ func TestReconcile_RetriesTheBacklog(t *testing.T) {
 
 	assert.Equal(t, domain.OutcomeProcessed, env.inbox.row("evt-1").Outcome)
 	assert.Equal(t, domain.PurposeReconcile, env.source.purposes[1])
+	assert.Contains(t, env.logs.String(), `"backlog_oldest_age_seconds":0`, "nothing left pending")
+}
+
+// The backlog age metric (M7-4.5) is the oldest event still pending after the run.
+func TestReconcile_ReportsTheOldestPendingEventAge(t *testing.T) {
+	env := newReconcileEnv(t, userA)
+	env.source.errs[userA] = errors.New("revenuecat upstream returned HTTP 503")
+	_, err := env.ingestor.IngestEvent(t.Context(), event("evt-1", userA), digest)
+	require.NoError(t, err)
+	env.now = env.now.Add(20 * time.Minute)
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	assert.Contains(t, env.logs.String(), `"backlog_oldest_age_seconds":1200`)
 }
 
 // Minor (D3): the backlog pulls a user once per run however many of their events are

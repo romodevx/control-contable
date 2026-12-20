@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	// eventHeartbeat is logged at the start of every reconcile run.
+	eventHeartbeat = "subscriptions_reconcile_heartbeat"
+	// backlogAgeTimeout bounds the backlog age read.
+	backlogAgeTimeout = 10 * time.Second
 	// ModuleFlag is module_subscriptions.
 	ModuleFlag = "module_subscriptions"
 	// ReconcileInterval is the reconcile job's period (ADR-0019 D2).
@@ -122,16 +126,18 @@ func (j *ReconcileJob) Interval() time.Duration { return ReconcileInterval }
 
 // reconcileRun is one run's counts, logged once as the run's metrics.
 type reconcileRun struct {
-	backlog          DueReport
-	nearExpiryRead   int
-	reenableRead     int
-	sweepRead        int
-	readFailed       map[string]int
-	mismatch         map[string]int
-	sweepLagSeconds  int64
-	budgetSpent      []string
-	phasesOutOfTime  []string
-	sweepActiveCount int
+	backlog         DueReport
+	nearExpiryRead  int
+	reenableRead    int
+	sweepRead       int
+	readFailed      map[string]int
+	mismatch        map[string]int
+	sweepLagSeconds int64
+	// backlogAgeSeconds is the oldest pending event's age after the backlog phase.
+	backlogAgeSeconds int64
+	budgetSpent       []string
+	phasesOutOfTime   []string
+	sweepActiveCount  int
 }
 
 // Run implements worker.Job: the inbox backlog, near-expiry re-reads, the re-enable
@@ -139,7 +145,10 @@ type reconcileRun struct {
 // item bound. A spent budget share ends that phase only (the backlog and re-reads
 // draw from the reserved share, the sweep from its own).
 func (j *ReconcileJob) Run(ctx context.Context) error {
-	if !j.flags.Enabled(ctx, ModuleFlag) {
+	enabled := j.flags.Enabled(ctx, ModuleFlag)
+	// One line per run whatever the flag says: its absence alerts on a dead worker (M7-4.5).
+	j.logger.InfoContext(ctx, eventHeartbeat, slog.String("event", eventHeartbeat), slog.Bool("module_enabled", enabled))
+	if !enabled {
 		return nil
 	}
 	start := time.Now()
@@ -183,7 +192,13 @@ func (j *ReconcileJob) Run(ctx context.Context) error {
 func (j *ReconcileJob) backlog(ctx context.Context, run *reconcileRun) error {
 	report, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogBatch)
 	run.backlog = report
-	return err
+	// Read past the phase's deadline (a phase that ran out of time still reports the
+	// age), but bounded: a hung database must not stall the run or shutdown.
+	ageCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), backlogAgeTimeout)
+	defer cancel()
+	age, ageErr := j.ingestor.BacklogAge(ageCtx)
+	run.backlogAgeSeconds = int64(age / time.Second)
+	return errors.Join(err, ageErr)
 }
 
 func (j *ReconcileJob) nearExpiry(ctx context.Context, run *reconcileRun) error {
@@ -325,7 +340,8 @@ func (j *ReconcileJob) readFailed(ctx context.Context, run *reconcileRun, phase 
 
 // report logs the run's metrics (counts only, no ids), as the repo's other jobs do:
 // subscriptions_reconcile_{backlog,reads,read_failed}_total, subscriptions_sweep_
-// mismatch_total{reason} and the subscriptions_sweep_lag_seconds gauge.
+// mismatch_total{reason}, the subscriptions_sweep_lag_seconds gauge and the
+// backlog_oldest_age_seconds gauge.
 func (j *ReconcileJob) report(ctx context.Context, run *reconcileRun, took time.Duration) {
 	j.logger.InfoContext(ctx, "subscriptions reconcile run finished",
 		slog.String("event", "subscriptions_reconcile_run"), slog.String("job", j.Name()),
@@ -337,6 +353,7 @@ func (j *ReconcileJob) report(ctx context.Context, run *reconcileRun, took time.
 		slog.Group("sweep_mismatch", slog.Int("pro_revoked", run.mismatch["pro_revoked"]),
 			slog.Int("pro_granted", run.mismatch["pro_granted"]), slog.Int("expiry_changed", run.mismatch["expiry_changed"])),
 		slog.Int("sweep_active", run.sweepActiveCount), slog.Int64("sweep_lag_seconds", run.sweepLagSeconds),
+		slog.Int64("backlog_oldest_age_seconds", run.backlogAgeSeconds),
 		slog.Any("budget_spent", run.budgetSpent), slog.Any("out_of_time", run.phasesOutOfTime),
 		slog.Int64("took_ms", took.Milliseconds()))
 }

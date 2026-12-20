@@ -11,7 +11,7 @@
 //     platform packages in domainPlatformAllowlist, and the shared kernel.
 //   - usecase-imports: from outside this module a usecase imports only the
 //     packages in usecaseExternalAllowlist (pure standard library, uuid,
-//     errgroup, unicode/norm). An allowlist: net/http, database/sql, GORM,
+//     errgroup, singleflight, unicode/norm). An allowlist: net/http, database/sql, GORM,
 //     pgx, net, os/exec or any new SDK are refused until listed.
 //   - usecase-outer-layer: within its module a usecase imports only domain and
 //     usecase packages (never adapter, infra or any other directory).

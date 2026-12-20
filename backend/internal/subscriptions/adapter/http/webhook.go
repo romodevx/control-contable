@@ -1,6 +1,7 @@
 // Package subscriptionshttp is the subscriptions module's HTTP adapter: the RevenueCat
-// webhook (receiveRevenueCatWebhook, M7-3.3). Authentication (bearer + HMAC) runs
-// before it in the router (webhookauth); the contract validated the body.
+// webhook (receiveRevenueCatWebhook, M7-3.3), whose authentication (bearer + HMAC) runs
+// before it in the router (webhookauth), and the app's status and sync
+// (getSubscription, syncSubscription, M7-4.1 / M7-4.2) behind the bearer token.
 package subscriptionshttp
 
 import (
