@@ -14,7 +14,7 @@
 --
 -- Expand-only: subscription_reconcile_users and subscriptions_daily_sweep_idx stay
 -- until a later contract migration drops them (the previous worker binary calls the
--- old function during a rollout).
+-- old function during a rollout). Migration 1300 is that contract step.
 
 -- +goose Up
 
