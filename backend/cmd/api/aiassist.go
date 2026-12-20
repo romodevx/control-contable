@@ -142,8 +142,10 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 		}
 	}
 	if w.reader == nil && w.config.Provider != "fake" && w.config.APIKey.Reveal() == "" {
-		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
-			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env)))
+		intended := w.config.Required || (w.flags != nil && w.flags.Enabled(context.Background(), aiassistModuleFlag))
+		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env, intended), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
+			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env, intended)),
+			slog.Bool("ai_intended", intended))
 		reader = unavailableDocumentReader{}
 	}
 	breaker, err := aiassistusecase.NewCircuitBreaker(w.config.CircuitFailureThreshold, w.config.CircuitCooldown, w.clock, w.logger)
@@ -287,20 +289,26 @@ func (taxpayerAdviceActivity) Activity(ctx context.Context, userID, taxpayerID s
 	return *row.Label, *row.Code, true, nil
 }
 
-// aiKeyMissingLogLevel is ERROR in shared environments so alerting fires, and
-// WARN locally where running without a key is normal.
-func aiKeyMissingLogLevel(env config.Environment) slog.Level {
-	if env == config.EnvStaging || env == config.EnvProduction {
+// aiassistModuleFlag is the module whose startup state says the environment intends AI.
+const aiassistModuleFlag = "module_aiassist"
+
+// aiKeyMissingLogLevel: a missing key only matters where AI is intended (module_aiassist
+// ON at startup, or AI_PROVIDER_REQUIRED=true): ERROR in shared environments so alerting
+// fires, WARN locally. Where AI is not intended (ai_enabled = false) it is INFO, not noise.
+// The flag can still flip at runtime; AI_PROVIDER_REQUIRED covers a planned enablement.
+func aiKeyMissingLogLevel(env config.Environment, intended bool) slog.Level {
+	switch {
+	case !intended:
+		return slog.LevelInfo
+	case env == config.EnvStaging || env == config.EnvProduction:
 		return slog.LevelError
+	default:
+		return slog.LevelWarn
 	}
-	return slog.LevelWarn
 }
 
-func aiKeyMissingSeverity(env config.Environment) string {
-	if aiKeyMissingLogLevel(env) == slog.LevelWarn {
-		return "WARN"
-	}
-	return "ERROR"
+func aiKeyMissingSeverity(env config.Environment, intended bool) string {
+	return aiKeyMissingLogLevel(env, intended).String()
 }
 
 type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }

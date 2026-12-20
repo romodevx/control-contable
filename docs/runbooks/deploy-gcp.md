@@ -585,7 +585,8 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 `AI_*` variable (it runs on the backend defaults with AI unavailable), and no AI alert
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
-at ERROR on every start in staging and prod; ignore it while AI is off. When `ai_enabled = true`,
+at INFO while AI is off, and at ERROR only when `module_aiassist` is ON or
+`AI_PROVIDER_REQUIRED=true`. When `ai_enabled = true`,
 the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),

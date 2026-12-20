@@ -113,7 +113,9 @@ the API server's `30s` WriteTimeout minus `4s` headroom for the post-call reads 
 MTok; the API refuses to start if a configured model has no price), and the quota limits
 `AI_TRIAL_SCAN_LIMIT`, `AI_TRIAL_ADVICE_LIMIT`, `AI_PAID_SCAN_LIMIT`, `AI_PAID_ADVICE_LIMIT`, and
 the billed-call budget `AI_TRIAL_DAILY_CALL_LIMIT` (default 30), `AI_PAID_DAILY_CALL_LIMIT`
-(default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), and `AI_CONSENT_VERSION` (default
+(default 100), `AI_PER_MINUTE_CALL_LIMIT` (default 6), `AI_PROVIDER_REQUIRED` (boolean, default false:
+declares AI intended so a missing key logs `ai_provider_key_missing` at ERROR even with the
+flag OFF; without it and with the flag OFF the line is INFO), and `AI_CONSENT_VERSION` (default
 `2026-12-v2`, 1–32 non-whitespace characters), plus `AI_MAX_INFLIGHT_PER_USER` (default 2
 concurrent AI calls per user per process), `AI_USER_DAILY_COST_CAP_MICRO_USD` (default
 500000; $0.50 per user per Mexico City day), and `AI_GLOBAL_DAILY_COST_CAP_MICRO_USD`
