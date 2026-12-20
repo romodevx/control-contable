@@ -133,3 +133,28 @@ resource "google_project_iam_member" "deployer_scan_reader" {
   role    = "roles/containeranalysis.occurrences.viewer"
   member  = "serviceAccount:${google_service_account.deployer.email}"
 }
+
+# REL-09 N1: the production deployer only promotes. It resolves and pulls digests, verifies
+# their attestations and tags them prod-<sha>; it never pushes, moves or deletes. No
+# predefined role is that narrow (writer can push), so this custom role is bound on the
+# repository by envs/prod. Tags are immutable, so tags.create cannot repoint a tag.
+resource "google_project_iam_custom_role" "image_promoter" {
+  count       = var.create_registry ? 1 : 0
+  project     = var.project_id
+  role_id     = var.image_promoter_role_id
+  title       = "control-contable image promoter"
+  description = "Read images and create tags in the image repository (production promotion). No push, no delete."
+  permissions = [
+    "artifactregistry.repositories.get",
+    "artifactregistry.repositories.downloadArtifacts",
+    "artifactregistry.dockerimages.get",
+    "artifactregistry.dockerimages.list",
+    "artifactregistry.packages.get",
+    "artifactregistry.packages.list",
+    "artifactregistry.versions.get",
+    "artifactregistry.versions.list",
+    "artifactregistry.tags.get",
+    "artifactregistry.tags.list",
+    "artifactregistry.tags.create",
+  ]
+}

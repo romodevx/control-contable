@@ -105,13 +105,13 @@ resource "google_artifact_registry_repository_iam_member" "prod_pulls_staging_im
 
 # The production deployer resolves image digests, verifies their build attestations
 # against them, and tags promoted images prod-<sha> (REL-09 F6, F10) in the staging
-# repository. Writer is the narrowest predefined role with tag creation; a pushed image
-# still cannot reach production without a valid attestation from deploy.yml.
+# repository. REL-09 N1: it holds the custom promoter role that staging's modules/ci
+# creates (read images + tags.create only; no push, no delete), so apply staging first.
 resource "google_artifact_registry_repository_iam_member" "prod_deployer_promotes" {
   project    = var.registry_project_id
   location   = var.region
   repository = var.registry_repository_id
-  role       = "roles/artifactregistry.writer"
+  role       = "projects/${var.registry_project_id}/roles/${var.registry_promoter_role_id}"
   member     = "serviceAccount:${module.ci.deployer_service_account}"
 }
 

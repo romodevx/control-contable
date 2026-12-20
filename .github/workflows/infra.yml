@@ -62,6 +62,8 @@ jobs:
           for env in staging prod; do
             terraform -chdir="infra/gcp/envs/$env" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="infra/gcp/envs/$env" validate
+            # Plan-only root tests (mocked provider, no state, no GCP API).
+            if [ -d "infra/gcp/envs/$env/tests" ]; then terraform -chdir="infra/gcp/envs/$env" test; fi
           done
       # Plan-only module tests with a mocked Google provider: no credentials, no GCP API.
       # Each module pins the provider through the staging lock file.

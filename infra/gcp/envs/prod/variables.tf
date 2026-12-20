@@ -41,6 +41,12 @@ variable "registry_repository_id" {
   default     = "control-contable"
 }
 
+variable "registry_promoter_role_id" {
+  description = "Custom role id created in registry_project_id by the staging modules/ci (image_promoter_role_id)."
+  type        = string
+  default     = "ccImagePromoter"
+}
+
 variable "db_tier" {
   description = "Cloud SQL tier for production (dedicated core: covered by the Cloud SQL SLA)."
   type        = string
