@@ -328,7 +328,8 @@ Setting it to anything else stops every deploy at once.
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
    backend code deploys once the `backend` workflow passes.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
-   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`) →
+   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
+   commit = the deployed SHA) →
    vulnerability scan gate (§6.1) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
    → API revision with no traffic → `/healthz` smoke on its tag URL (`status: ok` requires
    the database) → 100% traffic → worker pool.
@@ -343,8 +344,9 @@ Setting it to anything else stops every deploy at once.
    summary>`. The job waits for the owner's approval in the `production` environment. It
    deploys the verified digests, then tags them `prod-<sha>`. The registry keeps `prod-*`
    tags forever, so every production release stays available as a rollback target.
-   An image that has no attestation (for example, one pushed by hand, or a build whose
-   attestation step failed) is refused. Rebuild it by dispatching staging from `dev`.
+   An image without a valid attestation for that commit (pushed by hand, a tag created
+   outside the workflow, or a build whose attestation step failed in a run that is not
+   re-run) is refused: see §6.2.
 5. Once per environment, after the first migrate job that creates `deployment_marker`
    (migration `20261220001100`): connect as `cc_owner` (the `migrate-database-url` secret)
    and write the environment row, or `cmd/comp` refuses that database:
@@ -365,23 +367,52 @@ Terraform enables `containerscanning.googleapis.com` on the registry (staging) p
 (OS packages of the distroless base and the Go modules and standard library in the
 binaries). Every deploy, staging and production, waits for the scan of each digest it is
 about to run and **fails on any CRITICAL finding**, or when no finished scan exists
-(fail closed). Production re-checks the promoted digests, so a CVE published after the
+(fail closed). The CRITICAL count is cross-checked against the scan's vulnerability
+summary; a mismatch or an output it cannot parse also fails closed
+(`scripts/deploy/scan-summary.sh`, tested in the `infra` workflow). Production re-checks the promoted digests, so a CVE published after the
 staging run still blocks the promotion.
 
-Evidence, kept for each deploy run:
+The repository is public, so nothing published by the workflow names a vulnerability
+(PR-1 security S2). Evidence, kept for each deploy run:
 
 - **Run summary** → "Vulnerability scan (Artifact Analysis)": per image, digest, scan
   status and CRITICAL/HIGH/MEDIUM counts.
-- **Run artifact** `vulnerability-scan-<environment>-<sha>-<attempt>` (90 days): the full
-  `gcloud artifacts docker images describe --show-all-metadata` JSON of each image.
-- **Live**, for as long as the image exists:
+- **Run artifact** `vulnerability-scan-<environment>-<sha>-<attempt>` (90 days): per image
+  only the digest, scan status, scan time, record time and per-severity counts.
+- **Full report (CVE ids, packages, fixed versions): only in Artifact Analysis**, private
+  to the staging project, readable by the owner (or anyone with
+  `roles/containeranalysis.occurrences.viewer` there), for as long as the image exists:
   `gcloud artifacts docker images describe <registry>/<image>@<digest> --show-package-vulnerability --project <staging-project-id>`,
   or the console: Artifact Registry → `control-contable` → image → digest → Vulnerabilities.
+  Never paste it into an issue, PR or release note.
 
 The first production deploy needs one passing staging run of the release SHA; link its run
 (summary + artifact) in the release notes as the scan evidence. A CRITICAL finding is
 fixed, never waived in the workflow: bump the base image digest or the Go toolchain in
 `backend/Dockerfile` (or the vulnerable module in `go.mod`), merge, and promote the new SHA.
+
+### 6.2 Refused image provenance (build job, PR-1 security S1)
+
+The build job refuses `<image>:<sha>` when its digest does not verify (signer `deploy.yml`,
+ref `dev`, commit `<sha>`) and it is not a digest that an earlier attempt of the **same
+run** pushed and recorded (artifact `build-digests-<run_id>-<attempt>`). The one case it
+repairs by itself is a failed attestation step: **re-run that run** (Actions → the run →
+Re-run failed jobs) and it attests the recorded digest. Never dispatch a new run for that.
+
+Any other refusal (an attestation from another signer, ref or commit; a tag created outside
+the workflow; an attestations API error that persists) needs the owner:
+
+1. Inspect it: `gh attestation verify oci://<registry>/<image>@<digest> --repo <owner>/<repo>`
+   and `gcloud artifacts docker images describe <registry>/<image>:<sha> --project <staging-project-id>`.
+   Treat an unexpected digest as a security incident (who created the tag: Cloud Audit
+   Logs, `artifactregistry.googleapis.com` data access in the staging project).
+2. With the owner's yes (a deletion), remove the tag(s) of that SHA:
+   `gcloud artifacts docker tags delete <registry>/<image>:<sha> --project <staging-project-id>`.
+3. Dispatch staging from `dev` again: it rebuilds, pushes and attests.
+
+Residual: the production promoter role holds `artifactregistry.tags.create` on the whole
+repository (it writes `prod-<sha>`), so it could create `<image>:<sha>` for a SHA not built
+yet. That now fails the build (no matching attestation) instead of being attested.
 
 ## 7. Rollback
 
