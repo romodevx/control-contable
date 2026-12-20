@@ -219,8 +219,9 @@ func (a *Authenticator) validBearer(header http.Header) bool {
 	return len(values) == 1 && matches == 1
 }
 
-// verifySignature reports whether the signature authenticates body and, if not, why.
-func (a *Authenticator) verifySignature(header string, body []byte) (failureReason, bool) {
+// verifySignature reports whether the signature authenticates body. reason says why it
+// does not and is meaningful only when ok is false.
+func (a *Authenticator) verifySignature(header string, body []byte) (reason failureReason, ok bool) {
 	signature, timestamp, err := parseSignature(header)
 	if err != nil {
 		return reasonSignatureMalformed, false
@@ -232,7 +233,8 @@ func (a *Authenticator) verifySignature(header string, body []byte) (failureReas
 	want := computeMAC(a.signingSecret, timestamp, body)
 	for _, got := range signature.V1 {
 		if hmac.Equal(want, got) {
-			return 0, true
+			ok = true
+			return reason, ok
 		}
 	}
 	return reasonSignatureMismatch, false

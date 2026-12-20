@@ -143,8 +143,9 @@ func newAIQuotaModule(w aiQuotaWiring) (aiQuotaModule, error) {
 	}
 	if w.reader == nil && w.config.Provider != "fake" && w.config.APIKey.Reveal() == "" {
 		intended := w.config.Required || (w.flags != nil && w.flags.Enabled(context.Background(), aiassistModuleFlag))
-		w.logger.Log(context.Background(), aiKeyMissingLogLevel(w.env, intended), "AI module unavailable: ANTHROPIC_API_KEY is not configured",
-			slog.String("event", "ai_provider_key_missing"), slog.String("severity", aiKeyMissingSeverity(w.env, intended)),
+		level := aiKeyMissingLogLevel(w.env, intended)
+		w.logger.Log(context.Background(), level, "AI module unavailable: ANTHROPIC_API_KEY is not configured",
+			slog.String("event", "ai_provider_key_missing"), slog.String("severity", level.String()),
 			slog.Bool("ai_intended", intended))
 		reader = unavailableDocumentReader{}
 	}
@@ -305,10 +306,6 @@ func aiKeyMissingLogLevel(env config.Environment, intended bool) slog.Level {
 	default:
 		return slog.LevelWarn
 	}
-}
-
-func aiKeyMissingSeverity(env config.Environment, intended bool) string {
-	return aiKeyMissingLogLevel(env, intended).String()
 }
 
 type adviceRulesAdapter struct{ expenses *expensesusecase.Expenses }
