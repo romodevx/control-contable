@@ -154,7 +154,13 @@ type SubscriptionSync struct {
 	logger *slog.Logger
 	// flights joins concurrent reads for one (user, key hash).
 	flights singleflight.Group
+	// pullTimeout bounds a shared read; sharedPullTimeout outside tests.
+	pullTimeout time.Duration
 }
+
+// sharedPullTimeout bounds the shared sync read, which runs detached from its
+// callers' cancellation: a hung read must still end and free its flight.
+const sharedPullTimeout = 30 * time.Second
 
 // NewSubscriptionSync checks the ports.
 func NewSubscriptionSync(d SubscriptionSyncDeps) (*SubscriptionSync, error) {
@@ -166,6 +172,7 @@ func NewSubscriptionSync(d SubscriptionSyncDeps) (*SubscriptionSync, error) {
 	}
 	return &SubscriptionSync{
 		syncer: d.Syncer, units: d.Units, keys: d.Keys, status: d.Status, hasher: d.Hasher, now: d.Now, logger: d.Logger,
+		pullTimeout: sharedPullTimeout,
 	}, nil
 }
 
@@ -191,9 +198,11 @@ func (s *SubscriptionSync) Sync(ctx context.Context, user domain.UserID, key str
 	}
 	flight := string(user) + ":" + hex.EncodeToString(hash[:])
 	// The shared read runs on a context the first caller's cancellation cannot end,
-	// bounded by the syncer's own deadlines.
+	// bounded by pullTimeout.
 	_, err, _ = s.flights.Do(flight, func() (any, error) {
-		return nil, s.pull(context.WithoutCancel(ctx), user, hash)
+		pullCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), s.pullTimeout)
+		defer cancel()
+		return nil, s.pull(pullCtx, user, hash)
 	})
 	if err != nil {
 		return Status{}, err

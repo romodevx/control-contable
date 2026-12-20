@@ -130,6 +130,8 @@ type fakeUserSyncer struct {
 	// entered, when set, receives once per read; the read then waits for release.
 	entered chan struct{}
 	release chan struct{}
+	// hang makes a read wait for its context to end.
+	hang bool
 }
 
 // syncReadAt is the fake read's sent instant.
@@ -146,6 +148,10 @@ func (f *fakeUserSyncer) SyncUser(ctx context.Context, user domain.UserID, purpo
 	if f.entered != nil {
 		f.entered <- struct{}{}
 		<-f.release
+	}
+	if f.hang {
+		<-ctx.Done()
+		return SyncResult{}, ctx.Err()
 	}
 	return SyncResult{ReadAt: syncReadAt}, f.err
 }
@@ -341,6 +347,27 @@ func TestSubscriptionSync(t *testing.T) {
 		assert.ElementsMatch(t, []domain.UserID{userA, userA, userB}, e.syncer.calls,
 			"(userA, key-1) once, (userA, key-2) once, (userB, key-1) once")
 	})
+}
+
+// TestSubscriptionSync_SharedPullHasADeadline: the shared read outlives its callers'
+// cancellation but not sharedPullTimeout; a read past it is unavailable and frees
+// the flight, so the next request reads again.
+func TestSubscriptionSync_SharedPullHasADeadline(t *testing.T) {
+	assert.Equal(t, 30*time.Second, sharedPullTimeout)
+	e := newSyncStatusEnv(t, t0)
+	e.uc.pullTimeout = 20 * time.Millisecond
+	e.syncer.hang = true
+
+	_, err := e.uc.Sync(t.Context(), userA, "key-1")
+	require.ErrorIs(t, err, ErrSyncUnavailable)
+	assert.Empty(t, e.keys.keys)
+
+	e.syncer.mu.Lock()
+	e.syncer.hang = false
+	e.syncer.mu.Unlock()
+	_, err = e.uc.Sync(t.Context(), userA, "key-1")
+	require.NoError(t, err, "the flight was released")
+	assert.Len(t, e.syncer.calls, 2)
 }
 
 func TestNewSubscriptionSync_needsItsPorts(t *testing.T) {
