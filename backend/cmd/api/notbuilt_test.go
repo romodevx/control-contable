@@ -31,6 +31,7 @@ var builtOperations = []string{"getHealth", "listEnabledFlags", "register", "res
 	"listPersonalDeductions", "createPersonalDeduction", "updatePersonalDeduction", "deletePersonalDeduction",
 	"restorePersonalDeduction", "getFiledPayments", "putFiledPayments",
 	"getTaxCalendar", "registerDevice", "unregisterDevice", "getReminderSettings", "putReminderSettings", "getAiQuota", "acceptAiConsent", "withdrawAiConsent", "createDocumentExtraction", "getDeductibilityAdvice", "suggestEconomicActivities",
+	"receiveRevenueCatWebhook", "getSubscription", "syncSubscription",
 }
 
 func TestNotBuilt_coversExactlyTheOperationsWithoutAHandler(t *testing.T) {

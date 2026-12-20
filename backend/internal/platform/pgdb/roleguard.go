@@ -73,3 +73,25 @@ func CheckRuntimeRole(ctx context.Context, db *sql.DB) error {
 	}
 	return nil
 }
+
+// CheckRuntimeRoleAs verifies both the least-privilege profile and the exact
+// login expected for a pool. This prevents an otherwise unprivileged runtime
+// login from being wired to the wrong database capability. session_user must
+// match too (security review M7-1 F3): a privileged login that SET ROLE to the
+// expected role (e.g. a DSN with options=-c role=...) could RESET ROLE at will.
+func CheckRuntimeRoleAs(ctx context.Context, db *sql.DB, expected string) error {
+	if err := CheckRuntimeRole(ctx, db); err != nil {
+		return err
+	}
+	var current, session string
+	if err := db.QueryRowContext(ctx, "SELECT current_user, session_user").Scan(&current, &session); err != nil {
+		return fmt.Errorf("pgdb: verify expected runtime role %s: %w", expected, err)
+	}
+	if current != expected {
+		return fmt.Errorf("pgdb: expected runtime role %s, got %s", expected, current)
+	}
+	if session != expected {
+		return fmt.Errorf("pgdb: expected runtime role %s, got session user %s", expected, session)
+	}
+	return nil
+}

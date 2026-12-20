@@ -33,6 +33,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
 	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
 	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
 	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
@@ -90,12 +91,21 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_worker"); err != nil {
 		return err
+	}
+	// The cc_webhook pool exists only while module_subscriptions is configured, with
+	// the API's 2 s statement timeout and role check (subscriptionscore.OpenPool).
+	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
+	if err != nil {
+		return err
+	}
+	if subscriptionPool != nil {
+		defer closeDatabase(subscriptionPool, logger)
 	}
 	reg, err := newRegistry(jobWiring{
 		pool: pool, logger: logger, push: push, reminderKeys: keys, outbox: outbox, resealKeys: resealKeys,
-		env: cfg.Env, now: clock.NewSystem(),
+		env: cfg.Env, now: clock.NewSystem(), subscriptions: cfg.Subscriptions, subscriptionPool: subscriptionPool,
 	})
 	if err != nil {
 		return err
@@ -134,6 +144,10 @@ type jobWiring struct {
 	env config.Environment
 	// now is the reminder job's and its estimate's clock.
 	now clock.Clock
+	// subscriptions and subscriptionPool (cc_webhook) build subscriptions_reconcile;
+	// the job is not built while either is unset.
+	subscriptions    config.Subscriptions
+	subscriptionPool *sql.DB
 }
 
 // newRegistry registers the production jobs (newJobs).
@@ -191,7 +205,20 @@ func newJobs(w jobWiring) ([]scheduledJob, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout}), nil
+	jobs = append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout})
+	subscriptionsPurge, err := newSubscriptionsPurgeJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	jobs = append(jobs, subscriptionsPurge)
+	if !w.subscriptions.Enabled || w.subscriptionPool == nil {
+		return jobs, nil
+	}
+	reconcile, err := newSubscriptionsReconcileJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	return append(jobs, reconcile), nil
 }
 
 // newEmailDeliveryJob wires the auth email delivery: the outbox opened with
@@ -223,13 +250,13 @@ func newRunner(pool *sql.DB, reg *worker.Registry, logger *slog.Logger, opts ...
 // BYPASSRLS role); the same check as the API's. Outside dev a database that is
 // down at boot keeps the worker from starting (fail closed). Dev is not
 // checked, so the local stack can start before its database.
-func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB) error {
+func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB, expectedRole string) error {
 	if env == config.EnvDev {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
-	if err := pgdb.CheckRuntimeRole(ctx, pool); err != nil {
+	if err := pgdb.CheckRuntimeRoleAs(ctx, pool, expectedRole); err != nil {
 		return fmt.Errorf("refusing to start: runtime database role: %w", err)
 	}
 	return nil

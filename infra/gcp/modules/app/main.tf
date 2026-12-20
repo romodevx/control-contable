@@ -29,7 +29,7 @@ locals {
     RATE_LIMIT_BURST   = tostring(var.rate_limit_burst)
     REQUEST_TIMEOUT    = var.request_timeout
     GOMEMLIMIT         = var.api_gomemlimit
-  }, local.ai_env)
+  }, local.ai_env, local.subscriptions_env)
 
   # module_aiassist settings (backend/internal/platform/config/ai.go). Only on the API and
   # only when ai_enabled: with AI off the binary keeps its built-in defaults. Settings not
@@ -47,9 +47,20 @@ locals {
     AI_CIRCUIT_COOLDOWN                = var.ai_settings.circuit_cooldown
   }, var.ai_settings.prices == null ? {} : { AI_PRICES = jsonencode(var.ai_settings.prices) }) : {}
 
+  # M7 config is omitted entirely while the subscriptions module is disabled so both
+  # binaries boot without references to not-yet-valued Secret Manager versions.
+  subscriptions_env = var.subscriptions_enabled ? {
+    REVENUECAT_MODE                  = var.subscriptions_settings.mode
+    REVENUECAT_PROJECT_ID            = var.subscriptions_settings.project_id
+    REVENUECAT_ACCEPTED_ENVIRONMENTS = join(",", var.subscriptions_settings.accepted_environments)
+    REVENUECAT_PRODUCT_PERIODS       = join(",", [for product in sort(keys(var.subscriptions_settings.product_periods)) : "${product}=${var.subscriptions_settings.product_periods[product]}"])
+    REVENUECAT_ENTITLEMENT_ID        = var.subscriptions_settings.entitlement_id
+    REVENUECAT_SANDBOX_ALLOWED_USERS = join(",", var.subscriptions_settings.sandbox_allowed_users)
+  } : {}
+
   worker_env = merge(local.common_env, {
     GOMEMLIMIT = var.worker_gomemlimit
-  }, var.fcm_project_id == "" ? {} : { FCM_PROJECT_ID = var.fcm_project_id })
+  }, var.fcm_project_id == "" ? {} : { FCM_PROJECT_ID = var.fcm_project_id }, local.subscriptions_env)
 
   placeholder_image = "us-docker.pkg.dev/cloudrun/container/hello"
 

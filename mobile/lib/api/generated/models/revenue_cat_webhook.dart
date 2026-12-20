@@ -9,7 +9,7 @@ import 'event.dart';
 part 'revenue_cat_webhook.freezed.dart';
 part 'revenue_cat_webhook.g.dart';
 
-/// Subset we rely on; unknown fields are accepted and stored raw.
+/// Allowlisted webhook subset; unknown fields are accepted but never stored. `app_user_id` is required on every event but `TRANSFER`, which RevenueCat sends with `transferred_to` (at least one id) and `transferred_from` instead.
 @Freezed()
 abstract class RevenueCatWebhook with _$RevenueCatWebhook {
   const factory RevenueCatWebhook({

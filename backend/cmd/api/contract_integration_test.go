@@ -31,6 +31,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/logging"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 )
 
 // platformModule is the x-module of the always-on operations.
@@ -92,9 +93,20 @@ type contractWiring struct {
 	// wrapApp, when set, replaces the cc_app pool every module uses (the
 	// performance test traces its statements).
 	wrapApp func(t *testing.T, app *sql.DB) *sql.DB
+	// subscriptions, when set, builds the real module_subscriptions over this
+	// database (the webhook contract tests); otherwise the stub serves it.
+	subscriptions func(t *testing.T, pg *pgtest.Database, app *sql.DB, appTx *pgdb.TxManager, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule
 }
 
 type aiCostCaps struct{ user, global int64 }
+
+// devAccountPurger is deleteMe's purger keyed as the dev stack keys it (no pepper).
+func devAccountPurger(t testing.TB) accountPurger {
+	t.Helper()
+	purger, err := newAccountPurger(config.EnvDev, config.Secret{})
+	require.NoError(t, err)
+	return purger
+}
 
 // newAppTx is the shared cc_app unit of work over app (appTx in run()).
 func newAppTx(t testing.TB, app *sql.DB) *pgdb.TxManager {
@@ -160,6 +172,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 	appTx := newAppTx(t, app)
 	auth, err := newAuthModule(authWiring{
 		keys: testAuthKeys(), outbox: testOutboxKeys(), pool: app, tx: appTx, logger: logger, now: time.Now, argon2: fastArgon2,
+		purger: devAccountPurger(t),
 	})
 	require.NoError(t, err)
 	wiring.env, wiring.keys, wiring.tx, wiring.auth, wiring.logger, wiring.flags = config.EnvDev, testTaxpayerKeys(), appTx, auth, logger, svc
@@ -177,8 +190,12 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 		cfg.AI.UserDailyCostCapMicroUSD = wiring.aiCostCaps.user
 		cfg.AI.GlobalDailyCostCapMicroUSD = wiring.aiCostCaps.global
 	}
+	subscriptions := stubSubscriptionsModule(t)
+	if wiring.subscriptions != nil {
+		subscriptions = wiring.subscriptions(t, pg, app, appTx, auth.limits, logger)
+	}
 	return contractEnv{
-		handler: newHandlerWithAll(t, cfg, db, svc, auth, records, taxEngine, logger, wiring.aiReader),
+		handler: newHandlerWithSubscriptions(t, cfg, db, svc, auth, records, taxEngine, logger, subscriptions, wiring.aiReader),
 		store:   flagsgorm.NewStore(owner),
 		flags:   svc,
 		logs:    logs,

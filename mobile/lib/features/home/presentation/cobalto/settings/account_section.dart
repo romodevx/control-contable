@@ -12,15 +12,22 @@ import 'package:control_contable/features/auth/application/legal_documents.dart'
 import 'package:control_contable/features/auth/application/profile.dart';
 import 'package:control_contable/features/auth/presentation/legal_document_link.dart';
 import 'package:control_contable/features/reminders/reminders_routes.dart';
+import 'package:control_contable/features/subscriptions/presentation/manage_subscription_link.dart';
+import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-/// Ajustes' "Cuenta" card: the plan status (read-only: plans are M7, so
-/// no "Ver planes"), Recordatorios, the AI use (read-only: no per-user
-/// switch exists, §6) and the privacy notice. Each row shows while its
-/// module is on and its data has loaded; no card when none shows.
+/// Ajustes' "Cuenta" card: the plan status, Recordatorios, the AI use
+/// (read-only: no per-user switch exists, §6) and the privacy notice. Each
+/// row shows while its module is on and its data has loaded; no card when
+/// none shows.
+///
+/// With `module_subscriptions` on (M7-5.4) the plan row opens Planes,
+/// except for a store plan, which gets *Administrar suscripción* instead,
+/// and granted access (`comp`), which has nothing to buy or manage. Off,
+/// the plan status is read-only, as before.
 class SettingsAccountSection extends ConsumerWidget {
   /// Creates the section.
   const new({super.key});
@@ -36,9 +43,25 @@ class SettingsAccountSection extends ConsumerWidget {
     final privacy = auth
         ? ref.watch(legalDocumentsProvider).value?.privacyNotice
         : null;
+    final plans = auth && ref.useFlag(AppModule.subscriptions);
+    final level = ref.watch(readOnlyAccessProvider)
+        ? AccessLevel.readOnly
+        : ref.watch(profileProvider).value?.access.access;
     final rows = [
       if (plan != null)
-        CobaltoNavRow(title: l10n.cobaltoSettingsPlan, subtitle: plan),
+        CobaltoNavRow(
+          title: l10n.cobaltoSettingsPlan,
+          subtitle: plan,
+          onTap: plans && _canBuy(level)
+              ? () => unawaited(context.push<void>(SubscriptionsRoutes.plans))
+              : null,
+        ),
+      if (plans && level == AccessLevel.pro)
+        CobaltoNavRow(
+          title: l10n.cobaltoSettingsManage,
+          subtitle: l10n.cobaltoSettingsManageHint,
+          onTap: () => unawaited(openSubscriptionManagement(context, ref)),
+        ),
       if (ref.useFlag(AppModule.reminders))
         CobaltoNavRow(
           title: l10n.remindersTitle,
@@ -65,6 +88,10 @@ class SettingsAccountSection extends ConsumerWidget {
       children: rows,
     );
   }
+
+  /// Whether a person at [level] can buy a plan from Ajustes.
+  static bool _canBuy(AccessLevel? level) =>
+      level == AccessLevel.trial || level == AccessLevel.readOnly;
 
   /// The plan status from `GET /v1/me` (the server's clock); a write the
   /// server refused as read-only wins over it.

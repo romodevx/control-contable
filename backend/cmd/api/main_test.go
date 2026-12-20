@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"crypto/rand"
 	"encoding/json"
 	"errors"
 	"io"
@@ -35,6 +36,8 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
 	"github.com/romodevx/control-contable/backend/internal/platform/logging"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	subscriptionshttp "github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http"
+	"github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http/webhookauth"
 )
 
 var _ gen.StrictServerInterface = api{}
@@ -115,6 +118,24 @@ func newHandlerWithModules(t *testing.T, cfg config.Config, db health.Pinger, f 
 func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flagService, auth authModule,
 	records recordModules, taxEngine taxEngineModule, logger *slog.Logger, readers ...aiassistusecase.DocumentReader) http.Handler {
 	t.Helper()
+	return newHandlerWithSubscriptions(t, cfg, db, f, auth, records, taxEngine, logger, stubSubscriptionsModule(t), readers...)
+}
+
+// stubSubscriptionsModule serves the webhook behind a real authenticator keyed with a
+// secret nobody knows, over a stub ingestor: routed past the flag gate, never stored.
+func stubSubscriptionsModule(t *testing.T) subscriptionsModule {
+	t.Helper()
+	authn, err := webhookauth.New(webhookauth.Config{
+		Bearer: []byte(rand.Text()), RequireSignature: false, MaxBodyBytes: subscriptionshttp.WebhookBodyLimit,
+	})
+	require.NoError(t, err)
+	return newWebhookModule(authn, unconfiguredIngestor{}, subscriptionshttp.NewStatusHandler(unconfiguredStatus{}, unconfiguredStatus{}), nil)
+}
+
+func newHandlerWithSubscriptions(t *testing.T, cfg config.Config, db health.Pinger, f flagService, auth authModule,
+	records recordModules, taxEngine taxEngineModule, logger *slog.Logger, subscriptions subscriptionsModule,
+	readers ...aiassistusecase.DocumentReader) http.Handler {
+	t.Helper()
 	dashboard, history, annual := stubDashboardModule(), stubHistoryModule(), stubAnnualModule()
 	if taxEngine.estimator != nil { // the real modules (contract tests): the real dashboard, history and annual over them
 		var err error
@@ -156,7 +177,7 @@ func newHandlerWithAll(t *testing.T, cfg config.Config, db health.Pinger, f flag
 	}
 	h, err := newHandler(cfg, deps{logger: logger, db: db, flags: f, auth: auth, taxpayers: records.taxpayers,
 		incomes: records.incomes, expenses: records.expenses, taxEngine: taxEngine, dashboard: dashboard, history: history,
-		annual: annual, reminders: reminders, aiQuota: aiQuota, now: time.Now})
+		annual: annual, reminders: reminders, aiQuota: aiQuota, subscriptions: subscriptions, now: time.Now})
 	require.NoError(t, err)
 	return h
 }
@@ -351,17 +372,25 @@ func TestEconomicActivitiesRouteIsHiddenWhenModuleActivityIsOff(t *testing.T) {
 	conforms(t, req, rec)
 }
 
-// P0-29 FU2: an operation of an enabled module that is not built yet answers
-// exactly like a hidden module: no panic, no 500, nothing about its schema.
+// P0-29 FU2: an operation of an enabled module that is not built (here: not
+// configured, SUBSCRIPTIONS_ENABLED unset) answers exactly like a hidden module:
+// no panic, no 500, nothing about its schema.
 func TestNotBuilt_isHiddenEvenWithItsModuleOn(t *testing.T) {
 	svc := flags.NewService(keysReader{keys: []string{"module_auth", "module_subscriptions"}})
-	h := newFlaggedHandler(t, testConfig(), pingOK{}, svc)
+	h := newHandlerWithSubscriptions(t, testConfig(), pingOK{}, svc, stubAuthModule(t), recordModules{
+		taxpayers: stubTaxpayersModule(), incomes: stubIncomesModule(), expenses: stubExpensesModule(),
+	}, stubTaxEngineModule(), logging.New(io.Discard, nil), subscriptionsModule{})
 
 	for _, target := range []string{"/v1/subscription"} {
 		req, rec := get(h, target)
 		flagtest.AssertHidden(t, rec)
 		conforms(t, req, rec)
 	}
+	req := httptest.NewRequest(http.MethodPost, "/v1/subscription/sync", nil)
+	req.Header.Set("Idempotency-Key", "k")
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, req)
+	flagtest.AssertHidden(t, rec)
 }
 
 func TestFlagGate_failsClosedWhenFlagsAreUnreadable(t *testing.T) {

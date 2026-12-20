@@ -66,6 +66,11 @@ func (f fakeAPI) ReceiveRevenueCatWebhook(context.Context, gen.ReceiveRevenueCat
 	return gen.ReceiveRevenueCatWebhook200Response{}, nil
 }
 
+func (f fakeAPI) SyncSubscription(context.Context, gen.SyncSubscriptionRequestObject) (gen.SyncSubscriptionResponseObject, error) {
+	*f.calls = append(*f.calls, "syncSubscription")
+	return gen.SyncSubscription200JSONResponse{}, nil
+}
+
 func (f fakeAPI) CreateDocumentExtraction(_ context.Context, req gen.CreateDocumentExtractionRequestObject) (gen.CreateDocumentExtractionResponseObject, error) {
 	*f.extractionCalls++
 	part, err := req.Body.NextPart()
@@ -129,6 +134,7 @@ type setup struct {
 	maxBody             int64
 	operationBodyLimits map[string]int64
 	notBuilt            []string
+	bodyless            []string
 }
 
 func newHarness(t testing.TB, s setup) *harness {
@@ -144,6 +150,7 @@ func newHarness(t testing.TB, s setup) *harness {
 		MaxBodyBytes:        s.maxBody,
 		OperationBodyLimits: s.operationBodyLimits,
 		NotBuilt:            s.notBuilt,
+		BodylessOperations:  s.bodyless,
 	})
 	require.NoError(t, err)
 	return h
@@ -608,4 +615,43 @@ func TestNew_requiresAnAuthenticator(t *testing.T) {
 	_, err = router.New(fakeAPI{}, spec, router.Options{Flags: flagSet{}, Logger: logging.New(&bytes.Buffer{}, nil)})
 
 	assert.ErrorContains(t, err, "authenticator")
+}
+
+// A bodyless operation (syncSubscription: "any body answers 400") refuses a request
+// that carries one, before the handler; an empty body passes.
+func TestBodylessOperationsRefuseABody(t *testing.T) {
+	h := newHarness(t, setup{flags: flagSet{"module_subscriptions": true}, bodyless: []string{"syncSubscription"}})
+	sync := func(body string) *httptest.ResponseRecorder {
+		req := httptest.NewRequest(http.MethodPost, "/v1/subscription/sync", strings.NewReader(body))
+		req.Header.Set("Idempotency-Key", "k-1")
+		if body != "" {
+			req.Header.Set("Content-Type", "application/json")
+		}
+		rec := httptest.NewRecorder()
+		h.handler.ServeHTTP(rec, req)
+		return rec
+	}
+
+	for _, body := range []string{"{}", `{"user_id":"x"}`, " "} {
+		rec := sync(body)
+		require.Equal(t, http.StatusBadRequest, rec.Code, body)
+		assert.Equal(t, apperr.CodeValidationFailed, envelope(t, rec).Code, body)
+	}
+	assert.Empty(t, h.calls, "the handler never sees a body")
+
+	rec := sync("")
+	require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+	assert.Equal(t, []string{"syncSubscription"}, h.calls)
+}
+
+func TestBodylessOperationsMustBeKnownAndBodyless(t *testing.T) {
+	spec, err := gen.GetSpec()
+	require.NoError(t, err)
+	for _, ops := range [][]string{{"noSuchOperation"}, {"login"}} {
+		_, err := router.New(fakeAPI{}, spec, router.Options{
+			Authenticators:     routertest.Authenticators(recordingAuthn{paths: &[]string{}}),
+			BodylessOperations: ops,
+		})
+		require.Error(t, err, ops)
+	}
 }

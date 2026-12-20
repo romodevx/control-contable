@@ -148,6 +148,12 @@ that total must be zero. The function returns counts only. It also reports hash-
 for `users.email_hash`, `taxpayers.rfc_hash`, and `devices.token_hmac`; these are peppered lookup
 hashes and are not re-sealed by this job. Pepper rotation is out of scope.
 
+If `PUSH_TOKEN_INDEX_PEPPER` is ever rotated, it also keys the subscriptions user hash
+(MODULE-subscriptions §3.3): every hash changes, so recompute
+`REVENUECAT_SANDBOX_ALLOWED_USERS` in the same change (otherwise the App Review sandbox
+account silently loses `pro`) and expect log correlation by `user_hash` to break at the
+rotation.
+
 ## 5. Remove the previous key
 
 After all rotated targets report zero `rows_on_old_keys`, `unreadable` is zero, and the owner

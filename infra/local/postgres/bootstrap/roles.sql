@@ -23,6 +23,13 @@
 --               corpus version is draft; database triggers prevent later edits. cc_owner
 --               may SET ROLE to it but never inherits its privileges. No runtime role is a
 --               member.
+--   cc_comp_admin
+--               NOLOGIN, NOBYPASSRLS. Operator comp writes are restricted by the
+--               entitlement RLS policy; cc_owner may SET ROLE, and local operator
+--               logins receive SET-only membership.
+--   cc_audit_definer
+--               NOLOGIN, NOBYPASSRLS. Owns entitlement audit trigger and redaction /
+--               purge functions; no runtime role is a member.
 --   cc_reseal_definer
 --               NOLOGIN, NOBYPASSRLS. Owns only the key re-seal SECURITY DEFINER functions
 --               (ADR-0012: reseal_pending_*, key_usage), which cc_worker may EXECUTE. Its
@@ -42,6 +49,10 @@ CREATE ROLE cc_webhook LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION N
   PASSWORD :'cc_webhook_password';
 CREATE ROLE cc_worker  LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT
   PASSWORD :'cc_worker_password';
+-- Local-only operator identity. It shares the local owner password but has no owner
+-- membership; all comp actions run after SET ROLE cc_comp_admin.
+CREATE ROLE cc_comp_operator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT
+  PASSWORD :'cc_owner_password';
 CREATE ROLE cc_auth_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
 GRANT cc_auth_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 CREATE ROLE cc_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
@@ -50,6 +61,11 @@ CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPL
 GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
 GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE cc_comp_admin NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT cc_comp_admin TO cc_owner WITH INHERIT FALSE, SET TRUE;
+GRANT cc_comp_admin TO cc_comp_operator WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE cc_audit_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT cc_audit_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
 
 -- Runtime roles fail fast instead of piling up on locks or idle transactions.
 ALTER ROLE cc_app     SET statement_timeout = '15s';
@@ -61,7 +77,7 @@ ALTER ROLE cc_worker  SET idle_in_transaction_session_timeout = '60s';
 
 ALTER DATABASE :"db_name" OWNER TO cc_owner;
 REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
-GRANT CONNECT ON DATABASE :"db_name" TO cc_app, cc_webhook, cc_worker;
+GRANT CONNECT ON DATABASE :"db_name" TO cc_app, cc_webhook, cc_worker, cc_comp_operator;
 
 -- The maintenance databases keep PostgreSQL's default ACL (PUBLIC: CONNECT, TEMP),
 -- which would let every cc_* role log in there and create temp objects. Only the
@@ -73,7 +89,7 @@ REVOKE ALL ON DATABASE template1 FROM PUBLIC;
 
 ALTER SCHEMA public OWNER TO cc_owner;
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO cc_app, cc_webhook, cc_worker;
+GRANT USAGE ON SCHEMA public TO cc_app, cc_webhook, cc_worker, cc_comp_operator;
 
 -- Functions are executable by PUBLIC by default; SECURITY DEFINER functions must be
 -- granted explicitly by the migration that creates them.

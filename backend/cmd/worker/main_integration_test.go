@@ -184,8 +184,8 @@ func TestGuardRuntimeRole_overPostgres(t *testing.T) {
 	owner := database.Connect(t, pgtest.RoleOwner)
 	workerPool := database.Connect(t, pgtest.RoleWorker)
 	for _, env := range []config.Environment{config.EnvStaging, config.EnvProduction} {
-		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner), pgdb.ErrPrivilegedRole, env)
-		require.NoError(t, guardRuntimeRole(t.Context(), env, workerPool), env)
+		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "cc_worker"), pgdb.ErrPrivilegedRole, env)
+		require.NoError(t, guardRuntimeRole(t.Context(), env, workerPool, "cc_worker"), env)
 	}
-	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner), "dev is not checked")
+	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "cc_worker"), "dev is not checked")
 }

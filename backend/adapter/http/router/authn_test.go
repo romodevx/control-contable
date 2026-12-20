@@ -78,6 +78,9 @@ func TestAuthn_eachOperationRunsTheAuthenticatorOfItsScheme(t *testing.T) {
 			req := httptest.NewRequest(tt.method, tt.target, strings.NewReader(tt.body))
 			req.Header.Set("Content-Type", "application/json")
 			req.Header.Set("Authorization", "Bearer "+tt.credential)
+			if tt.target == webhookURL {
+				req.Header.Set("X-RevenueCat-Webhook-Signature", "t=1,v1=0")
+			}
 			rec := httptest.NewRecorder()
 
 			handler.ServeHTTP(rec, req)

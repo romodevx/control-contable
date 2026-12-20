@@ -48,8 +48,11 @@ var registerSQL = []string{
 
 const (
 	insertProSQL = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) " +
-		"VALUES ($1, 'pro', 'revenuecat', now() - interval '1 day', now() + interval '30 days', 'cc_pro_monthly', 'GPA.0001')"
-	insertCompSQL = "INSERT INTO entitlements (user_id, kind, source, starts_at) VALUES ($1, 'comp', 'admin', now() - interval '1 day')"
+		"VALUES ($1, 'pro', 'revenuecat', now() - interval '1 day', now() + interval '30 days', 'cc_pro_monthly', 'GPA.' || $1::uuid::text)"
+	// insertCompSQL grants comp as an operator does: the audit trigger needs a comp_cli
+	// source and a reason, set here in a CTE so the fixture stays one statement.
+	insertCompSQL = "WITH audit AS (SELECT set_config('app.audit_source', 'comp_cli', true), set_config('app.audit_reason', 'test fixture', true)) " +
+		"INSERT INTO entitlements (user_id, kind, source, starts_at) SELECT $1, 'comp', 'admin', now() - interval '1 day' FROM audit"
 	// setUsageSQL is a test shortcut to an arbitrary counter (as cc_app, own row).
 	setUsageSQL = "UPDATE user_usage SET incomes_created = $2, expenses_created = $3 WHERE user_id = $1"
 )

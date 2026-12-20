@@ -38,10 +38,13 @@ VALUES ($1::text::uuid, sha256(convert_to($1::text, 'UTF8')),
         1, '$argon2id$v=19$m=65536,t=3,p=4$c2FsdHNhbHQ$aGFzaGhhc2hoYXNo', 'Ana')`
 
 const (
-	insertUsageSQL      = "INSERT INTO user_usage (user_id) VALUES ($1)"
-	insertTrialSQL      = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at) VALUES ($1, 'trial', 'registration', now(), now() + interval '7 days')"
-	insertProSQL        = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'cc_monthly', 'GPA.0001')"
-	insertCompSQL       = "INSERT INTO entitlements (user_id, kind, source, starts_at) VALUES ($1, 'comp', 'admin', now())"
+	insertUsageSQL = "INSERT INTO user_usage (user_id) VALUES ($1)"
+	insertTrialSQL = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at) VALUES ($1, 'trial', 'registration', now(), now() + interval '7 days')"
+	insertProSQL   = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'cc_monthly', 'GPA.' || $1::uuid::text)"
+	// insertCompSQL grants comp as an operator does: the audit trigger needs a comp_cli
+	// source and a reason, set here in a CTE so the fixture stays one statement.
+	insertCompSQL = "WITH audit AS (SELECT set_config('app.audit_source', 'comp_cli', true), set_config('app.audit_reason', 'test fixture', true)) " +
+		"INSERT INTO entitlements (user_id, kind, source, starts_at) SELECT $1, 'comp', 'admin', now() FROM audit"
 	insertVerificationQ = "INSERT INTO email_verifications (email_hash, code_hash, pending, expires_at) VALUES (sha256('x'), sha256('123456'), '{}', now() + interval '15 minutes')"
 )
 

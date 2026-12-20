@@ -89,9 +89,10 @@ var usecaseExternalAllowlist = []string{
 	"bytes", "cmp", "context", "crypto/sha256", "encoding/base64", "encoding/hex", "encoding/json",
 	"errors", "fmt", "io", "iter", "log/slog", "maps", "math", "math/big", "regexp", "slices",
 	"sort", "strconv", "strings", "sync", "time", "unicode", "unicode/utf8",
-	// Third-party: ids (uuid), structured concurrency (errgroup) and the
-	// NFKC normalization ADR-0004 allows the domain too.
-	"github.com/google/uuid", "golang.org/x/sync/errgroup", "golang.org/x/text/unicode/norm",
+	// Third-party: ids (uuid), structured concurrency (errgroup, singleflight)
+	// and the NFKC normalization ADR-0004 allows the domain too.
+	"github.com/google/uuid", "golang.org/x/sync/errgroup", "golang.org/x/sync/singleflight",
+	"golang.org/x/text/unicode/norm",
 }
 
 // platformAdapters are the platform packages that wrap a framework (the

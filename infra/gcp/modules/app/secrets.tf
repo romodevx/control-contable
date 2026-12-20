@@ -8,7 +8,8 @@
 # (api: cc_app, worker: cc_worker, migrate: cc_owner).
 #
 # ANTHROPIC_API_KEY is the one secret that is not an encryption key and is optional: the
-# API starts without it (AI unavailable). It is excluded from `required_secret_ids`.
+# API starts without it (AI unavailable). Like every feature-gated secret it is referenced,
+# and so listed in the `secret_ids` output, only while its feature is enabled.
 #
 # Retired keys of a rotation (X_PREVIOUS_KEY, ADR-0012) are not declared: they exist only
 # while a rotation is in flight and are added per runbooks/key-rotation.md.
@@ -32,11 +33,22 @@ locals {
     # exist so the owner can add a version before enabling; the env var is injected only
     # when ai_enabled, because Cloud Run refuses a revision whose secret has no version.
     "anthropic-api-key" = { env = "ANTHROPIC_API_KEY", consumers = ["api"] }
+
+    # RevenueCat and the restricted cc_webhook connection are referenced only after the
+    # subscriptions owner supplies values and enables the module's infrastructure wiring.
+    "api-webhook-database-url"          = { env = "SUBSCRIPTIONS_DATABASE_URL", consumers = ["api", "worker"] }
+    "revenuecat-api-key"                = { env = "REVENUECAT_API_KEY", consumers = ["api", "worker"] }
+    "revenuecat-webhook-auth"           = { env = "REVENUECAT_WEBHOOK_AUTH", consumers = ["api"] }
+    "revenuecat-webhook-signing-secret" = { env = "REVENUECAT_WEBHOOK_SIGNING_SECRET", consumers = ["api"] }
   }
 
   # Secrets referenced by a workload only when their feature is enabled.
   gated_secrets = {
-    "anthropic-api-key" = var.ai_enabled
+    "anthropic-api-key"                 = var.ai_enabled
+    "api-webhook-database-url"          = var.subscriptions_enabled
+    "revenuecat-api-key"                = var.subscriptions_enabled
+    "revenuecat-webhook-auth"           = var.subscriptions_enabled
+    "revenuecat-webhook-signing-secret" = var.subscriptions_enabled
   }
 
   # One (secret, consumer) pair per accessor binding.

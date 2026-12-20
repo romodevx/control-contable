@@ -4,6 +4,7 @@ import (
 	"crypto/ed25519"
 	"crypto/rand"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -42,6 +43,8 @@ type authWiring struct {
 	// argon2 overrides the password hashing cost (tests); zero means
 	// crypto.DefaultArgon2idParams.
 	argon2 crypto.Argon2idParams
+	// purger erases what deleteMe's users-row cascade cannot (M7-4.6; required).
+	purger usecase.AccountDataPurger
 }
 
 // authModule is the auth module's HTTP side: the handler of its operations
@@ -64,6 +67,9 @@ type authModule struct {
 func newAuthModule(w authWiring) (authModule, error) {
 	if w.tx == nil {
 		return authModule{}, fmt.Errorf("auth: %w", errNoAppTx)
+	}
+	if w.purger == nil {
+		return authModule{}, errors.New("auth: account deletion needs the account data purger")
 	}
 	txm := w.tx
 	keys, err := newAuthCrypto(w)
@@ -117,7 +123,7 @@ func newAuthModule(w authWiring) (authModule, error) {
 	handler := authhttp.NewHandler(authhttp.UseCases{Register: register, Verify: verify, Resend: resend, Login: login})
 	return authModule{
 		handler:      handler,
-		account:      newAccountHandler(txm, keys, limits, w.logger),
+		account:      newAccountHandler(txm, keys, limits, w.purger, w.logger),
 		sessions:     newSessionHandler(txm, keys, limits, w.logger),
 		authn:        authn,
 		clientLimits: clientLimits(limits),

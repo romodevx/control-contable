@@ -17,10 +17,6 @@ import (
 // operation to the contract means adding it here (with its task) or covering
 // it in the same PR.
 var pendingOperations = map[string]string{
-	// M7 module_subscriptions
-	"getSubscription":          "M7-06",
-	"syncSubscription":         "M7-06",
-	"receiveRevenueCatWebhook": "M7-05",
 	// LG-2.4 AI suggestions.
 }
 

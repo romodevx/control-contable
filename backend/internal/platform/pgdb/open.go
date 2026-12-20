@@ -14,6 +14,7 @@ package pgdb
 import (
 	"database/sql"
 	"errors"
+	"strconv"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -34,31 +35,57 @@ const (
 var ErrInvalidDSN = errors.New("pgdb: database url is not a valid PostgreSQL connection string")
 
 // PoolOption customizes Open.
-type PoolOption func(*sql.DB)
+type PoolOption func(*poolSettings)
+
+// poolSettings are what the options adjust before the pool is built.
+type poolSettings struct {
+	maxOpen int
+	runtime map[string]string
+}
 
 // WithMaxOpenConns overrides DefaultMaxOpenConns.
 func WithMaxOpenConns(n int) PoolOption {
-	return func(db *sql.DB) { db.SetMaxOpenConns(n) }
+	return func(s *poolSettings) { s.maxOpen = n }
+}
+
+// WithStatementTimeout sets statement_timeout on every connection of the pool,
+// so no statement (a lock wait included) runs longer than d. Whole
+// milliseconds, the server's unit.
+func WithStatementTimeout(d time.Duration) PoolOption {
+	return func(s *poolSettings) { s.runtime["statement_timeout"] = strconv.FormatInt(d.Milliseconds(), 10) }
 }
 
 // Open parses dsn and returns a pgx-backed pool. It does not connect: a
 // database that is down at boot makes /healthz report "degraded" instead of
 // keeping the process from starting.
 func Open(dsn string, opts ...PoolOption) (*sql.DB, error) {
-	if dsn == "" {
-		return nil, ErrInvalidDSN
-	}
-	cfg, err := pgx.ParseConfig(dsn)
+	cfg, settings, err := connConfig(dsn, opts)
 	if err != nil {
-		return nil, ErrInvalidDSN
+		return nil, err
 	}
 	db := stdlib.OpenDB(*cfg)
-	db.SetMaxOpenConns(DefaultMaxOpenConns)
+	db.SetMaxOpenConns(settings.maxOpen)
 	db.SetMaxIdleConns(DefaultMaxIdleConns)
 	db.SetConnMaxLifetime(DefaultConnMaxLifetime)
 	db.SetConnMaxIdleTime(DefaultConnMaxIdleTime)
-	for _, opt := range opts {
-		opt(db)
-	}
 	return db, nil
+}
+
+// connConfig parses dsn and applies opts.
+func connConfig(dsn string, opts []PoolOption) (*pgx.ConnConfig, poolSettings, error) {
+	if dsn == "" {
+		return nil, poolSettings{}, ErrInvalidDSN
+	}
+	cfg, err := pgx.ParseConfig(dsn)
+	if err != nil {
+		return nil, poolSettings{}, ErrInvalidDSN
+	}
+	if cfg.RuntimeParams == nil {
+		cfg.RuntimeParams = map[string]string{}
+	}
+	settings := poolSettings{maxOpen: DefaultMaxOpenConns, runtime: cfg.RuntimeParams}
+	for _, opt := range opts {
+		opt(&settings)
+	}
+	return cfg, settings, nil
 }

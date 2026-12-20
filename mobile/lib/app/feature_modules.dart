@@ -1,3 +1,4 @@
+import 'package:control_contable/core/access/plans_location.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/router/feature_module.dart';
@@ -10,6 +11,7 @@ import 'package:control_contable/features/history/history_routes.dart';
 import 'package:control_contable/features/incomes/incomes_routes.dart';
 import 'package:control_contable/features/reminders/application/push_device.dart';
 import 'package:control_contable/features/reminders/reminders_routes.dart';
+import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:control_contable/features/tax_engine/application/estimate_rendered.dart';
 import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
@@ -27,6 +29,7 @@ final List<FeatureModule> appFeatureModules = [
   historyFeature,
   remindersFeature,
   annualFeature,
+  subscriptionsFeature,
 ];
 
 /// How the slices talk without importing each other, wired at the app
@@ -35,8 +38,11 @@ final List<FeatureModule> appFeatureModules = [
 /// device's push registration (M9-09, only while `module_reminders` is on;
 /// a no-op when never registered), and a registration that may survive
 /// that (a failed delete, or the module OFF) goes with the session on the
-/// server (`logout`'s `device_id`, M9 security gate F1).
+/// server (`logout`'s `device_id`, M9 security gate F1); the paywall's
+/// "Ver planes" opens the subscriptions slice's Planes (M7-5.4, only while
+/// `module_subscriptions` is on).
 final List<Override> appFeatureWiring = [
+  plansLocationProvider.overrideWithValue(SubscriptionsRoutes.plans),
   estimateRenderedListenerProvider.overrideWith(
     (ref) => HistoryViewMarker(ref).onEstimateRendered,
   ),

@@ -39,14 +39,19 @@ const (
 )
 
 var rolePasswords = map[Role]string{
-	RoleOwner:   "pgtest-cc-owner",
+	RoleOwner:   ownerPassword,
 	RoleApp:     "pgtest-cc-app",
 	RoleWebhook: "pgtest-cc-webhook",
 	RoleWorker:  "pgtest-cc-worker",
+	// roles.sql gives the local operator login the owner's password.
+	RoleCompOperator: ownerPassword,
 }
 
+// ownerPassword is cc_owner's (and the local comp operator's) test password.
+const ownerPassword = "pgtest-cc-owner" //nolint:gosec // G101: the throwaway test cluster's password
+
 // runtimeRoles get CONNECT on every test database, as roles.sql grants on the real one.
-var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker}
+var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker, RoleCompOperator}
 
 // Option configures Start.
 type Option func(*options)
@@ -221,6 +226,18 @@ func (c *Cluster) NewDatabase(t testing.TB) *Database {
 	return &Database{Name: name, cluster: c}
 }
 
+// SetDeploymentEnv writes the database's deployment_marker row as cc_owner, as each
+// environment's operator does after the migrations.
+func (d *Database) SetDeploymentEnv(t testing.TB, env string) {
+	t.Helper()
+	owner := d.Connect(t, RoleOwner)
+	_, err := owner.ExecContext(t.Context(), `INSERT INTO deployment_marker (environment) VALUES ($1)
+ON CONFLICT (singleton) DO UPDATE SET environment = excluded.environment, set_at = now()`, env)
+	if err != nil {
+		t.Fatalf("pgtest: mark %s: %v", d.Name, err)
+	}
+}
+
 // Connect logs in to the database as role (with its own password, never SET ROLE)
 // and closes the pool when the test ends.
 func (d *Database) Connect(t testing.TB, role Role) *sql.DB {
@@ -241,7 +258,18 @@ func (d *Database) Connect(t testing.TB, role Role) *sql.DB {
 	return db
 }
 
-func (c *Cluster) open(ctx context.Context, user, password, database string) (*sql.DB, error) {
+// URL is the connection URL of role on this database, for code under test that opens
+// its own pool (a composition root's opener and its options).
+func (d *Database) URL(t testing.TB, role Role) string {
+	t.Helper()
+	password, ok := rolePasswords[role]
+	if !ok {
+		t.Fatalf("pgtest: unknown role %q", role)
+	}
+	return d.cluster.dsn(string(role), password, d.Name)
+}
+
+func (c *Cluster) dsn(user, password, database string) string {
 	dsn := url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(user, password),
@@ -249,7 +277,11 @@ func (c *Cluster) open(ctx context.Context, user, password, database string) (*s
 		Path:     "/" + database,
 		RawQuery: "sslmode=disable",
 	}
-	db, err := sql.Open(driverName, dsn.String())
+	return dsn.String()
+}
+
+func (c *Cluster) open(ctx context.Context, user, password, database string) (*sql.DB, error) {
+	db, err := sql.Open(driverName, c.dsn(user, password, database))
 	if err != nil {
 		return nil, fmt.Errorf("pgtest: open %s@%s: %w", user, database, err)
 	}

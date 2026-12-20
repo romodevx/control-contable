@@ -225,6 +225,55 @@ func TestLoad_errors(t *testing.T) {
 	}
 }
 
+// SUBSCRIPTIONS_DATABASE_URL (the cc_webhook pool) has one source,
+// Config.Subscriptions.DatabaseURL: absent while the module is unconfigured, and
+// held to verified TLS outside dev once it is configured.
+func TestLoad_subscriptionsDatabaseURL(t *testing.T) {
+	subscriptionsEnv := map[string]string{
+		"REVENUECAT_PROJECT_ID":            "project-123",
+		"REVENUECAT_ACCEPTED_ENVIRONMENTS": "SANDBOX,PRODUCTION",
+		"REVENUECAT_PRODUCT_PERIODS":       "cc_pro_monthly=monthly",
+		"REVENUECAT_ENTITLEMENT_ID":        "pro",
+	}
+	subscriptionsSecrets := func(subscriptionsDSN string) secretValues {
+		return secretValues{
+			"DATABASE_URL":                      dbURL,
+			"SUBSCRIPTIONS_DATABASE_URL":        subscriptionsDSN,
+			"REVENUECAT_API_KEY":                "api-key-fixture",
+			"REVENUECAT_WEBHOOK_AUTH":           webhookAuthFixture,
+			"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
+		}
+	}
+
+	t.Run("optional while the module is unconfigured", func(t *testing.T) {
+		cfg, err := config.Load(context.Background(),
+			lookupFrom(map[string]string{"APP_ENV": "production", "TRUSTED_PROXY_HOPS": "0"}),
+			secretValues{"DATABASE_URL": dbURL})
+
+		require.NoError(t, err)
+		assert.False(t, cfg.Subscriptions.Enabled)
+		assert.True(t, cfg.Subscriptions.DatabaseURL.IsZero())
+	})
+
+	t.Run("loaded into Subscriptions when configured", func(t *testing.T) {
+		cfg, err := config.Load(context.Background(),
+			lookupFrom(mergeEnv(subscriptionsEnv, map[string]string{"APP_ENV": "production", "TRUSTED_PROXY_HOPS": "0"})),
+			subscriptionsSecrets(dbURL))
+
+		require.NoError(t, err)
+		assert.Equal(t, dbURL, cfg.Subscriptions.DatabaseURL.Reveal())
+	})
+
+	t.Run("verified TLS required in production", func(t *testing.T) {
+		_, err := config.Load(context.Background(),
+			lookupFrom(mergeEnv(subscriptionsEnv, map[string]string{"APP_ENV": "production", "TRUSTED_PROXY_HOPS": "0"})),
+			subscriptionsSecrets("postgres://cc_webhook@db.invalid/db?sslmode=require"))
+
+		require.ErrorIs(t, err, config.ErrUnverifiedDatabaseTLS)
+		assert.ErrorContains(t, err, "SUBSCRIPTIONS_DATABASE_URL")
+	})
+}
+
 func TestEnvSecrets(t *testing.T) {
 	tests := []struct {
 		name    string

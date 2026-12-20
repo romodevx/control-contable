@@ -117,7 +117,15 @@ closed. The separate Anthropic Console monthly spend limit remains an owner acti
 
 | Item | Origin | Status | Owner agent |
 |---|---|---|---|
-| Pricing (OB1), RevenueCat account (OB8), Apple Developer and Google Play accounts (OB7). Per-scheme auth ([#176](https://github.com/romodevx/control-contable/pull/176)) and access on `GET /v1/me` are done; M7-04 live check, M7-08, M7-10 and M7-12 wait on these | PLAN M7, §6 | blocked-on-owner | devops-sr (store config), backend-sr, frontend-sr |
+| RevenueCat project and keys (O1/OB8), store products and prices (O2/OB1), store tax and banking (O3), Apple Developer and Google Play accounts (O5/OB7): M7-6.1 (RC project, both webhook integrations with bearer **and** HMAC, transfer behaviour "Transfer to new App User ID") and M7-6.2 (Secret Manager versions for the 4 secrets, per-secret bindings checked live, Cloud SQL IAM operators with `cc_comp_admin` SET only, `deployment_marker` row per shared database, approved `terraform apply` with `subscriptions_enabled = true`) | PLAN-subscriptions §10, M7-6 | blocked-on-owner | devops-sr + owner |
+| M7-5.5: `RevenueCatPurchasesGateway` on `purchases_flutter` (O6 install approval), with the build check that forbids `collectDeviceIdentifiers` / `setEmail` / `setAttributes` and the T3 `logIn` rules | PLAN-subscriptions M7-5.5; security epic gate O6 | blocked-on-owner | mobile-sr |
+| M7-7.3: store sandbox matrix on devices, refund and transfer included (O2, O5, O6, O7) | PLAN-subscriptions §8 | blocked-on-owner | qa-sr + owner |
+| M7-7.6: security live gate on staging (bearer and signing-secret rotation dry run using the runbook commands, comp CLI through an IAM login, k6 rerun, uniform-401 and flag OFF/ON smoke, sandbox alert) before `module_subscriptions` is ON in any shared environment | security epic gate ([#340](https://github.com/romodevx/control-contable/pull/340)) | blocked-on-env | security + qa-sr |
+| M7-6.3 / O4: Términos and Aviso de privacidad (RevenueCat as processor, 90-day event retention, 2-year audit). Before the production flag: implement M7-4.4 (RC customer deletion on account deletion; needs O1's `read_write` key and an outbox) **or** disclose that RevenueCat keeps the UUID and purchase history and accept it as a residual risk (ARCO cancellation) | security epic gate (#340) | blocked-on-owner | backend-sr + owner |
+| Production only: `REVENUECAT_SANDBOX_ALLOWED_USERS` = App Review and tester hashes recomputed with the production pepper | security epic gate (#340) | blocked-on-env | devops-sr |
+| M7 E2E and store tests size their windows with `time.Now()` (hours of slack, so not flaky); move them to an injected clock when a scenario needs minute precision | M7-7 light review (#338) | open-unblocked | qa-sr |
+| Webhook edge rate limit (300/min per client) vs RevenueCat's egress addresses; the backlog ceiling of about 20 000 users/day (ADR-0019 D8 lever) | M7 epic QA gate (#340) | blocked-on-owner | devops-sr |
+| Webhook auth-failure log sampler: one sampler per failure reason, so a bad-bearer flood cannot hide signature failures from a botched secret rotation (N1); dashboards for flood volume use the Cloud Run 401 request count, not the sampled log-line count (N2) | M7 epic security re-review (#341) | open-unblocked | backend-sr + devops-sr |
 
 ## Reminders and push (M9)
 

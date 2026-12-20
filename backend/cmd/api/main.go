@@ -31,6 +31,7 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
 	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
@@ -40,6 +41,7 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/logging"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	subscriptionshttp "github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http"
 )
 
 // version is reported by /healthz; release builds set it with
@@ -101,8 +103,17 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_app"); err != nil {
 		return err
+	}
+	// The cc_webhook pool exists only while module_subscriptions is configured
+	// (fake mode included); nil otherwise, and boot needs no pool.
+	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
+	if err != nil {
+		return err
+	}
+	if subscriptionPool != nil {
+		defer closeDatabase(subscriptionPool, logger)
 	}
 	flagSvc, err := newFlagService(pool, logger)
 	if err != nil {
@@ -125,7 +136,11 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	auth, err := newAuthModule(authWiring{keys: authKeys, outbox: outboxKeys, pool: pool, tx: appTx, logger: logger, now: time.Now})
+	purger, err := newAccountPurger(cfg.Env, reminderKeys.PushTokenIndexPepper)
+	if err != nil {
+		return err
+	}
+	auth, err := newAuthModule(authWiring{keys: authKeys, outbox: outboxKeys, pool: pool, tx: appTx, purger: purger, logger: logger, now: time.Now})
 	if err != nil {
 		return err
 	}
@@ -181,21 +196,29 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
+	subscriptions, err := newSubscriptionsModule(subscriptionsWiring{
+		env: cfg.Env, cfg: cfg.Subscriptions, pepper: reminderKeys.PushTokenIndexPepper,
+		webhookPool: subscriptionPool, appPool: pool, appTx: appTx, limits: auth.limits, logger: logger, now: time.Now,
+	})
+	if err != nil {
+		return err
+	}
 	apiDeps := deps{
-		logger:    logger,
-		db:        pgdb.NewPinger(pool),
-		flags:     flagSvc,
-		auth:      auth,
-		taxpayers: records.taxpayers,
-		incomes:   records.incomes,
-		expenses:  records.expenses,
-		taxEngine: taxEngine,
-		dashboard: dashboard,
-		history:   history,
-		annual:    annual,
-		reminders: reminders,
-		aiQuota:   aiQuota,
-		now:       time.Now,
+		logger:        logger,
+		db:            pgdb.NewPinger(pool),
+		flags:         flagSvc,
+		auth:          auth,
+		taxpayers:     records.taxpayers,
+		incomes:       records.incomes,
+		expenses:      records.expenses,
+		taxEngine:     taxEngine,
+		dashboard:     dashboard,
+		history:       history,
+		annual:        annual,
+		reminders:     reminders,
+		aiQuota:       aiQuota,
+		subscriptions: subscriptions,
+		now:           time.Now,
 	}
 	apiDeps = withLegalCorpusFallback(apiDeps, corpusFallback)
 	handler, err := newHandler(cfg, apiDeps)
@@ -284,13 +307,13 @@ func openDatabase(cfg config.Config) (*sql.DB, error) {
 // at boot keeps this instance from starting (fail closed) rather than serving
 // with an unverified role. Dev is not checked, so the local stack can start
 // before its database.
-func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB) error {
+func guardRuntimeRole(ctx context.Context, env config.Environment, pool *sql.DB, expectedRole string) error {
 	if env == config.EnvDev {
 		return nil
 	}
 	ctx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
-	if err := pgdb.CheckRuntimeRole(ctx, pool); err != nil {
+	if err := pgdb.CheckRuntimeRoleAs(ctx, pool, expectedRole); err != nil {
 		return fmt.Errorf("refusing to start: runtime database role: %w", err)
 	}
 	return nil
@@ -318,6 +341,7 @@ type deps struct {
 	annual              annualModule
 	reminders           remindersModule
 	aiQuota             aiQuotaModule
+	subscriptions       subscriptionsModule
 	now                 func() time.Time
 }
 
@@ -367,6 +391,8 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		aiExtractionHandler:         d.aiQuota.extractionHandler,
 		aiAdviceHandler:             d.aiQuota.adviceHandler,
 		aiActivitySuggestionHandler: d.aiQuota.activitySuggestionHandler,
+		webhookHandler:              d.subscriptions.handler(),
+		subscriptionStatusHandler:   d.subscriptions.statusHandler(),
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -408,11 +434,12 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		return nil, errors.New("api: no AI activity suggestion handler: module_activity operations would panic")
 	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
-		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
+		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits,
+		d.subscriptions.userLimits)
 	if err != nil {
 		return nil, err
 	}
-	operationLimits, err := mergeLimits(d.auth.clientLimits, d.aiQuota.operationLimits)
+	operationLimits, err := mergeLimits(d.auth.clientLimits, d.aiQuota.operationLimits, d.subscriptions.operationLimits)
 	if err != nil {
 		return nil, err
 	}
@@ -421,13 +448,18 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		// prerequisite is OFF is OFF (flags.Prerequisites).
 		Flags: d.flags,
 		// One authenticator per contract security scheme: the bearer EdDSA
-		// access tokens (M1-07). The RevenueCat webhook secret joins when M7
-		// builds receiveRevenueCatWebhook; until then it is not built and
-		// answered before authentication.
-		Authenticators:      map[string]router.Authenticator{router.SchemeBearer: d.auth.authn},
-		Logger:              d.logger,
-		NotBuilt:            notBuiltOperations(),
-		OperationBodyLimits: map[string]int64{"createDocumentExtraction": aiassistUploadLimit},
+		// access tokens (M1-07) and, while module_subscriptions is configured,
+		// the RevenueCat webhook's bearer + HMAC (M7-3.1); unconfigured, the
+		// webhook is answered as not built, before authentication.
+		Authenticators: authenticators(d),
+		Logger:         d.logger,
+		NotBuilt:       append(notBuiltOperations(), d.subscriptions.notBuilt()...),
+		OperationBodyLimits: map[string]int64{
+			"createDocumentExtraction": aiassistUploadLimit,
+			webhookOperation:           subscriptionshttp.WebhookBodyLimit,
+		},
+		// syncSubscription's contract: any body answers 400 validation_failed.
+		BodylessOperations: []string{"syncSubscription"},
 		// Per-client limits of each auth operation, after the flag gate
 		// (MODULE-auth §5), keyed like the edge limiter.
 		OperationLimits: operationLimits,
@@ -458,6 +490,15 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 			return 0
 		}),
 	), nil
+}
+
+// authenticators maps each contract security scheme to its authenticator.
+func authenticators(d deps) map[string]router.Authenticator {
+	out := map[string]router.Authenticator{router.SchemeBearer: d.auth.authn}
+	if d.subscriptions.configured() {
+		out[router.SchemeRevenueCatWebhook] = d.subscriptions.authn
+	}
+	return out
 }
 
 func newServer(handler http.Handler, addr string, logger *slog.Logger) *http.Server {

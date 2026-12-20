@@ -102,6 +102,14 @@ type PasswordChecker interface {
 	Verify(password, encoded string) (bool, error)
 }
 
+// AccountDataPurger erases what other modules keep about a user outside the
+// users-row cascade: the RevenueCat inbox rows and the entitlement audit
+// reasons (M7-4.6). It runs inside the deletion's unit of work, after the
+// users row is gone, so a failure rolls the whole deletion back.
+type AccountDataPurger interface {
+	PurgeAccountData(ctx context.Context, id domain.UserID) error
+}
+
 // DeleteAccountDeps are the ports DeleteAccount needs.
 type DeleteAccountDeps struct {
 	Tx        tx.Manager
@@ -110,6 +118,8 @@ type DeleteAccountDeps struct {
 	// Attempts admits the password attempts of each account, keyed by its
 	// user id: a stolen access token must not become a password oracle.
 	Attempts RateLimiter
+	// Purger erases the account's data no foreign key cascades (required).
+	Purger AccountDataPurger
 	// Logger receives the login_failed and account_deleted audit events;
 	// nil discards them.
 	Logger *slog.Logger
@@ -124,11 +134,15 @@ type DeleteAccount struct {
 	deps DeleteAccountDeps
 }
 
-// NewDeleteAccount returns the use case. It panics without deps.Attempts:
-// deletion with no attempt limit is a wiring error, never a default.
+// NewDeleteAccount returns the use case. It panics without deps.Attempts or
+// deps.Purger: deletion with no attempt limit, or one that leaves the
+// subscription inbox behind, is a wiring error, never a default.
 func NewDeleteAccount(deps DeleteAccountDeps) *DeleteAccount {
 	if deps.Attempts == nil {
 		panic("auth: NewDeleteAccount needs an attempt RateLimiter")
+	}
+	if deps.Purger == nil {
+		panic("auth: NewDeleteAccount needs an account data Purger")
 	}
 	if deps.Logger == nil {
 		deps.Logger = slog.New(slog.DiscardHandler)
@@ -193,7 +207,10 @@ func (uc *DeleteAccount) delete(ctx context.Context, userID domain.UserID, hash 
 	err := uc.deps.Tx.ReadWrite(ctx, userID.String(), func(ctx context.Context) error {
 		var err error
 		deleted, err = uc.deps.Accounts.Delete(ctx, userID, hash)
-		return err
+		if err != nil || !deleted {
+			return err
+		}
+		return uc.deps.Purger.PurgeAccountData(ctx, userID)
 	})
 	if err != nil {
 		return fmt.Errorf("auth: delete account: %w", err)
