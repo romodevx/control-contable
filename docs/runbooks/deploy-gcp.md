@@ -327,8 +327,10 @@ Setting it to anything else stops every deploy at once.
 1. Staging: Actions → `deploy` → Run workflow from `dev`, environment `staging`, empty
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
    backend code deploys once the `backend` workflow passes. A run whose commit is no longer
-   the `dev` tip is skipped (a notice says so): the tip's run deploys it, or dispatch
-   staging from `dev` if the tip triggers none.
+   the `dev` tip is skipped (a notice says so). `backend` runs on every push to `dev`, so
+   even a docs-only tip gets its own run, and that run diffs from the last SHA deployed to
+   staging: the tip's run deploys the skipped change. If the tip is red, fix it or
+   dispatch staging from `dev`.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
    verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
    commit = the deployed SHA) →
