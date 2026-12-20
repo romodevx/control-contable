@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -89,40 +90,48 @@ func (SyncKeys) LastSyncKey(ctx context.Context, user domain.UserID) ([32]byte, 
 	return [32]byte(rows[0].LastSyncKeyHash), *rows[0].LastSyncedAt, true, nil
 }
 
-// syncLockWait bounds the wait for another sync of the same user: longer than the
-// pool's 2 s statement timeout, since that sync holds the lock across a RevenueCat
-// read (3 s per attempt, a retry and a holder re-pull), and shorter than cc_webhook's
-// 30 s idle-in-transaction limit.
-const syncLockWait = "20s"
+// syncLockWait bounds the wait for another sync of the same user, which holds the
+// lock across a RevenueCat read (3 s per attempt, a retry and a holder re-pull):
+// shorter than cc_webhook's 30 s idle-in-transaction limit. A blocking lock would be
+// cut by the pool's 2 s statement timeout, and repositories never change session
+// settings (P0-30 D-3), so the lock is polled with a non-blocking try.
+const (
+	syncLockWait = 20 * time.Second
+	syncLockPoll = 50 * time.Millisecond
+)
 
-// syncLockSQL takes the user's sync-key lock: a namespace apart from the state lock
+// syncLockSQL tries the user's sync-key lock: a namespace apart from the state lock
 // ('subscriptions:'), which the read's own units take while this one is held.
-const syncLockSQL = `SELECT pg_advisory_xact_lock(hashtextextended('subscriptions-sync:' || ?, 0))`
+const syncLockSQL = `SELECT pg_try_advisory_xact_lock(hashtextextended('subscriptions-sync:' || ?, 0))`
 
-// Lock implements usecase.SyncKeys: the transaction-scoped per-user lock, waited for
-// up to syncLockWait, then the pool's statement timeout again.
+// errSyncLockBusy is a sync of the same user that outlasted syncLockWait.
+var errSyncLockBusy = errors.New("subscriptions store: another sync of this user is still running")
+
+// Lock implements usecase.SyncKeys: the transaction-scoped per-user lock, polled
+// for up to syncLockWait.
 func (SyncKeys) Lock(ctx context.Context, user domain.UserID) error {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return err
 	}
-	var previous string
-	if err := db.Raw(`SELECT current_setting('statement_timeout')`).Scan(&previous).Error; err != nil {
-		return fmt.Errorf("subscriptions store: sync lock: %w", err)
-	}
-	for _, step := range []struct {
-		sql  string
-		args []any
-	}{
-		{`SELECT set_config('statement_timeout', ?, true)`, []any{syncLockWait}},
-		{syncLockSQL, []any{string(user)}},
-		{`SELECT set_config('statement_timeout', ?, true)`, []any{previous}},
-	} {
-		if err := db.Exec(step.sql, step.args...).Error; err != nil {
+	deadline := time.Now().Add(syncLockWait)
+	for {
+		var held bool
+		if err := db.Raw(syncLockSQL, string(user)).Scan(&held).Error; err != nil {
 			return fmt.Errorf("subscriptions store: sync lock: %w", err)
 		}
+		if held {
+			return nil
+		}
+		if time.Now().After(deadline) {
+			return errSyncLockBusy
+		}
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case <-time.After(syncLockPoll):
+		}
 	}
-	return nil
 }
 
 // recordSyncKeySQL stores the key on the user's row, or creates the none row a read
