@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"errors"
+	"strings"
 	"testing"
 	"time"
 
@@ -164,6 +165,8 @@ func TestSyncUser_ProductionSandboxGrantsOnlyAllowlistedUsersForAtMostADay(t *te
 
 	assert.NotContains(t, env.state.pros, userA, "off the allowlist: no pro")
 	assert.Contains(t, env.logs.String(), `"event":"subscription_sandbox_not_allowlisted"`)
+	assert.Equal(t, 1, strings.Count(env.logs.String(), `"event":"subscription_sandbox_active"`), "the allowlisted grant only")
+	assert.Contains(t, env.logs.String(), `"event":"subscription_sandbox_active","user_hash":"`+fakeHasher{}.Hash(userB)+`"`)
 	require.Contains(t, env.state.pros, userB)
 	assert.False(t, env.state.pros[userB].grant.EndsAt.After(t0.Add(domain.MaxSandboxAccess)), "capped at the read + 24 h")
 }
@@ -178,6 +181,7 @@ func TestSyncUser_OutsideProductionSandboxIsCapped(t *testing.T) {
 
 	require.NoError(t, err)
 	assert.True(t, env.state.pros[userA].grant.EndsAt.Equal(t0.Add(domain.MaxSandboxAccess)))
+	assert.NotContains(t, env.logs.String(), "subscription_sandbox_active", "an alert for production only")
 }
 
 func TestSyncUser_UnacceptedEnvironmentNeverGrants(t *testing.T) {

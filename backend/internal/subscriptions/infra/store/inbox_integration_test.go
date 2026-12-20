@@ -154,11 +154,19 @@ func TestIngest_UpstreamDownThenBacklogRecovers(t *testing.T) {
 	assert.False(t, row.processed)
 	assert.Equal(t, 1, row.attempts)
 
+	now = now.Add(time.Minute)
+	age, err := i.BacklogAge(t.Context())
+	require.NoError(t, err)
+	assert.InDelta(t, time.Minute, age, float64(5*time.Second), "the pending event's age (the backlog metric)")
+
 	down.Store(false)
-	now = now.Add(2 * time.Minute)
+	now = now.Add(time.Minute)
 	report, err := i.ProcessDue(t.Context(), domain.PurposeReconcile, 10)
 	require.NoError(t, err)
 	assert.Equal(t, usecase.DueReport{Attempted: 1, Processed: 1}, report)
+	age, err = i.BacklogAge(t.Context())
+	require.NoError(t, err)
+	assert.Zero(t, age, "an empty backlog has no age")
 	assert.Equal(t, "processed", *e.inboxRow(t, "evt-1").outcome)
 	assert.True(t, e.read(t, userA).holds)
 }

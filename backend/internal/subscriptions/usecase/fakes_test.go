@@ -327,7 +327,11 @@ func (s *fakeState) holder(subscriptionID string) (domain.UserID, bool) {
 // fakeHasher is a readable stand-in for the keyed hash.
 type fakeHasher struct{}
 
-func (fakeHasher) Hash(user domain.UserID) string { return "h:" + string(user)[30:] }
+// Hash keeps the last six characters (a uuid's distinguishing tail).
+func (fakeHasher) Hash(user domain.UserID) string {
+	s := string(user)
+	return "h:" + s[max(len(s)-6, 0):]
+}
 
 // syncBuffer is a goroutine-safe log sink.
 type syncBuffer struct {

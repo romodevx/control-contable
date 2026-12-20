@@ -31,6 +31,9 @@ const (
 	RoleApp     Role = "cc_app"
 	RoleWebhook Role = "cc_webhook"
 	RoleWorker  Role = "cc_worker"
+	// RoleCompOperator is the local operator login of cmd/comp: SET-only membership
+	// in cc_comp_admin, the local owner's password (roles.sql).
+	RoleCompOperator Role = "cc_comp_operator"
 )
 
 // Migrator applies the schema. It runs once per cluster, logged in as cc_owner on

@@ -327,7 +327,18 @@ Setting it to anything else stops every deploy at once.
    tags forever, so every production release stays available as a rollback target.
    An image that has no attestation (for example, one pushed by hand, or a build whose
    attestation step failed) is refused. Rebuild it by dispatching staging from `dev`.
-5. After the first production deploy: `/projects register control-contable <port> <path>`.
+5. Once per environment, after the first migrate job that creates `deployment_marker`
+   (migration `20261220001100`): connect as `cc_owner` (the `migrate-database-url` secret)
+   and write the environment row, or `cmd/comp` refuses that database:
+
+   ```sql
+   INSERT INTO deployment_marker (environment) VALUES ('staging')  -- 'dev' / 'production'
+   ON CONFLICT (singleton) DO UPDATE SET environment = excluded.environment, set_at = now();
+   ```
+
+   Check: an operator's `cmd/comp list` runs instead of refusing with "no deployment_marker
+   row" (runbooks/subscriptions.md, Environment marker).
+6. After the first production deploy: `/projects register control-contable <port> <path>`.
 
 ## 7. Rollback
 
@@ -595,3 +606,9 @@ staging first, owner's yes on every environment change:
    `ai_provider_key_missing` (`infra/gcp/modules/app/monitoring.tf`).
 
 Rollback: flag OFF (instant); then `ai_enabled = false`, apply, redeploy, disable the version.
+
+## Subscription monitoring alerts
+
+Subscription log metrics and alert policies exist only while `subscriptions_enabled = true`
+(`infra/gcp/modules/app/monitoring_subscriptions.tf`). The list and what to do when one fires:
+[subscriptions.md, Alerts](subscriptions.md#alerts).
