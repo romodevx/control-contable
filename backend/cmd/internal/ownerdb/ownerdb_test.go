@@ -20,7 +20,7 @@ func lookupFrom(env map[string]string) config.Lookup {
 }
 
 // verifiedURL passes the TLS guard; sql.Open never dials, so nothing reaches the network.
-const verifiedURL = "postgres://cc_owner@db.internal.invalid/control_contable?sslmode=verify-ca&connect_timeout=1"
+const verifiedURL = "postgres://cc_owner@db.internal.invalid/control_contable?sslmode=verify-full&connect_timeout=1"
 
 func TestOpen_productionGuard(t *testing.T) {
 	tests := []struct {

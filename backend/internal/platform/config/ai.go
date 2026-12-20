@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 )
@@ -24,6 +25,7 @@ const (
 	keyAIMaxConcurrentDecodes       = "AI_MAX_CONCURRENT_DECODES"
 	keyAIBaseURL                    = "AI_BASE_URL"
 	keyAIProvider                   = "AI_PROVIDER"
+	keyAIProviderRequired           = "AI_PROVIDER_REQUIRED"
 	keyAIPrices                     = "AI_PRICES"
 	keyAIConsentVersion             = "AI_CONSENT_VERSION"
 	keyAIMaxRetries                 = "AI_MAX_RETRIES"
@@ -67,6 +69,9 @@ const (
 
 // AI contains provider, quota, and price configuration. APIKey is redacted by Secret formatting.
 type AI struct {
+	// Required (AI_PROVIDER_REQUIRED) declares that the environment intends AI, so a
+	// missing provider key is an ERROR even while module_aiassist is still OFF.
+	Required                   bool
 	Provider                   string
 	APIKey                     Secret
 	ConsentVersion             string
@@ -121,6 +126,13 @@ func LoadAI(ctx context.Context, lookup Lookup, secrets SecretSource) (AI, error
 	}
 	if provider, ok := lookup(keyAIProvider); ok {
 		cfg.Provider = strings.TrimSpace(provider)
+	}
+	if raw, ok := lookup(keyAIProviderRequired); ok && strings.TrimSpace(raw) != "" {
+		required, err := strconv.ParseBool(strings.TrimSpace(raw))
+		if err != nil {
+			return AI{}, fmt.Errorf("%s must be a boolean: %w", keyAIProviderRequired, err)
+		}
+		cfg.Required = required
 	}
 	if cfg.Provider != "anthropic" && cfg.Provider != "fake" {
 		return AI{}, fmt.Errorf("%s must be anthropic or fake", keyAIProvider)

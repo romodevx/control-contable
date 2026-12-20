@@ -45,7 +45,7 @@ func TestRun_refusesAnUnparsableDatabaseURL(t *testing.T) {
 func TestRun_outsideDevRefusesToStartWithAnUnverifiedRole(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":                 "staging",
-		"DATABASE_URL":            "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-ca&connect_timeout=1",
+		"DATABASE_URL":            "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1",
 		"PUSH_TOKEN_ENC_KEY":      randomHex(t),
 		"PUSH_TOKEN_INDEX_PEPPER": randomHex(t),
 		"AUTH_OUTBOX_KEY":         randomHex(t),
@@ -164,7 +164,7 @@ func TestRun_requiresTheOutboxKey(t *testing.T) {
 func TestRun_outsideDevRequiresThePushTokenKeys(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":      "staging",
-		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-ca&connect_timeout=1",
+		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1",
 	}
 
 	err := run(t.Context(), lookupFrom(env), &bytes.Buffer{})

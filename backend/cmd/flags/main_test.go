@@ -282,7 +282,8 @@ func TestRunRefusesUnverifiedTLSOutsideDev(t *testing.T) {
 		{name: "production require", appEnv: "production", sslmode: "require", refused: true},
 		{name: "staging disable", appEnv: "staging", sslmode: "disable", refused: true},
 		{name: "staging missing", appEnv: "staging", sslmode: "", refused: true},
-		{name: "production verify-ca", appEnv: "production", sslmode: "verify-ca"},
+		{name: "production verify-ca without a root cert", appEnv: "production", sslmode: "verify-ca", refused: true},
+		{name: "production verify-full", appEnv: "production", sslmode: "verify-full"},
 		{name: "staging verify-full", appEnv: "staging", sslmode: "verify-full"},
 		{name: "dev disable", appEnv: "dev", sslmode: "disable"},
 	}
