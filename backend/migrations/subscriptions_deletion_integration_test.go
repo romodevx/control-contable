@@ -5,6 +5,7 @@ package migrations_test
 import (
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -60,6 +61,13 @@ func TestSubscriptions_AuditSourceIsNotCallerSettable(t *testing.T) {
 	t.Run("a comp grant under a spoofed source is refused", func(t *testing.T) {
 		for _, source := range []string{"revenuecat", "account_deletion"} {
 			err := asCompAdmin(userA, map[string]string{"app.audit_source": source, "app.audit_reason": "skip the reason"}, insertCompRowSQL)
+			requireSQLState(t, err, sqlstateCheckViolation)
+		}
+	})
+
+	t.Run("a blank reason is no reason (security review M7-4 I1)", func(t *testing.T) {
+		for _, blank := range []string{"   ", " \t  ", "  x  "} {
+			err := asCompAdmin(userA, map[string]string{"app.audit_reason": blank}, insertCompRowSQL)
 			requireSQLState(t, err, sqlstateCheckViolation)
 		}
 	})
@@ -243,4 +251,68 @@ func TestSubscriptions_DeletionKeepsOtherUsersEvidence(t *testing.T) {
 		assert.Empty(t, conflict.userIDs)
 		assert.Equal(t, victimHash, conflict.projection["original_app_user_id"])
 	})
+}
+
+// purgeCandidatesSQL is the account-deletion purge's candidate scan (migration
+// 20261220000900), with the user id inlined as the function does.
+const purgeCandidatesSQL = `SELECT e.event_id FROM public.revenuecat_events e
+ WHERE e.user_ids @> ARRAY['%[1]s'::uuid]
+    OR public.revenuecat_event_identities(e.app_user_id, e.projection) @> ARRAY['%[1]s']
+   FOR UPDATE`
+
+// TestSubscriptions_DeletionPurgeUsesIndexes: over a 5000-row inbox the purge's
+// candidate scan is a BitmapOr of the user_ids and identities GIN indexes, never a
+// sequential scan (code review M7-4 m3). Planned as the definer role, so its policies'
+// quals are in the plan.
+func TestSubscriptions_DeletionPurgeUsesIndexes(t *testing.T) {
+	db := pgtest.NewDatabase(t)
+	webhook := db.Connect(t, pgtest.RoleWebhook)
+	_, err := webhook.ExecContext(t.Context(), `INSERT INTO revenuecat_events
+	(event_id, type, environment, app_user_id, user_ids, event_at, projection, body_sha256, outcome)
+	SELECT 'evt-bulk-' || n, 'RENEWAL', 'PRODUCTION', u, ARRAY[u::uuid], now(),
+	       jsonb_build_object('app_user_id', u, 'aliases', jsonb_build_array(u, '$RCAnonymousID:' || n)),
+	       decode(repeat('ab', 32), 'hex'), 'processed'
+	  FROM generate_series(1, 5000) AS n,
+	       LATERAL (SELECT lpad(to_hex(n), 8, '0') || '-0000-4000-8000-000000000000' AS u) AS id`)
+	require.NoError(t, err)
+	owner := db.Connect(t, pgtest.RoleOwner)
+	_, err = owner.ExecContext(t.Context(), `ANALYZE revenuecat_events`)
+	require.NoError(t, err)
+
+	tx, err := owner.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	_, err = tx.ExecContext(t.Context(), "SET LOCAL ROLE cc_worker_definer")
+	require.NoError(t, err)
+	rows, err := tx.QueryContext(t.Context(), "EXPLAIN "+fmt.Sprintf(purgeCandidatesSQL, userA))
+	require.NoError(t, err)
+	var plan string
+	for rows.Next() {
+		var line string
+		require.NoError(t, rows.Scan(&line))
+		plan += line + "\n"
+	}
+	require.NoError(t, rows.Err())
+	require.NoError(t, rows.Close())
+
+	assert.Contains(t, plan, "revenuecat_events_identities_idx", plan)
+	assert.Contains(t, plan, "revenuecat_events_user_ids_idx", plan)
+	assert.NotContains(t, plan, "Seq Scan", plan)
+
+	var body string
+	require.NoError(t, owner.QueryRowContext(t.Context(),
+		`SELECT pg_get_functiondef('public.purge_revenuecat_events_for_user(uuid, text)'::regprocedure)`).Scan(&body))
+	assert.Contains(t, body, "WHERE e.user_ids @> ARRAY[p_user_id]", "the function scans as planned here")
+	assert.Contains(t, body, "OR public.revenuecat_event_identities(e.app_user_id, e.projection) @> ARRAY[uid]")
+}
+
+// TestSubscriptions_EventIdentities: the indexed expression reads exactly the
+// identity fields the purge rewrites, lower-cased, skipping nulls and non-lists.
+func TestSubscriptions_EventIdentities(t *testing.T) {
+	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
+	var got string
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT array_to_string(revenuecat_event_identities($1, $2::jsonb), ',')`,
+		"ABC", `{"original_app_user_id":"Orig","aliases":["A1",null,"a2"],"transferred_from":["F"],"transferred_to":"not-a-list","product_id":"p"}`).
+		Scan(&got))
+	assert.Equal(t, "abc,orig,a1,a2,f", got)
 }
