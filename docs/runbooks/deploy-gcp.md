@@ -326,7 +326,9 @@ Setting it to anything else stops every deploy at once.
 
 1. Staging: Actions → `deploy` → Run workflow from `dev`, environment `staging`, empty
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
-   backend code deploys once the `backend` workflow passes.
+   backend code deploys once the `backend` workflow passes. A run whose commit is no longer
+   the `dev` tip is skipped (a notice says so): the tip's run deploys it, or dispatch
+   staging from `dev` if the tip triggers none.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
    verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
    commit = the deployed SHA) →
@@ -369,7 +371,10 @@ binaries). Every deploy, staging and production, waits for the scan of each dige
 about to run and **fails on any CRITICAL finding**, or when no finished scan exists
 (fail closed). The CRITICAL count is cross-checked against the scan's vulnerability
 summary; a mismatch or an output it cannot parse also fails closed
-(`scripts/deploy/scan-summary.sh`, tested in the `infra` workflow). Production re-checks the promoted digests, so a CVE published after the
+(`scripts/deploy/scan-summary.sh`, tested in the `infra` workflow). So does a scan older
+than 7 days (`MAX_SCAN_AGE_DAYS`): continuous analysis stops for images idle 30 days, so a
+late promotion of an old SHA needs a fresh scan (pull the digest once, or rebuild from
+`dev`). Production re-checks the promoted digests, so a CVE published after the
 staging run still blocks the promotion.
 
 The repository is public, so nothing published by the workflow names a vulnerability

@@ -1,0 +1,17 @@
+{
+ "image_summary": {
+  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "fully_qualified_digest": "reg.example/p/r/api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "discovery_summary": {
+  "discovery": [
+   {
+    "kind": "DISCOVERY",
+    "name": "projects/p/occurrences/d1",
+    "discovery": {
+     "analysisStatus": "FINISHED_SUCCESS"
+    }
+   }
+  ]
+ }
+}

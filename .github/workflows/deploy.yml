@@ -113,7 +113,9 @@ jobs:
           LAST_SHA: ${{ steps.last.outputs.sha }}
           INPUT_ENV: ${{ inputs.environment }}
           INPUT_TAG: ${{ inputs.image_tag }}
-          DISPATCH_SHA: ${{ github.sha }}
+          # The commit this run executes (and that attest-build-provenance records as the
+          # source digest); build, attest and verify must all use this one SHA.
+          WORKFLOW_SHA: ${{ github.sha }}
           # Runtime code only: tests, test data and docs never trigger a deploy.
           PATTERN: '^(backend/|\.github/workflows/deploy\.yml$)'
           IGNORE: '(_test\.go$|/testdata/|\.md$)'
@@ -122,10 +124,18 @@ jobs:
           deploy=true build=true
           if [ "$EVENT" = "workflow_run" ]; then
             env=staging sha="$RUN_SHA"
+            # N1: a workflow_run executes on the dev tip, so its attestation names the tip.
+            # A superseded head (dev moved on while `backend` ran) is skipped: building it
+            # would attest one commit as another. The tip's own run deploys both changes
+            # (it diffs against the last deployed SHA); if the tip triggers no run (no
+            # backend change), dispatch staging from dev.
+            if [ "$RUN_SHA" != "$WORKFLOW_SHA" ]; then
+              echo "::notice::$RUN_SHA is superseded by the dev tip $WORKFLOW_SHA: skipping; a newer run deploys the tip (or dispatch staging from dev)."
+              deploy=false
             # Diff against what staging runs, not HEAD^1: a docs-only merge right after a
             # backend merge must not hide the backend change. Unknown or unrelated base
             # (first deploy, history rewritten): deploy.
-            if printf '%s' "$LAST_SHA" | grep -qE '^[0-9a-f]{40}$' \
+            elif printf '%s' "$LAST_SHA" | grep -qE '^[0-9a-f]{40}$' \
               && git merge-base --is-ancestor "$LAST_SHA" HEAD 2>/dev/null; then
               if ! git diff --name-only "$LAST_SHA" HEAD | grep -vE "$IGNORE" | grep -qE "$PATTERN"; then
                 echo "No runtime backend change since $LAST_SHA (deployed): nothing to deploy."
@@ -145,7 +155,7 @@ jobs:
               sha="$INPUT_TAG" build=false
             else
               [ "$REF" = refs/heads/dev ] || { echo "::error::staging deploys run from dev only"; exit 1; }
-              sha="${INPUT_TAG:-$DISPATCH_SHA}"
+              sha="${INPUT_TAG:-$WORKFLOW_SHA}"
               [ -n "$INPUT_TAG" ] && build=false
             fi
           fi

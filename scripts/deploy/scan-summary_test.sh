@@ -16,7 +16,7 @@ fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
 # expect <fixture> <want: "STATUS CRITICAL HIGH MEDIUM" or "refuse">
 expect() {
   local fixture="$1" want="$2" out got
-  if out=$("$summary" "$data/$fixture" api "$digest" 2>/dev/null); then
+  if out=$(SCAN_NOW="${SCAN_NOW:-2026-12-21T00:00:00Z}" "$summary" "$data/$fixture" api "$digest" 2>/dev/null); then
     got=$(jq -r '"\(.scan_status) \(.counts.CRITICAL) \(.counts.HIGH) \(.counts.MEDIUM)"' <<<"$out")
     # S2: the public evidence carries no vulnerability details.
     if grep -qE 'CVE-|noteName|packageIssue|example-pkg' <<<"$out"; then
@@ -39,6 +39,13 @@ expect scan-drift.json refuse
 expect scan-counts-disagree.json refuse
 expect scan-unknown-summary.json refuse
 expect scan-not-json.txt refuse
+# N2: a finished scan older than MAX_SCAN_AGE_DAYS (default 7) is stale: continuous
+# analysis stops for images idle 30 days, so an old "0 CRITICAL" proves nothing today.
+expect scan-fractional-time.json "FINISHED_SUCCESS 0 0 0"
+SCAN_NOW=2026-12-27T09:58:00Z expect scan-clean.json "FINISHED_SUCCESS 0 0 0"
+SCAN_NOW=2026-12-27T10:00:00Z expect scan-clean.json refuse
+SCAN_NOW=2027-01-30T00:00:00Z MAX_SCAN_AGE_DAYS=60 expect scan-clean.json "FINISHED_SUCCESS 0 0 0"
+expect scan-no-time.json refuse
 
 if [ "$failures" -gt 0 ]; then
   echo "scan-summary: $failures failure(s)"
