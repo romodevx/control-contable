@@ -22,6 +22,12 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
 )
 
+// The client's metric lines (M7-4.5): one per snapshot read, one per breaker change.
+const (
+	eventRead         = "revenuecat_read"
+	eventCircuitState = "revenuecat_circuit_state"
+)
+
 const (
 	baseURL          = "https://api.revenuecat.com/v2"
 	productionHost   = "api.revenuecat.com"
@@ -136,6 +142,15 @@ func newProductionClient(apiKey, projectID string, origin *url.URL, budget Budge
 	return client, nil
 }
 
+// WithLogger sets the logger of the client's metric and alert lines (the process's
+// JSON logger; slog.Default until set) and returns the client.
+func (c *Client) WithLogger(logger *slog.Logger) *Client {
+	if logger != nil {
+		c.logger = logger
+	}
+	return c
+}
+
 func productionOrigin() *url.URL {
 	return &url.URL{Scheme: "https", Host: productionHost}
 }
@@ -171,37 +186,65 @@ func newClient(apiKey, projectID string, origin *url.URL, transport http.RoundTr
 // every subscription with its entitlements, each list bounded and on the fixed
 // origin. A 404 on the customer or on the first subscriptions page is state none;
 // a 404 anywhere else is an error, so a partial read never revokes a paying user.
+//
+// Each read logs one revenuecat_read line (purpose, result, latency_ms; never the
+// customer id): the M7-4.5 latency and outcome metrics.
 func (c *Client) GetSnapshot(ctx context.Context, customerID string, purpose Purpose) (domain.Snapshot, error) {
+	started := time.Now()
+	snapshot, found, err := c.getSnapshot(ctx, customerID, purpose)
+	c.logger.InfoContext(ctx, eventRead, slog.String("event", eventRead), slog.String("purpose", string(purpose)),
+		slog.String("result", readResult(found, err)), slog.Int64("latency_ms", time.Since(started).Milliseconds()))
+	return snapshot, err
+}
+
+// readResult classifies a read for the revenuecat_read metric.
+func readResult(found bool, err error) string {
+	switch {
+	case err == nil && found:
+		return "ok"
+	case err == nil:
+		return "not_found"
+	case errors.Is(err, domain.ErrReadBudgetSpent):
+		return "budget_spent"
+	case errors.Is(err, errCircuitOpen):
+		return "circuit_open"
+	default:
+		return "error"
+	}
+}
+
+// getSnapshot is GetSnapshot; found is false for state none (a 404).
+func (c *Client) getSnapshot(ctx context.Context, customerID string, purpose Purpose) (domain.Snapshot, bool, error) {
 	readAt := c.now()
 	none := domain.Snapshot{CustomerID: customerID, ReadAt: readAt}
 	customerPath := "/projects/" + url.PathEscape(c.projectID) + "/customers/" + url.PathEscape(customerID)
 	var customer customerResponse
 	if err := c.getJSON(ctx, customerPath, purpose, &customer); err != nil {
 		if errors.Is(err, errNotFound) {
-			return none, nil
+			return none, false, nil
 		}
-		return domain.Snapshot{}, err
+		return domain.Snapshot{}, false, err
 	}
 	activeItems, err := continueList(ctx, c, customerPath, customer.ActiveEntitlements, purpose)
 	if err != nil {
-		return domain.Snapshot{}, err
+		return domain.Snapshot{}, false, err
 	}
 	aliasItems, err := listAll[aliasResponse](ctx, c, customerPath+"/aliases?limit="+pageLimit, purpose)
 	if err != nil {
-		return domain.Snapshot{}, fmt.Errorf("revenuecat aliases: %w", notFoundAsPartial(err))
+		return domain.Snapshot{}, false, fmt.Errorf("revenuecat aliases: %w", notFoundAsPartial(err))
 	}
 	subscriptions, err := c.subscriptions(ctx, customerPath, purpose, activeExpiries(activeItems))
 	if errors.Is(err, errNotFound) {
-		return none, nil
+		return none, false, nil
 	}
 	if err != nil {
-		return domain.Snapshot{}, err
+		return domain.Snapshot{}, false, err
 	}
 	aliases := make([]string, 0, len(aliasItems))
 	for _, alias := range aliasItems {
 		aliases = append(aliases, alias.ID)
 	}
-	return domain.Snapshot{CustomerID: customerID, Aliases: aliases, ReadAt: readAt, Subscriptions: subscriptions}, nil
+	return domain.Snapshot{CustomerID: customerID, Aliases: aliases, ReadAt: readAt, Subscriptions: subscriptions}, true, nil
 }
 
 func (c *Client) subscriptions(ctx context.Context, customerPath string, purpose Purpose, active map[string]time.Time) ([]domain.Subscription, error) {
@@ -471,7 +514,8 @@ func (c *Client) countFailure(generation uint64) {
 		c.openUntil = c.now().Add(breakerCooldown)
 		c.probeInFlight = false
 		c.generation++
-		c.logger.Error("revenuecat_circuit_opened", "failure_count", c.failures)
+		c.logger.Error(eventCircuitState, slog.String("event", eventCircuitState), slog.String("state", "open"),
+			slog.Int("failure_count", c.failures))
 	}
 }
 
@@ -482,6 +526,9 @@ func (c *Client) success(generation uint64) {
 		return
 	}
 	wasDegraded := c.failures > 0 || !c.openUntil.IsZero()
+	if !c.openUntil.IsZero() {
+		c.logger.Info(eventCircuitState, slog.String("event", eventCircuitState), slog.String("state", "closed"))
+	}
 	c.failures = 0
 	c.openUntil = time.Time{}
 	c.probeInFlight = false

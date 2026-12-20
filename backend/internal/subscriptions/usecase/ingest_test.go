@@ -89,6 +89,21 @@ func (f *fakeInbox) Due(ctx context.Context, now time.Time, limit int) ([]InboxR
 	return due, nil
 }
 
+func (f *fakeInbox) OldestPending(ctx context.Context) (time.Time, bool, error) {
+	if err := f.system(ctx); err != nil {
+		return time.Time{}, false, err
+	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	var oldest time.Time
+	for _, row := range f.rows {
+		if !row.Processed && (oldest.IsZero() || row.ReceivedAt.Before(oldest)) {
+			oldest = row.ReceivedAt
+		}
+	}
+	return oldest, !oldest.IsZero(), nil
+}
+
 func (f *fakeInbox) row(id string) InboxRow {
 	f.mu.Lock()
 	defer f.mu.Unlock()
@@ -153,6 +168,9 @@ func TestIngest_StoresTheAllowlistedProjectionThenPullsInline(t *testing.T) {
 	}, slices.Collect(maps.Keys(keys)), "only allowlisted keys, never the raw body")
 	assert.Equal(t, []domain.ReadPurpose{domain.PurposeWebhook}, env.source.purposes)
 	assert.True(t, env.state.pros[userA].grant.EndsAt.After(t0))
+	assert.Contains(t, env.logs.String(), `"event":"subscription_event_outcome","type":"RENEWAL","outcome":"processed"`,
+		"the events-by-type-and-outcome metric (M7-4.5)")
+	assert.NotContains(t, env.logs.String(), `"event":"subscription_transfer"`)
 }
 
 func TestIngest_DuplicateIsANoOp(t *testing.T) {
@@ -310,6 +328,10 @@ func TestIngest_TransferPullsSourceThenDestination(t *testing.T) {
 		"the source loses pro before the destination gains it")
 	assert.Equal(t, string(userB), env.inbox.row("evt-1").AppUserID)
 	assert.ElementsMatch(t, []domain.UserID{userA, userB}, env.inbox.row("evt-1").UserIDs)
+	logs := env.logs.String()
+	assert.Equal(t, 1, strings.Count(logs, `"event":"subscription_transfer"`), "one line: the destination gained pro")
+	assert.Contains(t, logs, `"subscription_hash":"`+fakeHasher{}.Hash(domain.UserID("subscription:sub-1"))+`"`)
+	assert.NotContains(t, logs, `"sub-1"`, "the store subscription id is hashed")
 }
 
 // An event naming two recipients revokes every matched user, grants none, and alerts.

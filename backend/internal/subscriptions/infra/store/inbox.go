@@ -87,6 +87,25 @@ type dueRow struct {
 	UserIDs     string
 }
 
+// OldestPending implements usecase.Inbox: the backlog partial index holds exactly
+// the unprocessed rows.
+func (Inbox) OldestPending(ctx context.Context) (time.Time, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	var oldest []time.Time
+	err = db.Raw(`SELECT min(received_at) FROM revenuecat_events WHERE processed_at IS NULL HAVING count(*) > 0`).
+		Scan(&oldest).Error
+	if err != nil {
+		return time.Time{}, false, fmt.Errorf("subscriptions store: oldest pending event: %w", err)
+	}
+	if len(oldest) == 0 {
+		return time.Time{}, false, nil
+	}
+	return oldest[0], true, nil
+}
+
 // Due implements usecase.Inbox. The backlog index (next_attempt_at WHERE processed_at
 // IS NULL) serves the range and the order.
 func (Inbox) Due(ctx context.Context, now time.Time, limit int) ([]usecase.InboxRow, error) {

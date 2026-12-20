@@ -90,10 +90,11 @@ func New(d Deps) (Core, error) {
 	client, err := rcv2.NewForMode(rcv2.ModeConfig{
 		Mode: d.Cfg.Mode, AppEnv: string(d.Env), FakeBaseURL: d.Cfg.FakeBaseURL,
 		APIKey: d.Cfg.APIKey.Reveal(), ProjectID: d.Cfg.ProjectID,
-	}, rcv2.NewSharedBudget(budgetStore))
+	}, rcv2.NewSharedBudget(budgetStore).WithLogger(d.Logger))
 	if err != nil {
 		return Core{}, fmt.Errorf("subscriptions: revenuecat client: %w", err)
 	}
+	client.WithLogger(d.Logger)
 	hasher, err := NewUserHasher(d.Env, d.Pepper)
 	if err != nil {
 		return Core{}, err
