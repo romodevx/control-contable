@@ -62,7 +62,7 @@ func withReminderKeys(env map[string]string) map[string]string {
 func TestRun_refusesMissingOrSharedReminderKeys(t *testing.T) {
 	base := func(appEnv string) map[string]string {
 		return withReminderKeys(withTaxpayersKeys(withAuthKeys(map[string]string{
-			"APP_ENV": appEnv, "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db?sslmode=verify-ca",
+			"APP_ENV": appEnv, "TRUSTED_PROXY_HOPS": "0", "DATABASE_URL": "postgres://u@127.0.0.1:1/db?sslmode=verify-full",
 		})))
 	}
 	tests := []struct {

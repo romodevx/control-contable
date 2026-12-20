@@ -452,7 +452,7 @@ APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir .
 ```
 
 `corpusload` and `activityload` need `APP_ENV` (`dev`, `staging` or `production`) and, outside
-dev, an owner DSN with `sslmode=verify-ca` or `verify-full` (the `cmd/migrate` guard). In staging
+dev, an owner DSN with `sslmode=verify-ca` plus `sslrootcert`, or `verify-full` (the `cmd/migrate` guard). In staging
 and production every write (`load`, `approve`, `activate`, `retire`) is refused unless it carries
 `-confirm-production`, and it prints `target: <host>:<port>/<database> (APP_ENV=...)` before
 writing: check that line names the database you meant. `load -dry-run`, `diff`, `verify` and

@@ -62,7 +62,7 @@ func TestRun_RequiresAppEnv(t *testing.T) {
 }
 
 // verifiedURL passes the TLS guard and fails fast if a test ever reaches the network.
-const verifiedURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-ca&connect_timeout=1"
+const verifiedURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
 
 // REL-09 F7: `down` can run a contract-step rollback as cc_owner, so production
 // refuses it before touching the database unless MIGRATE_ALLOW_DOWN=break-glass.

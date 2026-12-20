@@ -10,7 +10,7 @@ import (
 
 // ErrUnverifiedDatabaseTLS reports a database connection string that, outside dev,
 // does not authenticate the server's certificate (REL-09 F3, ASVS V12.3.2).
-var ErrUnverifiedDatabaseTLS = errors.New("config: database TLS must verify the server (sslmode verify-ca or verify-full)")
+var ErrUnverifiedDatabaseTLS = errors.New("config: database TLS must verify the server (sslmode verify-full, or verify-ca with sslrootcert)")
 
 // RequireVerifiedDatabaseTLS refuses, in staging and production, a connection string
 // that pgx would dial without authenticating the server: encryption without server
@@ -20,6 +20,7 @@ var ErrUnverifiedDatabaseTLS = errors.New("config: database TLS must verify the 
 // The verdict comes from pgconn.ParseConfig, the parser that will dial the database,
 // so it follows pgx exactly: the last of repeated keys wins, PG* environment defaults
 // apply, and sslmode=require with an sslrootcert verifies the chain as libpq does.
+// verify-ca needs an sslrootcert: it never checks the hostname.
 func RequireVerifiedDatabaseTLS(env Environment, name string, dsn Secret) error {
 	if env == EnvDev {
 		return nil
@@ -50,12 +51,17 @@ func verifiesServer(dsn string) bool {
 	return true
 }
 
-// verifiesCertificate: pgx leaves the standard verification on for verify-full and,
-// for verify-ca (or require with a root cert), skips it only to run its own chain
-// check in VerifyPeerCertificate. A nil config is plaintext.
+// verifiesCertificate: pgx leaves the standard verification (chain and hostname) on for
+// verify-full. For verify-ca (or require with a root cert) it skips it to run its own
+// chain check in VerifyPeerCertificate, which ignores the hostname: with no explicit root
+// pool that check trusts every public CA, so any certificate for any name would pass
+// (security review PR-2 F1). A nil config is plaintext.
 func verifiesCertificate(tc *tls.Config) bool {
 	if tc == nil {
 		return false
 	}
-	return !tc.InsecureSkipVerify || tc.VerifyPeerCertificate != nil
+	if tc.InsecureSkipVerify {
+		return tc.VerifyPeerCertificate != nil && tc.RootCAs != nil
+	}
+	return true
 }

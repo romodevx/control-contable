@@ -45,7 +45,13 @@ func TestRequireVerifiedDatabaseTLS(t *testing.T) {
 		{name: "dev accepts no sslmode", env: config.EnvDev, dsn: "postgres://u@h/pw"},
 		{name: "staging verify-ca", env: config.EnvStaging, dsn: "postgres://u@h/pw?sslmode=verify-ca" + ca},
 		{name: "production verify-full", env: config.EnvProduction, dsn: "postgresql://u@h/pw?sslmode=verify-full"},
-		{name: "keyword form verify-ca", env: config.EnvProduction, dsn: "host=h user=u dbname=pw sslmode=verify-ca"},
+		// Security review PR-2 F1: verify-ca checks the chain but not the hostname, and pgx
+		// falls back to the system roots without sslrootcert, so any public CA's certificate
+		// for any name would pass. It is accepted only with an explicit root certificate.
+		{name: "keyword form verify-ca without root cert", env: config.EnvProduction, dsn: "host=h user=u dbname=pw sslmode=verify-ca", wantErr: true},
+		{name: "url verify-ca without root cert", env: config.EnvStaging, dsn: "postgres://u@h/pw?sslmode=verify-ca", wantErr: true},
+		{name: "keyword form verify-ca with root cert", env: config.EnvProduction, dsn: "host=h user=u dbname=pw sslmode=verify-ca sslrootcert=" + caFile},
+		{name: "verify-ca with system roots is verify-full", env: config.EnvProduction, dsn: "postgres://u@h/pw?sslmode=verify-ca&sslrootcert=system"},
 		{name: "staging require", env: config.EnvStaging, dsn: "postgres://u@h/pw?sslmode=require", wantErr: true},
 		{name: "production prefer", env: config.EnvProduction, dsn: "postgres://u@h/pw?sslmode=prefer", wantErr: true},
 		{name: "production allow", env: config.EnvProduction, dsn: "postgres://u@h/pw?sslmode=allow", wantErr: true},
