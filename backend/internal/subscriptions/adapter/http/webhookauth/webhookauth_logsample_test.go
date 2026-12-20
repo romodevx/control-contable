@@ -6,6 +6,7 @@ import (
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -89,4 +90,55 @@ func TestAuthenticateSamplesFailureLogs(t *testing.T) {
 		total += 1 + line.Suppressed
 	}
 	assert.Equal(t, webhookauth.LogBurst+75+10+3+1, total, "lines plus suppressed counts account for every failure")
+}
+
+// FOLLOW-UPS row 128 (N1): each failure reason has its own sampler, so a bad-bearer
+// flood cannot hide the signature failures a botched signing-secret rotation causes.
+func TestAuthenticateSamplesEachReasonIndependently(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	var logs bytes.Buffer
+	bearer := randomBytes(t, 32)
+	auth, err := webhookauth.New(webhookauth.Config{
+		Bearer: bearer, SigningSecret: randomBytes(t, 32), RequireSignature: true, MaxBodyBytes: 1024,
+		Now:    func() time.Time { return now },
+		Logger: slog.New(slog.NewJSONHandler(&logs, nil)),
+	})
+	require.NoError(t, err)
+	handler := auth.Authenticate(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {}))
+	send := func(authorization, signature string) {
+		req := httptest.NewRequest(http.MethodPost, "/webhook", strings.NewReader("{}"))
+		req.Header.Set("Authorization", authorization)
+		if signature != "" {
+			req.Header.Set(webhookauth.HeaderSignature, signature)
+		}
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		require.Equal(t, http.StatusUnauthorized, rec.Code)
+	}
+	countByReason := func() map[string]int {
+		out := map[string]int{}
+		for _, raw := range strings.Split(strings.TrimSpace(logs.String()), "\n") {
+			if raw == "" {
+				continue
+			}
+			var line authFailureLine
+			require.NoError(t, json.Unmarshal([]byte(raw), &line))
+			out[line.Reason]++
+		}
+		logs.Reset()
+		return out
+	}
+
+	for range webhookauth.LogBurst * 4 {
+		send("Bearer wrong", "")
+	}
+	require.Equal(t, map[string]int{"bearer": webhookauth.LogBurst}, countByReason(), "the bearer flood exhausts only its own burst")
+
+	forged := "t=" + strconv.FormatInt(now.Unix(), 10) + ",v1=" + strings.Repeat("0", 64)
+	for range 3 {
+		send("Bearer "+string(bearer), forged)
+	}
+	send("Bearer "+string(bearer), "garbage")
+	assert.Equal(t, map[string]int{"signature_mismatch": 3, "signature_malformed": 1}, countByReason(),
+		"signature failures are logged line by line despite the bearer flood")
 }

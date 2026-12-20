@@ -23,13 +23,14 @@ document contents, extracted values, prompts or provider responses during diagno
 
 ## Startup provider key alert
 
-In `staging` and `production`, a missing `ANTHROPIC_API_KEY` logs an ERROR with
-`event=ai_provider_key_missing` while `module_aiassist` is available to enable. The log is
-emitted on every API start without a key, whether or not the flag is ON, so with
-`ai_enabled = false` (no key wired, the default) every cold start logs it: ignore it there.
-Terraform creates its alert only when `ai_enabled = true`, where a missing key is a real
-fault: add the secret version and roll a new revision before enabling the module. `dev` and local/test environments log
-WARN. Requests continue to return the existing 503 while the provider key is absent.
+A missing `ANTHROPIC_API_KEY` logs `event=ai_provider_key_missing` on every API start. Its
+level follows intent (PR-2): ERROR in `staging` and `production` only when AI is intended,
+that is `module_aiassist` is ON at startup or `AI_PROVIDER_REQUIRED=true` (Terraform is to
+set it with `ai_enabled`, see FOLLOW-UPS); the line carries `ai_intended=true`. Otherwise
+(`ai_enabled = false`, the default) it is INFO and needs no action. Terraform creates its
+alert only when `ai_enabled = true`, where a missing key is a real fault: add the secret
+version and roll a new revision before enabling the module. `dev` and local/test
+environments log WARN when AI is intended. Requests continue to return the existing 503 while the provider key is absent.
 
 ## Provider circuit breaker
 

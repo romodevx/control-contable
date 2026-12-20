@@ -452,7 +452,7 @@ APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir .
 ```
 
 `corpusload` and `activityload` need `APP_ENV` (`dev`, `staging` or `production`) and, outside
-dev, an owner DSN with `sslmode=verify-ca` or `verify-full` (the `cmd/migrate` guard). In staging
+dev, an owner DSN with `sslmode=verify-ca` plus `sslrootcert`, or `verify-full` (the `cmd/migrate` guard). In staging
 and production every write (`load`, `approve`, `activate`, `retire`) is refused unless it carries
 `-confirm-production`, and it prints `target: <host>:<port>/<database> (APP_ENV=...)` before
 writing: check that line names the database you meant. `load -dry-run`, `diff`, `verify` and
@@ -585,7 +585,8 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 `AI_*` variable (it runs on the backend defaults with AI unavailable), and no AI alert
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
-at ERROR on every start in staging and prod; ignore it while AI is off. When `ai_enabled = true`,
+at INFO while AI is off, and at ERROR only when `module_aiassist` is ON or
+`AI_PROVIDER_REQUIRED=true`. When `ai_enabled = true`,
 the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),
