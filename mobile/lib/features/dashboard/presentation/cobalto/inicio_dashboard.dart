@@ -11,6 +11,7 @@ import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_hero.dart';
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_quick_actions.dart';
 import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
+import 'package:control_contable/features/subscriptions/presentation/billing_issue_banner.dart';
 import 'package:control_contable/features/taxpayers/presentation/no_regime_prompt.dart';
 import 'package:control_contable/features/taxpayers/presentation/onboarding_launcher.dart';
 import 'package:flutter/material.dart';
@@ -40,6 +41,8 @@ class InicioDashboard extends StatelessWidget {
       header,
       const FlagGate(module: AppModule.taxpayers, child: OnboardingLauncher()),
       const SizedBox(height: AppSpacing.sm),
+      // A store retrying a failed renewal (M7): nothing otherwise.
+      const BillingIssueBanner(bottomSpacing: AppSpacing.md),
     ],
     blocks: _blocks,
   );

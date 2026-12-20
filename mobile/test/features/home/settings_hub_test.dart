@@ -1,12 +1,18 @@
 import 'package:control_contable/api/generated/models/access_level.dart';
 import 'package:control_contable/api/generated/models/access_summary.dart';
+import 'package:control_contable/api/generated/models/subscription_store.dart';
 import 'package:control_contable/core/access/read_only_access.dart';
 import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/core/purchases/plan_offer.dart';
+import 'package:control_contable/core/purchases/purchases_gateway.dart';
 import 'package:control_contable/core/session/session.dart';
 import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:control_contable/features/auth/auth_routes.dart';
 import 'package:control_contable/features/home/home_routes.dart';
 import 'package:control_contable/features/reminders/reminders_routes.dart';
+import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
 import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
@@ -15,6 +21,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../ai_assist/fake_ai_assist_repository.dart';
 import '../auth/pump_auth.dart';
+import '../subscriptions/subscriptions_fakes.dart';
 import '../taxpayers/taxpayers_fakes.dart';
 import 'pump_shell.dart' show SequenceFlagsRepository;
 
@@ -31,9 +38,11 @@ const Set<AppModule> _hubModules = {
 void main() {
   late AuthHarness harness;
   late FakeTaxpayersRepository taxpayers;
+  late FakeSubscriptionsRepository subscriptions;
 
   setUp(() {
     harness = AuthHarness();
+    subscriptions = FakeSubscriptionsRepository();
     taxpayers = FakeTaxpayersRepository()
       ..taxpayers.addAll([
         taxpayer(regimes: [heldRegime('612', name: 'Actividades')]),
@@ -57,6 +66,8 @@ void main() {
         InMemoryActiveTaxpayerStore(),
       ),
       aiAssistRepositoryProvider.overrideWithValue(FakeAiAssistRepository()),
+      subscriptionsRepositoryProvider.overrideWithValue(subscriptions),
+      storePlatformProvider.overrideWithValue(StorePlatform.playStore),
     ],
   );
 
@@ -248,6 +259,100 @@ void main() {
       expect(find.byTooltip('Mi cuenta'), findsOneWidget);
       expect(find.byTooltip('Cerrar sesión'), findsOneWidget);
       expect(find.text('Aviso de privacidad'), findsNothing);
+    });
+  });
+
+  group('plan rows (M7-5.4)', () {
+    const plansOn = {..._hubModules, AppModule.subscriptions};
+    const manage = 'Administrar suscripción';
+
+    testWidgets('OFF: the plan status stays read-only', (tester) async {
+      await pumpHub(tester);
+
+      await tapText(tester, 'Prueba gratuita · quedan 7 días');
+
+      expect(harness.router.state.uri.toString(), CobaltoTabRoutes.settings);
+      expect(find.text(manage), findsNothing);
+      expect(subscriptions.statusCalls, 0);
+    });
+
+    testWidgets('ON, no store plan: the plan row opens Planes', (tester) async {
+      await pumpHub(tester, modules: plansOn);
+
+      await tapText(tester, 'Prueba gratuita · quedan 7 días');
+
+      expect(harness.router.state.uri.toString(), SubscriptionsRoutes.plans);
+      expect(find.text(manage), findsNothing);
+    });
+
+    testWidgets('ON, a store plan: Administrar opens its management_url', (
+      tester,
+    ) async {
+      harness.profile.access = proAccess;
+      subscriptions.status = subscriptionStatus(
+        plan: storePlan(
+          managementUrl:
+              'https://play.google.com/store/account/subscriptions'
+              '?sku=cc_pro_yearly&package=mx.example',
+        ),
+      );
+      await pumpHub(tester, modules: plansOn);
+
+      expect(
+        find.text('Eliminar tu cuenta no cancela tu suscripción.'),
+        findsOneWidget,
+      );
+      await tapText(tester, manage);
+
+      expect(harness.opened.single.queryParameters['sku'], 'cc_pro_yearly');
+      expect(harness.router.state.uri.toString(), CobaltoTabRoutes.settings);
+    });
+
+    testWidgets('ON, a management_url that is not https: the store page', (
+      tester,
+    ) async {
+      harness.profile.access = proAccess;
+      subscriptions.status = subscriptionStatus(
+        plan: storePlan(
+          store: SubscriptionStore.appStore,
+          managementUrl: 'http://example.mx/manage',
+        ),
+      );
+      await pumpHub(tester, modules: plansOn);
+
+      await tapText(tester, manage);
+
+      expect(
+        harness.opened.single,
+        Uri.parse('https://apps.apple.com/account/subscriptions'),
+      );
+    });
+
+    testWidgets('ON, the status cannot be read: the device store page', (
+      tester,
+    ) async {
+      harness.profile.access = proAccess;
+      subscriptions.statusError = const ApiUnreachable();
+      await pumpHub(tester, modules: plansOn);
+
+      await tapText(tester, manage);
+
+      expect(
+        harness.opened.single,
+        Uri.parse('https://play.google.com/store/account/subscriptions'),
+      );
+    });
+
+    testWidgets('ON, granted access (comp): read-only, nothing to manage', (
+      tester,
+    ) async {
+      harness.profile.access = proAccess.copyWith(access: AccessLevel.comp);
+      await pumpHub(tester, modules: plansOn);
+
+      await tapText(tester, 'Acceso otorgado');
+
+      expect(harness.router.state.uri.toString(), CobaltoTabRoutes.settings);
+      expect(find.text(manage), findsNothing);
     });
   });
 }

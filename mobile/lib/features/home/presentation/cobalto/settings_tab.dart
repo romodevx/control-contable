@@ -14,8 +14,8 @@ import 'package:flutter/material.dart';
 /// (plan status and AI use read-only, Recordatorios, the privacy notice)
 /// and *Cerrar sesión*. Each part shows while its module is on.
 ///
-/// Plans are M7: the plan status is read-only, with no "Ver planes" until
-/// then. The AI on/off switch is not built (§6); the giro ("Actividad")
+/// With `module_subscriptions` the plan row opens Planes or, for a store
+/// plan, *Administrar suscripción* (M7-5.4). The AI on/off switch is not built (§6); the giro ("Actividad")
 /// lives on each taxpayer's Contribuyentes page (LG-2.5).
 class SettingsTab extends StatelessWidget {
   /// Creates the tab.
