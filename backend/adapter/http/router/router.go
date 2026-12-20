@@ -87,6 +87,11 @@ type Options struct {
 	MaxBodyBytes int64
 	// OperationBodyLimits overrides MaxBodyBytes for the named operationId.
 	OperationBodyLimits map[string]int64
+	// BodylessOperations are operationIds whose contract declares no request
+	// body and says any body answers 400 (syncSubscription): a request
+	// carrying one is refused as validation_failed before the handler. Each
+	// must be a declared operation without a requestBody.
+	BodylessOperations []string
 	// NotBuilt lists the operationIds whose handler does not exist yet
 	// (P0-29 FU2). They answer the hidden-module 404 whatever their flag,
 	// before authentication, validation or the handler, so turning a module
@@ -131,7 +136,11 @@ func New(si gen.StrictServerInterface, spec *openapi3.T, opts Options) (http.Han
 	if err := checkLimits(opts, declared, operationSchemes(spec)); err != nil {
 		return nil, fmt.Errorf("router: %w", err)
 	}
-	reg := &registrar{mux: http.NewServeMux(), spec: spec, opts: opts, errs: errs, notBuilt: notBuilt}
+	bodyless, err := bodylessOperations(spec, opts.BodylessOperations)
+	if err != nil {
+		return nil, fmt.Errorf("router: %w", err)
+	}
+	reg := &registrar{mux: http.NewServeMux(), spec: spec, opts: opts, errs: errs, notBuilt: notBuilt, bodyless: bodyless}
 	handler := gen.HandlerWithOptions(strict, gen.StdHTTPServerOptions{
 		BaseRouter:       reg,
 		ErrorHandlerFunc: errs.badRequest,
@@ -150,6 +159,7 @@ type registrar struct {
 	opts     Options
 	errs     errorWriter
 	notBuilt map[string]bool // operationIds answered with the hidden-module 404
+	bodyless map[string]bool // operationIds that refuse any request body
 	failures []error
 }
 
@@ -175,6 +185,9 @@ func (g *registrar) HandleFunc(pattern string, handler func(http.ResponseWriter,
 		maxBody = limit
 	}
 	next = validate(route, maxBody, next)
+	if g.bodyless[route.Operation.OperationID] {
+		next = refuseBody(next)
+	}
 	if limiter, ok := g.opts.UserLimits[route.Operation.OperationID]; ok {
 		next = limit(limiter, principalKey, g.opts.Logger, next)
 	}
