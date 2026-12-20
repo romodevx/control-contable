@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -15,6 +16,7 @@ import (
 )
 
 type fakeMirrors struct {
+	mu    sync.Mutex
 	rows  map[domain.UserID]Mirror
 	err   error
 	reads []domain.UserID
@@ -24,6 +26,8 @@ func (f *fakeMirrors) Mirror(ctx context.Context, user domain.UserID) (Mirror, b
 	if _, ok := inUnit(ctx); !ok {
 		return Mirror{}, false, errors.New("mirror read outside a unit of work")
 	}
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	f.reads = append(f.reads, user)
 	m, ok := f.rows[user]
 	return m, ok, f.err
@@ -119,9 +123,13 @@ func TestStatusReader_Get(t *testing.T) {
 var errBoom = errors.New("boom")
 
 type fakeUserSyncer struct {
+	mu    sync.Mutex
 	calls []domain.UserID
 	err   error
 	purp  []domain.ReadPurpose
+	// entered, when set, receives once per read; the read then waits for release.
+	entered chan struct{}
+	release chan struct{}
 }
 
 // syncReadAt is the fake read's sent instant.
@@ -129,10 +137,16 @@ var syncReadAt = t0.Add(-time.Second)
 
 func (f *fakeUserSyncer) SyncUser(ctx context.Context, user domain.UserID, purpose domain.ReadPurpose) (SyncResult, error) {
 	if _, nested := inUnit(ctx); nested {
-		return SyncResult{}, errors.New("the pull joined the key lock's transaction")
+		return SyncResult{}, errors.New("the RevenueCat read ran inside a unit of work")
 	}
+	f.mu.Lock()
 	f.calls = append(f.calls, user)
 	f.purp = append(f.purp, purpose)
+	f.mu.Unlock()
+	if f.entered != nil {
+		f.entered <- struct{}{}
+		<-f.release
+	}
 	return SyncResult{ReadAt: syncReadAt}, f.err
 }
 
@@ -143,26 +157,17 @@ type storedKey struct {
 }
 
 type fakeSyncKeys struct {
+	mu        sync.Mutex
 	keys      map[domain.UserID]storedKey
 	recordErr error
-	lockErr   error
-	// steps is the order of Lock / LastSyncKey / RecordSyncKey calls.
-	steps []string
-}
-
-func (f *fakeSyncKeys) Lock(ctx context.Context, user domain.UserID) error {
-	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
-		return errors.New("key lock outside the user's unit of work")
-	}
-	f.steps = append(f.steps, "lock")
-	return f.lockErr
 }
 
 func (f *fakeSyncKeys) LastSyncKey(ctx context.Context, user domain.UserID) ([32]byte, time.Time, bool, error) {
 	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
 		return [32]byte{}, time.Time{}, false, errors.New("key read outside the user's unit of work")
 	}
-	f.steps = append(f.steps, "read")
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	k, ok := f.keys[user]
 	return k.hash, k.at, ok, nil
 }
@@ -171,7 +176,8 @@ func (f *fakeSyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, ha
 	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
 		return errors.New("key write outside the user's unit of work")
 	}
-	f.steps = append(f.steps, "record")
+	f.mu.Lock()
+	defer f.mu.Unlock()
 	if f.recordErr != nil {
 		return f.recordErr
 	}
@@ -216,8 +222,6 @@ func TestSubscriptionSync(t *testing.T) {
 		assert.Equal(t, []domain.ReadPurpose{domain.PurposeSync}, e.syncer.purp, "the sync share of the budget")
 		assert.Equal(t, storedKey{hash: keyHash, at: t0, stateAt: syncReadAt}, e.keys.keys[userA],
 			"only the key's SHA-256 is stored, with the read instant for a user without a mirror row")
-		assert.Equal(t, []string{"lock", "read", "record"}, e.keys.steps,
-			"the per-user key lock comes first and is held across the pull: one key, one pull")
 		assert.Equal(t, access.LevelTrial, got.Access.Level)
 		assert.Contains(t, e.logs.String(), `"event":"subscription_sync"`)
 		assert.Contains(t, e.logs.String(), `"replay":false`)
@@ -308,12 +312,34 @@ func TestSubscriptionSync(t *testing.T) {
 		e.keys.recordErr = errBoom
 		_, err = e.uc.Sync(t.Context(), userA, "key-1")
 		require.ErrorIs(t, err, errBoom)
+	})
 
-		e = newSyncStatusEnv(t, t0)
-		e.keys.lockErr = errBoom
-		_, err = e.uc.Sync(t.Context(), userA, "key-1")
-		require.ErrorIs(t, err, errBoom)
-		assert.Empty(t, e.syncer.calls, "no pull without the key lock")
+	t.Run("concurrent requests with one key share one pull; another key or user pulls on its own", func(t *testing.T) {
+		e := newSyncStatusEnv(t, t0)
+		e.syncer.entered = make(chan struct{}, 4)
+		e.syncer.release = make(chan struct{})
+		results := make(chan error, 4)
+		start := func(user domain.UserID, key string) {
+			go func() { _, err := e.uc.Sync(t.Context(), user, key); results <- err }()
+		}
+
+		start(userA, "key-1")
+		<-e.syncer.entered // the first pull is in flight
+		start(userA, "key-1")
+		start(userA, "key-2")
+		start(userB, "key-1")
+		<-e.syncer.entered
+		<-e.syncer.entered
+		time.Sleep(50 * time.Millisecond) // the duplicate reaches the in-flight pull
+		close(e.syncer.release)
+		for range 4 {
+			require.NoError(t, <-results)
+		}
+
+		e.syncer.mu.Lock()
+		defer e.syncer.mu.Unlock()
+		assert.ElementsMatch(t, []domain.UserID{userA, userA, userB}, e.syncer.calls,
+			"(userA, key-1) once, (userA, key-2) once, (userB, key-1) once")
 	})
 }
 

@@ -4,6 +4,7 @@ package main
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"strconv"
@@ -238,4 +239,53 @@ func TestContract_syncSubscription_sameKeyOnce(t *testing.T) {
 			assert.Equal(t, http.StatusOK, code)
 		}
 	})
+}
+
+// TestContract_syncSubscription_moreUsersThanThePool: syncs of more users than the
+// cc_webhook pool holds, each read slow, all complete: no sync holds a connection
+// across its RevenueCat read (code review M7-4 N1).
+func TestContract_syncSubscription_moreUsersThanThePool(t *testing.T) {
+	env := newWebhookEnv(t)
+	const users = 25
+	tokens := make([]string, users)
+	for i := range users {
+		session := env.signUpFrom(t, fmt.Sprintf("203.0.113.%d:1234", 100+i), fmt.Sprintf("pool.%02d@example.mx", i))
+		tokens[i] = session.Tokens.AccessToken
+		user := session.User.Id.String()
+		env.purchase(user)
+		env.fake.QueueFault(customerPath(user), rcfake.Fault{Delay: 300 * time.Millisecond})
+	}
+
+	codes := make(chan int, users)
+	done := make(chan struct{})
+	go func() {
+		var wg sync.WaitGroup
+		for _, token := range tokens {
+			wg.Go(func() { codes <- env.do(env.syncRequest(token, "pool-key", "")).Code })
+		}
+		wg.Wait()
+		close(done)
+	}()
+	select {
+	case <-done:
+	case <-time.After(30 * time.Second):
+		t.Fatal("syncs of more users than the pool holds did not complete")
+	}
+	close(codes)
+	for code := range codes {
+		assert.Equal(t, http.StatusOK, code)
+	}
+}
+
+// signUpFrom is signUp from its own client address, past the per-address sign-up limit.
+func (e webhookEnv) signUpFrom(t *testing.T, addr, email string) gen.AuthSession {
+	t.Helper()
+	from := func(req *http.Request) *http.Request { req.RemoteAddr = addr; return req }
+	rec := e.do(from(e.post("/v1/auth/register", registerJSON(email, "v1"))))
+	require.Equal(t, http.StatusAccepted, rec.Code, rec.Body.String())
+	rec = e.do(from(e.post("/v1/auth/verify-email", verifyJSON(email, e.lastCode(t), acceptableSample))))
+	require.Equal(t, http.StatusCreated, rec.Code, rec.Body.String())
+	var session gen.AuthSession
+	require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &session))
+	return session
 }

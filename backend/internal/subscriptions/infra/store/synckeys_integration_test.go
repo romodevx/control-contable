@@ -25,9 +25,6 @@ func TestSyncKeys_RecordWithoutAMirrorRow(t *testing.T) {
 	readAt := t0.Add(-time.Minute)
 
 	require.NoError(t, e.units.ReadWrite(t.Context(), string(userA), func(ctx context.Context) error {
-		if err := keys.Lock(ctx, userA); err != nil {
-			return err
-		}
 		return keys.RecordSyncKey(ctx, userA, hash, t0, readAt)
 	}))
 

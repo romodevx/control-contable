@@ -57,6 +57,8 @@ func newWebhookEnv(t *testing.T) webhookEnv {
 	e.contractEnv = newContractEnv(t, pingOK{}, func(w *contractWiring) {
 		w.subscriptions = func(t *testing.T, pg *pgtest.Database, app *sql.DB, appTx *pgdb.TxManager, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule {
 			e.webhook = pg.Connect(t, pgtest.RoleWebhook)
+			// Production's pool size, so pool exhaustion shows here too.
+			e.webhook.SetMaxOpenConns(pgdb.DefaultMaxOpenConns)
 			module, err := newSubscriptionsModule(subscriptionsWiring{
 				env: config.EnvDev, webhookPool: e.webhook, appPool: app, appTx: appTx, limits: limits, logger: logger, now: time.Now,
 				cfg: config.Subscriptions{
