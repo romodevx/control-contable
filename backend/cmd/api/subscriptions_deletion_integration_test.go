@@ -29,9 +29,9 @@ const insertConflictEvidenceSQL = `INSERT INTO revenuecat_events
 // account_deletion audit rows (F1).
 func TestContract_deleteMe_purgesSubscriptionData(t *testing.T) {
 	env := newWebhookEnv(t)
-	session := env.signUp(t, "rafa.purga@example.mx", acceptableSample)
+	session := env.signUp(t, "rafa.purga@example.com", acceptableSample)
 	attacker := session.User.Id.String()
-	victim := env.signUp(t, "vero.victima@example.mx", acceptableSample).User.Id.String()
+	victim := env.signUp(t, "vero.victima@example.com", acceptableSample).User.Id.String()
 
 	env.purchase(attacker)
 	require.Equal(t, http.StatusOK, env.deliver(t, webhookBody("evt-own", attacker, "")).Code)

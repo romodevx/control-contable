@@ -23,7 +23,7 @@ run="$(date +%s)"
 json='Content-Type: application/json'
 users='[]'
 for i in $(seq 1 "$count"); do
-  email="k6.sub.${run}.${i}@example.mx"
+  email="k6.sub.${run}.${i}@example.com"
   source="198.51.100.$((i + 100))" # its own simulated client: past the per-client sign-up limit
   before="$(grep -c 'dev email: verification code' "$log" || true)"
   curl -fsS -o /dev/null -X POST "$base/v1/auth/register" -H "$json" -H "X-Forwarded-For: $source" \

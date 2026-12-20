@@ -208,8 +208,9 @@ GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
 
 **3.3 Application keys (§4), then 3.4 workloads**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
-`secret_ids` leaves out the optional `anthropic-api-key` (`terraform output ai_secret_id`):
-the workloads start without it, and it is valued only when enabling AI (§10). This
+`secret_ids` lists `anthropic-api-key` only while `ai_enabled = true` (it is derived from the
+secrets the workloads reference): with AI off the workloads start without it; when enabling AI
+(§10) add a version before the apply that turns it on. This
 creates the API service, worker pool and migrate job with Google's placeholder `hello` image;
 CD replaces it on the first deploy and Terraform ignores the image afterwards.
 

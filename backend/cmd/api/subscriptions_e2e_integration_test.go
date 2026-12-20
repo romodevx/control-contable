@@ -62,7 +62,7 @@ func newE2E(t *testing.T) *e2e {
 func (e *e2e) newUser(t *testing.T) e2eUser {
 	t.Helper()
 	e.seq++
-	session := e.signUpFrom(t, fmt.Sprintf("198.51.100.%d:4000", e.seq), fmt.Sprintf("e2e.user%02d@example.mx", e.seq))
+	session := e.signUpFrom(t, fmt.Sprintf("198.51.100.%d:4000", e.seq), fmt.Sprintf("e2e.user%02d@example.com", e.seq))
 	return e2eUser{id: session.User.Id.String(), token: session.Tokens.AccessToken}
 }
 

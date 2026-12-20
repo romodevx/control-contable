@@ -54,7 +54,7 @@ void main() {
       final gateway = _gatewayFor(
         AppConfig.resolve(
           flavor: flavor,
-          apiBaseUrlOverride: 'https://api.example.mx',
+          apiBaseUrlOverride: 'https://api.example.com',
         ),
         devWiring: true,
         rcfakeUrl: 'http://localhost:8081',

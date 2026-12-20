@@ -190,7 +190,7 @@ func (e webhookEnv) proEndsAt(t *testing.T, userID string) (time.Time, bool) {
 func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 	env := newWebhookEnv(t)
 	user := env.signUp(t, signUpEmail, acceptableSample).User.Id.String()
-	dest := env.signUp(t, "beto.transfer@example.mx", acceptableSample).User.Id.String()
+	dest := env.signUp(t, "beto.transfer@example.com", acceptableSample).User.Id.String()
 
 	flagtest.OnOff(t, "module_subscriptions", func(t *testing.T, f flagtest.Static, on bool) {
 		env.apply(t, subscriptionsModules, f)
@@ -204,7 +204,7 @@ func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 
 		t.Run("200: stored as projection + digest and processed inline", func(t *testing.T) {
 			env.purchase(user)
-			body := webhookBody("evt-1", user, `,"subscriber_attributes":{"$email":{"value":"ana@example.mx"}},"price":99.99,"country_code":"MX"`)
+			body := webhookBody("evt-1", user, `,"subscriber_attributes":{"$email":{"value":"ana@example.com"}},"price":99.99,"country_code":"MX"`)
 
 			rec := env.deliver(t, body)
 
@@ -314,10 +314,10 @@ func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 // id, a secret, the signature, the digest or a body field.
 func TestContract_receiveRevenueCatWebhook_logsNoSecretsOrIdentifiers(t *testing.T) {
 	env := newWebhookEnv(t)
-	user := env.signUp(t, "lia.mora@example.mx", acceptableSample).User.Id.String()
+	user := env.signUp(t, "lia.mora@example.com", acceptableSample).User.Id.String()
 	env.purchase(user)
 	logsBefore := len(env.logs.String())
-	body := webhookBody("evt-logs", user, `,"subscriber_attributes":{"$email":{"value":"lia.mora@example.mx"}}`)
+	body := webhookBody("evt-logs", user, `,"subscriber_attributes":{"$email":{"value":"lia.mora@example.com"}}`)
 	signature := env.sign(body, time.Now())
 
 	rec := env.do(env.webhookRequest(body, env.bearer, signature))
@@ -333,7 +333,7 @@ func TestContract_receiveRevenueCatWebhook_logsNoSecretsOrIdentifiers(t *testing
 	sum := sha256.Sum256([]byte(body))
 	for name, secret := range map[string]string{
 		"user id": user, "bearer": env.bearer, "signing secret": env.signing, "signature": signature,
-		"digest": hex.EncodeToString(sum[:]), "email": "lia.mora@example.mx",
+		"digest": hex.EncodeToString(sum[:]), "email": "lia.mora@example.com",
 	} {
 		assert.NotContains(t, logs, secret, name)
 	}

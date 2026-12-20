@@ -315,7 +315,7 @@ void main() {
       subscriptions.status = subscriptionStatus(
         plan: storePlan(
           store: SubscriptionStore.appStore,
-          managementUrl: 'http://example.mx/manage',
+          managementUrl: 'http://example.com/manage',
         ),
       );
       await pumpHub(tester, modules: plansOn);
