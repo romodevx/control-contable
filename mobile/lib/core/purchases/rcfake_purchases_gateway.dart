@@ -10,8 +10,8 @@ const String _entitlement = 'pro';
 /// Dev only: the in-memory [store] whose successful purchases are also
 /// recorded in `cmd/rcfake` (`POST /_fake/purchase`), so the local API's
 /// `syncSubscription` reads them and grants `pro` end to end. `rcfake`
-/// itself refuses to run outside `APP_ENV=dev`; this gateway is built only
-/// by the dev flavor.
+/// itself refuses to run outside `APP_ENV=dev`; this gateway is wired only
+/// by `main_dev.dart` (`devPurchasesOverrides`).
 class RcFakePurchasesGateway implements PurchasesGateway {
   /// The gateway over [store], posting through `dio` (rooted at rcfake).
   new({
