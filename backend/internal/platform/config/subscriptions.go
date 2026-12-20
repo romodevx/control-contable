@@ -2,6 +2,7 @@ package config
 
 import (
 	"context"
+	"crypto/subtle"
 	"errors"
 	"fmt"
 	"slices"
@@ -131,7 +132,7 @@ func loadSubscriptions(ctx context.Context, lookup Lookup, secrets SecretSource,
 			return Subscriptions{}, err
 		}
 	}
-	if err := validateRevenueCatIDs(keyRevenueCatSandboxAllowedUsers, cfg.SandboxAllowedUsers); err != nil {
+	if err := validateUserHashes(keyRevenueCatSandboxAllowedUsers, cfg.SandboxAllowedUsers); err != nil {
 		return Subscriptions{}, err
 	}
 	if len(cfg.ProductPeriods) == 0 {
@@ -155,6 +156,11 @@ func loadSubscriptions(ctx context.Context, lookup Lookup, secrets SecretSource,
 	}
 	if requireWebhookSecrets && appEnv != EnvDev && secretValues[secretRevenueCatSigningSecret].IsZero() {
 		return Subscriptions{}, fmt.Errorf("secret %s is required outside dev", secretRevenueCatSigningSecret)
+	}
+	if requireWebhookSecrets && appEnv != EnvDev {
+		if err := validateWebhookBearers(secretValues[secretRevenueCatWebhookAuth], secretValues[secretRevenueCatWebhookAuthPrevious]); err != nil {
+			return Subscriptions{}, err
+		}
 	}
 	cfg.DatabaseURL = secretValues[secretSubscriptionsDatabase]
 	cfg.APIKey = secretValues[secretRevenueCatAPIKey]
@@ -263,6 +269,41 @@ func validateRevenueCatEnvironments(appEnv Environment, environments []string) e
 		}
 	}
 	return nil
+}
+
+// minWebhookBearerBytes is the shortest webhook bearer accepted outside dev
+// (security review M7-3 L3): 256 bits.
+const minWebhookBearerBytes = 32
+
+// validateWebhookBearers requires strong, distinct current and previous bearers.
+func validateWebhookBearers(current, previous Secret) error {
+	if len(current.RevealBytes()) < minWebhookBearerBytes {
+		return fmt.Errorf("secret %s must be at least %d bytes", secretRevenueCatWebhookAuth, minWebhookBearerBytes)
+	}
+	if previous.IsZero() {
+		return nil
+	}
+	if len(previous.RevealBytes()) < minWebhookBearerBytes {
+		return fmt.Errorf("secret %s must be at least %d bytes", secretRevenueCatWebhookAuthPrevious, minWebhookBearerBytes)
+	}
+	if subtle.ConstantTimeCompare(current.RevealBytes(), previous.RevealBytes()) == 1 {
+		return fmt.Errorf("secret %s must differ from %s", secretRevenueCatWebhookAuthPrevious, secretRevenueCatWebhookAuth)
+	}
+	return nil
+}
+
+// userHashLength is the userhash format: 32 lowercase hex characters (128 bits).
+const userHashLength = 32
+
+// validateUserHashes requires every entry to be a user hash, unique: a pasted user
+// id or a typo would otherwise be accepted and never match (fails closed, silently).
+func validateUserHashes(key string, values []string) error {
+	for _, value := range values {
+		if len(value) != userHashLength || strings.Trim(value, "0123456789abcdef") != "" {
+			return fmt.Errorf("%s entries must be %d lowercase hex characters (a user hash)", key, userHashLength)
+		}
+	}
+	return validateRevenueCatIDs(key, values)
 }
 
 func validateRevenueCatIDs(key string, values []string) error {

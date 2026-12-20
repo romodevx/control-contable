@@ -2,11 +2,20 @@ package config_test
 
 import (
 	"context"
+	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+)
+
+// Fixtures with no secret-like entropy: a 39-byte bearer, and user hashes (32
+// lowercase hex characters, the userhash format).
+var (
+	webhookAuthFixture = strings.Repeat("webhook-auth-", 3)
+	hashA              = strings.Repeat("a", 32)
+	hashB              = strings.Repeat("b", 32)
 )
 
 func TestLoadSubscriptions(t *testing.T) {
@@ -15,9 +24,9 @@ func TestLoadSubscriptions(t *testing.T) {
 		"REVENUECAT_ACCEPTED_ENVIRONMENTS":  "SANDBOX,PRODUCTION",
 		"REVENUECAT_PRODUCT_PERIODS":        "cc_pro_weekly=weekly,cc_pro_monthly=monthly,cc_pro_yearly=yearly",
 		"REVENUECAT_ENTITLEMENT_ID":         "pro",
-		"REVENUECAT_SANDBOX_ALLOWED_USERS":  "hash-a,hash-b",
+		"REVENUECAT_SANDBOX_ALLOWED_USERS":  hashA + "," + hashB,
 		"REVENUECAT_API_KEY":                "api-key-fixture",
-		"REVENUECAT_WEBHOOK_AUTH":           "webhook-auth-fixture",
+		"REVENUECAT_WEBHOOK_AUTH":           webhookAuthFixture,
 		"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
 	}
 	tests := []struct {
@@ -39,16 +48,16 @@ func TestLoadSubscriptions(t *testing.T) {
 			secrets: secretValues(map[string]string{
 				"SUBSCRIPTIONS_DATABASE_URL":        dbURL,
 				"REVENUECAT_API_KEY":                "api-key-fixture",
-				"REVENUECAT_WEBHOOK_AUTH":           "webhook-auth-fixture",
+				"REVENUECAT_WEBHOOK_AUTH":           webhookAuthFixture,
 				"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
 			}),
 			want: config.Subscriptions{
 				Enabled: true, Mode: "live", DatabaseURL: config.NewSecret(dbURL),
-				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret("webhook-auth-fixture"),
+				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				SigningSecret: config.NewSecret("signing-secret-fixture"), ProjectID: "project-123",
 				AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 				ProductPeriods:       map[string]string{"cc_pro_weekly": "weekly", "cc_pro_monthly": "monthly", "cc_pro_yearly": "yearly"},
-				EntitlementID:        "pro", SandboxAllowedUsers: []string{"hash-a", "hash-b"},
+				EntitlementID:        "pro", SandboxAllowedUsers: []string{hashA, hashB},
 			},
 		},
 		{
@@ -62,9 +71,9 @@ func TestLoadSubscriptions(t *testing.T) {
 				"REVENUECAT_ENTITLEMENT_ID":  "pro",
 				"REVENUECAT_FAKE_BASE_URL":   "http://127.0.0.1:8099",
 			}),
-			secrets: secretValues(map[string]string{"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_WEBHOOK_AUTH": "webhook-auth-fixture"}),
+			secrets: secretValues(map[string]string{"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_WEBHOOK_AUTH": webhookAuthFixture}),
 			want: config.Subscriptions{
-				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL), WebhookAuth: config.NewSecret("webhook-auth-fixture"),
+				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
 				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
 				FakeBaseURL: "http://127.0.0.1:8099",
@@ -103,11 +112,11 @@ func TestLoadSubscriptions(t *testing.T) {
 			secrets: fullSubscriptionSecrets(),
 			want: config.Subscriptions{
 				Enabled: true, Mode: "live", DatabaseURL: config.NewSecret(dbURL),
-				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret("webhook-auth-fixture"),
+				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				SigningSecret: config.NewSecret("signing-secret-fixture"), ProjectID: "project-123",
 				AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 				ProductPeriods:       map[string]string{"cc_pro_weekly": "weekly", "cc_pro_monthly": "monthly", "cc_pro_yearly": "yearly"},
-				EntitlementID:        "pro", SandboxAllowedUsers: []string{"hash-a", "hash-b"},
+				EntitlementID:        "pro", SandboxAllowedUsers: []string{hashA, hashB},
 			},
 		},
 		{
@@ -136,7 +145,7 @@ func TestLoadSubscriptions(t *testing.T) {
 			secrets: secretValues(map[string]string{
 				"SUBSCRIPTIONS_DATABASE_URL": dbURL,
 				"REVENUECAT_API_KEY":         "api-key-fixture",
-				"REVENUECAT_WEBHOOK_AUTH":    "webhook-auth-fixture",
+				"REVENUECAT_WEBHOOK_AUTH":    webhookAuthFixture,
 			}),
 			wantErr: "secret REVENUECAT_WEBHOOK_SIGNING_SECRET is required",
 		},
@@ -146,7 +155,7 @@ func TestLoadSubscriptions(t *testing.T) {
 			secrets: secretValues(map[string]string{
 				"SUBSCRIPTIONS_DATABASE_URL": dbURL,
 				"REVENUECAT_API_KEY":         "api-key-fixture",
-				"REVENUECAT_WEBHOOK_AUTH":    "webhook-auth-fixture",
+				"REVENUECAT_WEBHOOK_AUTH":    webhookAuthFixture,
 			}),
 			wantErr: "secret REVENUECAT_WEBHOOK_SIGNING_SECRET is required",
 		},
@@ -183,6 +192,65 @@ func TestLoadSubscriptions(t *testing.T) {
 			}),
 			secrets: fullSubscriptionSecrets(),
 			wantErr: "REVENUECAT_ACCEPTED_ENVIRONMENTS is invalid for APP_ENV=production",
+		},
+		{
+			// Security review M7-3: a pasted raw UUID or a typo was accepted and never
+			// matched; every entry must be a user hash (32 lowercase hex characters).
+			name:    "sandbox allowlist entries must be user hashes",
+			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_SANDBOX_ALLOWED_USERS": "0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01"}),
+			secrets: fullSubscriptionSecrets(),
+			wantErr: "REVENUECAT_SANDBOX_ALLOWED_USERS entries must be 32 lowercase hex characters",
+		},
+		{
+			name:    "sandbox allowlist hashes are lowercase",
+			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_SANDBOX_ALLOWED_USERS": strings.ToUpper(hashA)}),
+			secrets: fullSubscriptionSecrets(),
+			wantErr: "REVENUECAT_SANDBOX_ALLOWED_USERS entries must be 32 lowercase hex characters",
+		},
+		{
+			// Security review M7-3 L3.
+			name: "webhook bearer under 32 bytes is rejected outside dev",
+			env:  mergeEnv(base, map[string]string{"APP_ENV": "production"}),
+			secrets: secretValues(map[string]string{
+				"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_API_KEY": "api-key-fixture",
+				"REVENUECAT_WEBHOOK_AUTH": "short-bearer", "REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
+			}),
+			wantErr: "secret REVENUECAT_WEBHOOK_AUTH must be at least 32 bytes",
+		},
+		{
+			name: "previous webhook bearer under 32 bytes is rejected outside dev",
+			env:  mergeEnv(base, map[string]string{"APP_ENV": "production"}),
+			secrets: secretValues(map[string]string{
+				"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_API_KEY": "api-key-fixture",
+				"REVENUECAT_WEBHOOK_AUTH": webhookAuthFixture, "REVENUECAT_WEBHOOK_AUTH_PREVIOUS": "short-bearer",
+				"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
+			}),
+			wantErr: "secret REVENUECAT_WEBHOOK_AUTH_PREVIOUS must be at least 32 bytes",
+		},
+		{
+			name: "previous webhook bearer equal to the current one is rejected",
+			env:  mergeEnv(base, map[string]string{"APP_ENV": "production"}),
+			secrets: secretValues(map[string]string{
+				"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_API_KEY": "api-key-fixture",
+				"REVENUECAT_WEBHOOK_AUTH": webhookAuthFixture, "REVENUECAT_WEBHOOK_AUTH_PREVIOUS": webhookAuthFixture,
+				"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
+			}),
+			wantErr: "REVENUECAT_WEBHOOK_AUTH_PREVIOUS must differ from REVENUECAT_WEBHOOK_AUTH",
+		},
+		{
+			name: "dev accepts a short webhook bearer",
+			env: map[string]string{
+				"APP_ENV": "dev", "REVENUECAT_PROJECT_ID": "project-dev", "REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_ENTITLEMENT_ID": "pro",
+			},
+			secrets: secretValues(map[string]string{
+				"SUBSCRIPTIONS_DATABASE_URL": dbURL, "REVENUECAT_API_KEY": "api-key-fixture", "REVENUECAT_WEBHOOK_AUTH": "dev-bearer",
+			}),
+			want: config.Subscriptions{
+				Enabled: true, Mode: "live", DatabaseURL: config.NewSecret(dbURL), APIKey: config.NewSecret("api-key-fixture"),
+				WebhookAuth: config.NewSecret("dev-bearer"), ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
+				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+			},
 		},
 		{
 			name:    "partial live configuration is rejected",
@@ -249,7 +317,7 @@ func fullSubscriptionSecrets() config.SecretSource {
 	return secretValues(map[string]string{
 		"SUBSCRIPTIONS_DATABASE_URL":        dbURL,
 		"REVENUECAT_API_KEY":                "api-key-fixture",
-		"REVENUECAT_WEBHOOK_AUTH":           "webhook-auth-fixture",
+		"REVENUECAT_WEBHOOK_AUTH":           webhookAuthFixture,
 		"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
 	})
 }
