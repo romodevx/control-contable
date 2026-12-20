@@ -93,6 +93,19 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
   }
 
   assert {
+    condition = alltrue([
+      for metric in values(google_logging_metric.subscriptions) :
+      !contains(keys(metric.label_extractors), "subscription_hash") && !contains(keys(metric.label_extractors), "user_hash")
+    ])
+    error_message = "No per-subscription or per-user metric label (security review M7 L3): keyed hashes stay in the log payload."
+  }
+
+  assert {
+    condition     = length(google_monitoring_alert_policy.subscription_threshold["transfers"].conditions[0].condition_threshold[0].aggregations[0].group_by_fields) == 0
+    error_message = "The transfers alert counts every transfer; it cannot group by a label that no longer exists."
+  }
+
+  assert {
     condition = toset(keys(google_monitoring_alert_policy.subscription_threshold)) == toset([
       "webhook_auth_failures", "revenuecat_latency", "reserved_or_total_budget_spent",
       "backlog_age", "sweep_lag", "transfers", "sync_budget_spent",

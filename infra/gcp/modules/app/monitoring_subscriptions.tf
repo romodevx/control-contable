@@ -58,9 +58,10 @@ locals {
       event  = "subscriptions_sweep_mismatch"
       labels = { reason = "EXTRACT(jsonPayload.reason)" }
     }
+    # No per-subscription label (security review M7 L3): the keyed subscription_hash
+    # stays in the log line for the investigation, never in a metric series.
     transfers = {
-      event  = "subscription_transfer"
-      labels = { subscription_hash = "EXTRACT(jsonPayload.subscription_hash)" }
+      event = "subscription_transfer"
     }
   }
 
@@ -134,15 +135,15 @@ locals {
     }
     transfers = {
       metric     = "transfers"
-      title      = "Repeated transfer for a store subscription"
+      title      = "Subscription transfers above the daily baseline"
       severity   = "WARNING"
       filter     = ""
       duration   = "86400s"
       aligner    = "ALIGN_SUM"
+      reducer    = "REDUCE_SUM"
       threshold  = 2
       comparison = "COMPARISON_GT"
-      group_by   = ["metric.label.subscription_hash"]
-      doc        = "More than two transfers were observed for one keyed store subscription hash in 24 hours. Review provider transfer behavior. The metric label is a 32-hex keyed hash, not a store id; cardinality is bounded by transfer events, not all subscriptions. Never log user ids or payloads. runbooks/subscriptions.md, Alerts."
+      doc        = "More than two subscription transfers were observed in 24 hours. Group the subscription_transfer log lines by jsonPayload.subscription_hash (a 32-hex keyed hash, not a store id) to find one purchase bouncing between accounts, then review provider transfer behavior. Never log user ids or payloads. runbooks/subscriptions.md, Alerts."
     }
   }
 
