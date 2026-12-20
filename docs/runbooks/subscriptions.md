@@ -237,7 +237,7 @@ only. Start every investigation in Cloud Logging filtered to the event.
 
 | Alert | Event (fields) | Fires when | First checks |
 |---|---|---|---|
-| Webhook authentication failures | `webhook_auth_failed` (`reason`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint |
+| Webhook authentication failures | `webhook_auth_failed` (`reason`, `suppressed`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint. Each API instance logs the first 25 failures of a 5-minute window line by line, then one line per 10 s whose `suppressed` counts the failures not logged since the previous line: the alert sees every failure up to its threshold, and `1 + suppressed` summed over the lines is the true total |
 | RevenueCat read latency | `revenuecat_read` (`purpose`, `result`, `latency_ms`) | p95 > 1500 ms over 10 min | status.revenuecat.com; the circuit state |
 | Reserved or total budget spent | `revenuecat_budget_spent` (`share`, `purpose`) | > 10 refusals of the reserved or total share in 10 min | A webhook storm or a backlog replay |
 | Sync share exhausted | `revenuecat_budget_spent` (`share=sync`) | > 100 refusals in 10 min | App syncs answered 429 by our own budget (threat model T8): a sync flood, possibly many fresh trial accounts; check sign-ups and `subscription_sync` per user hash |
