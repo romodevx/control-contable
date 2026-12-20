@@ -112,6 +112,12 @@ variable "api_startup_probe" {
     timeout_seconds   = 2
     failure_threshold = 15
   }
+  validation {
+    condition = alltrue([
+      for v in values(var.api_startup_probe) : floor(v) == v
+    ]) && var.api_startup_probe.failure_threshold >= 1 && var.api_startup_probe.timeout_seconds >= 1 && var.api_startup_probe.timeout_seconds <= var.api_startup_probe.period_seconds && var.api_startup_probe.period_seconds <= 240
+    error_message = "api_startup_probe: whole seconds, failure_threshold >= 1, 1 <= timeout_seconds <= period_seconds <= 240 (Cloud Run rejects anything else only at apply)."
+  }
 }
 
 variable "api_liveness_probe" {
@@ -125,6 +131,12 @@ variable "api_liveness_probe" {
     period_seconds    = 30
     timeout_seconds   = 3
     failure_threshold = 3
+  }
+  validation {
+    condition = alltrue([
+      for v in values(var.api_liveness_probe) : floor(v) == v
+    ]) && var.api_liveness_probe.failure_threshold >= 1 && var.api_liveness_probe.timeout_seconds >= 1 && var.api_liveness_probe.timeout_seconds <= var.api_liveness_probe.period_seconds && var.api_liveness_probe.period_seconds <= 3600
+    error_message = "api_liveness_probe: whole seconds, failure_threshold >= 1, 1 <= timeout_seconds <= period_seconds <= 3600 (Cloud Run rejects anything else only at apply)."
   }
 }
 
@@ -197,15 +209,25 @@ variable "migrate_timeout" {
 }
 
 variable "migrate_cpu" {
-  description = "vCPU of the migrate job."
+  description = "vCPU of the migrate job: a whole Cloud Run CPU size."
   type        = string
   default     = "1"
+  validation {
+    condition     = contains(["1", "2", "4", "6", "8"], var.migrate_cpu)
+    error_message = "migrate_cpu must be one of 1, 2, 4, 6 or 8."
+  }
 }
 
 variable "migrate_memory" {
-  description = "Memory of the migrate job."
+  description = "Memory of the migrate job (\"<n>Mi\" or \"<n>Gi\", at least 512Mi)."
   type        = string
   default     = "512Mi"
+  validation {
+    condition = can(regex("^[0-9]+(Mi|Gi)$", var.migrate_memory)) && (
+      endswith(var.migrate_memory, "Gi") ? tonumber(trimsuffix(var.migrate_memory, "Gi")) >= 1 : tonumber(trimsuffix(var.migrate_memory, "Mi")) >= 512
+    )
+    error_message = "migrate_memory must be written as <n>Mi or <n>Gi and be at least 512Mi."
+  }
 }
 
 variable "worker_gomemlimit" {
