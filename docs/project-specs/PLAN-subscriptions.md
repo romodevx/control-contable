@@ -586,7 +586,7 @@ Everything else in this plan is decided (ADR-0019).
 | M7-1 Data | not started | — |
 | M7-2 Domain, RC client, fake | not started | — |
 | M7-3 Ingestion | not started | — |
-| M7-4 User API, operations, observability | not started (M7-4.4 needs O1) | — |
+| M7-4 User API, operations, observability | 4.1, 4.2, 4.3, 4.5, 4.6 built on `feature/M7-4.1-4.6` (with the M7-1 F1/F2 database fixes); 4.4 deferred: needs O1 and an outbox for the RC customer deletion | — |
 | M7-5 Mobile | not started (M7-5.5 blocked on O6) | — |
 | M7-6 Store, RC and legal setup | blocked on owner (O1–O5) | — |
 | M7-7 QA, gates, docs | not started (M7-7.3 blocked on O2, O5–O7) | — |
