@@ -96,7 +96,7 @@ reset
 runs 30
 run_view 30 "$new" "$rendered" skipped
 find_sha
-[ "$rc" = 0 ] && [ -z "$sha" ] || fail "nothing deployed: want empty sha and exit 0, got rc=$rc sha='$sha'"
+if [ "$rc" != 0 ] || [ -n "$sha" ]; then fail "nothing deployed: want empty sha and exit 0, got rc=$rc sha='$sha'"; fi
 
 # 4. A run view that errors is skipped, not fatal.
 reset
@@ -109,7 +109,7 @@ find_sha
 reset
 echo '[]' >"$work/fix/runs.json"
 find_sha
-[ "$rc" = 0 ] && [ -z "$sha" ] || fail "no runs: want empty sha and exit 0, got rc=$rc sha='$sha'"
+if [ "$rc" != 0 ] || [ -n "$sha" ]; then fail "no runs: want empty sha and exit 0, got rc=$rc sha='$sha'"; fi
 
 if [ "$failures" -gt 0 ]; then
   echo "last-deployed-sha: $failures failure(s)"
