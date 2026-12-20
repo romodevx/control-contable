@@ -82,12 +82,15 @@ jobs:
       - name: production workloads contain only api, worker and migrate
         run: bash scripts/check-production-workloads.sh
       # deploy.yml's provenance re-attest guard and scan-evidence reducer (PR-1 security
-      # S1-S3): stubbed gh/docker and synthetic fixtures, no credentials.
+      # S1-S3), plan decision and last-deployed finder (PR epic gate M2): stubbed
+      # gh/docker/git and synthetic fixtures, no credentials.
       - name: deploy scripts (shellcheck + tests)
         run: |
           shellcheck scripts/deploy/*.sh
           scripts/deploy/provenance-check_test.sh
           scripts/deploy/scan-summary_test.sh
+          scripts/deploy/plan-decision_test.sh
+          scripts/deploy/last-deployed-sha_test.sh
 
   image:
     name: docker build (no push)

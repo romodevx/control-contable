@@ -48,6 +48,13 @@ run-name: >-
 permissions:
   contents: read
 
+env:
+  # The deploy job's name (jobs.deploy.name) rendered for staging. plan finds the last SHA
+  # deployed to staging by this job name; scripts/deploy/last-deployed-sha_test.sh fails if
+  # this value and jobs.deploy.name drift apart. (Job names cannot read `env`, so this is
+  # the one place the rendered name is written.)
+  STAGING_DEPLOY_JOB: Deploy to staging
+
 # No workflow-level concurrency: it held the whole run, so a production run waiting for
 # approval blocked plan and build of every later dispatch and silently cancelled the
 # queued one in between. The lock now sits on the jobs that need it (build: one push per
@@ -79,31 +86,26 @@ jobs:
           persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0 # diff against the last deployed SHA, however far back
+      # The decision scripts come from this workflow's own commit (the dev tip), never
+      # from the checked-out run SHA, which may be an older commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: deploy-tools
+          sparse-checkout: scripts/deploy
+      # Logic and tests: scripts/deploy/last-deployed-sha.sh (PR epic gate M2).
       - name: Find the last SHA deployed to staging
         id: last
         if: github.event_name == 'workflow_run'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
-          JOB_NAME: Deploy to staging
+          JOB_NAME: ${{ env.STAGING_DEPLOY_JOB }}
           RUNS_TO_SCAN: '30'
-        run: |
-          set -euo pipefail
-          # Successful runs whose "Deploy to staging" job succeeded (a run that decided
-          # deploy=false also succeeds, with that job skipped). The SHA is the run name's
-          # last word (run-name above).
-          sha=""
-          for run in $(gh run list --repo "$REPO" --workflow deploy.yml --branch dev \
-              --status success --limit "$RUNS_TO_SCAN" --json databaseId -q '.[].databaseId'); do
-            conclusion=$(gh run view "$run" --repo "$REPO" --json jobs \
-              -q '.jobs[] | select(.name == env.JOB_NAME) | .conclusion' 2>/dev/null || true)
-            if [ "$conclusion" = success ]; then
-              sha=$(gh run view "$run" --repo "$REPO" --json displayTitle -q '.displayTitle | split(" ") | last')
-              break
-            fi
-          done
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "last deployed to staging: ${sha:-none found}"
+        run: deploy-tools/scripts/deploy/last-deployed-sha.sh
+      # Superseded heads, the diff from the last deployed SHA, dispatch rules. Logic and
+      # tests: scripts/deploy/plan-decision.sh (PR epic gate M2).
       - name: Decide
         id: decide
         env:
@@ -116,57 +118,7 @@ jobs:
           # The commit this run executes (and that attest-build-provenance records as the
           # source digest); build, attest and verify must all use this one SHA.
           WORKFLOW_SHA: ${{ github.sha }}
-          # Runtime code only: tests, test data and docs never trigger a deploy.
-          PATTERN: '^(backend/|\.github/workflows/deploy\.yml$)'
-          IGNORE: '(_test\.go$|/testdata/|\.md$)'
-        run: |
-          set -euo pipefail
-          deploy=true build=true
-          if [ "$EVENT" = "workflow_run" ]; then
-            env=staging sha="$RUN_SHA"
-            # N1: a workflow_run executes on the dev tip, so its attestation names the tip.
-            # A superseded head (dev moved on while `backend` ran) is skipped: building it
-            # would attest one commit as another. The tip's own run deploys both changes
-            # (it diffs against the last deployed SHA); if the tip triggers no run (no
-            # backend change), dispatch staging from dev.
-            if [ "$RUN_SHA" != "$WORKFLOW_SHA" ]; then
-              echo "::notice::$RUN_SHA is superseded by the dev tip $WORKFLOW_SHA: skipping; a newer run deploys the tip (or dispatch staging from dev)."
-              deploy=false
-            # Diff against what staging runs, not HEAD^1: a docs-only merge right after a
-            # backend merge must not hide the backend change. Unknown or unrelated base
-            # (first deploy, history rewritten): deploy.
-            elif printf '%s' "$LAST_SHA" | grep -qE '^[0-9a-f]{40}$' \
-              && git merge-base --is-ancestor "$LAST_SHA" HEAD 2>/dev/null; then
-              if ! git diff --name-only "$LAST_SHA" HEAD | grep -vE "$IGNORE" | grep -qE "$PATTERN"; then
-                echo "No runtime backend change since $LAST_SHA (deployed): nothing to deploy."
-                deploy=false
-              fi
-            else
-              echo "No usable last deployed SHA (${LAST_SHA:-none}): deploying."
-            fi
-          else
-            env="$INPUT_ENV"
-            if [ -n "$INPUT_TAG" ] && ! printf '%s' "$INPUT_TAG" | grep -qE '^[0-9a-f]{40}$'; then
-              echo "::error::image_tag must be a full 40-character commit SHA"; exit 1
-            fi
-            if [ "$env" = production ]; then
-              [ "$REF" = refs/heads/main ] || { echo "::error::production deploys run from main only"; exit 1; }
-              [ -n "$INPUT_TAG" ] || { echo "::error::production needs image_tag (a SHA already on staging)"; exit 1; }
-              sha="$INPUT_TAG" build=false
-            else
-              [ "$REF" = refs/heads/dev ] || { echo "::error::staging deploys run from dev only"; exit 1; }
-              sha="${INPUT_TAG:-$WORKFLOW_SHA}"
-              [ -n "$INPUT_TAG" ] && build=false
-            fi
-          fi
-          [ "$deploy" = true ] || build=false
-          {
-            echo "environment=$env"
-            echo "sha=$sha"
-            echo "build=$build"
-            echo "deploy=$deploy"
-          } >> "$GITHUB_OUTPUT"
-          echo "env=$env sha=$sha build=$build deploy=$deploy"
+        run: deploy-tools/scripts/deploy/plan-decision.sh
 
   build:
     name: Build and push images
@@ -334,6 +286,8 @@ jobs:
           subject-digest: ${{ steps.api.outputs.digest || steps.exists.outputs.api_digest }}
 
   deploy:
+    # Rendered for staging, this name must equal the top-level env STAGING_DEPLOY_JOB
+    # (plan's last-deployed finder; scripts/deploy/last-deployed-sha_test.sh checks it).
     name: Deploy to ${{ needs.plan.outputs.environment }}
     needs: [plan, build]
     if: >-
