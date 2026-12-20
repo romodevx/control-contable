@@ -31,6 +31,11 @@ run "subscriptions_disabled_by_default" {
     condition     = length([for id in output.secret_ids : id if strcontains(id, "revenuecat") || strcontains(id, "webhook-database")]) == 0
     error_message = "Subscription secrets do not gate workload creation while subscriptions are disabled."
   }
+
+  assert {
+    condition     = length(google_logging_metric.subscriptions) == 0 && length(google_monitoring_alert_policy.subscription_threshold) == 0 && length(google_monitoring_alert_policy.subscription_event) == 0
+    error_message = "Subscription log metrics and alert policies must be absent while subscriptions are disabled."
+  }
 }
 
 run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
@@ -76,5 +81,64 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
   assert {
     condition     = contains([for e in google_cloud_run_v2_service.api[0].template[0].containers[0].env : e.name], "REVENUECAT_PRODUCT_PERIODS") && contains([for e in google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env : e.name], "REVENUECAT_PRODUCT_PERIODS")
     error_message = "Non-secret RevenueCat configuration is shared by the API and worker only when enabled."
+  }
+
+  assert {
+    condition = toset(keys(google_logging_metric.subscriptions)) == toset([
+      "webhook_auth_failures", "events", "revenuecat_latency", "revenuecat_reads",
+      "revenuecat_budget_spent", "revenuecat_circuit_state", "backlog_age", "sweep_lag",
+      "sweep_mismatch", "transfers",
+    ])
+    error_message = "Every planned subscriptions log metric must exist when subscriptions are enabled."
+  }
+
+  assert {
+    condition = toset(keys(google_monitoring_alert_policy.subscription_threshold)) == toset([
+      "webhook_auth_failures", "revenuecat_latency", "reserved_or_total_budget_spent",
+      "backlog_age", "sweep_lag", "transfers",
+    ])
+    error_message = "Every subscriptions threshold alert policy must exist when enabled."
+  }
+
+  assert {
+    condition = toset(keys(google_monitoring_alert_policy.subscription_event)) == toset([
+      "subscription_alias_conflict", "subscription_holder_conflict", "subscription_event_gave_up",
+      "subscription_null_expiry", "subscription_sandbox_not_allowlisted", "subscription_sandbox_active",
+      "revenuecat_circuit_open", "subscriptions_sweep_pro_revoked",
+    ])
+    error_message = "Every subscriptions log-match alert policy must exist when enabled."
+  }
+
+  assert {
+    condition = alltrue([
+      for metric in values(google_logging_metric.subscriptions) :
+      strcontains(metric.filter, "${var.name_prefix}-api") && strcontains(metric.filter, "${var.name_prefix}-worker")
+    ])
+    error_message = "Subscription metrics must match both API and worker workloads."
+  }
+
+  assert {
+    condition = alltrue([
+      for key, policy in google_monitoring_alert_policy.subscription_event :
+      key == "subscriptions_sweep_pro_revoked" ? strcontains(policy.conditions[0].condition_matched_log[0].filter, "jsonPayload.reason=\"pro_revoked\"") : true
+    ])
+    error_message = "The pro_revoked alert must filter on the exact mismatch reason."
+  }
+
+  assert {
+    condition = alltrue([
+      strcontains(google_monitoring_alert_policy.subscription_event["revenuecat_circuit_open"].conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"revenuecat_circuit_state\" AND jsonPayload.state=\"open\""),
+      strcontains(google_monitoring_alert_policy.subscription_event["subscriptions_sweep_pro_revoked"].conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"subscriptions_sweep_mismatch\" AND jsonPayload.reason=\"pro_revoked\""),
+      strcontains(google_monitoring_alert_policy.subscription_event["subscription_alias_conflict"].conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"subscription_alias_conflict\""),
+    ])
+    error_message = "Log-match alerts must match the backend's event names, not their own keys."
+  }
+
+  assert {
+    condition = alltrue([
+      for policy in values(google_monitoring_alert_policy.subscription_event) :
+      strcontains(policy.conditions[0].condition_matched_log[0].filter, "${var.name_prefix}-api") && strcontains(policy.conditions[0].condition_matched_log[0].filter, "${var.name_prefix}-worker")
+    ])
+    error_message = "Subscription event alerts must match both API and worker workloads."
   }
 }

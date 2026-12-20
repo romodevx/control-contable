@@ -595,3 +595,9 @@ staging first, owner's yes on every environment change:
    `ai_provider_key_missing` (`infra/gcp/modules/app/monitoring.tf`).
 
 Rollback: flag OFF (instant); then `ai_enabled = false`, apply, redeploy, disable the version.
+
+## Subscription monitoring alerts
+
+Subscription log metrics and alert policies exist only while `subscriptions_enabled = true`
+(`infra/gcp/modules/app/monitoring_subscriptions.tf`). The list and what to do when one fires:
+[subscriptions.md, Alerts](subscriptions.md#alerts).

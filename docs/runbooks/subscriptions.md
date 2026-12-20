@@ -48,3 +48,31 @@ Local example (the compose stack's operator login):
 cd backend && APP_ENV=dev COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/control_contable?sslmode=disable' \
   go run ./cmd/comp grant -user <uuid> -until 2027-01-31 -reason "App Review demo"
 ```
+
+## Alerts
+
+The backend writes one structured log line per signal (`jsonPayload.event`, never a user id,
+a store id or a payload); `infra/gcp/modules/app/monitoring_subscriptions.tf` turns them into
+log-based metrics and alert policies while `subscriptions_enabled = true`, on the API service
+and the worker pool. Start every investigation in Cloud Logging filtered to the event.
+
+| Alert | Event (fields) | Fires when | First checks |
+|---|---|---|---|
+| Webhook authentication failures | `webhook_auth_failed` (`reason`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint |
+| RevenueCat read latency | `revenuecat_read` (`purpose`, `result`, `latency_ms`) | p95 > 1500 ms over 10 min | status.revenuecat.com; the circuit state |
+| Reserved or total budget spent | `revenuecat_budget_spent` (`share`, `purpose`) | > 10 refusals of the reserved or total share in 10 min | A webhook storm or a backlog replay; sync refusals (429 to the app) are expected and excluded |
+| Backlog older than 15 min | `subscriptions_reconcile_run` (`backlog_oldest_age_seconds`) | max > 900 s for 15 min | Worker running? RevenueCat reachable? `subscription_event_retry` lines say why |
+| Sweep more than 24 h behind | `subscriptions_reconcile_run` (`sweep_lag_seconds`) | > 86400 s | Worker schedule; the sweep share (`budget_spent` in the run line) |
+| Repeated transfers | `subscription_transfer` (`subscription_hash`) | > 2 for one store subscription in 24 h | One purchase bouncing between accounts: shared Apple ID / Google account, or abuse |
+| Alias conflict | `subscription_alias_conflict` | any | RevenueCat merged two of our users; both lost `pro` until resolved in RevenueCat (M7-7.4 procedure); comp as a temporary bridge |
+| Holder conflict | `subscription_holder_conflict` | any | A subscription another user still holds; the next read of the holder settles it |
+| Event gave up | `subscription_event_gave_up` | any | An event retried for 48 h; the sweep still reconciles the user |
+| Null expiry | `subscription_null_expiry` | any | A lifetime or misconfigured product in the store; never granted |
+| Sandbox outside the allowlist | `subscription_sandbox_not_allowlisted` | any | A sandbox purchase reached production for a user off `sandbox_allowed_users`; never granted |
+| Sandbox active in production | `subscription_sandbox_active` | any | An allowlisted reviewer holds `pro` from a sandbox purchase (capped at 24 h); expected during App Review only |
+| RevenueCat circuit open | `revenuecat_circuit_state` (`state=open`) | any | Five consecutive failed reads; reads resume after the cooldown (`state=closed`) |
+| Sweep revoked pro | `subscriptions_sweep_mismatch` (`reason=pro_revoked`) | any | A revocation the webhook path missed: check webhook delivery in RevenueCat |
+
+Other lines without an alert: `subscription_event_outcome` (`type`, `outcome`: events by type
+and outcome), `subscription_sync` (app syncs, `replay`, `outcome`), `comp_entitlement_changed`
+(the comp CLI, on the operator's terminal).
