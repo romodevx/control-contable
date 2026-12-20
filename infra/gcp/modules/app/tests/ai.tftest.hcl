@@ -105,6 +105,11 @@ run "ai_enabled_defaults" {
   }
 
   assert {
+    condition     = contains(output.secret_ids, "cc-test-anthropic-api-key")
+    error_message = "Once referenced by the API, the key needs a version before create_workloads (Cloud Run refuses a secret with none)."
+  }
+
+  assert {
     condition     = !contains([for e in google_cloud_run_v2_worker_pool.worker[0].template[0].containers[0].env : e.name], "ANTHROPIC_API_KEY")
     error_message = "The worker never gets the key while AI is enabled."
   }
