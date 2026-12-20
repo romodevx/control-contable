@@ -5,6 +5,8 @@
 locals {
   subscriptions_workload_filter = "(resource.type=\"cloud_run_revision\" AND resource.labels.service_name=\"${var.name_prefix}-api\") OR (resource.type=\"cloud_run_workerpool\" AND resource.labels.workerpool_name=\"${var.name_prefix}-worker\")"
 
+  subscriptions_age_bounds = [60, 300, 600, 900, 1800, 3600, 21600, 43200, 86400, 172800, 604800]
+
   subscriptions_metric_specs = {
     webhook_auth_failures = {
       event  = "webhook_auth_failed"
@@ -35,15 +37,22 @@ locals {
       event  = "revenuecat_circuit_state"
       labels = { state = "EXTRACT(jsonPayload.state)" }
     }
+    # Ages in seconds, explicit bounds so each alert threshold (900 s, 86400 s) is a
+    # bucket edge: the p99 of a period crosses it exactly when a run reports past it.
     backlog_age = {
       event      = "subscriptions_reconcile_run"
       value_type = "DISTRIBUTION"
       value      = "EXTRACT(jsonPayload.backlog_oldest_age_seconds)"
+      bounds     = local.subscriptions_age_bounds
     }
     sweep_lag = {
       event      = "subscriptions_reconcile_run"
       value_type = "DISTRIBUTION"
       value      = "EXTRACT(jsonPayload.sweep_lag_seconds)"
+      bounds     = local.subscriptions_age_bounds
+    }
+    reconcile_heartbeat = {
+      event = "subscriptions_reconcile_heartbeat"
     }
     sweep_mismatch = {
       event  = "subscriptions_sweep_mismatch"
@@ -88,7 +97,18 @@ locals {
       aligner    = "ALIGN_SUM"
       threshold  = 10
       comparison = "COMPARISON_GT"
-      doc        = "More than ten reserved or total RevenueCat budget units were spent in ten minutes. Sync share spending is excluded because normal provider 429 responses can spend that share. runbooks/subscriptions.md, Alerts."
+      doc        = "The shared budget refused more than ten reserved or total tokens in ten minutes. runbooks/subscriptions.md, Alerts."
+    }
+    sync_budget_spent = {
+      metric     = "revenuecat_budget_spent"
+      title      = "RevenueCat sync share exhausted"
+      severity   = "WARNING"
+      filter     = "metric.labels.share = \"sync\""
+      duration   = "600s"
+      aligner    = "ALIGN_SUM"
+      threshold  = 100
+      comparison = "COMPARISON_GT"
+      doc        = "The shared budget refused more than 100 app-sync tokens in ten minutes (threat model T8): a sync flood, possibly many fresh trial accounts. Apps get 429 and keep their status. Check signups and syncs per user. runbooks/subscriptions.md, Alerts."
     }
     backlog_age = {
       metric     = "backlog_age"
@@ -96,7 +116,7 @@ locals {
       severity   = "ERROR"
       filter     = ""
       duration   = "900s"
-      aligner    = "ALIGN_MAX"
+      aligner    = "ALIGN_PERCENTILE_99"
       threshold  = 900
       comparison = "COMPARISON_GT"
       doc        = "The oldest subscription reconciliation backlog item is older than 15 minutes. Check worker health, database capacity and reconciliation progress. runbooks/subscriptions.md, Alerts."
@@ -107,7 +127,7 @@ locals {
       severity   = "ERROR"
       filter     = ""
       duration   = "0s"
-      aligner    = "ALIGN_MAX"
+      aligner    = "ALIGN_PERCENTILE_99"
       threshold  = 86400
       comparison = "COMPARISON_GT"
       doc        = "An active pro entitlement may not have been re-read within 24 hours. Check worker scheduling and RevenueCat access. runbooks/subscriptions.md, Alerts."
@@ -210,13 +230,22 @@ resource "google_logging_metric" "subscriptions" {
   }
   label_extractors = try(each.value.labels, {})
   value_extractor  = try(each.value.value, null)
+  # Latency: exponential, 1 ms to 65 s. Ages: the explicit bounds above.
   dynamic "bucket_options" {
-    for_each = try(each.value.value_type, "") == "DISTRIBUTION" ? [1] : []
+    for_each = try(each.value.value_type, "") == "DISTRIBUTION" && try(each.value.bounds, null) == null ? [1] : []
     content {
       exponential_buckets {
-        num_finite_buckets = 12
+        num_finite_buckets = 16
         growth_factor      = 2
         scale              = 1
+      }
+    }
+  }
+  dynamic "bucket_options" {
+    for_each = try(each.value.bounds, null) == null ? [] : [each.value.bounds]
+    content {
+      explicit_buckets {
+        bounds = bucket_options.value
       }
     }
   }
@@ -250,6 +279,38 @@ resource "google_monitoring_alert_policy" "subscription_threshold" {
   }
   documentation {
     content   = each.value.doc
+    mime_type = "text/markdown"
+  }
+  notification_channels = var.alert_notification_channels
+  depends_on            = [google_logging_metric.subscriptions]
+}
+
+# A dead worker writes no lines, so no other subscriptions alert can fire: alert on the
+# absence of the per-run heartbeat (one every 5 min) for 15 min.
+resource "google_monitoring_alert_policy" "subscription_worker_absent" {
+  count = var.subscriptions_enabled ? 1 : 0
+
+  project      = var.project_id
+  display_name = "${var.name_prefix}: Subscriptions reconcile worker is not running"
+  combiner     = "OR"
+  severity     = "ERROR"
+  conditions {
+    display_name = "no subscriptions_reconcile_heartbeat for 15 min"
+    condition_absent {
+      filter   = "metric.type=\"logging.googleapis.com/user/${var.name_prefix}-subscriptions-reconcile_heartbeat\""
+      duration = "900s"
+      aggregations {
+        alignment_period     = "300s"
+        per_series_aligner   = "ALIGN_SUM"
+        cross_series_reducer = "REDUCE_SUM"
+      }
+    }
+  }
+  alert_strategy {
+    auto_close = "1800s"
+  }
+  documentation {
+    content   = "The worker logged no subscriptions_reconcile_heartbeat for 15 minutes: it is down or the job is stuck, and no backlog, sweep or refund alert can fire meanwhile. Check the worker pool's logs and revisions. runbooks/subscriptions.md, Alerts."
     mime_type = "text/markdown"
   }
   notification_channels = var.alert_notification_channels

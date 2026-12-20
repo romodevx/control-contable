@@ -33,7 +33,7 @@ run "subscriptions_disabled_by_default" {
   }
 
   assert {
-    condition     = length(google_logging_metric.subscriptions) == 0 && length(google_monitoring_alert_policy.subscription_threshold) == 0 && length(google_monitoring_alert_policy.subscription_event) == 0
+    condition     = length(google_logging_metric.subscriptions) == 0 && length(google_monitoring_alert_policy.subscription_threshold) == 0 && length(google_monitoring_alert_policy.subscription_event) == 0 && length(google_monitoring_alert_policy.subscription_worker_absent) == 0
     error_message = "Subscription log metrics and alert policies must be absent while subscriptions are disabled."
   }
 }
@@ -87,7 +87,7 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
     condition = toset(keys(google_logging_metric.subscriptions)) == toset([
       "webhook_auth_failures", "events", "revenuecat_latency", "revenuecat_reads",
       "revenuecat_budget_spent", "revenuecat_circuit_state", "backlog_age", "sweep_lag",
-      "sweep_mismatch", "transfers",
+      "sweep_mismatch", "transfers", "reconcile_heartbeat",
     ])
     error_message = "Every planned subscriptions log metric must exist when subscriptions are enabled."
   }
@@ -95,7 +95,7 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
   assert {
     condition = toset(keys(google_monitoring_alert_policy.subscription_threshold)) == toset([
       "webhook_auth_failures", "revenuecat_latency", "reserved_or_total_budget_spent",
-      "backlog_age", "sweep_lag", "transfers",
+      "backlog_age", "sweep_lag", "transfers", "sync_budget_spent",
     ])
     error_message = "Every subscriptions threshold alert policy must exist when enabled."
   }
@@ -132,6 +132,34 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
       strcontains(google_monitoring_alert_policy.subscription_event["subscription_alias_conflict"].conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"subscription_alias_conflict\""),
     ])
     error_message = "Log-match alerts must match the backend's event names, not their own keys."
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["backlog_age", "sweep_lag"] :
+      google_monitoring_alert_policy.subscription_threshold[key].conditions[0].condition_threshold[0].aggregations[0].per_series_aligner == "ALIGN_PERCENTILE_99"
+    ])
+    error_message = "Age alerts read DELTA distributions: ALIGN_MAX is for numeric series only."
+  }
+
+  assert {
+    condition = alltrue([
+      for key in ["backlog_age", "sweep_lag"] :
+      contains(google_logging_metric.subscriptions[key].bucket_options[0].explicit_buckets[0].bounds, 900) &&
+      contains(google_logging_metric.subscriptions[key].bucket_options[0].explicit_buckets[0].bounds, 86400) &&
+      max(google_logging_metric.subscriptions[key].bucket_options[0].explicit_buckets[0].bounds...) > 86400
+    ])
+    error_message = "Age buckets must have the alert thresholds as edges and reach past 86400 s."
+  }
+
+  assert {
+    condition     = length(google_monitoring_alert_policy.subscription_worker_absent) == 1 && strcontains(google_monitoring_alert_policy.subscription_worker_absent[0].conditions[0].condition_absent[0].filter, "subscriptions-reconcile_heartbeat")
+    error_message = "A dead worker must alert through the heartbeat's absence."
+  }
+
+  assert {
+    condition     = google_monitoring_alert_policy.subscription_threshold["sync_budget_spent"].conditions[0].condition_threshold[0].filter == "metric.type=\"logging.googleapis.com/user/${var.name_prefix}-subscriptions-revenuecat_budget_spent\" AND metric.labels.share = \"sync\""
+    error_message = "Sync share exhaustion (T8) must alert."
   }
 
   assert {

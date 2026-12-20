@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	// eventHeartbeat is logged at the start of every reconcile run.
+	eventHeartbeat = "subscriptions_reconcile_heartbeat"
+	// backlogAgeTimeout bounds the backlog age read.
+	backlogAgeTimeout = 10 * time.Second
 	// ModuleFlag is module_subscriptions.
 	ModuleFlag = "module_subscriptions"
 	// ReconcileInterval is the reconcile job's period (ADR-0019 D2).
@@ -141,7 +145,10 @@ type reconcileRun struct {
 // item bound. A spent budget share ends that phase only (the backlog and re-reads
 // draw from the reserved share, the sweep from its own).
 func (j *ReconcileJob) Run(ctx context.Context) error {
-	if !j.flags.Enabled(ctx, ModuleFlag) {
+	enabled := j.flags.Enabled(ctx, ModuleFlag)
+	// One line per run whatever the flag says: its absence alerts on a dead worker (M7-4.5).
+	j.logger.InfoContext(ctx, eventHeartbeat, slog.String("event", eventHeartbeat), slog.Bool("module_enabled", enabled))
+	if !enabled {
 		return nil
 	}
 	start := time.Now()
@@ -185,8 +192,11 @@ func (j *ReconcileJob) Run(ctx context.Context) error {
 func (j *ReconcileJob) backlog(ctx context.Context, run *reconcileRun) error {
 	report, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogBatch)
 	run.backlog = report
-	// The age is read on the run's context: a phase that ran out of time still reports it.
-	age, ageErr := j.ingestor.BacklogAge(context.WithoutCancel(ctx))
+	// Read past the phase's deadline (a phase that ran out of time still reports the
+	// age), but bounded: a hung database must not stall the run or shutdown.
+	ageCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), backlogAgeTimeout)
+	defer cancel()
+	age, ageErr := j.ingestor.BacklogAge(ageCtx)
 	run.backlogAgeSeconds = int64(age / time.Second)
 	return errors.Join(err, ageErr)
 }

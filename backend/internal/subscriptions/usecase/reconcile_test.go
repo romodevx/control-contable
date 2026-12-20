@@ -170,6 +170,16 @@ func TestReconcile_SkipsWhileTheModuleIsOff(t *testing.T) {
 	assert.Empty(t, env.candidates.calls)
 	assert.Equal(t, "subscriptions_reconcile", job.Name())
 	assert.Equal(t, 5*time.Minute, job.Interval())
+	assert.Contains(t, env.logs.String(), `"event":"subscriptions_reconcile_heartbeat","module_enabled":false`,
+		"the worker is alive even while the module is off: the absence alert stays quiet")
+}
+
+func TestReconcile_HeartbeatEveryRun(t *testing.T) {
+	env := newReconcileEnv(t)
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	assert.Contains(t, env.logs.String(), `"event":"subscriptions_reconcile_heartbeat","module_enabled":true`)
 }
 
 func TestReconcile_RetriesTheBacklog(t *testing.T) {
