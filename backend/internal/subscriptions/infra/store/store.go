@@ -35,14 +35,15 @@ const lockSQL = `SELECT pg_advisory_xact_lock(hashtextextended('subscriptions:' 
 // upsertSQL applies a read only when it was sent after the stored one.
 const upsertSQL = `
 INSERT INTO subscriptions (user_id, state, product_id, period, store, environment, rc_subscription_id,
-  expires_at, will_renew, management_url, rc_state_at, last_full_read_at)
-VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  expires_at, will_renew, management_url, rc_state_at, last_full_read_at, last_attempt_at, read_failures)
+VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0)
 ON CONFLICT (user_id) DO UPDATE SET
   state = excluded.state, product_id = excluded.product_id, period = excluded.period,
   store = excluded.store, environment = excluded.environment,
   rc_subscription_id = excluded.rc_subscription_id, expires_at = excluded.expires_at,
   will_renew = excluded.will_renew, management_url = excluded.management_url,
-  rc_state_at = excluded.rc_state_at, last_full_read_at = excluded.last_full_read_at
+  rc_state_at = excluded.rc_state_at, last_full_read_at = excluded.last_full_read_at,
+  last_attempt_at = GREATEST(subscriptions.last_attempt_at, excluded.last_attempt_at), read_failures = 0
 WHERE subscriptions.rc_state_at < excluded.rc_state_at
 RETURNING user_id`
 
@@ -99,7 +100,7 @@ func (State) Upsert(ctx context.Context, m usecase.Mirror) (bool, error) {
 	var applied []string
 	err = db.Raw(upsertSQL,
 		string(m.UserID), string(m.State), m.ProductID, m.Period, m.Store, m.Environment, m.SubscriptionID,
-		m.ExpiresAt, m.WillRenew, m.ManagementURL, m.StateAt, m.StateAt,
+		m.ExpiresAt, m.WillRenew, m.ManagementURL, m.StateAt, m.StateAt, m.StateAt,
 	).Scan(&applied).Error
 	if err != nil {
 		return false, fmt.Errorf("subscriptions store: upsert: %w", err)
@@ -158,6 +159,27 @@ func (State) RevokePro(ctx context.Context, user domain.UserID) error {
 		return fmt.Errorf("subscriptions store: revoke pro: %w", err)
 	}
 	return nil
+}
+
+// markAttemptSQL records a failed reconcile read (N1): the user moves behind everyone
+// else in the stalest-first lists and its consecutive failures grow.
+const markAttemptSQL = `UPDATE subscriptions SET last_attempt_at = ?, read_failures = LEAST(read_failures + 1, 1000000)
+WHERE user_id = ? RETURNING read_failures`
+
+// MarkAttempt implements usecase.StateStore.
+func (State) MarkAttempt(ctx context.Context, user domain.UserID, at time.Time) (int, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return 0, err
+	}
+	var failures []int
+	if err := db.Raw(markAttemptSQL, at, string(user)).Scan(&failures).Error; err != nil {
+		return 0, fmt.Errorf("subscriptions store: mark attempt: %w", err)
+	}
+	if len(failures) == 0 {
+		return 0, nil
+	}
+	return failures[0], nil
 }
 
 // sqlstateCheckViolation is check_violation.

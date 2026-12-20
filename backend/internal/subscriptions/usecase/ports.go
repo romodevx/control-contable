@@ -78,6 +78,10 @@ type StateStore interface {
 	GrantPro(ctx context.Context, user domain.UserID, grant ProGrant) error
 	// RevokePro deletes the user's pro row with audit source revenuecat.
 	RevokePro(ctx context.Context, user domain.UserID) error
+	// MarkAttempt records a failed reconcile read at at (last_attempt_at) and returns
+	// the user's consecutive failures; a stored read resets them. A user with no
+	// mirror row has nothing to mark (0).
+	MarkAttempt(ctx context.Context, user domain.UserID, at time.Time) (int, error)
 }
 
 // UserHasher is the keyed hash every log line and the sandbox allowlist use instead of

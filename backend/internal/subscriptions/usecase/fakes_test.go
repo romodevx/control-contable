@@ -176,10 +176,32 @@ type fakeState struct {
 	audits    []string
 	grantErr  error
 	conflicts int // GrantPro calls that hit the unique index
+	attempts  map[domain.UserID]time.Time
+	failures  map[domain.UserID]int
 }
 
 func newFakeState() *fakeState {
-	return &fakeState{mirrors: map[domain.UserID]Mirror{}, pros: map[domain.UserID]proRow{}}
+	return &fakeState{
+		mirrors: map[domain.UserID]Mirror{}, pros: map[domain.UserID]proRow{},
+		attempts: map[domain.UserID]time.Time{}, failures: map[domain.UserID]int{},
+	}
+}
+
+func (s *fakeState) MarkAttempt(ctx context.Context, user domain.UserID, at time.Time) (int, error) {
+	if err := s.requireUser(ctx, user); err != nil {
+		return 0, err
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if _, ok := s.mirrors[user]; !ok {
+		return 0, nil
+	}
+	n := s.failures[user] + 1
+	s.pending = append(s.pending, func() {
+		s.attempts[user] = at
+		s.failures[user] = n
+	})
+	return n, nil
 }
 
 func (s *fakeState) begin() {
@@ -236,7 +258,10 @@ func (s *fakeState) Upsert(ctx context.Context, m Mirror) (bool, error) {
 	if stored, ok := s.mirrors[m.UserID]; ok && !m.StateAt.After(stored.StateAt) {
 		return false, nil
 	}
-	s.pending = append(s.pending, func() { s.mirrors[m.UserID] = m })
+	s.pending = append(s.pending, func() {
+		s.mirrors[m.UserID] = m
+		delete(s.failures, m.UserID)
+	})
 	return true, nil
 }
 

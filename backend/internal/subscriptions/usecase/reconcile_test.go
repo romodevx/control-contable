@@ -62,8 +62,15 @@ func (f *fakeCandidates) stalest(keep func(Mirror, bool) bool) []domain.UserID {
 			rows = append(rows, m)
 		}
 	}
+	// last_attempt_at: the later of the last stored read and the last failed attempt.
+	attempted := func(m Mirror) time.Time {
+		if at, ok := f.state.attempts[m.UserID]; ok && at.After(m.StateAt) {
+			return at
+		}
+		return m.StateAt
+	}
 	slices.SortFunc(rows, func(a, b Mirror) int {
-		return cmp.Or(a.StateAt.Compare(b.StateAt), cmp.Compare(a.UserID, b.UserID))
+		return cmp.Or(attempted(a).Compare(attempted(b)), cmp.Compare(a.UserID, b.UserID))
 	})
 	users := make([]domain.UserID, len(rows))
 	for i, m := range rows {
@@ -274,8 +281,38 @@ func TestReconcile_SweepCoversEveryHolderAcrossRestarts(t *testing.T) {
 	}
 }
 
-// B2: a failed sweep read leaves the user at the head; the next run retries it.
-func TestReconcile_FailedSweepReadIsRetriedNextRun(t *testing.T) {
+// N1: a user whose read always fails is retried every pass but moves to the back
+// (the attempt is recorded), so it cannot stall the sweep for everyone else; its
+// consecutive failures are an alertable event.
+func TestReconcile_AlwaysFailingUserDoesNotStallTheSweep(t *testing.T) {
+	users := fixtureUsers(600) // ceil(600/288) = 3 per run
+	env := newReconcileEnv(t, users...)
+	for i, user := range users {
+		env.holder(user, env.now.Add(-time.Duration(i+1)*time.Minute))
+	}
+	broken := users[len(users)-1] // the stalest
+	env.source.errs[broken] = errors.New("revenuecat upstream returned HTTP 503")
+
+	read := map[domain.UserID]int{}
+	for run := 0; run < sweepRunsPerDay; run++ {
+		env.now = env.now.Add(ReconcileInterval)
+		require.NoError(t, env.job(t).Run(t.Context()))
+	}
+	for _, user := range env.pulled() {
+		read[user]++
+	}
+
+	for _, user := range users {
+		assert.Positive(t, read[user], "every holder read within 288 runs")
+	}
+	assert.GreaterOrEqual(t, read[broken], 2, "the failing user is retried every pass")
+	assert.Contains(t, env.logs.String(), `"event":"subscriptions_reconcile_read_failed"`)
+	assert.Contains(t, env.logs.String(), `"consecutive_failures":2`)
+}
+
+// N1: a failed sweep read is recorded as an attempt: the user goes behind the others
+// and is retried on the next pass.
+func TestReconcile_FailedSweepReadIsRetriedNextPass(t *testing.T) {
 	env := newReconcileEnv(t, userA, userB)
 	env.holder(userA, env.now.Add(-30*time.Hour))
 	env.holder(userB, env.now.Add(-20*time.Hour))
@@ -283,10 +320,14 @@ func TestReconcile_FailedSweepReadIsRetriedNextRun(t *testing.T) {
 
 	require.NoError(t, env.job(t).Run(t.Context()))
 	delete(env.source.errs, userA)
-	require.NoError(t, env.job(t).Run(t.Context()))
+	for range 2 {
+		env.now = env.now.Add(ReconcileInterval)
+		require.NoError(t, env.job(t).Run(t.Context()))
+	}
 
-	assert.Equal(t, []domain.UserID{userA, userA}, env.pulled())
+	assert.Equal(t, []domain.UserID{userA, userB, userA}, env.pulled())
 	assert.Contains(t, env.logs.String(), `"read_failed":{"sweep":1}`)
+	assert.Zero(t, env.state.failures[userA], "a successful read resets the count")
 }
 
 // The sweep spends only its D8 share: when the share is spent it yields, and the user

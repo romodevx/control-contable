@@ -292,6 +292,21 @@ func (s *Syncer) logConflict(ctx context.Context, path string, actions []domain.
 		slog.String("path", path), slog.Any("user_hashes", hashes))
 }
 
+// markAttempt records a failed read of user (StateStore.MarkAttempt) in the user's
+// own unit of work.
+func (s *Syncer) markAttempt(ctx context.Context, user domain.UserID, at time.Time) (int, error) {
+	var failures int
+	err := s.units.ReadWrite(ctx, string(user), func(ctx context.Context) error {
+		var err error
+		failures, err = s.state.MarkAttempt(ctx, user, at)
+		return err
+	})
+	if err != nil {
+		return 0, fmt.Errorf("subscriptions: mark attempt: %w", err)
+	}
+	return failures, nil
+}
+
 // alertEvent is the `event` attribute the log-match alert policies select on
 // (infra/gcp/modules/app/monitoring.tf: jsonPayload.event); alerts land in M7-4.5.
 func alertEvent(name string) slog.Attr { return slog.String("event", name) }

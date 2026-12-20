@@ -66,7 +66,7 @@ func (e env) seed(t *testing.T, rows map[domain.UserID]mirrorRow) {
 		}
 		require.NoError(t, pgtest.AsUser(t.Context(), e.webhook, string(user), func(tx *sql.Tx) error {
 			_, err := tx.ExecContext(t.Context(), `UPDATE subscriptions SET state = $2, expires_at = now() + make_interval(secs => $3),
-will_renew = $4, last_full_read_at = $5 WHERE user_id = $1`, string(user), row.state, row.expiresIn.Seconds(), row.willRenew, readAt)
+will_renew = $4, last_full_read_at = $5, last_attempt_at = $5 WHERE user_id = $1`, string(user), row.state, row.expiresIn.Seconds(), row.willRenew, readAt)
 			return err
 		}))
 	}
@@ -98,6 +98,45 @@ func TestCandidates_SweepIsStalestFirst(t *testing.T) {
 
 	assert.Equal(t, []domain.UserID{userD, userC, userA}, e.candidates(t, usecase.ModeSweep, time.Time{}, 3))
 	assert.Equal(t, []domain.UserID{userD, userC, userA, userB}, e.candidates(t, usecase.ModeSweep, time.Time{}, 10))
+}
+
+// N1: a failed read is recorded as an attempt; the user moves behind every other
+// holder (still listed, so it is retried each pass), its failures count up, and a
+// stored read resets them.
+func TestCandidates_FailedAttemptMovesTheUserBack(t *testing.T) {
+	e := newEnv(t)
+	e.register(t, userC)
+	e.seed(t, map[domain.UserID]mirrorRow{
+		userA: {state: "active", expiresIn: 720 * time.Hour, readAgo: 30 * time.Hour, pro: true},
+		userB: {state: "active", expiresIn: 720 * time.Hour, readAgo: 20 * time.Hour, pro: true},
+		userC: {state: "active", expiresIn: 720 * time.Hour, readAgo: 10 * time.Hour, pro: true},
+	})
+	require.Equal(t, userA, e.candidates(t, usecase.ModeSweep, time.Time{}, 3)[0])
+
+	mark := func() int {
+		var n int
+		require.NoError(t, e.units.ReadWrite(t.Context(), string(userA), func(ctx context.Context) error {
+			var err error
+			n, err = store.NewState().MarkAttempt(ctx, userA, time.Now())
+			return err
+		}))
+		return n
+	}
+	assert.Equal(t, 1, mark())
+	assert.Equal(t, 2, mark())
+
+	assert.Equal(t, []domain.UserID{userB, userC, userA}, e.candidates(t, usecase.ModeSweep, time.Time{}, 3))
+	var failures int
+	require.NoError(t, pgtest.AsUser(t.Context(), e.webhook, string(userA), func(tx *sql.Tx) error {
+		return tx.QueryRowContext(t.Context(), `SELECT read_failures FROM subscriptions WHERE user_id = $1`, string(userA)).Scan(&failures)
+	}))
+	assert.Equal(t, 2, failures)
+
+	e.seed(t, map[domain.UserID]mirrorRow{userA: {state: "active", expiresIn: 720 * time.Hour, readAgo: time.Minute, pro: true}})
+	require.NoError(t, pgtest.AsUser(t.Context(), e.webhook, string(userA), func(tx *sql.Tx) error {
+		return tx.QueryRowContext(t.Context(), `SELECT read_failures FROM subscriptions WHERE user_id = $1`, string(userA)).Scan(&failures)
+	}))
+	assert.Zero(t, failures, "a stored read resets the count")
 }
 
 // L1 / MAJOR 3: near-expiry lists access ending within the horizon or ended within the
@@ -169,13 +208,13 @@ func TestCandidates_QueriesAreIndexBacked(t *testing.T) {
 	for name, tc := range map[string]struct{ query, index string }{
 		"sweep": {`SELECT s.user_id FROM subscriptions s WHERE s.state = 'active'
   AND EXISTS (SELECT 1 FROM entitlements e WHERE e.user_id = s.user_id AND e.kind = 'pro')
-  ORDER BY s.last_full_read_at NULLS FIRST, s.user_id LIMIT 10`, "subscriptions_stalest_active_idx"},
+  ORDER BY s.last_attempt_at NULLS FIRST, s.user_id LIMIT 10`, "subscriptions_attempt_active_idx"},
 		"near_expiry": {`SELECT s.user_id FROM subscriptions s
  WHERE s.state IN ('active','grace_period','billing_retry')
    AND s.expires_at BETWEEN now() - interval '24 hours' AND now() + interval '6 hours'
    AND (s.expires_at > now() OR s.will_renew)
-   AND (s.last_full_read_at IS NULL OR s.last_full_read_at < now() - interval '1 hour')
- ORDER BY s.last_full_read_at NULLS FIRST, s.user_id LIMIT 200`, "subscriptions_reconcile_idx"},
+   AND (s.last_attempt_at IS NULL OR s.last_attempt_at < now() - interval '1 hour')
+ ORDER BY s.last_attempt_at NULLS FIRST, s.user_id LIMIT 200`, "subscriptions_reconcile_idx"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			tx, err := owner.BeginTx(t.Context(), nil)

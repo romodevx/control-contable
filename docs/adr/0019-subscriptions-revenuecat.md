@@ -113,8 +113,12 @@ M7-2.2 before the client is written):
   lost (flag OFF window, a long DB outage, a botched rotation) is caught within a day on any
   plan length, not at the end of a yearly period. The sweep is spread evenly over the day
   (`ceil(active / 288)` users per 5-minute run, **stalest `last_full_read_at` first**, chosen
-  by the database each run, so a restarted worker loses nothing and a failed read stays at
-  the head; *amended at M7-3 review, which replaced an in-memory `user_id` cursor*). Lists
+  by the database each run, so a restarted worker loses nothing; *amended at M7-3 review,
+  which replaced an in-memory `user_id` cursor*). The lists order by `last_attempt_at`: a
+  failed reconcile read stamps it and counts `read_failures` (reset by the next stored read),
+  so a customer whose read keeps failing moves to the back, is retried every pass, and
+  raises the `subscriptions_reconcile_read_failed` event with `consecutive_failures`
+  instead of stalling the sweep (security review M7-3 N1). Lists
   (b) and (c) are database-derived too: (b) skips users read within the hour, stalest
   first, and (c) re-reads rows not fully read since `module_subscriptions` was last turned
   ON (`feature_flags.updated_at`). Each phase gets its own share of the run's time, so a

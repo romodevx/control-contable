@@ -303,15 +303,23 @@ func mismatchReason(change UserChange) string {
 	}
 }
 
-// readFailed counts a failed read; it reports whether the phase must stop (its
-// budget share is spent or its time is up).
+// readFailed counts a failed read and records it as the user's last attempt, so
+// stalest-first lists put the user behind everyone else and retry it next pass (N1:
+// one broken customer cannot stall the sweep). Consecutive failures are an alertable
+// event. It reports whether the phase must stop (budget share spent or time up).
 func (j *ReconcileJob) readFailed(ctx context.Context, run *reconcileRun, phase string, user domain.UserID, err error) bool {
 	if errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil {
 		return true
 	}
 	run.readFailed[phase]++
-	j.logger.WarnContext(ctx, "subscriptions_reconcile_read_failed", slog.String("phase", phase),
-		slog.String("cause", errorClass(err)), slog.String("user_hash", j.hasher.Hash(user)))
+	failures, markErr := j.syncer.markAttempt(ctx, user, j.now())
+	attrs := []any{alertEvent("subscriptions_reconcile_read_failed"), slog.String("phase", phase),
+		slog.String("cause", errorClass(err)), slog.Int("consecutive_failures", failures),
+		slog.String("user_hash", j.hasher.Hash(user))}
+	if markErr != nil {
+		attrs = append(attrs, slog.String("mark_attempt", errorClass(markErr)))
+	}
+	j.logger.WarnContext(ctx, "subscriptions_reconcile_read_failed", attrs...)
 	return false
 }
 
