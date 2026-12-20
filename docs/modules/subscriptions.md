@@ -47,7 +47,7 @@ RevenueCat REST v2, and the result of that read is what creates, updates or remo
 |---|---|---|
 | `POST /v1/webhooks/revenuecat` | Stores an allowlisted projection and the body digest in the inbox, then pulls the named users inline | Trusts the body for state, stores the raw body, answers `503` because RevenueCat is down |
 | `POST /v1/subscription/sync` | Pulls the **caller** (id from the token, no body), `Idempotency-Key` required | Answers `409`; pulls twice for one key |
-| Worker `subscriptions_reconcile` (every 5 min) | Retries the inbox backlog, re-reads users near expiry, re-reads every row after a flag re-enable, **sweeps every active `pro` user once a day** | Writes through the API's pool or reads users it was not handed by a definer |
+| Worker `subscriptions_reconcile` (every 5 min) | Retries the inbox backlog, re-reads users near expiry, re-reads every row after a flag re-enable, **sweeps every `pro` holder (active or in billing grace) once a day** | Writes through the API's pool or reads users it was not handed by a definer |
 | `cmd/comp` | Grants and revokes complimentary `comp` with an audit row | Touches RevenueCat state; is removed by a pull |
 
 - **Order and idempotency.** The read happens first, outside any transaction, and records the

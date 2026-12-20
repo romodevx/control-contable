@@ -59,7 +59,7 @@ const (
 	ModeNearExpiry CandidateMode = "near_expiry"
 	// ModeReenable lists non-none rows not fully read since the module came back ON.
 	ModeReenable CandidateMode = "reenable"
-	// ModeSweep lists active pro holders, stalest full read first.
+	// ModeSweep lists every pro holder (active or in billing grace), stalest attempt first.
 	ModeSweep CandidateMode = "sweep"
 )
 
@@ -236,9 +236,10 @@ func (j *ReconcileJob) reenable(ctx context.Context, run *reconcileRun) error {
 	return err
 }
 
-// sweep re-reads ceil(active/288) active pro holders per run, stalest first, so each
-// holder is re-read within a day (T4: a lost refund or chargeback delivery). A read
-// that fails leaves its user at the head for the next run.
+// sweep re-reads ceil(holders/288) pro holders (active or in billing grace) per run,
+// stalest attempt first, so each holder is re-read within a day (T4: a lost refund or
+// chargeback delivery). A read that fails moves its user behind the others and is
+// retried on the next pass.
 func (j *ReconcileJob) sweep(ctx context.Context, run *reconcileRun) error {
 	var active int
 	var oldest *time.Time

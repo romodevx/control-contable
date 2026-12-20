@@ -114,11 +114,40 @@ version plus a new Cloud Run revision; **no code change, no downtime**. Rehearse
 
 | Secret | Steps | Failure window |
 |---|---|---|
-| Webhook bearer (`REVENUECAT_WEBHOOK_AUTH`) | 1. Add the new value as the secret's latest version and move the old one into `REVENUECAT_WEBHOOK_AUTH_PREVIOUS`; deploy the API revision (both are accepted). 2. In RevenueCat, change the integration's Authorization header to the new value. 3. After 24 h with `webhook_auth_failed` quiet, remove `…_PREVIOUS` and deploy again | None |
+| Webhook bearer (`REVENUECAT_WEBHOOK_AUTH`) | 1. Copy the current value into `REVENUECAT_WEBHOOK_AUTH_PREVIOUS`, add the new value as the secret's latest version and deploy the API revision (both are accepted): the exact commands are under [Bearer rotation commands](#bearer-rotation-commands). 2. In RevenueCat, change the integration's Authorization header to the new value. 3. After 24 h with `webhook_auth_failed` quiet, remove `…_PREVIOUS` (same section) | None |
 | Signing secret (`REVENUECAT_WEBHOOK_SIGNING_SECRET`) | RevenueCat invalidates the old secret when you rotate it, so there is a short window. 1. Rotate in RevenueCat and copy the new value. 2. Add it as a Secret Manager version. 3. Deploy the API revision (minutes) | Deliveries in the window answer `401` and are retried by RevenueCat for about 80 minutes; the worker, the daily sweep and the app's sync cover anything later. `webhook_auth_failed` fires: expected, note it in the change |
 | RevenueCat v2 API key (`REVENUECAT_API_KEY`) | 1. Create the new key in RevenueCat with `customer_information:customers:read` and `customer_information:subscriptions:read` only. 2. Add the Secret Manager version. 3. Deploy the **API and the worker**. 4. Revoke the old key in RevenueCat | None while both keys are valid |
 | `SUBSCRIPTIONS_DATABASE_URL` (`cc_webhook` password) | Follow [key-rotation.md](key-rotation.md) for role passwords: set the new verifier, add the version, deploy API and worker | A pool reconnect |
 | `PUSH_TOKEN_INDEX_PEPPER` | Changes every keyed user hash (logs, the sandbox allowlist). Recompute `REVENUECAT_SANDBOX_ALLOWED_USERS` in the same change ([key-rotation.md](key-rotation.md)) | Log correlation across the rotation; App Review's sandbox access fails closed until the allowlist matches |
+
+### Bearer rotation commands
+
+`REVENUECAT_WEBHOOK_AUTH_PREVIOUS` is not declared in Terraform (`secrets.tf`: retired values
+exist only while a rotation is in flight), so the rotation creates, injects and removes it by
+hand. Placeholders: `<project>`, `<region>`, `<prefix>` (the env's `name_prefix`) and `<api-sa>`
+(`terraform output service_accounts`, key `api`). No value ever appears on a command line: each
+one comes from Secret Manager or standard input. Do not run `terraform apply` between steps 1
+and 3: it would drop the hand-injected variable (the API service's env is Terraform-managed).
+
+```sh
+# 1a. Once per rotation: the slot for the outgoing value, readable by the API only.
+gcloud secrets create <prefix>-revenuecat-webhook-auth-previous --project=<project> \
+  --replication-policy=user-managed --locations=<region>
+gcloud secrets add-iam-policy-binding <prefix>-revenuecat-webhook-auth-previous --project=<project> \
+  --member=serviceAccount:<api-sa> --role=roles/secretmanager.secretAccessor
+# 1b. The outgoing value into the slot, straight from Secret Manager.
+gcloud secrets versions access latest --secret=<prefix>-revenuecat-webhook-auth --project=<project> \
+  | gcloud secrets versions add <prefix>-revenuecat-webhook-auth-previous --project=<project> --data-file=-
+# 1c. The new value (paste it, then Ctrl-D).
+gcloud secrets versions add <prefix>-revenuecat-webhook-auth --project=<project> --data-file=-
+# 1d. A new API revision that reads both.
+gcloud run services update <prefix>-api --project=<project> --region=<region> \
+  --update-secrets=REVENUECAT_WEBHOOK_AUTH_PREVIOUS=<prefix>-revenuecat-webhook-auth-previous:latest
+# 3. After 24 h with webhook_auth_failed quiet: stop accepting the old value, then delete it.
+gcloud run services update <prefix>-api --project=<project> --region=<region> \
+  --remove-secrets=REVENUECAT_WEBHOOK_AUTH_PREVIOUS
+gcloud secrets delete <prefix>-revenuecat-webhook-auth-previous --project=<project>
+```
 
 After any rotation: `webhook_auth_failed` back to zero within 5 minutes, one `revenuecat_read`
 line with `result=ok` from both the API and the worker, and a staging purchase reaching `pro`.
@@ -174,7 +203,7 @@ renewal not applied). Held `pro` rows keep working meanwhile, and comp grants ne
 
 1. Turn the flag ON (staging first; shared environments need the owner's approval).
 2. The worker's **re-enable pass** re-reads every non-`none` subscription row not fully read since
-   the flag came back ON, in the next 5-minute runs; the daily sweep then covers every active `pro`.
+   the flag came back ON, in the next 5-minute runs; the daily sweep then covers every `pro` holder (active or in billing grace).
 3. Check the `subscriptions_reconcile_run` line: `reads.reenable` rises to the row count, then
    0; `sweep_mismatch` shows what the OFF window had missed (`pro_revoked`, `pro_granted`,
    `expiry_changed`); `budget_spent` empty. A large number of changes after a long OFF window
@@ -189,7 +218,7 @@ Both come from the `subscriptions_reconcile_run` line (one per run, every 5 minu
 | Signal | Healthy | If not |
 |---|---|---|
 | `backlog_oldest_age_seconds` | below 900 | 1. Heartbeat present? If absent the worker is down or stuck: restart the worker pool. 2. A burst of events: each run retries due events oldest first, one pull per user however many of their events are due, until the backlog's time share (96 s) or the reserved budget share runs out; the ceiling is about 72 distinct users per run (about 860 an hour), see [Capacity](#capacity-and-load-test-results). `budget_spent` containing `backlog` is the normal end of a run that did not drain the backlog. Nothing is lost, and sync, the near-expiry pass and the daily sweep converge users sooner; see [Capacity](#capacity-and-load-test-results). 3. `subscription_event_retry` lines give the cause per event (`budget_spent`, `upstream`). 4. `subscription_event_gave_up`: an event retried for 48 h; the sweep still reconciles that user |
-| `sweep_lag_seconds` | below 86400 | The oldest active `pro` user was last fully read more than a day ago. Worker down, the sweep share spent (`budget_spent` has `sweep`), or `read_failed.sweep` rising (one customer's read keeps failing: it moves to the back of the list and raises `subscriptions_reconcile_read_failed` with `consecutive_failures`) |
+| `sweep_lag_seconds` | below 86400 | The oldest `pro` holder (active or in billing grace) was last fully read more than a day ago. Worker down, the sweep share spent (`budget_spent` has `sweep`), or `read_failed.sweep` rising (one customer's read keeps failing: it moves to the back of the list and raises `subscriptions_reconcile_read_failed` with `consecutive_failures`) |
 | `sweep_mismatch.pro_revoked` | 0 | Each one is a lost revocation: RevenueCat delivery is missing events. Check the integration's delivery log in RevenueCat and `webhook_auth_failed` |
 | `read_failed` | empty | Per-phase counts of failed reads |
 
@@ -237,14 +266,14 @@ only. Start every investigation in Cloud Logging filtered to the event.
 
 | Alert | Event (fields) | Fires when | First checks |
 |---|---|---|---|
-| Webhook authentication failures | `webhook_auth_failed` (`reason`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint |
+| Webhook authentication failures | `webhook_auth_failed` (`reason`, `suppressed`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint. Each API instance logs the first 25 failures of a 5-minute window line by line, then one line per 10 s whose `suppressed` counts the failures not logged since the previous line: the alert sees every failure up to its threshold, and `1 + suppressed` summed over the lines is the true total |
 | RevenueCat read latency | `revenuecat_read` (`purpose`, `result`, `latency_ms`) | p95 > 1500 ms over 10 min | status.revenuecat.com; the circuit state |
 | Reserved or total budget spent | `revenuecat_budget_spent` (`share`, `purpose`) | > 10 refusals of the reserved or total share in 10 min | A webhook storm or a backlog replay |
 | Sync share exhausted | `revenuecat_budget_spent` (`share=sync`) | > 100 refusals in 10 min | App syncs answered 429 by our own budget (threat model T8): a sync flood, possibly many fresh trial accounts; check sign-ups and `subscription_sync` per user hash |
 | Backlog older than 15 min | `subscriptions_reconcile_run` (`backlog_oldest_age_seconds`) | p99 > 900 s for 15 min | Worker running? RevenueCat reachable? `subscription_event_retry` lines say why |
 | Sweep more than 24 h behind | `subscriptions_reconcile_run` (`sweep_lag_seconds`) | p99 > 86400 s | Worker schedule; the sweep share (`budget_spent` in the run line) |
 | Worker not running | `subscriptions_reconcile_heartbeat` (`module_enabled`) | absent for 15 min | The worker pool is down or the job is stuck; while it is, no backlog, sweep or refund alert can fire |
-| Repeated transfers | `subscription_transfer` (`subscription_hash`) | > 2 for one store subscription in 24 h | One purchase bouncing between accounts: shared Apple ID / Google account, or abuse |
+| Transfers above baseline | `subscription_transfer` (no metric label; `subscription_hash` in the log line only) | > 2 in 24 h, all subscriptions | One purchase bouncing between accounts: shared Apple ID / Google account, or abuse. Group the day's `subscription_transfer` lines by `jsonPayload.subscription_hash` to find it; the keyed hash is never a metric label (cardinality, security review M7 L3) |
 | Alias conflict | `subscription_alias_conflict` | any | RevenueCat merged two of our users; both lost `pro` until resolved in RevenueCat (M7-7.4 procedure); comp as a temporary bridge |
 | Holder conflict | `subscription_holder_conflict` | any | A subscription another user still holds; the next read of the holder settles it |
 | Event gave up | `subscription_event_gave_up` | any | An event retried for 48 h; the sweep still reconciles the user |

@@ -61,7 +61,7 @@ func TestParseCommand_Grant(t *testing.T) {
 		{"until not a date", []string{"-user", compUser, "-until", "soon", "-reason", reason}, "YYYY-MM-DD"},
 		{"confirm-forever on a dated grant", []string{"-user", compUser, "-until", "2027-01-31", "-reason", reason, "-confirm-forever", compUser}, "-confirm-forever"},
 		{"no user", []string{"-until", "2027-01-31", "-reason", reason}, "-user"},
-		{"user not a uuid", []string{"-user", "ana@example.mx", "-until", "2027-01-31", "-reason", reason}, "-user"},
+		{"user not a uuid", []string{"-user", "ana@example.com", "-until", "2027-01-31", "-reason", reason}, "-user"},
 		{"no reason", []string{"-user", compUser, "-until", "2027-01-31"}, "-reason"},
 		{"reason too short", []string{"-user", compUser, "-until", "2027-01-31", "-reason", "qa"}, "-reason"},
 		{"reason too long", []string{"-user", compUser, "-until", "2027-01-31", "-reason", strings.Repeat("x", 201)}, "-reason"},

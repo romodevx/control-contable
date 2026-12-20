@@ -4,8 +4,8 @@ output "service_accounts" {
 }
 
 output "secret_ids" {
-  description = "Secret Manager ids that must have a version before create_workloads (runbook §4). Excludes AI's optional key; includes subscription secrets only when subscriptions_enabled."
-  value       = sort([for k, s in google_secret_manager_secret.this : s.secret_id if !contains(keys(local.gated_secrets), k) || (k != "anthropic-api-key" && var.subscriptions_enabled)])
+  description = "Secret Manager ids that must have a version before create_workloads (runbook §4): exactly the secrets some workload references, so a feature-gated secret (AI, subscriptions) appears only while its feature is enabled."
+  value       = sort(distinct(flatten([for w, envs in local.secret_env : [for id in values(envs) : google_secret_manager_secret.this[id].secret_id]])))
 }
 
 output "ai_secret_id" {

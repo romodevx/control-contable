@@ -15,7 +15,7 @@ void main() {
 
   final refused = {
     'none': null,
-    'http': 'http://example.mx/manage',
+    'http': 'http://example.com/manage',
     'javascript': 'javascript:alert(1)',
     'no host': 'https:///path',
     'unparseable': 'https://[::1',

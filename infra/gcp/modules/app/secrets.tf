@@ -8,7 +8,8 @@
 # (api: cc_app, worker: cc_worker, migrate: cc_owner).
 #
 # ANTHROPIC_API_KEY is the one secret that is not an encryption key and is optional: the
-# API starts without it (AI unavailable). It is excluded from `required_secret_ids`.
+# API starts without it (AI unavailable). Like every feature-gated secret it is referenced,
+# and so listed in the `secret_ids` output, only while its feature is enabled.
 #
 # Retired keys of a rotation (X_PREVIOUS_KEY, ADR-0012) are not declared: they exist only
 # while a rotation is in flight and are added per runbooks/key-rotation.md.

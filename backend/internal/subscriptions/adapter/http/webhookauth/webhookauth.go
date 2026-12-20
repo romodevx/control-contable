@@ -16,6 +16,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode"
 
@@ -32,6 +33,18 @@ const MaxSignatureLength = 256
 // Tolerance is the maximum allowed difference between the signature timestamp
 // and the current time.
 const Tolerance = 5 * time.Minute
+
+// Failure-log sampling (security review M7 L2): the first LogBurst failures of each
+// LogWindow are logged one line each, so the "> 20 in 5 min" alert, which counts
+// lines, sees every failure up to its threshold. Past the burst, at most one line per
+// LogInterval is written, carrying `suppressed`: the failures not logged since the
+// previous line. Summed, 1 + suppressed over the lines accounts for every failure
+// (the tail of a flood is reported by the next line). Every request is still refused.
+const (
+	LogWindow   = 5 * time.Minute
+	LogBurst    = 25
+	LogInterval = 10 * time.Second
+)
 
 const bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
 
@@ -60,6 +73,34 @@ type Authenticator struct {
 	maxBodyBytes     int64
 	now              func() time.Time
 	logger           *slog.Logger
+	failures         failureSampler
+}
+
+// failureSampler decides which authentication failures are logged.
+type failureSampler struct {
+	mu          sync.Mutex
+	windowStart time.Time
+	inWindow    int
+	lastLine    time.Time
+	suppressed  int
+}
+
+// admit records one failure at now. It reports whether to log it and, if so, how
+// many failures were held back since the previous line.
+func (s *failureSampler) admit(now time.Time) (bool, int) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if now.Sub(s.windowStart) >= LogWindow {
+		s.windowStart, s.inWindow = now, 0
+	}
+	s.inWindow++
+	if s.inWindow > LogBurst && now.Sub(s.lastLine) < LogInterval {
+		s.suppressed++
+		return false, 0
+	}
+	held := s.suppressed
+	s.suppressed, s.lastLine = 0, now
+	return true, held
 }
 
 // Signature is a parsed X-RevenueCat-Webhook-Signature header.
@@ -174,7 +215,10 @@ func (a *Authenticator) verifySignature(header string, body []byte) string {
 }
 
 func (a *Authenticator) reject(w http.ResponseWriter, r *http.Request, reason string) {
-	a.logger.WarnContext(r.Context(), "webhook_auth_failed", slog.String("event", "webhook_auth_failed"), slog.String("reason", reason))
+	if logged, suppressed := a.failures.admit(a.now()); logged {
+		a.logger.WarnContext(r.Context(), "webhook_auth_failed", slog.String("event", "webhook_auth_failed"),
+			slog.String("reason", reason), slog.Int("suppressed", suppressed))
+	}
 	w.Header().Set("WWW-Authenticate", bearerChallenge)
 	_ = httperr.Write(w, r, apperr.Mapper{}, apperr.New(apperr.CodeUnauthorized, authenticationRequired))
 }

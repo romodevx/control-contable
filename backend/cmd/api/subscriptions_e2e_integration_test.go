@@ -62,7 +62,7 @@ func newE2E(t *testing.T) *e2e {
 func (e *e2e) newUser(t *testing.T) e2eUser {
 	t.Helper()
 	e.seq++
-	session := e.signUpFrom(t, fmt.Sprintf("198.51.100.%d:4000", e.seq), fmt.Sprintf("e2e.user%02d@example.mx", e.seq))
+	session := e.signUpFrom(t, fmt.Sprintf("198.51.100.%d:4000", e.seq), fmt.Sprintf("e2e.user%02d@example.com", e.seq))
 	return e2eUser{id: session.User.Id.String(), token: session.Tokens.AccessToken}
 }
 
@@ -268,6 +268,33 @@ func TestE2E_subscriptionLifecycle(t *testing.T) {
 		assert.Contains(t, logs, `"event":"subscriptions_sweep_mismatch"`, "a lost revocation is an alertable event")
 		assert.Contains(t, logs, `"reason":"pro_revoked"`)
 		assert.NotContains(t, logs, u.id, "the alert carries a keyed hash, never the id")
+	})
+
+	t.Run("refund in billing grace with no webhook: the daily sweep removes pro (security review M7 L1)", func(t *testing.T) {
+		u := env.newUser(t)
+		sub := subscription(u.id, "sub_grace_lost", time.Hour)
+		env.setRC(u.id, sub)
+		require.Equal(t, http.StatusOK, env.emit(t, "INITIAL_PURCHASE", "e2e-grace-lost-1", u.id, time.Now()).Code)
+
+		// The grace deadline is days away: past the near-expiry horizon, so only the
+		// sweep re-reads this holder.
+		ended, deadline := time.Now().Add(-time.Hour), time.Now().Add(10*24*time.Hour)
+		sub.Status, sub.EndsAt, sub.AccessExpiresAt = "in_grace_period", &ended, &deadline
+		env.setRC(u.id, sub)
+		require.Equal(t, http.StatusOK, env.emit(t, "BILLING_ISSUE", "e2e-grace-lost-2", u.id, time.Now()).Code)
+		require.Equal(t, gen.GracePeriod, env.status(t, u).Plan.State)
+
+		now := time.Now()
+		sub.Status, sub.GivesAccess, sub.EndsAt, sub.AccessExpiresAt = "expired", false, &now, nil
+		env.setRC(u.id, sub) // RevenueCat refunded; no delivery ever arrives
+		require.True(t, env.holdsPro(t, u), "nothing told us yet")
+
+		for run := 0; run < 10 && env.holdsPro(t, u); run++ {
+			env.reconcile(t)
+		}
+
+		assert.False(t, env.holdsPro(t, u), "the sweep reads grace holders too")
+		assert.NotEqual(t, gen.Pro, env.access(t, u))
 	})
 
 	t.Run("billing grace: pro until RevenueCat's deadline, shown as grace_period (M7-AC3)", func(t *testing.T) {

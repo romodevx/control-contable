@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Proposed** (2026-12-19, M7-0.1), **amended** the same day after the security review of PR #325 (R1–R5 and S1–S7 applied: D2, D3, D4, D5, D7, D8, D9, D10, D12). Accepted when the owner approves [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md). **Amended again** after the M7-2 code and security reviews (PR #330): D2 (grace from the active-entitlement deadline, entitlement `lookup_key`, aliases on every pull), D3 (transfer conflicts), D7 (production sandbox requires the allowlist), D8 (role grants, share semantics) |
+| Status | **Proposed** (2026-12-19, M7-0.1), **amended** the same day after the security review of PR #325 (R1–R5 and S1–S7 applied: D2, D3, D4, D5, D7, D8, D9, D10, D12). Accepted when the owner approves [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md). **Amended again** after the M7-2 code and security reviews (PR #330): D2 (grace from the active-entitlement deadline, entitlement `lookup_key`, aliases on every pull), D3 (transfer conflicts), D7 (production sandbox requires the allowlist), D8 (role grants, share semantics). **Amended** at the M7 epic gate (PR #340): D2 (the sweep covers grace-period holders) and D4 (shipped schema: candidates and attempt columns, the keyed-hash purge, `deployment_marker`, the dropped objects) |
 | Date | 2026-12-19 |
 | Related | [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md), [threat model](../security/threat-model-M7-subscriptions.md), [ADR-0001](0001-stack.md) (RevenueCat, `purchases_flutter` pin, `cc_webhook`), [ADR-0005](0005-rate-limits-in-postgres.md), [ADR-0011](0011-access-and-authorization.md) (access policy, per-scheme authentication), [ADR-0016](0016-ai-metering-and-quotas.md) (paid AI quotas read the access level), [data-model.md](../architecture/data-model.md), [c4.md](../architecture/c4.md) (webhook sequence), PRD §6 US-S1/US-S2 and §7 |
 | Owner | architect |
@@ -108,11 +108,13 @@ M7-2.2 before the client is written):
   events with exponential backoff and jitter (1 min → 1 h, give up and alert after 48 h);
   (b) re-reads users whose `pro.ends_at` falls in the next 6 h or passed in the last 24 h
   while `will_renew` was true (a renewal webhook may be late); (c) after a flag re-enable,
-  re-reads every non-`none` row once; (d) **daily sweep**: every user with an active `pro` row
-  is re-read at least once every 24 h, so a refund or chargeback whose deliveries were all
+  re-reads every non-`none` row once; (d) **daily sweep**: every user holding `pro` whose row is
+  `active` or `grace_period` is re-read at least once every 24 h (grace holders since the M7
+  epic security review L1, migration 1200: their stored deadline can be 30 days out, beyond
+  list (b)), so a refund or chargeback whose deliveries were all
   lost (flag OFF window, a long DB outage, a botched rotation) is caught within a day on any
   plan length, not at the end of a yearly period. The sweep is spread evenly over the day
-  (`ceil(active / 288)` users per 5-minute run, **stalest `last_full_read_at` first**, chosen
+  (`ceil(holders / 288)` users per 5-minute run, **stalest `last_full_read_at` first**, chosen
   by the database each run, so a restarted worker loses nothing; *amended at M7-3 review,
   which replaced an in-memory `user_id` cursor*). The lists order by `last_attempt_at`: a
   failed reconcile read stamps it and counts `read_failures` (reset by the next stored read),
@@ -249,17 +251,48 @@ M7-2.2 before the client is written):
   with a named consumer, in a reviewed PR. The resolved existing user ids are stored as
   `user_ids uuid[]` for deletion.
 - **Retention and account deletion.** Inbox rows are purged after **90 days** (worker, definer
-  function). Account deletion (`deleteMe`, cc_app) calls the definer
-  `purge_revenuecat_events_for_user(uuid)` in the deletion transaction: it deletes the rows
-  whose `app_user_id`, `original_app_user_id` or `user_ids` name that user. The 90-day
-  retention and its purpose (proving and replaying subscription changes) are stated in the
-  aviso de privacidad (owner item O4).
+  function `purge_revenuecat_events(days)`). Account deletion (`deleteMe`, cc_app) calls the
+  definer `purge_revenuecat_events_for_user(user_id uuid, user_hash text)` in the deletion
+  transaction, after the `users` row is gone (*amended at M7-4.6, security review M7-1 F2;
+  migration 0800 replaced the one-argument version*): a row naming **only** the deleted user is
+  deleted; a row that also names someone else (another user id in `user_ids`, or another
+  UUID-shaped or already pseudonymized id in `app_user_id`, `original_app_user_id`, `aliases`,
+  `transferred_from`, `transferred_to`) is kept until the 90-day purge with every spelling of
+  the leaver's id replaced by `user_hash`: the keyed user hash the API writes in logs
+  (32 lower-case hex; the caller computes it, the database never holds the pepper). Conflict
+  and transfer evidence about other users therefore survives a deletion (threat model C2). GIN
+  indexes back the lookup: `user_ids` (queried with `@>`) and
+  `revenuecat_events_identities_idx` on the helper `revenuecat_event_identities(text, jsonb)`
+  (every identity a row names, lower-cased; migration 0900). The audit rows are redacted by `redact_entitlement_audit_for_user(uuid)`.
+  The 90-day retention and its purpose (proving and replaying subscription changes) are stated
+  in the aviso de privacidad (owner item O4).
 - **Reconcile enumeration.** The worker enumerates candidate users with
-  `subscription_reconcile_users(mode, horizon, after_user_id, limit)` (SECURITY DEFINER, owned
-  by a NOLOGIN definer role, returns user ids only; modes `near_expiry`, `reenable`, `sweep`).
-  EXECUTE is granted to **`cc_worker` only**, on the worker's own pool, so the API's
-  cc_webhook pool (which the user-triggered sync also uses) cannot list users. The worker then
-  writes each user's state through its cc_webhook pool, like the webhook.
+  `subscription_reconcile_candidates(mode, horizon, since, limit)` (*amended at M7-3 review*;
+  migrations 0500, 0600, 1200). It is SECURITY DEFINER, owned by the NOLOGIN
+  `cc_worker_definer`, returns user ids only, and orders every list by
+  `subscriptions.last_attempt_at NULLS FIRST, user_id`: modes `sweep` (pro holders in `active`
+  or `grace_period`), `near_expiry` (D2 b, `horizon` ≤ 24 h) and `reenable` (rows not fully
+  read since `since`, the instant the flag came back ON). `subscriptions.last_attempt_at` is
+  the later of the last stored full read and the last failed reconcile read;
+  `subscriptions.read_failures` counts consecutive failed reads and is reset by the next stored
+  read (migration 0600). `subscription_sweep_stats()` gives the sweep its holder count (pacing)
+  and oldest `last_full_read_at` (lag). EXECUTE on both is granted to **`cc_worker` only**, on
+  the worker's own pool, so the API's cc_webhook pool (which the user-triggered sync also
+  uses) cannot list users. The worker then writes each user's state through its cc_webhook
+  pool, like the webhook, which uses two definers of its own: `subscription_existing_users(uuid[])`
+  (which pulled ids are our users) and `subscription_pro_holder(text)` (the current holder of
+  an RC subscription id), migration 0400.
+- **Deployment marker.** `deployment_marker` (migration 1100) holds one row per database naming
+  its environment (`local`, `dev`, `staging`, `production`). Only `cc_owner` writes it, after
+  migrations, in each shared database; only `cc_comp_admin` reads it. The comp CLI (D10) takes
+  its environment from this row, never from the operator's `APP_ENV`, and refuses an unmarked
+  shared database.
+- **Superseded objects.** The first enumeration design, `subscription_reconcile_users(mode,
+  horizon, after_user_id, limit)` with its `user_id` keyset index `subscriptions_daily_sweep_idx`,
+  and the intermediate sweep indexes `subscriptions_stalest_active_idx` (0500) and
+  `subscriptions_attempt_active_idx` (0600) were left by expand-only migrations and are dropped
+  by the contract migration 1300 (M7 epic gate M1). Safe in one step: the module had never
+  shipped. The sweep plans on `subscriptions_attempt_holder_idx` (1200).
 
 ### D5. Webhook authentication and secret rotation
 

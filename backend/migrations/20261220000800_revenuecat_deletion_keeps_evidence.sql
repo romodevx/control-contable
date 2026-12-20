@@ -24,6 +24,10 @@ GRANT SELECT (event_id), UPDATE (app_user_id, user_ids, projection) ON revenueca
 
 GRANT CREATE ON SCHEMA public TO cc_worker_definer;
 SET LOCAL ROLE cc_worker_definer;
+-- Dropping in the Up breaks expand/contract on purpose, and is safe only because
+-- 0100 is unreleased: module_subscriptions has never shipped, so no deployed API
+-- calls the one-argument purge. Once the module ships, a signature change must add
+-- the new function first and drop the old one in a later contract migration.
 DROP FUNCTION purge_revenuecat_events_for_user(uuid);
 -- +goose StatementBegin
 CREATE FUNCTION purge_revenuecat_events_for_user(p_user_id uuid, p_user_hash text) RETURNS integer

@@ -122,7 +122,7 @@ func TestSubscriptions_RLSIsolation(t *testing.T) {
 func TestSubscriptions_PrivilegeMatrix(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA)
-	reconcile := "SELECT subscription_reconcile_users('near_expiry', interval '6 hours', NULL, 10)"
+	reconcile := "SELECT subscription_reconcile_candidates('near_expiry', interval '6 hours', NULL, 10)"
 	refused := map[pgtest.Role][]string{
 		pgtest.RoleApp: {
 			"SELECT 1 FROM revenuecat_events",
@@ -361,47 +361,35 @@ func TestSubscriptions_RetentionPurges(t *testing.T) {
 	assert.Equal(t, 1, countInbox(t, webhook, userA), "rows inside the window stay")
 }
 
-// The worker enumerates ids only, per mode, with a user_id keyset for reenable / sweep.
-func TestSubscriptions_ReconcileModes(t *testing.T) {
-	db := pgtest.NewDatabase(t)
-	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA, userB)
-	webhook := db.Connect(t, pgtest.RoleWebhook)
-	worker := db.Connect(t, pgtest.RoleWorker)
-	const upsertActive = `INSERT INTO subscriptions (user_id, state, product_id, store, environment, expires_at, rc_state_at)
-		VALUES ($1::uuid, 'active', 'cc_monthly', 'app_store', 'production', now() + $2::interval, now())`
-	for id, until := range map[string]string{userA: "2 hours", userB: "20 days"} {
-		require.NoError(t, pgtest.AsUser(t.Context(), webhook, id, func(tx *sql.Tx) error {
-			_, err := tx.ExecContext(t.Context(), upsertActive, id, until)
-			return err
-		}))
+// The contract migration (M7 epic gate M1) drops what the reconcile rework superseded:
+// the keyset enumeration function and the partial indexes nothing plans with any more.
+// The candidate lists that replaced them are pinned in candidates_integration_test.go.
+func TestSubscriptions_ContractDropsSupersededObjects(t *testing.T) {
+	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
+	for _, object := range []string{
+		"to_regprocedure('public.subscription_reconcile_users(text,interval,uuid,integer)')",
+		"to_regclass('public.subscriptions_daily_sweep_idx')",
+		"to_regclass('public.subscriptions_stalest_active_idx')",
+		"to_regclass('public.subscriptions_attempt_active_idx')",
+	} {
+		var found sql.NullString
+		require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT "+object+"::text").Scan(&found))
+		assert.False(t, found.Valid, "%s is still there", object)
 	}
-	seedAs(t, webhook, userB, insertProSQL)
-	ids := func(query string, args ...any) string {
-		var got string
-		require.NoError(t, worker.QueryRowContext(t.Context(), "SELECT array_to_string("+query+", ',')", args...).Scan(&got))
-		return got
-	}
-	assert.Equal(t, userA, ids("subscription_reconcile_users('near_expiry', interval '6 hours', NULL, 10)"))
-	assert.Equal(t, strings.Join([]string{userA, userB}, ","), ids("subscription_reconcile_users('reenable', NULL, NULL, 10)"))
-	assert.Equal(t, userB, ids("subscription_reconcile_users('reenable', NULL, $1::uuid, 10)", userA), "keyset after A")
-	assert.Equal(t, userB, ids("subscription_reconcile_users('sweep', NULL, NULL, 10)"), "sweep: active rows with pro only")
-	_, err := worker.ExecContext(t.Context(), "SELECT subscription_reconcile_users('everyone', NULL, NULL, 10)")
-	require.Error(t, err)
-	_, err = worker.ExecContext(t.Context(), "SELECT subscription_reconcile_users('sweep', NULL, NULL, 1001)")
-	require.Error(t, err)
 }
 
 // Seeds 20 000 users (each with a trial; 5 % active with pro, 0.25 % near expiry) and
 // checks the plans of the near-expiry and daily-sweep queries, run as their definer.
-// Recorded 2026-12-19 on PostgreSQL 18 (testcontainers), copied to PLAN-subscriptions §4:
+// Recorded 2026-12-19 on PostgreSQL 18 (testcontainers), copied to PLAN-subscriptions §4
+// (sweep re-recorded after migration 1200 widened it to grace-period holders):
 //
-//	near_expiry (0.05 ms, 101 buffers):
+//	near_expiry (0.07 ms):
 //	  Limit -> Index Scan using subscriptions_reconcile_idx on subscriptions
 //	           Index Cond: (expires_at <= (now() + '06:00:00'::interval))
-//	sweep (0.18 ms, 38 buffers):
-//	  Limit -> Sort (top-N) -> Hash Join (e.user_id = s.user_id)
+//	sweep (0.23 ms):
+//	  Limit -> Sort (top-N, last_attempt_at NULLS FIRST, user_id) -> Hash Join (e.user_id = s.user_id)
 //	    -> Index Scan using entitlements_pro_subscription_key on entitlements e
-//	    -> Index Only Scan using subscriptions_daily_sweep_idx on subscriptions s (Heap Fetches: 0)
+//	    -> Index Only Scan using subscriptions_attempt_holder_idx on subscriptions s (Heap Fetches: 0)
 func TestSubscriptions_ExplainUsesPartialIndexes(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -455,10 +443,10 @@ func TestSubscriptions_ExplainUsesPartialIndexes(t *testing.T) {
 		"subscriptions_reconcile_idx": `SELECT user_id FROM public.subscriptions
 			WHERE state IN ('active','grace_period','billing_retry') AND expires_at <= now() + interval '6 hours'
 			ORDER BY expires_at LIMIT 100`,
-		"subscriptions_daily_sweep_idx": `SELECT s.user_id FROM public.subscriptions s
-			WHERE s.state = 'active' AND s.user_id > '00000000-0000-4000-9000-000000000000'
+		"subscriptions_attempt_holder_idx": `SELECT s.user_id FROM public.subscriptions s
+			WHERE s.state IN ('active','grace_period')
 			  AND EXISTS (SELECT 1 FROM public.entitlements e WHERE e.user_id = s.user_id AND e.kind = 'pro')
-			ORDER BY s.user_id LIMIT 100`,
+			ORDER BY s.last_attempt_at NULLS FIRST, s.user_id LIMIT 100`,
 	}
 	for index, query := range queries {
 		t.Run(index, func(t *testing.T) {

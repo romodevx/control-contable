@@ -9,7 +9,8 @@
 --                                  last_full_read_at).
 --   subscriptions.read_failures    consecutive failed reconcile reads.
 --
--- Expand-only: subscriptions_stalest_active_idx stays until a contract migration.
+-- Expand-only: subscriptions_stalest_active_idx stays until a contract migration
+-- (1300 drops it).
 
 -- +goose Up
 

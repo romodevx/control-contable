@@ -59,7 +59,7 @@ func customerPath(userID string) string {
 
 func TestContract_getSubscription(t *testing.T) {
 	env := newWebhookEnv(t)
-	session := env.signUp(t, "nora.estado@example.mx", acceptableSample)
+	session := env.signUp(t, "nora.estado@example.com", acceptableSample)
 	user := session.User.Id.String()
 
 	t.Run("before any read: the trial, no plan, never synced", func(t *testing.T) {
@@ -91,7 +91,7 @@ func TestContract_getSubscription(t *testing.T) {
 	})
 
 	t.Run("another user sees only their own status", func(t *testing.T) {
-		other := env.signUp(t, "omar.ajeno@example.mx", acceptableSample)
+		other := env.signUp(t, "omar.ajeno@example.com", acceptableSample)
 		status := decodeStatus(t, env.getSubscription(t, other.Tokens.AccessToken))
 		assert.Equal(t, gen.Trial, status.Access.Access)
 		assert.Nil(t, status.Plan)
@@ -114,7 +114,7 @@ func TestContract_getSubscription(t *testing.T) {
 
 func TestContract_syncSubscription(t *testing.T) {
 	env := newWebhookEnv(t)
-	session := env.signUp(t, "sara.sync@example.mx", acceptableSample)
+	session := env.signUp(t, "sara.sync@example.com", acceptableSample)
 	user := session.User.Id.String()
 	token := session.Tokens.AccessToken
 
@@ -173,7 +173,7 @@ func TestContract_syncSubscription(t *testing.T) {
 // Retry-After; replays count, so a client cannot loop on one key either.
 func TestContract_syncSubscription_userBudget(t *testing.T) {
 	env := newWebhookEnv(t)
-	session := env.signUp(t, "tito.limite@example.mx", acceptableSample)
+	session := env.signUp(t, "tito.limite@example.com", acceptableSample)
 	token := session.Tokens.AccessToken
 
 	var last *httptest.ResponseRecorder
@@ -192,7 +192,7 @@ func TestContract_syncSubscription_userBudget(t *testing.T) {
 	assert.Positive(t, wait)
 	assert.True(t, strings.Contains(rec.Body.String(), `"code":"rate_limited"`))
 
-	other := env.signUp(t, "uma.libre@example.mx", acceptableSample)
+	other := env.signUp(t, "uma.libre@example.com", acceptableSample)
 	assert.Equal(t, http.StatusOK, env.do(env.syncRequest(other.Tokens.AccessToken, "budget-key", "")).Code, "the budget is per user")
 }
 
@@ -203,7 +203,7 @@ func TestContract_syncSubscription_sameKeyOnce(t *testing.T) {
 	env := newWebhookEnv(t)
 
 	t.Run("a user RevenueCat has never seen replays the same key", func(t *testing.T) {
-		session := env.signUp(t, "nadia.nueva@example.mx", acceptableSample)
+		session := env.signUp(t, "nadia.nueva@example.com", acceptableSample)
 		user := session.User.Id.String()
 		token := session.Tokens.AccessToken
 		require.Equal(t, http.StatusOK, env.syncSubscription(t, token, "first-key").Code)
@@ -217,7 +217,7 @@ func TestContract_syncSubscription_sameKeyOnce(t *testing.T) {
 	})
 
 	t.Run("concurrent requests with one key make one pull", func(t *testing.T) {
-		session := env.signUp(t, "carla.carrera@example.mx", acceptableSample)
+		session := env.signUp(t, "carla.carrera@example.com", acceptableSample)
 		user := session.User.Id.String()
 		token := session.Tokens.AccessToken
 		env.purchase(user)
@@ -249,7 +249,7 @@ func TestContract_syncSubscription_moreUsersThanThePool(t *testing.T) {
 	const users = 25
 	tokens := make([]string, users)
 	for i := range users {
-		session := env.signUpFrom(t, fmt.Sprintf("203.0.113.%d:1234", 100+i), fmt.Sprintf("pool.%02d@example.mx", i))
+		session := env.signUpFrom(t, fmt.Sprintf("203.0.113.%d:1234", 100+i), fmt.Sprintf("pool.%02d@example.com", i))
 		tokens[i] = session.Tokens.AccessToken
 		user := session.User.Id.String()
 		env.purchase(user)

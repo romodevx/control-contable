@@ -136,7 +136,11 @@ can run in parallel with M5/M6.
   webhook placeholders in place before implementation: `SubscriptionStatus` now includes the
   frozen `AccessSummary`, nullable plan and `synced_at`; plan state and webhook fields follow
   PLAN-subscriptions §3. Sync requires `Idempotency-Key`; webhook auth requires bearer + HMAC
-  and is not user auth. All three operations are frozen at 0.22.0.
+  and is not user auth. All three operations were frozen at 0.22.0. **Contract 0.22.1** re-froze
+  `receiveRevenueCatWebhook` with two loosening, non-breaking changes (CONTRACT.md): the
+  signature header lost its `pattern` (it refused valid RevenueCat forms), and
+  `event.app_user_id` moved into an `anyOf` so `TRANSFER` events without it validate. The
+  three operations are frozen at 0.22.1.
 
 ### M8 — History (`module_history`)
 - **Scope**: monthly summaries for a fiscal year; open any month's breakdown (reuses M5); a "changed since last viewed" marker.

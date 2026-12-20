@@ -282,19 +282,25 @@ All expand-only; local migrations run freely, shared databases need owner approv
 | `management_url` | text | `CHECK (length ≤ 2048)` |
 | `rc_state_at` | timestamptz NOT NULL | Monotonic guard (ADR-0019 D3) |
 | `last_sync_key_hash` | bytea | SHA-256 of the last sync's `Idempotency-Key` |
-| `last_full_read_at` | timestamptz | Last RC read of any kind; drives the daily sweep and its lag metric |
+| `last_full_read_at` | timestamptz | Last RC read of any kind; drives the sweep's lag metric and `reenable` |
+| `last_attempt_at` | timestamptz | The later of the last stored full read and the last failed reconcile read; every candidate list orders by it (migration 0600, security review M7-3 N1) |
+| `read_failures` | integer NOT NULL DEFAULT 0 | Consecutive failed reconcile reads, `CHECK (≥ 0)`, reset by the next stored read (0600) |
 | `last_synced_at` | timestamptz | |
 | `created_at`, `updated_at` | timestamptz | `set_updated_at` trigger |
 
 - Policies: `cc_app` SELECT own; `cc_webhook` SELECT / INSERT / UPDATE / DELETE own (all on
   `(SELECT app_user_id())`). Column-level grants; no grant to `cc_worker`.
 - Partial index `subscriptions_reconcile_idx (expires_at) WHERE state IN ('active','grace_period','billing_retry')`
-  for the near-expiry sweep, and `subscriptions_daily_sweep_idx (user_id) WHERE state = 'active'`
-  for the daily sweep's `user_id` cursor (ADR-0019 D3 d). EXPLAIN (ANALYZE, BUFFERS) in M7-1.1
+  for the near-expiry list, and `subscriptions_attempt_holder_idx (last_attempt_at NULLS FIRST,
+  user_id) WHERE state IN ('active','grace_period')` for the sweep's stalest-attempt order
+  (migration 1200; ADR-0019 D2 d). EXPLAIN (ANALYZE, BUFFERS)
   (`TestSubscriptions_ExplainUsesPartialIndexes`, 20 000 users, 5 % active, PostgreSQL 18):
-  near-expiry → `Index Scan using subscriptions_reconcile_idx` (0.05 ms, 101 buffers); sweep →
-  `Index Only Scan using subscriptions_daily_sweep_idx` hash-joined with
-  `entitlements_pro_subscription_key` (0.18 ms, 38 buffers, 0 heap fetches). No sequential scan.
+  near-expiry → `Index Scan using subscriptions_reconcile_idx` (0.07 ms); sweep →
+  `Index Only Scan using subscriptions_attempt_holder_idx` hash-joined with
+  `entitlements_pro_subscription_key` (0.23 ms, 0 heap fetches). No sequential scan.
+- Superseded and dropped by the contract migration 1300 (M7 epic gate M1; the module had never
+  shipped): `subscriptions_daily_sweep_idx (user_id)` (the first design's `user_id` cursor),
+  `subscriptions_stalest_active_idx` (0500) and `subscriptions_attempt_active_idx` (0600).
 
 **`revenuecat_events`** (service-only inbox, no RLS, no user read path; **no raw body**)
 
@@ -318,14 +324,23 @@ All expand-only; local migrations run freely, shared databases need owner approv
   `original_transaction_id`, unknown keys) and asserts none is persisted.
 - ENABLE + FORCE RLS with role-gated policies (`cc_webhook` SELECT / INSERT / UPDATE;
   `cc_worker_definer` SELECT / DELETE for the purges), so the P0-28 sweep holds.
-- Partial index `(next_attempt_at) WHERE processed_at IS NULL` for the backlog; GIN index on
-  `user_ids` for the deletion purge.
+- Partial index `(next_attempt_at) WHERE processed_at IS NULL` for the backlog; GIN indexes on
+  `user_ids` and on `revenuecat_event_identities(app_user_id, projection)` (every identity a
+  row names, lower-cased; migration 0900) for the deletion purge.
 - Grants: `cc_webhook` INSERT, SELECT, UPDATE (`user_ids`, `processed_at`, `next_attempt_at`,
   `attempts`, `outcome`). `REVOKE ALL … FROM PUBLIC, cc_app, cc_worker`.
 - Purges (SECURITY DEFINER, owned by `cc_worker_definer`): `purge_revenuecat_events(days)`
-  (worker, 90 days); `purge_revenuecat_events_for_user(uuid)` (EXECUTE to `cc_app`, called by
-  `deleteMe` in its transaction; deletes rows whose `app_user_id`, `projection` original id /
-  aliases or `user_ids` name the user).
+  (worker, 90 days); `purge_revenuecat_events_for_user(user_id uuid, user_hash text)` (EXECUTE
+  to `cc_app`, called by `deleteMe` in its transaction after the `users` row is gone; migration
+  0800 replaced the one-argument version, security review M7-1 F2): a row naming only the user
+  is deleted; a row that also names another user keeps its evidence until the 90-day purge,
+  with every spelling of the leaver's id replaced by the keyed user hash (32 lower-case hex,
+  computed by the caller).
+
+**`deployment_marker`** (migration 1100): one row (`singleton boolean PK`, `environment` ∈
+`local`, `dev`, `staging`, `production`, `set_at`), ENABLE + FORCE RLS. `cc_owner` writes it
+after migrations in each shared database; `cc_comp_admin` reads it. The comp CLI takes its
+environment from this row, never `APP_ENV` (security review M7-4 R1, R3).
 
 **`entitlements`** (existing):
 - `CREATE UNIQUE INDEX CONCURRENTLY entitlements_pro_subscription_key ON entitlements
@@ -365,16 +380,21 @@ All expand-only; local migrations run freely, shared databases need owner approv
   without a valid `app.audit_source` is refused (`23514`).
 - Index `(user_id, at)` for support lookups.
 
-**Definer function** `subscription_reconcile_users(p_mode text, p_horizon interval,
-p_after uuid, p_limit int)` → `uuid[]` (owned by a NOLOGIN definer role, **EXECUTE to
-`cc_worker` only**): modes `near_expiry` (ordered by `expires_at`), `reenable` (every non-`none`
-row, keyset over `user_id`), `sweep` (keyset over `user_id` of `active` rows with a `pro`
-entitlement; a single cursor, as ADR-0019 D3 d spreads the day). Returns ids only.
+**Definer function** `subscription_reconcile_candidates(p_mode text, p_horizon interval,
+p_since timestamptz, p_limit int)` → `uuid[]` (migrations 0500, 0600, 1200; owned by NOLOGIN
+`cc_worker_definer`, **EXECUTE to `cc_worker` only**), every list ordered by
+`last_attempt_at NULLS FIRST, user_id`, limit 1–1000: `sweep` (`active` or `grace_period` rows
+with a `pro` entitlement), `near_expiry` (access ending within `p_horizon` ≤ 24 h or ended in the
+last 24 h while renewing, not attempted within the hour), `reenable` (non-`none` rows not fully
+read since `p_since`). `subscription_sweep_stats()` (0400, 1200; `cc_worker`) returns the
+holder count for pacing and the oldest `last_full_read_at` for the lag metric. Ids and counts
+only. *(The first design, `subscription_reconcile_users(mode, horizon, after_user_id, limit)`
+with a `user_id` keyset, was replaced at the M7-3 review and dropped by migration 1300.)*
 
 **Tests** (testcontainers): RLS isolation on `subscriptions` (A cannot read, insert, update or
 delete B's row, with FORCE lifted too); privilege matrix (`cc_app` cannot write `subscriptions`
 or `pro`, cannot read `revenuecat_events` or `entitlement_audit`; `cc_webhook` cannot touch
-`trial` / `comp` and cannot execute `subscription_reconcile_users`; `cc_comp_admin` cannot touch
+`trial` / `comp` and cannot execute `subscription_reconcile_candidates`; `cc_comp_admin` cannot touch
 `pro` / `trial`; no role can UPDATE / DELETE `entitlement_audit` directly); unique index (second
 `pro` row with the same subscription id → `23505`); audit trigger (one row per grant, update,
 revoke and cascade; rolled back with a failed write; comp without reason refused); CHECK
@@ -652,7 +672,7 @@ Everything else in this plan is decided (ADR-0019).
 | M7-4 User API, operations, observability | Merged: 4.1, 4.2, 4.3, 4.5, 4.6 (`getSubscription`, `syncSubscription`, `cmd/comp`, alerts, account-deletion purge). **4.4 deferred** (RC customer deletion needs O1's `read_write` key and an outbox). Security I3 (central comp detection) is a follow-up | #337 |
 | M7-5 Mobile | Merged: 5.1–5.4 (Planes, purchase and restore flow, entry points) behind the fake gateway. **5.5 blocked on O6** (`purchases_flutter` install approval) | #334 |
 | M7-6 Store, RC and legal setup | **Blocked on the owner** (O1–O5) | — |
-| M7-7 QA, gates, docs | **7.1, 7.2, 7.4 done** on `test/M7-7.1-7.4` (§8.1). **7.3 blocked on O2, O5, O6, O7** (devices and sandbox accounts). 7.5 (tech lead) and 7.6 (security, ASVS L3, rotation dry run on staging, comp through an IAM login) are gate reviews that wait on the epic PR and, for 7.6, on M7-6.2 | — |
+| M7-7 QA, gates, docs | **7.1, 7.2, 7.4 merged** (§8.1). Epic gate fixes (code M1, M2, m1–m4; security L1–L3) on `fix/M7-epic-gate-fixes`: contract migration 1300, sweep over grace holders (1200), sampled auth-failure log. **7.3 blocked on O2, O5, O6, O7** (devices and sandbox accounts). 7.5 (tech lead) and 7.6 (security, ASVS L3, rotation dry run on staging, comp through an IAM login) are gate reviews that wait on the epic PR and, for 7.6, on M7-6.2 | #338, #339 |
 
 **Open, owner-gated:** O1 RevenueCat account and keys · O2 store products and prices · O3 store
 tax and banking · O4 Términos and Aviso update · O5 Apple and Google accounts · O6 approve
