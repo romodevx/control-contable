@@ -10,9 +10,9 @@
 // locally) and acts through SET ROLE cc_comp_admin, whose policy admits only the
 // named user's comp row. The operator recorded in entitlement_audit is that login's
 // session_user, never a flag or $USER. The environment is the database's own
-// app.deployment_env marker (set by the role bootstrap), never the operator's
+// deployment_marker row (written by cc_owner per environment), never the operator's
 // APP_ENV. Grant and revoke are a dry run unless -apply; writing anywhere but local
-// and dev needs -confirm=<that environment> typed exactly; -forever outside local and
+// (or dev on the compose stack) needs -confirm=<that environment> typed exactly; -forever outside local and
 // dev needs -confirm-forever=<the same user id>. The reason goes to the audit row
 // through app.audit_reason in the same transaction and is never logged; the log line
 // carries the operation and the audit row id only. Runbook:

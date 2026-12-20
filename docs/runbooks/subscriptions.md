@@ -20,20 +20,19 @@ comp list
 | Login | The operator's **own** database login in `COMP_DATABASE_URL`: a Cloud SQL IAM database user through the Cloud SQL Auth Proxy with IAM authentication in shared environments (grants: [deploy-gcp.md](deploy-gcp.md)); `cc_comp_operator` locally. Never a runtime or owner login: the command refuses a superuser, BYPASSRLS or owner login |
 | Role | Every statement runs after `SET LOCAL ROLE cc_comp_admin`, whose policy admits only the named user's `comp` row |
 | Operator | The audit row records PostgreSQL's `session_user`, never `$USER` or a flag |
-| Environment | The **database's** `app.deployment_env` marker, read after connecting; the operator's `APP_ENV` plays no part. The role bootstrap sets it: `local` in the compose stack (`infra/local/postgres/bootstrap/roles.sql`), `dev`/`staging`/`production` on Cloud SQL (`-v deployment_env=…` to `infra/gcp/db/bootstrap-roles.sql`). To mark an instance bootstrapped before M7-4, run as `postgres`: `ALTER DATABASE control_contable SET app.deployment_env = '<env>';`. It is a placeholder setting, so only the bootstrap login may set it; if Cloud SQL refuses it, the command keeps refusing that database (fail closed) until it is marked |
+| Environment | The **database's** `deployment_marker` row (migration `20261220001100`), read as `cc_comp_admin` after connecting; the operator's `APP_ENV` plays no part. Only `cc_owner` writes it and only `cc_comp_admin` reads it, so no session can override it. See "Environment marker" below |
 
 Rules the command enforces:
 
 - **Dry run by default.** `grant` and `revoke` print the effect and write nothing until `-apply`.
   A dry run still connects, to read the environment and check the confirmations.
-- **Marker required.** A database without `app.deployment_env` is refused, unless it is the
-  compose stack (the `cc_comp_operator` login on a loopback host), which counts as `local`. A
-  session whose value differs from the database's (connection `options`, a role setting) is
-  refused.
-- **Typed confirmation.** Writing anywhere but `local` and `dev` needs
-  `-confirm=<the database's environment>` typed exactly (`-confirm=production`). A `-confirm`
-  that does not match the database refuses everywhere, so a laptop still exporting
-  `APP_ENV=dev` cannot reach production through the Auth Proxy without typing it.
+- **Marker required.** A database without a `deployment_marker` row is refused, unless it is the
+  compose stack (the `cc_comp_operator` login on a loopback host), which counts as `local`.
+- **Typed confirmation.** Writing anywhere but `local`, or `dev` on the compose stack, needs
+  `-confirm=<the database's environment>` typed exactly (`-confirm=production`; a shared dev
+  database through the Auth Proxy needs `-confirm=dev`). A `-confirm` that does not match the
+  database refuses everywhere, so a laptop still exporting `APP_ENV=dev` cannot reach
+  production through the Auth Proxy without typing it.
 - **Dates.** `-until 2027-01-31` grants through the end of that UTC day; it must be today or
   later and at most 365 days ahead.
 - **Open-ended.** `-forever` outside `local` and `dev` also needs
@@ -53,6 +52,20 @@ before the rotation only.
 column: `active`, or `expired` for a dated comp past its end (nothing deletes those rows). A comp granted before
 the audit trail existed (before M7-1) has no audit row and is not listed: grant it again through
 the command to bring it under audit.
+
+### Environment marker
+
+Each shared database must carry its environment before anyone runs `comp` there. Once per
+environment, after the migrations (they create the table and read nothing environment-specific),
+connected as `cc_owner` the way the migration job connects:
+
+```sql
+INSERT INTO deployment_marker (environment) VALUES ('<dev|staging|production>')
+ON CONFLICT (singleton) DO UPDATE SET environment = excluded.environment, set_at = now();
+```
+
+The table holds one row (a CHECK on its key) of a known environment. The local compose stack
+needs no row (it counts as `local`); `'local'` may be set there too.
 
 Local example (the compose stack's operator login):
 

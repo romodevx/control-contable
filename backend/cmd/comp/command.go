@@ -31,8 +31,8 @@ const (
 	maxReason = 200
 )
 
-// Database deployment markers (app.deployment_env, set per database by the role
-// bootstrap): "local" is the compose stack, "dev" the shared dev database.
+// Database deployment markers (the deployment_marker row, written per database by
+// cc_owner): "local" is the compose stack, "dev" the shared dev database.
 const (
 	markerLocal = "local"
 	markerDev   = "dev"
@@ -55,34 +55,35 @@ type command struct {
 }
 
 // target is the database the command runs against, as the database itself says:
-// its app.deployment_env marker, never the operator's APP_ENV (security review M7-4
-// R1: the Auth Proxy listens on loopback, so neither the DSN nor a laptop variable
-// tells a local database from production).
+// its deployment_marker row, never the operator's APP_ENV (security review M7-4 R1,
+// R3: the Auth Proxy listens on loopback, so neither the DSN nor a laptop variable
+// tells a local database from production). Only cc_owner writes the row, so no
+// session can override it.
 type target struct {
-	marker   string // the database's app.deployment_env; "" when it has none
-	session  string // the session's app.deployment_env, which must equal marker
+	marker   string // deployment_marker.environment; "" when the row is missing
 	operator string // session_user
 	loopback bool   // the DSN names this machine
 }
 
+// compose reports the compose stack's own operator login on this machine.
+func (t target) compose() bool { return t.loopback && t.operator == localOperator }
+
 // environment is the marker, or "local" for an unmarked compose database (the local
 // operator login over loopback); any other unmarked database is refused.
 func (t target) environment() (string, error) {
-	if t.session != t.marker {
-		return "", errors.New("the session overrides the database's app.deployment_env (options or a role setting): refusing")
-	}
 	if t.marker != "" {
 		return t.marker, nil
 	}
-	if t.loopback && t.operator == localOperator {
+	if t.compose() {
 		return markerLocal, nil
 	}
-	return "", errors.New("the database has no app.deployment_env marker: refusing (the role bootstrap sets it; runbooks/subscriptions.md)")
+	return "", errors.New("the database has no deployment_marker row: refusing (cc_owner sets it; runbooks/subscriptions.md)")
 }
 
 // authorize applies the typed confirmations against the database's environment and
-// returns it: writing anywhere but local or dev needs -confirm=<environment>; a
-// -confirm that does not match refuses everywhere; -forever outside local and dev
+// returns it: writing anywhere but local, or dev on the compose stack, needs
+// -confirm=<environment> (a shared dev database through the proxy needs -confirm=dev);
+// a -confirm that does not match refuses everywhere; -forever outside local and dev
 // needs -confirm-forever=<the same user id>.
 func (c command) authorize(t target) (string, error) {
 	env, err := t.environment()
@@ -92,11 +93,12 @@ func (c command) authorize(t target) (string, error) {
 	if c.confirm != "" && c.confirm != env {
 		return "", fmt.Errorf("-confirm=%q does not match the database's environment %q", c.confirm, env)
 	}
-	lenient := env == markerLocal || env == markerDev
-	if c.apply && !lenient && c.confirm == "" {
+	unconfirmed := env == markerLocal || (env == markerDev && t.compose())
+	if c.apply && !unconfirmed && c.confirm == "" {
 		return "", fmt.Errorf("writing to the %s database needs -confirm=%s", env, env)
 	}
-	if c.action == actionGrant && c.until == nil && !lenient && !strings.EqualFold(c.confirmForever, c.user) {
+	lenientForever := env == markerLocal || env == markerDev
+	if c.action == actionGrant && c.until == nil && !lenientForever && !strings.EqualFold(c.confirmForever, c.user) {
 		return "", fmt.Errorf("-forever on the %s database needs -confirm-forever=<the same user id>", env)
 	}
 	return env, nil
@@ -119,7 +121,7 @@ func parseCommand(args []string, now time.Time, errOut io.Writer) (command, erro
 	forever := flags.Bool("forever", false, "open-ended comp (outside local and dev also needs -confirm-forever)")
 	reason := flags.String("reason", "", "why (3-200 characters; audited, never logged)")
 	apply := flags.Bool("apply", false, "write (default: dry run, nothing is written)")
-	confirm := flags.String("confirm", "", "the database's environment (app.deployment_env), typed exactly; required to write outside local and dev")
+	confirm := flags.String("confirm", "", "the database's environment (deployment_marker), typed exactly; required to write outside the local stack")
 	confirmForever := flags.String("confirm-forever", "", "the user's id again; required for -forever outside local and dev")
 	if err := flags.Parse(args[1:]); err != nil {
 		return command{}, err

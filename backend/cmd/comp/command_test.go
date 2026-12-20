@@ -17,16 +17,16 @@ const (
 
 var now = time.Date(2026, time.December, 19, 18, 30, 0, 0, time.UTC)
 
-// Targets as the database reports them (app.deployment_env, session_user) plus the
+// Targets as the database reports them (deployment_marker, session_user) plus the
 // DSN's loopback-ness. The Auth Proxy listens on loopback, so production through it
 // is loopback too.
 var (
 	compose        = target{operator: localOperator, loopback: true}
-	markedLocal    = target{marker: "local", session: "local", operator: localOperator, loopback: true}
-	devShared      = target{marker: "dev", session: "dev", operator: "ops@example.test", loopback: true}
-	staging        = target{marker: "staging", session: "staging", operator: "ops@example.test", loopback: true}
-	production     = target{marker: "production", session: "production", operator: "ops@example.test", loopback: true}
-	overridden     = target{marker: "production", session: "dev", operator: "ops@example.test", loopback: true}
+	markedLocal    = target{marker: "local", operator: localOperator, loopback: true}
+	devCompose     = target{marker: "dev", operator: localOperator, loopback: true}
+	devShared      = target{marker: "dev", operator: "ops@example.test", loopback: true}
+	staging        = target{marker: "staging", operator: "ops@example.test", loopback: true}
+	production     = target{marker: "production", operator: "ops@example.test", loopback: true}
 	unmarkedProxy  = target{operator: "ops@example.test", loopback: true}
 	unmarkedRemote = target{operator: localOperator}
 )
@@ -100,7 +100,7 @@ func TestParseCommand_RevokeAndList(t *testing.T) {
 	assert.Equal(t, actionList, cmd.action)
 }
 
-// TestAuthorize: the environment is the database's marker, never APP_ENV (R1).
+// TestAuthorize: the environment is the database's marker row, never APP_ENV (R1, R3).
 func TestAuthorize(t *testing.T) {
 	mustParse := func(t *testing.T, args ...string) command {
 		t.Helper()
@@ -121,8 +121,10 @@ func TestAuthorize(t *testing.T) {
 		{"an unmarked compose database is local", compose, dated, "local"},
 		{"forever on the compose database needs no second confirmation", compose, forever, "local"},
 		{"a database marked local", markedLocal, forever, "local"},
-		{"the shared dev database writes without -confirm", devShared, dated, "dev"},
-		{"forever on dev needs no second confirmation", devShared, forever, "dev"},
+		{"a dev-marked compose database writes without -confirm", devCompose, dated, "dev"},
+		{"the shared dev database with -confirm=dev", devShared, with(dated, "-confirm", "dev"), "dev"},
+		{"forever on dev needs no second confirmation", devShared, with(forever, "-confirm", "dev"), "dev"},
+		{"a dry run on the shared dev database needs no -confirm", devShared, []string{"grant", "-user", compUser, "-forever", "-reason", reason}, "dev"},
 		{"production with -confirm", production, with(dated, "-confirm", "production"), "production"},
 		{"production forever with every confirmation", production,
 			with(forever, "-confirm", "production", "-confirm-forever", strings.ToUpper(compUser)), "production"},
@@ -153,10 +155,10 @@ func TestAuthorize(t *testing.T) {
 			with(forever, "-confirm", "production", "-confirm-forever", "0199d4a2-0000-7000-8000-00000000c0b2"), "-confirm-forever"},
 		{"forever dry run in production without the second confirmation", production,
 			[]string{"grant", "-user", compUser, "-forever", "-reason", reason}, "-confirm-forever"},
-		{"an unmarked database through the proxy", unmarkedProxy, dated, "app.deployment_env"},
-		{"an unmarked remote database, even as the local login", unmarkedRemote, dated, "app.deployment_env"},
-		{"list on an unmarked shared database", unmarkedProxy, []string{"list"}, "app.deployment_env"},
-		{"a session that overrides the marker", overridden, dated, "overrides"},
+		{"an unmarked database through the proxy", unmarkedProxy, dated, "deployment_marker"},
+		{"an unmarked remote database, even as the local login", unmarkedRemote, dated, "deployment_marker"},
+		{"list on an unmarked shared database", unmarkedProxy, []string{"list"}, "deployment_marker"},
+		{"the shared dev database (through the proxy) without -confirm", devShared, dated, "-confirm=dev"},
 	}
 	for _, tt := range refused {
 		t.Run("refused: "+tt.name, func(t *testing.T) {

@@ -78,9 +78,6 @@ ALTER ROLE cc_worker  SET idle_in_transaction_session_timeout = '60s';
 ALTER DATABASE :"db_name" OWNER TO cc_owner;
 REVOKE ALL ON DATABASE :"db_name" FROM PUBLIC;
 GRANT CONNECT ON DATABASE :"db_name" TO cc_app, cc_webhook, cc_worker, cc_comp_operator;
--- The database says which environment it is (cmd/comp reads it, never APP_ENV;
--- runbooks/subscriptions.md). A placeholder setting: only a superuser may set it.
-ALTER DATABASE :"db_name" SET app.deployment_env = 'local';
 
 -- The maintenance databases keep PostgreSQL's default ACL (PUBLIC: CONNECT, TEMP),
 -- which would let every cc_* role log in there and create temp objects. Only the

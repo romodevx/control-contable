@@ -57,15 +57,9 @@ var (
 	errNoUser = errors.New("no user with that id")
 )
 
-// targetSQL reads the database's environment marker (its ALTER DATABASE default),
-// the session's value (which connection options or a role setting could override)
-// and the operator login.
-const targetSQL = `SELECT coalesce((
-  SELECT substr(s, length('app.deployment_env=') + 1)
-  FROM pg_db_role_setting r CROSS JOIN LATERAL unnest(r.setconfig) s
-  WHERE r.setrole = 0 AND s LIKE 'app.deployment\_env=%'
-    AND r.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database())
-), ''), coalesce(current_setting('app.deployment_env', true), ''), session_user::text`
+// targetSQL reads the database's environment marker row (cc_comp_admin is its only
+// reader) and the operator login.
+const targetSQL = `SELECT coalesce((SELECT environment FROM deployment_marker), ''), session_user::text`
 
 // auditIDSQL finds this transaction's audit row: at is the transaction's now() and
 // the operator its session_user, so a concurrent commit never matches.
@@ -87,6 +81,23 @@ func (c comper) dryRun(cmd command) error {
 	return err
 }
 
+// target reads the marker row as cc_comp_admin in a read-only transaction.
+func (c comper) target(ctx context.Context, loopback bool) (target, error) {
+	tgt := target{loopback: loopback}
+	tx, err := c.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return tgt, fmt.Errorf("read the database's environment: %w", err)
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := tx.ExecContext(ctx, `SET LOCAL ROLE `+compAdminRole); err != nil {
+		return tgt, fmt.Errorf("read the database's environment: %w", err)
+	}
+	if err := tx.QueryRowContext(ctx, targetSQL).Scan(&tgt.marker, &tgt.operator); err != nil {
+		return tgt, fmt.Errorf("read the database's environment: %w", err)
+	}
+	return tgt, nil
+}
+
 // run checks the login, reads the database's environment, applies the typed
 // confirmations against it, then lists, prints the dry run or writes.
 func (c comper) run(ctx context.Context, cmd command, loopback bool) error {
@@ -95,9 +106,9 @@ func (c comper) run(ctx context.Context, cmd command, loopback bool) error {
 	if err := pgdb.CheckRuntimeRole(checkCtx, c.db); err != nil {
 		return fmt.Errorf("refusing to run: the operator login's database role: %w", err)
 	}
-	tgt := target{loopback: loopback}
-	if err := c.db.QueryRowContext(checkCtx, targetSQL).Scan(&tgt.marker, &tgt.session, &tgt.operator); err != nil {
-		return fmt.Errorf("read the database's environment: %w", err)
+	tgt, err := c.target(checkCtx, loopback)
+	if err != nil {
+		return err
 	}
 	env, err := cmd.authorize(tgt)
 	if err != nil {

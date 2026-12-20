@@ -228,7 +228,7 @@ func TestComp_RefusesAPrivilegedLogin(t *testing.T) {
 }
 
 // TestComp_TrustsTheDatabaseMarker: the environment is the database's
-// app.deployment_env, never the operator's APP_ENV (security review M7-4 R1).
+// deployment_marker row, never the operator's APP_ENV (security review M7-4 R1, R3).
 func TestComp_TrustsTheDatabaseMarker(t *testing.T) {
 	grant := []string{"grant", "-user", compUser, "-until", time.Now().UTC().AddDate(0, 0, 10).Format(time.DateOnly), "-reason", reason, "-apply"}
 
@@ -247,25 +247,13 @@ func TestComp_TrustsTheDatabaseMarker(t *testing.T) {
 		assert.Contains(t, e.out.String(), "in production")
 	})
 
-	t.Run("the shared dev database writes without -confirm", func(t *testing.T) {
+	t.Run("a dev-marked compose database writes without -confirm", func(t *testing.T) {
 		e := newCompEnv(t)
 		e.markAs(t, "dev")
 
 		require.NoError(t, e.comp(t, "grant", "-user", compUser, "-forever", "-reason", reason, "-apply"))
 		assert.Len(t, e.audit(t, compUser), 1)
 		assert.Contains(t, e.out.String(), "in dev")
-	})
-
-	t.Run("a session override of the marker is refused", func(t *testing.T) {
-		e := newCompEnv(t)
-		e.markAs(t, "production")
-		env := map[string]string{"COMP_DATABASE_URL": e.db.URL(t, pgtest.RoleCompOperator) + "&options=-c%20app.deployment_env%3Ddev"}
-		lookup := func(name string) (string, bool) { v, ok := env[name]; return v, ok }
-
-		err := run(t.Context(), grant, lookup, e.out, e.logs)
-
-		require.ErrorContains(t, err, "overrides")
-		assert.Empty(t, e.audit(t, compUser))
 	})
 
 	t.Run("the unmarked compose database is local", func(t *testing.T) {
