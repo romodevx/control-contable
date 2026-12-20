@@ -224,6 +224,24 @@ const (
 	subscriptionHashPrefix = "subscription:"
 )
 
+// metricTypes are RevenueCat's webhook event types: the closed set a log line may
+// name, so a crafted type cannot inflate a metric label's cardinality (security
+// review M7-4 I5).
+var metricTypes = map[string]bool{
+	"TEST": true, "INITIAL_PURCHASE": true, "RENEWAL": true, "CANCELLATION": true, "UNCANCELLATION": true,
+	"NON_RENEWING_PURCHASE": true, "SUBSCRIPTION_PAUSED": true, "EXPIRATION": true, "BILLING_ISSUE": true,
+	"PRODUCT_CHANGE": true, "TRANSFER": true, "SUBSCRIPTION_EXTENDED": true, "TEMPORARY_ENTITLEMENT_GRANT": true,
+	"REFUND_REVERSED": true, "INVOICE_ISSUANCE": true, "VIRTUAL_CURRENCY_TRANSACTION": true, "EXPERIMENT_ENROLLMENT": true,
+}
+
+// metricType is typ when RevenueCat documents it, otherwise "other".
+func metricType(typ string) string {
+	if metricTypes[typ] {
+		return typ
+	}
+	return "other"
+}
+
 // subjectOf is the id the inbox row is filed under: app_user_id, or on a TRANSFER
 // (which RevenueCat sends without one) the first destination.
 func subjectOf(in EventInput) string {
@@ -311,7 +329,7 @@ type pullMemo map[domain.UserID]error
 func (i *Ingestor) process(ctx context.Context, row InboxRow, purpose domain.ReadPurpose, pulls pullMemo) (domain.EventOutcome, error) {
 	outcome, err := i.apply(ctx, row, purpose, pulls)
 	// The events-by-type-and-outcome metric (M7-4.5); a retry is failed_upstream.
-	i.logger.InfoContext(ctx, eventOutcome, slog.String("event", eventOutcome), slog.String("type", row.Type),
+	i.logger.InfoContext(ctx, eventOutcome, slog.String("event", eventOutcome), slog.String("type", metricType(row.Type)),
 		slog.String("outcome", string(outcome)))
 	return outcome, err
 }
@@ -433,7 +451,7 @@ func yields(ctx context.Context, purpose domain.ReadPurpose, err error) bool {
 func (i *Ingestor) retry(ctx context.Context, row InboxRow, users []domain.UserID, cause error) (domain.EventOutcome, error) {
 	attempts := row.Attempts + 1
 	next := i.now().Add(backoff(attempts, i.jitter()))
-	i.logger.WarnContext(ctx, "subscription_event_retry", slog.Int("attempts", attempts), slog.String("type", row.Type),
+	i.logger.WarnContext(ctx, "subscription_event_retry", slog.Int("attempts", attempts), slog.String("type", metricType(row.Type)),
 		slog.String("cause", errorClass(cause)))
 	// The stored row must record the attempt even when the inline budget ran out.
 	store, cancel := context.WithTimeout(context.WithoutCancel(ctx), InlineBudget)
@@ -469,7 +487,7 @@ func (i *Ingestor) logTransfer(ctx context.Context, result SyncResult) {
 }
 
 func (i *Ingestor) giveUp(ctx context.Context, row InboxRow) error {
-	i.logger.ErrorContext(ctx, "subscription_event_gave_up", alertEvent("subscription_event_gave_up"), slog.Int("attempts", row.Attempts), slog.String("type", row.Type))
+	i.logger.ErrorContext(ctx, "subscription_event_gave_up", alertEvent("subscription_event_gave_up"), slog.Int("attempts", row.Attempts), slog.String("type", metricType(row.Type)))
 	_, err := i.finish(ctx, row.EventID, domain.OutcomeFailedUpstream, row.UserIDs)
 	return err
 }

@@ -447,3 +447,27 @@ func TestIngest_ProcessingOutlivesTheRequestContext(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, domain.OutcomeProcessed, result.Outcome)
 }
+
+// TestMetricType: the outcome metric's type label is a closed set, so a crafted
+// webhook type cannot inflate the label's cardinality (security review M7-4 I5).
+func TestMetricType(t *testing.T) {
+	for in, want := range map[string]string{
+		"RENEWAL": "RENEWAL", "TRANSFER": "TRANSFER", "TEST": "TEST", "INITIAL_PURCHASE": "INITIAL_PURCHASE",
+		"renewal": "other", "MADE_UP_TYPE_1": "other", "": "other",
+	} {
+		assert.Equal(t, want, metricType(in), in)
+	}
+}
+
+func TestIngest_UnknownTypeIsLoggedAsOther(t *testing.T) {
+	env := newIngestEnv(t, userA)
+	env.source.snapshots[userA] = snapshotOf(userA, t0.Add(time.Minute), activeSub("sub-1", t0.Add(30*24*time.Hour)))
+	in := event("evt-odd", userA)
+	in.Type = "SOMETHING_NEW_42"
+
+	_, err := env.ingestor.IngestEvent(t.Context(), in, digest)
+
+	require.NoError(t, err)
+	assert.Contains(t, env.logs.String(), `"event":"subscription_event_outcome","type":"other"`)
+	assert.NotContains(t, env.logs.String(), "SOMETHING_NEW_42")
+}
