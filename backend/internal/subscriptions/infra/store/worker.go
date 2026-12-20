@@ -13,7 +13,8 @@ import (
 )
 
 // Worker implements usecase.Candidates and usecase.Purger over the cc_worker
-// definers (subscription_reconcile_users, subscription_sweep_stats and the purges).
+// definers (subscription_reconcile_candidates, subscription_sweep_stats and the
+// purges) and the module flag row.
 type Worker struct{}
 
 var (
@@ -24,20 +25,21 @@ var (
 // NewWorker returns the worker store.
 func NewWorker() Worker { return Worker{} }
 
-// Users implements usecase.Candidates.
-func (Worker) Users(ctx context.Context, mode usecase.CandidateMode, horizon time.Duration, after domain.UserID, limit int) ([]domain.UserID, error) {
+// Users implements usecase.Candidates: one subscription_reconcile_candidates list,
+// stalest first; since is used by the reenable mode only.
+func (Worker) Users(ctx context.Context, mode usecase.CandidateMode, horizon time.Duration, since time.Time, limit int) ([]domain.UserID, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return nil, err
 	}
-	var cursor any
-	if after != "" {
-		cursor = string(after)
+	var sinceArg any
+	if !since.IsZero() {
+		sinceArg = since
 	}
 	interval := strconv.FormatInt(int64(horizon/time.Second), 10) + " seconds"
 	var ids []string
-	err = db.Raw(`SELECT unnest(subscription_reconcile_users(?, CAST(? AS interval), CAST(? AS uuid), ?))::text`,
-		string(mode), interval, cursor, limit).Scan(&ids).Error
+	err = db.Raw(`SELECT unnest(subscription_reconcile_candidates(?, CAST(? AS interval), CAST(? AS timestamptz), ?))::text`,
+		string(mode), interval, sinceArg, limit).Scan(&ids).Error
 	if err != nil {
 		return nil, fmt.Errorf("subscriptions store: %s candidates: %w", mode, err)
 	}
@@ -46,6 +48,23 @@ func (Worker) Users(ctx context.Context, mode usecase.CandidateMode, horizon tim
 		users[i] = domain.UserID(id)
 	}
 	return users, nil
+}
+
+// EnabledSince implements usecase.Candidates: when flag was last changed while it is
+// ON (feature_flags.updated_at), read as cc_worker.
+func (Worker) EnabledSince(ctx context.Context, flag string) (time.Time, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return time.Time{}, false, err
+	}
+	var at []time.Time
+	if err := db.Raw(`SELECT updated_at FROM feature_flags WHERE key = ? AND enabled`, flag).Scan(&at).Error; err != nil {
+		return time.Time{}, false, fmt.Errorf("subscriptions store: flag %s: %w", flag, err)
+	}
+	if len(at) == 0 {
+		return time.Time{}, false, nil
+	}
+	return at[0], true, nil
 }
 
 // SweepStats implements usecase.Candidates.

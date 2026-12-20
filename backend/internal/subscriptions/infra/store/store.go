@@ -160,6 +160,14 @@ func (State) RevokePro(ctx context.Context, user domain.UserID) error {
 	return nil
 }
 
+// sqlstateCheckViolation is check_violation.
+const sqlstateCheckViolation = "23514"
+
+func isCheckViolation(err error) bool {
+	var pgErr *pgconn.PgError
+	return errors.As(err, &pgErr) && pgErr.Code == sqlstateCheckViolation
+}
+
 func isHolderConflict(err error) bool {
 	var pgErr *pgconn.PgError
 	return errors.As(err, &pgErr) && pgErr.Code == sqlstateUniqueViolation && pgErr.ConstraintName == proSubscriptionIndex

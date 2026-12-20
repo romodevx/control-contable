@@ -87,7 +87,7 @@ func TestSyncUser_AliasMergeGrantsNoneAndAlerts(t *testing.T) {
 	assert.Empty(t, env.state.pros, "neither user holds pro")
 	assert.Len(t, result.Users, 2)
 	logs := env.logs.String()
-	assert.Contains(t, logs, "subscription_alias_conflict")
+	assert.Contains(t, logs, `"event":"subscription_alias_conflict"`, "an alertable event (log-match alert, M7-4.5)")
 	assert.Contains(t, logs, fakeHasher{}.Hash(userB))
 	assert.NotContains(t, logs, string(userA))
 	assert.NotContains(t, logs, string(userB))
@@ -140,7 +140,7 @@ func TestSyncUser_HolderConflictTwiceLeavesTheGrantPending(t *testing.T) {
 	assert.NotContains(t, env.state.mirrors, userB, "the failed grant rolled its mirror back")
 	assert.Equal(t, []domain.UserID{userB, userA}, env.source.calls, "one holder re-pull, no recursion")
 	logs := env.logs.String()
-	assert.Contains(t, logs, "subscription_holder_conflict")
+	assert.Contains(t, logs, `"event":"subscription_holder_conflict"`, "an alertable event (log-match alert, M7-4.5)")
 	assert.NotContains(t, logs, string(userB))
 }
 
@@ -163,7 +163,7 @@ func TestSyncUser_ProductionSandboxGrantsOnlyAllowlistedUsersForAtMostADay(t *te
 	require.NoError(t, err)
 
 	assert.NotContains(t, env.state.pros, userA, "off the allowlist: no pro")
-	assert.Contains(t, env.logs.String(), "subscription_sandbox_not_allowlisted")
+	assert.Contains(t, env.logs.String(), `"event":"subscription_sandbox_not_allowlisted"`)
 	require.Contains(t, env.state.pros, userB)
 	assert.False(t, env.state.pros[userB].grant.EndsAt.After(t0.Add(domain.MaxSandboxAccess)), "capped at the read + 24 h")
 }
@@ -228,7 +228,7 @@ func TestSyncUser_NullExpiryIsStoredExpiredAndNeverGranted(t *testing.T) {
 	assert.Equal(t, domain.StateExpired, mirror.State)
 	require.NotNil(t, mirror.ExpiresAt, "a non-none row always has an expiry (CHECK)")
 	assert.True(t, mirror.ExpiresAt.Equal(t0))
-	assert.Contains(t, env.logs.String(), "subscription_null_expiry", "a store-configuration bug is an error log")
+	assert.Contains(t, env.logs.String(), `"level":"ERROR","msg":"subscription_null_expiry","event":"subscription_null_expiry"`, "a store-configuration bug is an alertable error")
 }
 
 func TestNewSyncer_RequiresItsPorts(t *testing.T) {

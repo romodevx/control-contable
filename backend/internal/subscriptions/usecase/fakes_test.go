@@ -85,9 +85,19 @@ type fakeSource struct {
 	calls     []domain.UserID
 	purposes  []domain.ReadPurpose
 	inTx      bool
+	// block holds a user's read until ctx is done (a slow, not down, RevenueCat).
+	block map[domain.UserID]bool
+	// clock, when set, stamps every snapshot's ReadAt (a fresh read per call).
+	clock func() time.Time
 }
 
 func (f *fakeSource) GetSnapshot(ctx context.Context, customerID string, purpose domain.ReadPurpose) (domain.Snapshot, error) {
+	f.mu.Lock()
+	blocked := f.block[domain.UserID(customerID)]
+	f.mu.Unlock()
+	if blocked {
+		<-ctx.Done()
+	}
 	f.mu.Lock()
 	defer f.mu.Unlock()
 	if _, ok := inUnit(ctx); ok {
@@ -102,10 +112,14 @@ func (f *fakeSource) GetSnapshot(ctx context.Context, customerID string, purpose
 	if err := f.errs[id]; err != nil {
 		return domain.Snapshot{}, err
 	}
-	if snap, ok := f.snapshots[id]; ok {
-		return snap, nil
+	snap, ok := f.snapshots[id]
+	if !ok {
+		snap = domain.Snapshot{CustomerID: customerID, ReadAt: t0}
 	}
-	return domain.Snapshot{CustomerID: customerID, ReadAt: t0}, nil
+	if f.clock != nil {
+		snap.ReadAt = f.clock()
+	}
+	return snap, nil
 }
 
 type fakeDirectory struct {

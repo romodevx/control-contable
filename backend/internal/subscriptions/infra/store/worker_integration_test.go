@@ -15,7 +15,6 @@ import (
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
 )
 
 func (e env) workerUnits(t *testing.T) *pgdb.TxManager {
@@ -25,9 +24,10 @@ func (e env) workerUnits(t *testing.T) *pgdb.TxManager {
 	return units
 }
 
-// The worker lists users only through its definers, and the reconcile job writes
+// The worker lists users only through its definers (the orderings are pinned in
+// candidates_integration_test.go), and the reconcile job writes
 // through cc_webhook (ADR-0019 D4).
-func TestWorker_CandidatesAndSweepStats(t *testing.T) {
+func TestWorker_SweepStats(t *testing.T) {
 	e := newEnv(t)
 	soon := time.Now().Add(time.Hour)
 	s := e.syncer(t, source{read: func(_ context.Context, user domain.UserID) (domain.Snapshot, error) {
@@ -40,28 +40,15 @@ func TestWorker_CandidatesAndSweepStats(t *testing.T) {
 	units := e.workerUnits(t)
 	w := store.NewWorker()
 
-	var nearExpiry, sweepFirst, sweepRest []domain.UserID
 	var active int
 	var oldest *time.Time
 	err := units.System(t.Context(), func(ctx context.Context) error {
 		var err error
-		if nearExpiry, err = w.Users(ctx, usecase.ModeNearExpiry, 6*time.Hour, "", 10); err != nil {
-			return err
-		}
-		if sweepFirst, err = w.Users(ctx, usecase.ModeSweep, 0, "", 1); err != nil {
-			return err
-		}
-		if sweepRest, err = w.Users(ctx, usecase.ModeSweep, 0, sweepFirst[0], 10); err != nil {
-			return err
-		}
 		active, oldest, err = w.SweepStats(ctx)
 		return err
 	})
 	require.NoError(t, err)
 
-	assert.ElementsMatch(t, []domain.UserID{userA, userB}, nearExpiry)
-	assert.Equal(t, []domain.UserID{userA}, sweepFirst)
-	assert.Equal(t, []domain.UserID{userB}, sweepRest, "keyset cursor over user_id")
 	assert.Equal(t, 2, active)
 	require.NotNil(t, oldest)
 	assert.WithinDuration(t, time.Now(), *oldest, time.Minute)

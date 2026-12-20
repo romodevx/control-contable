@@ -35,6 +35,10 @@ func (Inbox) Insert(ctx context.Context, rec usecase.InboxRecord) (bool, error) 
 	var inserted []string
 	err = db.Raw(insertEventSQL, rec.EventID, rec.Type, rec.Environment, rec.AppUserID, rec.EventAt,
 		string(rec.Projection), bytea(rec.BodySHA256[:]), rec.ReceivedAt, rec.NextAttemptAt).Scan(&inserted).Error
+	if isCheckViolation(err) {
+		// A row the inbox's CHECKs refuse can never be stored: 400, so RC stops retrying.
+		return false, fmt.Errorf("%w: inbox refused the row: %w", usecase.ErrInvalidEvent, err)
+	}
 	if err != nil {
 		return false, fmt.Errorf("subscriptions store: insert event: %w", err)
 	}

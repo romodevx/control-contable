@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"maps"
 	"slices"
 	"strings"
@@ -104,8 +105,8 @@ type ingestEnv struct {
 func newIngestEnv(t *testing.T, users ...domain.UserID) *ingestEnv {
 	env := &ingestEnv{syncEnv: newSyncEnv(t, testPolicy(), users...), inbox: newFakeInbox(), now: t0.Add(time.Minute)}
 	ingestor, err := NewIngestor(IngestDeps{
-		Syncer: env.syncer, Units: env.units, System: env.units, Directory: env.directory, State: env.state,
-		Inbox: env.inbox, Hasher: fakeHasher{}, AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
+		Syncer: env.syncer, Units: env.units, System: env.units, State: env.state,
+		Inbox: env.inbox, AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 		Now: func() time.Time { return env.now }, Jitter: func() float64 { return 1 }, Logger: newLogger(env.logs),
 	})
 	require.NoError(t, err)
@@ -195,6 +196,18 @@ func TestIngest_Validation(t *testing.T) {
 			assert.Empty(t, env.inbox.rows, "nothing to store")
 		})
 	}
+}
+
+// Code review M7-3 minor: a row the database refuses by a CHECK can never be stored,
+// so it is a 400 (RC stops retrying), not a 503.
+func TestIngest_RowTheInboxRefusesIsInvalid(t *testing.T) {
+	env := newIngestEnv(t, userA)
+	env.inbox.insertErr = fmt.Errorf("%w: check violation", ErrInvalidEvent)
+
+	_, err := env.ingestor.IngestEvent(t.Context(), event("evt-1", userA), digest)
+
+	require.ErrorIs(t, err, ErrInvalidEvent)
+	assert.NotErrorIs(t, err, ErrInboxUnavailable)
 }
 
 func TestIngest_InboxDownIsUnavailable(t *testing.T) {
@@ -355,7 +368,7 @@ func TestProcessDue_RetriesThenGivesUpAfter48Hours(t *testing.T) {
 	row := env.inbox.row("evt-1")
 	assert.True(t, row.Processed, "out of the backlog")
 	assert.Equal(t, domain.OutcomeFailedUpstream, row.Outcome)
-	assert.Contains(t, env.logs.String(), "subscription_event_gave_up")
+	assert.Contains(t, env.logs.String(), `"event":"subscription_event_gave_up"`)
 }
 
 func TestProcessDue_RecoversWhenRevenueCatIsBack(t *testing.T) {

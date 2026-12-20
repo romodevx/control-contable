@@ -217,9 +217,8 @@ func TestSync_SlowOlderReadAnsweredLastLoses(t *testing.T) {
 		_, err := s.SyncUser(t.Context(), userA, domain.PurposeWebhook)
 		return err
 	})
-	for calls.Load() == 0 {
-		time.Sleep(time.Millisecond)
-	}
+	require.Eventually(t, func() bool { return calls.Load() > 0 }, 10*time.Second, time.Millisecond,
+		"the older read never started")
 	_, err := s.SyncUser(t.Context(), userA, domain.PurposeWebhook)
 	require.NoError(t, err)
 	close(newerDone)

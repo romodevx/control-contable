@@ -1,8 +1,10 @@
 package usecase
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"sync"
 	"testing"
@@ -16,52 +18,83 @@ import (
 
 type candidateCall struct {
 	mode  CandidateMode
-	after domain.UserID
+	since time.Time
 	limit int
 }
 
-// fakeCandidates is the cc_worker definers over a fixed user list per mode.
+// fakeCandidates answers the cc_worker definers from the fake state, the way the SQL
+// does: stalest mirror (rc_state_at = last_full_read_at) first, nothing in memory.
 type fakeCandidates struct {
-	mu     sync.Mutex
-	users  map[CandidateMode][]domain.UserID
-	active int
-	oldest *time.Time
-	calls  []candidateCall
-	purged []string
+	mu           sync.Mutex
+	state        *fakeState
+	nearExpiry   []domain.UserID
+	enabledSince time.Time
+	enabled      bool
+	calls        []candidateCall
+	purged       []string
 }
 
-func (f *fakeCandidates) Users(ctx context.Context, mode CandidateMode, _ time.Duration, after domain.UserID, limit int) ([]domain.UserID, error) {
+func (f *fakeCandidates) Users(ctx context.Context, mode CandidateMode, _ time.Duration, since time.Time, limit int) ([]domain.UserID, error) {
 	if u, ok := inUnit(ctx); !ok || !u.system {
 		return nil, errors.New("fake candidates: outside a System unit of work")
 	}
 	f.mu.Lock()
-	defer f.mu.Unlock()
-	f.calls = append(f.calls, candidateCall{mode, after, limit})
-	var out []domain.UserID
-	for _, id := range f.users[mode] {
-		if (after == "" || id > after) && len(out) < limit {
-			out = append(out, id)
+	f.calls = append(f.calls, candidateCall{mode, since, limit})
+	f.mu.Unlock()
+	var users []domain.UserID
+	switch mode {
+	case ModeNearExpiry:
+		users = slices.Clone(f.nearExpiry)
+	case ModeReenable:
+		users = f.stalest(func(m Mirror, _ bool) bool { return m.State != domain.StateNone && m.StateAt.Before(since) })
+	case ModeSweep:
+		users = f.stalest(func(m Mirror, pro bool) bool { return m.State == domain.StateActive && pro })
+	}
+	return users[:min(limit, len(users))], nil
+}
+
+func (f *fakeCandidates) stalest(keep func(Mirror, bool) bool) []domain.UserID {
+	f.state.mu.Lock()
+	defer f.state.mu.Unlock()
+	var rows []Mirror
+	for user, m := range f.state.mirrors {
+		if _, pro := f.state.pros[user]; keep(m, pro) {
+			rows = append(rows, m)
 		}
 	}
-	return out, nil
+	slices.SortFunc(rows, func(a, b Mirror) int {
+		return cmp.Or(a.StateAt.Compare(b.StateAt), cmp.Compare(a.UserID, b.UserID))
+	})
+	users := make([]domain.UserID, len(rows))
+	for i, m := range rows {
+		users[i] = m.UserID
+	}
+	return users
 }
 
 func (f *fakeCandidates) SweepStats(context.Context) (int, *time.Time, error) {
-	return f.active, f.oldest, nil
+	users := f.stalest(func(m Mirror, pro bool) bool { return m.State == domain.StateActive && pro })
+	if len(users) == 0 {
+		return 0, nil, nil
+	}
+	f.state.mu.Lock()
+	defer f.state.mu.Unlock()
+	oldest := f.state.mirrors[users[0]].StateAt
+	return len(users), &oldest, nil
+}
+
+func (f *fakeCandidates) EnabledSince(context.Context, string) (time.Time, bool, error) {
+	return f.enabledSince, f.enabled, nil
 }
 
 func (f *fakeCandidates) PurgeEvents(_ context.Context, days int) (int, error) {
-	f.purged = append(f.purged, "events/"+itoa(days))
+	f.purged = append(f.purged, fmt.Sprintf("events/%d", days))
 	return 3, nil
 }
 
 func (f *fakeCandidates) PurgeAudit(_ context.Context, days int) (int, error) {
-	f.purged = append(f.purged, "audit/"+itoa(days))
+	f.purged = append(f.purged, fmt.Sprintf("audit/%d", days))
 	return 1, nil
-}
-
-func itoa(n int) string {
-	return string(rune('0'+n/100%10)) + string(rune('0'+n/10%10)) + string(rune('0'+n%10))
 }
 
 type fakeFlags struct{ on bool }
@@ -72,19 +105,27 @@ type reconcileEnv struct {
 	*ingestEnv
 	candidates *fakeCandidates
 	flags      *fakeFlags
-	job        *ReconcileJob
 }
 
 func newReconcileEnv(t *testing.T, users ...domain.UserID) reconcileEnv {
 	ing := newIngestEnv(t, users...)
-	env := reconcileEnv{ingestEnv: ing, candidates: &fakeCandidates{users: map[CandidateMode][]domain.UserID{}}, flags: &fakeFlags{on: true}}
+	ing.source.clock = func() time.Time { return ing.now }
+	return reconcileEnv{
+		ingestEnv:  ing,
+		candidates: &fakeCandidates{state: ing.state},
+		flags:      &fakeFlags{on: true},
+	}
+}
+
+// job builds a fresh job, as a restarted worker would: nothing survives between two.
+func (e reconcileEnv) job(t *testing.T) *ReconcileJob {
+	t.Helper()
 	job, err := NewReconcileJob(ReconcileDeps{
-		Ingestor: ing.ingestor, Syncer: ing.syncer, System: ing.units, Candidates: env.candidates, Flags: env.flags,
-		Hasher: fakeHasher{}, Now: func() time.Time { return ing.now }, Logger: newLogger(ing.logs),
+		Ingestor: e.ingestor, Syncer: e.syncer, System: e.units, Candidates: e.candidates, Flags: e.flags,
+		Hasher: fakeHasher{}, Now: func() time.Time { return e.now }, Logger: newLogger(e.logs),
 	})
 	require.NoError(t, err)
-	env.job = job
-	return env
+	return job
 }
 
 func (e reconcileEnv) pulled() []domain.UserID {
@@ -93,17 +134,35 @@ func (e reconcileEnv) pulled() []domain.UserID {
 	return slices.Clone(e.source.calls)
 }
 
+// holder stores user as an active pro holder last read at readAt, and makes RC keep
+// answering so.
+func (e reconcileEnv) holder(user domain.UserID, readAt time.Time) {
+	grant := ProGrant{SubscriptionID: "sub-" + string(user)[24:], EndsAt: t0.Add(30 * 24 * time.Hour)}
+	e.state.pros[user] = proRow{grant: grant}
+	e.state.mirrors[user] = Mirror{UserID: user, State: domain.StateActive, StateAt: readAt}
+	e.source.snapshots[user] = snapshotOf(user, readAt, activeSub(grant.SubscriptionID, grant.EndsAt))
+}
+
+func fixtureUsers(n int) []domain.UserID {
+	users := make([]domain.UserID, n)
+	for i := range users {
+		users[i] = domain.UserID(fmt.Sprintf("0190f2a4-7c1e-7b3a-9d2e-%012x", 0x100+i))
+	}
+	return users
+}
+
 func TestReconcile_SkipsWhileTheModuleIsOff(t *testing.T) {
 	env := newReconcileEnv(t, userA)
 	env.flags.on = false
-	env.candidates.users[ModeNearExpiry] = []domain.UserID{userA}
+	env.candidates.nearExpiry = []domain.UserID{userA}
+	job := env.job(t)
 
-	require.NoError(t, env.job.Run(t.Context()))
+	require.NoError(t, job.Run(t.Context()))
 
 	assert.Empty(t, env.pulled())
 	assert.Empty(t, env.candidates.calls)
-	assert.Equal(t, "subscriptions_reconcile", env.job.Name())
-	assert.Equal(t, 5*time.Minute, env.job.Interval())
+	assert.Equal(t, "subscriptions_reconcile", job.Name())
+	assert.Equal(t, 5*time.Minute, job.Interval())
 }
 
 func TestReconcile_RetriesTheBacklog(t *testing.T) {
@@ -114,95 +173,134 @@ func TestReconcile_RetriesTheBacklog(t *testing.T) {
 	delete(env.source.errs, userA)
 	env.now = env.now.Add(time.Minute)
 
-	require.NoError(t, env.job.Run(t.Context()))
+	require.NoError(t, env.job(t).Run(t.Context()))
 
 	assert.Equal(t, domain.OutcomeProcessed, env.inbox.row("evt-1").Outcome)
 	assert.Equal(t, domain.PurposeReconcile, env.source.purposes[1])
 }
 
-// Near-expiry re-reads: a user pulled within the last hour is not pulled again (a
-// renewal webhook may be late; RC need not be polled every 5 minutes for it).
-func TestReconcile_NearExpiryRereadsOncePerHour(t *testing.T) {
-	env := newReconcileEnv(t, userA, userB)
-	env.candidates.users[ModeNearExpiry] = []domain.UserID{userA, userB}
+// Minor (D3): the backlog pulls a user once per run however many of their events are
+// due, and settles every one of them.
+func TestReconcile_BacklogPullsEachUserOncePerRun(t *testing.T) {
+	env := newReconcileEnv(t, userA)
+	env.source.errs[userA] = errors.New("revenuecat upstream returned HTTP 503")
+	for _, id := range []string{"evt-1", "evt-2", "evt-3"} {
+		_, err := env.ingestor.IngestEvent(t.Context(), event(id, userA), digest)
+		require.NoError(t, err)
+	}
+	delete(env.source.errs, userA)
+	env.now = env.now.Add(time.Minute)
+	before := len(env.pulled())
 
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, []domain.UserID{userA, userB}, env.pulled())
+	require.NoError(t, env.job(t).Run(t.Context()))
 
-	env.now = env.now.Add(5 * time.Minute)
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Len(t, env.pulled(), 2, "not again within the hour")
-
-	env.now = env.now.Add(time.Hour)
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Len(t, env.pulled(), 4)
+	assert.Equal(t, []domain.UserID{userA}, env.pulled()[before:])
+	for _, id := range []string{"evt-1", "evt-2", "evt-3"} {
+		assert.Equal(t, domain.OutcomeProcessed, env.inbox.row(id).Outcome, id)
+	}
 }
 
-// After the flag goes OFF then ON, every non-none row is re-read once (D1: events
-// were refused with 404 while OFF).
-func TestReconcile_ReenableSweepAfterTheFlagComesBack(t *testing.T) {
+// MAJOR 5: a slow (not down) RevenueCat cannot let the backlog starve the other
+// phases: each has its share of the run, and the backlog's cut read is not counted as
+// a failed attempt.
+func TestReconcile_SlowBacklogLeavesTimeForEveryPhase(t *testing.T) {
 	env := newReconcileEnv(t, userA, userB, userC)
-	env.candidates.users[ModeReenable] = []domain.UserID{userA, userB, userC}
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Empty(t, env.pulled(), "no re-enable sweep on the first run: no OFF was observed")
+	env.source.errs[userA] = errors.New("revenuecat upstream returned HTTP 503")
+	_, err := env.ingestor.IngestEvent(t.Context(), event("evt-slow", userA), digest)
+	require.NoError(t, err)
+	delete(env.source.errs, userA)
+	env.now = env.now.Add(time.Minute)
+	attempts := env.inbox.row("evt-slow").Attempts
+	before := len(env.pulled())
+	env.source.block = map[domain.UserID]bool{userA: true}
+	env.candidates.nearExpiry = []domain.UserID{userB}
+	env.holder(userC, env.now.Add(-25*time.Hour))
+	ctx, cancel := context.WithTimeout(t.Context(), 2*time.Second)
+	defer cancel()
 
-	env.flags.on = false
-	require.NoError(t, env.job.Run(t.Context()))
-	env.flags.on = true
-	env.job.reenableBatch = 2
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, []domain.UserID{userA, userB}, env.pulled())
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, []domain.UserID{userA, userB, userC}, env.pulled())
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Len(t, env.pulled(), 3, "done: once")
+	require.NoError(t, env.job(t).Run(ctx))
+
+	assert.Equal(t, []domain.UserID{userB, userC}, env.pulled()[before:], "the backlog's read was cut; near-expiry and the sweep still ran")
+	assert.Equal(t, attempts, env.inbox.row("evt-slow").Attempts, "a cut read is not a failed attempt")
+	assert.Contains(t, env.logs.String(), `"out_of_time":["backlog"]`)
 }
 
-// The daily sweep reads ceil(active/288) users per run along a user_id cursor that
-// wraps, and reports each changed decision as a mismatch.
-func TestReconcile_DailySweepPacesAndReportsMismatches(t *testing.T) {
+// MAJOR 3 / L4: the re-enable pass is bounded by the instant the flag came back ON,
+// read from the flag row: a job built after the OFF window still re-reads every
+// non-none row not read since.
+func TestReconcile_ReenablePassFollowsTheFlagRow(t *testing.T) {
 	env := newReconcileEnv(t, userA, userB, userC)
-	env.candidates.users[ModeSweep] = []domain.UserID{userA, userB, userC}
-	env.candidates.active = 300 // ceil(300/288) = 2 per run
-	oldest := env.now.Add(-30 * time.Hour)
-	env.candidates.oldest = &oldest
-	env.state.pros[userA] = proRow{grant: ProGrant{SubscriptionID: "sub-a", EndsAt: t0.Add(time.Hour)}}
-	env.state.mirrors[userA] = Mirror{UserID: userA, State: domain.StateActive, StateAt: t0.Add(-time.Hour)}
-	env.source.snapshots[userA] = snapshotOf(userA, t0.Add(time.Minute)) // refunded, revocation lost
+	env.state.mirrors[userA] = Mirror{UserID: userA, State: domain.StateExpired, StateAt: env.now.Add(-3 * time.Hour)}
+	env.state.mirrors[userB] = Mirror{UserID: userB, State: domain.StateActive, StateAt: env.now.Add(-time.Minute)}
+	env.state.mirrors[userC] = Mirror{UserID: userC, State: domain.StateNone, StateAt: env.now.Add(-5 * time.Hour)}
+	env.candidates.enabled, env.candidates.enabledSince = true, env.now.Add(-time.Hour)
 
-	require.NoError(t, env.job.Run(t.Context()))
+	require.NoError(t, env.job(t).Run(t.Context()))
+	assert.Equal(t, []domain.UserID{userA}, env.pulled())
 
-	assert.Equal(t, []domain.UserID{userA, userB}, env.pulled())
-	assert.Equal(t, candidateCall{ModeSweep, "", 2}, env.candidates.calls[len(env.candidates.calls)-1])
+	require.NoError(t, env.job(t).Run(t.Context()))
+	assert.Equal(t, []domain.UserID{userA}, env.pulled(), "read once: its read is now after the re-enable")
+}
+
+// B2: the sweep reads ceil(active/288) stalest holders per run with no cursor in
+// memory; rebuilt on every run (a restart each time), it still re-reads every active
+// pro holder within 288 runs, and reports what it found changed.
+func TestReconcile_SweepCoversEveryHolderAcrossRestarts(t *testing.T) {
+	users := fixtureUsers(600) // ceil(600/288) = 3 per run
+	env := newReconcileEnv(t, users...)
+	for i, user := range users {
+		env.holder(user, env.now.Add(-time.Duration(i+1)*time.Minute))
+	}
+	revoked := users[len(users)-1]                          // the stalest
+	env.source.snapshots[revoked] = snapshotOf(revoked, t0) // refunded, revocation lost
+
+	read := map[domain.UserID]bool{}
+	for run := 0; run < sweepRunsPerDay && len(read) < len(users); run++ {
+		env.now = env.now.Add(ReconcileInterval)
+		require.NoError(t, env.job(t).Run(t.Context()))
+		for _, user := range env.pulled() {
+			read[user] = true
+		}
+	}
+
+	assert.Len(t, read, len(users), "every holder re-read within a day of runs")
+	assert.Equal(t, revoked, env.pulled()[0], "stalest first")
 	logs := env.logs.String()
-	assert.Contains(t, logs, `"msg":"subscriptions_sweep_mismatch","reason":"pro_revoked"`)
-	assert.Contains(t, logs, `"msg":"subscriptions_sweep_lag","lag_seconds":108000`)
-	assert.NotContains(t, logs, string(userA))
+	assert.Contains(t, logs, `"msg":"subscriptions_sweep_mismatch","event":"subscriptions_sweep_mismatch","reason":"pro_revoked"`)
+	assert.Contains(t, logs, `"sweep_mismatch":{"pro_revoked":1`)
+	assert.NotContains(t, logs, string(revoked))
 	for _, p := range env.source.purposes {
 		assert.Equal(t, domain.PurposeSweep, p)
 	}
-
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, []domain.UserID{userA, userB, userC}, env.pulled(), "the cursor continues")
-	assert.Equal(t, candidateCall{ModeSweep, userB, 2}, env.candidates.calls[len(env.candidates.calls)-1])
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, candidateCall{ModeSweep, "", 2}, env.candidates.calls[len(env.candidates.calls)-1], "and wraps")
 }
 
-// The sweep spends at most its D8 share: when the share is spent it yields and the
-// cursor stays on the user it could not read.
-func TestReconcile_SweepYieldsWhenItsShareIsSpent(t *testing.T) {
+// B2: a failed sweep read leaves the user at the head; the next run retries it.
+func TestReconcile_FailedSweepReadIsRetriedNextRun(t *testing.T) {
 	env := newReconcileEnv(t, userA, userB)
-	env.candidates.users[ModeSweep] = []domain.UserID{userA, userB}
-	env.candidates.active = 600
-	env.source.errs[userB] = &domain.BudgetSpentError{RetryAfter: time.Second}
+	env.holder(userA, env.now.Add(-30*time.Hour))
+	env.holder(userB, env.now.Add(-20*time.Hour))
+	env.source.errs[userA] = errors.New("revenuecat upstream returned HTTP 503")
 
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Contains(t, env.logs.String(), "subscriptions_sweep_yield")
+	require.NoError(t, env.job(t).Run(t.Context()))
+	delete(env.source.errs, userA)
+	require.NoError(t, env.job(t).Run(t.Context()))
 
-	delete(env.source.errs, userB)
-	require.NoError(t, env.job.Run(t.Context()))
-	assert.Equal(t, candidateCall{ModeSweep, userA, 3}, env.candidates.calls[len(env.candidates.calls)-1], "resumes at B")
+	assert.Equal(t, []domain.UserID{userA, userA}, env.pulled())
+	assert.Contains(t, env.logs.String(), `"read_failed":{"sweep":1}`)
+}
+
+// The sweep spends only its D8 share: when the share is spent it yields, and the user
+// it could not read stays first.
+func TestReconcile_SweepYieldsWhenItsShareIsSpent(t *testing.T) {
+	env := newReconcileEnv(t, userA)
+	env.holder(userA, env.now.Add(-30*time.Hour))
+	env.source.errs[userA] = &domain.BudgetSpentError{RetryAfter: time.Second}
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	assert.Contains(t, env.logs.String(), `"budget_spent":["sweep"]`)
+	assert.Contains(t, env.logs.String(), `"sweep_lag_seconds":108000`)
+	assert.NotContains(t, env.logs.String(), "subscriptions_reconcile_read_failed")
 }
 
 func TestPurgeJob_KeepsNinetyDaysOfEventsAndTwoYearsOfAudit(t *testing.T) {
@@ -212,7 +310,7 @@ func TestPurgeJob_KeepsNinetyDaysOfEventsAndTwoYearsOfAudit(t *testing.T) {
 
 	require.NoError(t, job.Run(t.Context()))
 
-	assert.Equal(t, []string{"events/090", "audit/730"}, env.candidates.purged)
+	assert.Equal(t, []string{"events/90", "audit/730"}, env.candidates.purged)
 	assert.Equal(t, "revenuecat_events_purge", job.Name())
 	assert.Equal(t, 24*time.Hour, job.Interval())
 }

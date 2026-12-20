@@ -137,8 +137,9 @@ func (s *Syncer) apply(ctx context.Context, snapshot domain.Snapshot, purpose do
 	}
 	if decision.Plan.State != domain.StateNone && decision.Plan.ExpiresAt == nil {
 		// A lifetime product we do not sell: a store-configuration bug, never an
-		// open-ended grant (the domain stores it expired; ADR-0019 D2).
-		s.logger.ErrorContext(ctx, "subscription_null_expiry", slog.String("product_id", decision.Plan.ProductID))
+		// open-ended grant (the domain stores it expired, no grant; ADR-0019 D2).
+		s.logger.ErrorContext(ctx, "subscription_null_expiry", alertEvent("subscription_null_expiry"),
+			slog.String("product_id", decision.Plan.ProductID))
 	}
 	for _, action := range revokesFirst(decision.Actions) {
 		change, err := s.write(ctx, action, snapshot.ReadAt, decision.Plan)
@@ -164,7 +165,8 @@ func (s *Syncer) decide(snapshot domain.Snapshot, existing []domain.UserID) doma
 	allowlisted := slices.Contains(s.policy.SandboxAllowlist, s.hasher.Hash(user))
 	access := domain.SandboxAccessFor(s.policy.Production, allowlisted)
 	if s.policy.Production && !allowlisted && hasSandboxEntitlement(snapshot, s.policy.EntitlementKey) {
-		s.logger.Error("subscription_sandbox_not_allowlisted", slog.String("user_hash", s.hasher.Hash(user)))
+		s.logger.Error("subscription_sandbox_not_allowlisted", alertEvent("subscription_sandbox_not_allowlisted"),
+			slog.String("user_hash", s.hasher.Hash(user)))
 	}
 	if access == domain.SandboxDenied {
 		return decision
@@ -239,7 +241,7 @@ func (s *Syncer) retryAfterHolder(ctx context.Context, action domain.UserAction,
 	}
 	change, err := s.write(ctx, action, readAt, plan)
 	if errors.Is(err, ErrHolderConflict) {
-		attrs := []any{slog.String("user_hash", s.hasher.Hash(action.UserID))}
+		attrs := []any{alertEvent("subscription_holder_conflict"), slog.String("user_hash", s.hasher.Hash(action.UserID))}
 		if found {
 			attrs = append(attrs, slog.String("holder_hash", s.hasher.Hash(holder)))
 		}
@@ -286,8 +288,13 @@ func (s *Syncer) logConflict(ctx context.Context, path string, actions []domain.
 	for _, action := range actions {
 		hashes = append(hashes, s.hasher.Hash(action.UserID))
 	}
-	s.logger.ErrorContext(ctx, "subscription_alias_conflict", slog.String("path", path), slog.Any("user_hashes", hashes))
+	s.logger.ErrorContext(ctx, "subscription_alias_conflict", alertEvent("subscription_alias_conflict"),
+		slog.String("path", path), slog.Any("user_hashes", hashes))
 }
+
+// alertEvent is the `event` attribute the log-match alert policies select on
+// (infra/gcp/modules/app/monitoring.tf: jsonPayload.event); alerts land in M7-4.5.
+func alertEvent(name string) slog.Attr { return slog.String("event", name) }
 
 // identityIDs are the canonical UUIDs among a customer's id and aliases; anything
 // else (an RC anonymous id) cannot be a user.

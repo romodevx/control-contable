@@ -16,15 +16,15 @@ const (
 	ModuleFlag = "module_subscriptions"
 	// ReconcileInterval is the reconcile job's period (ADR-0019 D2).
 	ReconcileInterval = 5 * time.Minute
+	// DefaultReconcileRunBudget bounds a run whose context carries no deadline.
+	DefaultReconcileRunBudget = 4 * time.Minute
 	// sweepRunsPerDay spreads the daily sweep over the day's 5-minute runs.
 	sweepRunsPerDay = 288
-	// maxSweepBatch is subscription_reconcile_users' bound.
+	// maxSweepBatch is subscription_reconcile_candidates' bound.
 	maxSweepBatch = 1000
 	// nearExpiryHorizon re-reads users whose access ends within 6 h (D2 b).
 	nearExpiryHorizon = 6 * time.Hour
-	// recentPull is how long a near-expiry user is not re-read again.
-	recentPull = time.Hour
-	// backlogBatch, nearExpiryBatch and reenableBatch bound one run's work.
+	// backlogBatch, nearExpiryBatch and reenableBatch bound one run's items per phase.
 	backlogBatch    = 100
 	nearExpiryBatch = 200
 	reenableBatch   = 100
@@ -35,24 +35,39 @@ const (
 	PurgeInterval = 24 * time.Hour
 )
 
-// CandidateMode is a subscription_reconcile_users mode.
+// Each phase's share of a run's time (code review M7-3 MAJOR 5): a slow RevenueCat
+// cannot let the backlog starve the re-reads and the sweep. The sweep runs last with
+// whatever time is left, at least its own share.
+const (
+	backlogShare    = 0.40
+	nearExpiryShare = 0.20
+	reenableShare   = 0.15
+)
+
+// CandidateMode is a subscription_reconcile_candidates mode.
 type CandidateMode string
 
 const (
-	// ModeNearExpiry lists users whose access ends within the horizon or has ended.
+	// ModeNearExpiry lists users whose access ends within the horizon or ended within
+	// the last 24 h while renewing, not read within the hour, stalest first.
 	ModeNearExpiry CandidateMode = "near_expiry"
-	// ModeReenable lists every non-none row once after a flag re-enable.
+	// ModeReenable lists non-none rows not fully read since the module came back ON.
 	ModeReenable CandidateMode = "reenable"
-	// ModeSweep lists active users holding pro along a user_id cursor.
+	// ModeSweep lists active pro holders, stalest full read first.
 	ModeSweep CandidateMode = "sweep"
 )
 
 // Candidates lists users through the cc_worker definers (cc_webhook cannot list users;
-// ADR-0019 D4), inside a System unit of work on the worker's pool.
+// ADR-0019 D4), inside a System unit of work on the worker's pool. Every list is
+// derived from the database alone (stalest last_full_read_at first), so a restarted
+// worker resumes where the last one stopped and a failed read stays at the head.
 type Candidates interface {
-	Users(ctx context.Context, mode CandidateMode, horizon time.Duration, after domain.UserID, limit int) ([]domain.UserID, error)
+	// Users returns up to limit users of mode; since is the reenable mode's bound.
+	Users(ctx context.Context, mode CandidateMode, horizon time.Duration, since time.Time, limit int) ([]domain.UserID, error)
 	// SweepStats returns the active rows with pro and the oldest full read among them.
 	SweepStats(ctx context.Context) (active int, oldestRead *time.Time, err error)
+	// EnabledSince returns when flag was last changed while it is ON.
+	EnabledSince(ctx context.Context, flag string) (time.Time, bool, error)
 }
 
 // FlagReader is the module flag check (flags.Service).
@@ -72,10 +87,8 @@ type ReconcileDeps struct {
 	Logger     *slog.Logger
 }
 
-// ReconcileJob is the worker job subscriptions_reconcile (ADR-0019 D2 a–d). Its
-// in-memory state (sweep cursor, recent pulls, last flag state) lives in the leading
-// worker; a new leader restarts the sweep cursor at the beginning, which only moves
-// some users' daily read earlier.
+// ReconcileJob is the worker job subscriptions_reconcile (ADR-0019 D2 a–d). It keeps
+// no state between runs: what to read next comes from the database each run.
 type ReconcileJob struct {
 	ingestor   *Ingestor
 	syncer     *Syncer
@@ -85,13 +98,6 @@ type ReconcileJob struct {
 	hasher     UserHasher
 	now        func() time.Time
 	logger     *slog.Logger
-
-	reenableBatch int
-	seenOff       bool
-	reenabling    bool
-	reenableAfter domain.UserID
-	sweepAfter    domain.UserID
-	recent        map[domain.UserID]time.Time
 }
 
 // NewReconcileJob checks the ports.
@@ -104,8 +110,7 @@ func NewReconcileJob(d ReconcileDeps) (*ReconcileJob, error) {
 	}
 	return &ReconcileJob{
 		ingestor: d.Ingestor, syncer: d.Syncer, system: d.System, candidates: d.Candidates, flags: d.Flags,
-		hasher: d.Hasher, now: d.Now, logger: d.Logger, reenableBatch: reenableBatch,
-		recent: map[domain.UserID]time.Time{},
+		hasher: d.Hasher, now: d.Now, logger: d.Logger,
 	}, nil
 }
 
@@ -115,77 +120,109 @@ func (j *ReconcileJob) Name() string { return "subscriptions_reconcile" }
 // Interval implements worker.Job.
 func (j *ReconcileJob) Interval() time.Duration { return ReconcileInterval }
 
+// reconcileRun is one run's counts, logged once as the run's metrics.
+type reconcileRun struct {
+	backlog          DueReport
+	nearExpiryRead   int
+	reenableRead     int
+	sweepRead        int
+	readFailed       map[string]int
+	mismatch         map[string]int
+	sweepLagSeconds  int64
+	budgetSpent      []string
+	phasesOutOfTime  []string
+	sweepActiveCount int
+}
+
 // Run implements worker.Job: the inbox backlog, near-expiry re-reads, the re-enable
-// sweep and the paced daily sweep, in that priority. A spent budget share ends the
-// step (the backlog and re-reads draw from the reserved share, the sweep from its own).
+// pass and the paced daily sweep, each within its own share of the run's time and
+// item bound. A spent budget share ends that phase only (the backlog and re-reads
+// draw from the reserved share, the sweep from its own).
 func (j *ReconcileJob) Run(ctx context.Context) error {
 	if !j.flags.Enabled(ctx, ModuleFlag) {
-		j.seenOff = true
 		return nil
 	}
-	if j.seenOff {
-		j.seenOff, j.reenabling, j.reenableAfter = false, true, ""
+	start := time.Now()
+	total := DefaultReconcileRunBudget
+	if deadline, ok := ctx.Deadline(); ok {
+		total = time.Until(deadline)
 	}
-	if _, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogBatch); err != nil && !errors.Is(err, domain.ErrReadBudgetSpent) {
-		return err
+	run := &reconcileRun{readFailed: map[string]int{}, mismatch: map[string]int{}}
+	var errs []error
+	phases := []struct {
+		name  string
+		share float64
+		do    func(context.Context, *reconcileRun) error
+	}{
+		{"backlog", backlogShare, j.backlog},
+		{"near_expiry", nearExpiryShare, j.nearExpiry},
+		{"reenable", reenableShare, j.reenable},
+		{"sweep", 1, j.sweep},
 	}
-	if err := j.nearExpiry(ctx); err != nil {
-		return err
+	for _, phase := range phases {
+		if ctx.Err() != nil {
+			break
+		}
+		phaseCtx, cancel := context.WithTimeout(ctx, time.Duration(float64(total)*phase.share))
+		err := phase.do(phaseCtx, run)
+		outOfTime := phaseCtx.Err() != nil && ctx.Err() == nil
+		cancel()
+		switch {
+		case outOfTime:
+			run.phasesOutOfTime = append(run.phasesOutOfTime, phase.name)
+		case errors.Is(err, domain.ErrReadBudgetSpent):
+			run.budgetSpent = append(run.budgetSpent, phase.name)
+		case err != nil:
+			errs = append(errs, fmt.Errorf("subscriptions reconcile %s: %w", phase.name, err))
+		}
 	}
-	if err := j.reenable(ctx); err != nil {
-		return err
-	}
-	return j.sweep(ctx)
+	j.report(ctx, run, time.Since(start))
+	return errors.Join(errs...)
 }
 
-func (j *ReconcileJob) nearExpiry(ctx context.Context) error {
-	users, err := j.list(ctx, ModeNearExpiry, nearExpiryHorizon, "", nearExpiryBatch)
+func (j *ReconcileJob) backlog(ctx context.Context, run *reconcileRun) error {
+	report, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogBatch)
+	run.backlog = report
+	return err
+}
+
+func (j *ReconcileJob) nearExpiry(ctx context.Context, run *reconcileRun) error {
+	users, err := j.list(ctx, ModeNearExpiry, nearExpiryHorizon, time.Time{}, nearExpiryBatch)
 	if err != nil {
 		return err
 	}
-	now := j.now()
-	for id, at := range j.recent {
-		if now.Sub(at) >= recentPull {
-			delete(j.recent, id)
-		}
-	}
-	for _, user := range users {
-		if _, pulled := j.recent[user]; pulled {
-			continue
-		}
-		if _, err := j.syncer.SyncUser(ctx, user, domain.PurposeReconcile); err != nil {
-			if stop := j.readFailed(ctx, "near_expiry", user, err); stop {
-				return nil
-			}
-			continue
-		}
-		j.recent[user] = now
-	}
-	return nil
+	read, err := j.readEach(ctx, run, "near_expiry", users, domain.PurposeReconcile)
+	run.nearExpiryRead = read
+	return err
 }
 
-func (j *ReconcileJob) reenable(ctx context.Context) error {
-	if !j.reenabling {
-		return nil
+// reenable re-reads every non-none row not fully read since module_subscriptions was
+// last turned ON (D1: events were refused with 404 while OFF). The bound is the flag
+// row itself, so a restart during or after the OFF window loses nothing.
+func (j *ReconcileJob) reenable(ctx context.Context, run *reconcileRun) error {
+	var since time.Time
+	var on bool
+	err := j.system.System(ctx, func(ctx context.Context) error {
+		var err error
+		since, on, err = j.candidates.EnabledSince(ctx, ModuleFlag)
+		return err
+	})
+	if err != nil || !on {
+		return err
 	}
-	users, err := j.list(ctx, ModeReenable, 0, j.reenableAfter, j.reenableBatch)
+	users, err := j.list(ctx, ModeReenable, 0, since, reenableBatch)
 	if err != nil {
 		return err
 	}
-	for _, user := range users {
-		if _, err := j.syncer.SyncUser(ctx, user, domain.PurposeReconcile); err != nil && j.readFailed(ctx, "reenable", user, err) {
-			return nil
-		}
-		j.reenableAfter = user
-	}
-	if len(users) < j.reenableBatch {
-		j.reenabling = false
-		j.logger.InfoContext(ctx, "subscriptions_reenable_sweep_done")
-	}
-	return nil
+	read, err := j.readEach(ctx, run, "reenable", users, domain.PurposeReconcile)
+	run.reenableRead = read
+	return err
 }
 
-func (j *ReconcileJob) sweep(ctx context.Context) error {
+// sweep re-reads ceil(active/288) active pro holders per run, stalest first, so each
+// holder is re-read within a day (T4: a lost refund or chargeback delivery). A read
+// that fails leaves its user at the head for the next run.
+func (j *ReconcileJob) sweep(ctx context.Context, run *reconcileRun) error {
 	var active int
 	var oldest *time.Time
 	err := j.system.System(ctx, func(ctx context.Context) error {
@@ -194,82 +231,117 @@ func (j *ReconcileJob) sweep(ctx context.Context) error {
 		return err
 	})
 	if err != nil {
-		return fmt.Errorf("subscriptions: sweep stats: %w", err)
+		return fmt.Errorf("sweep stats: %w", err)
 	}
+	run.sweepActiveCount = active
 	if oldest != nil {
-		j.logger.InfoContext(ctx, "subscriptions_sweep_lag", slog.Int64("lag_seconds", int64(j.now().Sub(*oldest)/time.Second)))
+		run.sweepLagSeconds = int64(j.now().Sub(*oldest) / time.Second)
 	}
 	perRun := sweepPerRun(active)
 	if perRun == 0 {
 		return nil
 	}
-	users, err := j.list(ctx, ModeSweep, 0, j.sweepAfter, perRun)
+	users, err := j.list(ctx, ModeSweep, 0, time.Time{}, perRun)
 	if err != nil {
 		return err
 	}
 	for _, user := range users {
 		result, err := j.syncer.SyncUser(ctx, user, domain.PurposeSweep)
 		if err != nil {
-			if errors.Is(err, domain.ErrReadBudgetSpent) {
-				j.logger.InfoContext(ctx, "subscriptions_sweep_yield")
-				return nil
+			if stop := j.readFailed(ctx, run, "sweep", user, err); stop {
+				return err
 			}
-			if j.readFailed(ctx, "sweep", user, err) {
-				return nil
-			}
+			continue
 		}
-		j.reportMismatch(ctx, result)
-		j.sweepAfter = user
-	}
-	if len(users) < perRun {
-		j.sweepAfter = "" // the day's pass is complete: start over
+		run.sweepRead++
+		j.reportMismatch(ctx, run, result)
 	}
 	return nil
 }
 
-// reportMismatch logs subscriptions_sweep_mismatch{reason} for each user whose stored
-// decision the sweep read changed (alert on pro_revoked: a lost revocation).
-func (j *ReconcileJob) reportMismatch(ctx context.Context, result SyncResult) {
-	for _, change := range result.Users {
-		if !change.Applied {
+// readEach pulls users in order; it stops at a spent budget or the phase's deadline.
+func (j *ReconcileJob) readEach(ctx context.Context, run *reconcileRun, phase string, users []domain.UserID, purpose domain.ReadPurpose) (int, error) {
+	read := 0
+	for _, user := range users {
+		if _, err := j.syncer.SyncUser(ctx, user, purpose); err != nil {
+			if j.readFailed(ctx, run, phase, user, err) {
+				return read, err
+			}
 			continue
 		}
-		reason := ""
-		switch {
-		case change.Before.Held && !change.After.Held:
-			reason = "pro_revoked"
-		case !change.Before.Held && change.After.Held:
-			reason = "pro_granted"
-		case change.Before.Held && !change.Before.EndsAt.Equal(change.After.EndsAt):
-			reason = "expiry_changed"
+		read++
+	}
+	return read, nil
+}
+
+// reportMismatch counts, and logs as an alertable event, each user whose stored
+// decision the sweep read changed (pro_revoked: a lost revocation).
+func (j *ReconcileJob) reportMismatch(ctx context.Context, run *reconcileRun, result SyncResult) {
+	for _, change := range result.Users {
+		reason := mismatchReason(change)
+		if reason == "" {
+			continue
 		}
-		if reason != "" {
-			j.logger.WarnContext(ctx, "subscriptions_sweep_mismatch", slog.String("reason", reason),
-				slog.String("user_hash", j.hasher.Hash(change.User)))
-		}
+		run.mismatch[reason]++
+		j.logger.WarnContext(ctx, "subscriptions_sweep_mismatch", alertEvent("subscriptions_sweep_mismatch"),
+			slog.String("reason", reason), slog.String("user_hash", j.hasher.Hash(change.User)))
 	}
 }
 
-// readFailed logs a failed read; it reports whether the step must stop (the budget
-// share is spent).
-func (j *ReconcileJob) readFailed(ctx context.Context, step string, user domain.UserID, err error) bool {
-	if errors.Is(err, domain.ErrReadBudgetSpent) {
+func mismatchReason(change UserChange) string {
+	switch {
+	case !change.Applied:
+		return ""
+	case change.Before.Held && !change.After.Held:
+		return "pro_revoked"
+	case !change.Before.Held && change.After.Held:
+		return "pro_granted"
+	case change.Before.Held && !change.Before.EndsAt.Equal(change.After.EndsAt):
+		return "expiry_changed"
+	default:
+		return ""
+	}
+}
+
+// readFailed counts a failed read; it reports whether the phase must stop (its
+// budget share is spent or its time is up).
+func (j *ReconcileJob) readFailed(ctx context.Context, run *reconcileRun, phase string, user domain.UserID, err error) bool {
+	if errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil {
 		return true
 	}
-	j.logger.WarnContext(ctx, "subscriptions_reconcile_read_failed", slog.String("step", step),
+	run.readFailed[phase]++
+	j.logger.WarnContext(ctx, "subscriptions_reconcile_read_failed", slog.String("phase", phase),
 		slog.String("cause", errorClass(err)), slog.String("user_hash", j.hasher.Hash(user)))
-	return errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
+	return false
 }
 
-func (j *ReconcileJob) list(ctx context.Context, mode CandidateMode, horizon time.Duration, after domain.UserID, limit int) ([]domain.UserID, error) {
+// report logs the run's metrics (counts only, no ids), as the repo's other jobs do:
+// subscriptions_reconcile_{backlog,reads,read_failed}_total, subscriptions_sweep_
+// mismatch_total{reason} and the subscriptions_sweep_lag_seconds gauge.
+func (j *ReconcileJob) report(ctx context.Context, run *reconcileRun, took time.Duration) {
+	j.logger.InfoContext(ctx, "subscriptions reconcile run finished",
+		slog.String("event", "subscriptions_reconcile_run"), slog.String("job", j.Name()),
+		slog.Group("backlog", slog.Int("attempted", run.backlog.Attempted), slog.Int("processed", run.backlog.Processed),
+			slog.Int("failed", run.backlog.Failed), slog.Int("gave_up", run.backlog.GaveUp)),
+		slog.Group("reads", slog.Int("near_expiry", run.nearExpiryRead), slog.Int("reenable", run.reenableRead),
+			slog.Int("sweep", run.sweepRead)),
+		slog.Any("read_failed", run.readFailed),
+		slog.Group("sweep_mismatch", slog.Int("pro_revoked", run.mismatch["pro_revoked"]),
+			slog.Int("pro_granted", run.mismatch["pro_granted"]), slog.Int("expiry_changed", run.mismatch["expiry_changed"])),
+		slog.Int("sweep_active", run.sweepActiveCount), slog.Int64("sweep_lag_seconds", run.sweepLagSeconds),
+		slog.Any("budget_spent", run.budgetSpent), slog.Any("out_of_time", run.phasesOutOfTime),
+		slog.Int64("took_ms", took.Milliseconds()))
+}
+
+func (j *ReconcileJob) list(ctx context.Context, mode CandidateMode, horizon time.Duration, since time.Time, limit int) ([]domain.UserID, error) {
 	var users []domain.UserID
 	err := j.system.System(ctx, func(ctx context.Context) error {
 		var err error
-		users, err = j.candidates.Users(ctx, mode, horizon, after, limit)
+		users, err = j.candidates.Users(ctx, mode, horizon, since, limit)
 		return err
 	})
 	if err != nil {
-		return nil, fmt.Errorf("subscriptions: %s candidates: %w", mode, err)
+		return nil, fmt.Errorf("%s candidates: %w", mode, err)
 	}
 	return users, nil
 }

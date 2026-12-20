@@ -174,8 +174,7 @@ func (a *Authenticator) verifySignature(header string, body []byte) string {
 }
 
 func (a *Authenticator) reject(w http.ResponseWriter, r *http.Request, reason string) {
-	a.logger.DebugContext(r.Context(), "webhook authentication refused", slog.String("reason", reason))
-	a.logger.WarnContext(r.Context(), "webhook_auth_failed", slog.String("reason", reason))
+	a.logger.WarnContext(r.Context(), "webhook_auth_failed", slog.String("event", "webhook_auth_failed"), slog.String("reason", reason))
 	w.Header().Set("WWW-Authenticate", bearerChallenge)
 	_ = httperr.Write(w, r, apperr.Mapper{}, apperr.New(apperr.CodeUnauthorized, authenticationRequired))
 }

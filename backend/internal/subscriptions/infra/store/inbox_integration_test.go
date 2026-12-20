@@ -26,8 +26,8 @@ import (
 func (e env) ingestor(t *testing.T, s *usecase.Syncer, now func() time.Time) *usecase.Ingestor {
 	t.Helper()
 	i, err := usecase.NewIngestor(usecase.IngestDeps{
-		Syncer: s, Units: e.units, System: e.units, Directory: store.NewDirectory(), State: store.NewState(),
-		Inbox: store.NewInbox(), Hasher: hasher{}, AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
+		Syncer: s, Units: e.units, System: e.units, State: store.NewState(),
+		Inbox: store.NewInbox(), AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 		Now: now, Jitter: func() float64 { return 0.5 },
 	})
 	require.NoError(t, err)
@@ -202,6 +202,19 @@ func TestIngest_FiftyParallelSyncsAndEvents(t *testing.T) {
 	require.NoError(t, e.webhook.QueryRowContext(t.Context(),
 		`SELECT count(*) FROM revenuecat_events WHERE processed_at IS NULL`).Scan(&unfinished))
 	assert.Zero(t, unfinished, "every event has an outcome (processed or superseded)")
+}
+
+// A projection the F5 CHECK refuses is an invalid event (400), not an outage (503).
+func TestInbox_CheckViolationIsAnInvalidEvent(t *testing.T) {
+	e := newEnv(t)
+	err := e.units.System(t.Context(), func(ctx context.Context) error {
+		_, err := store.NewInbox().Insert(ctx, usecase.InboxRecord{
+			EventID: "evt-bad", Type: "RENEWAL", Environment: "SANDBOX", AppUserID: string(userA), EventAt: t0,
+			Projection: []byte(`{"subscriber_attributes":{}}`), ReceivedAt: t0, NextAttemptAt: t0,
+		})
+		return err
+	})
+	require.ErrorIs(t, err, usecase.ErrInvalidEvent)
 }
 
 func TestInbox_IsServiceOnly(t *testing.T) {

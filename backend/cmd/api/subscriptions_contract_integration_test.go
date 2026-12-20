@@ -319,7 +319,7 @@ func TestContract_receiveRevenueCatWebhook_logsNoSecretsOrIdentifiers(t *testing
 	require.Equal(t, http.StatusUnauthorized, env.do(env.webhookRequest(body, rand.Text(), signature)).Code)
 
 	logs := env.logs.String()[logsBefore:]
-	require.Contains(t, logs, "webhook_auth_failed", "the capture saw the webhook's lines")
+	require.Contains(t, logs, `"msg":"webhook_auth_failed","event":"webhook_auth_failed"`, "the capture saw the webhook's lines")
 	require.Contains(t, logs, "subscription_event_retry")
 	sum := sha256.Sum256([]byte(body))
 	for name, secret := range map[string]string{

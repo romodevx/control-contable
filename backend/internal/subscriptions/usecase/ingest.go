@@ -102,10 +102,8 @@ type IngestDeps struct {
 	Syncer               *Syncer
 	Units                tx.Manager
 	System               tx.SystemManager
-	Directory            Directory
 	State                StateStore
 	Inbox                Inbox
-	Hasher               UserHasher
 	AcceptedEnvironments []string
 	Now                  func() time.Time
 	// Jitter returns a value in [0, 1).
@@ -115,31 +113,29 @@ type IngestDeps struct {
 
 // Ingestor stores RevenueCat webhook events and turns each into pulls (ADR-0019 D2).
 type Ingestor struct {
-	syncer    *Syncer
-	units     tx.Manager
-	system    tx.SystemManager
-	directory Directory
-	state     StateStore
-	inbox     Inbox
-	hasher    UserHasher
-	accepted  []string
-	now       func() time.Time
-	jitter    func() float64
-	logger    *slog.Logger
+	syncer   *Syncer
+	units    tx.Manager
+	system   tx.SystemManager
+	state    StateStore
+	inbox    Inbox
+	accepted []string
+	now      func() time.Time
+	jitter   func() float64
+	logger   *slog.Logger
 }
 
 // NewIngestor checks the ports.
 func NewIngestor(d IngestDeps) (*Ingestor, error) {
-	if d.Syncer == nil || d.Units == nil || d.System == nil || d.Directory == nil || d.State == nil ||
-		d.Inbox == nil || d.Hasher == nil || d.Now == nil || d.Jitter == nil || len(d.AcceptedEnvironments) == 0 {
-		return nil, errors.New("subscriptions: ingestor needs a syncer, units of work, directory, store, inbox, hasher, clock, jitter and environments")
+	if d.Syncer == nil || d.Units == nil || d.System == nil || d.State == nil ||
+		d.Inbox == nil || d.Now == nil || d.Jitter == nil || len(d.AcceptedEnvironments) == 0 {
+		return nil, errors.New("subscriptions: ingestor needs a syncer, units of work, store, inbox, clock, jitter and environments")
 	}
 	if d.Logger == nil {
 		d.Logger = slog.New(slog.DiscardHandler)
 	}
 	return &Ingestor{
-		syncer: d.Syncer, units: d.Units, system: d.System, directory: d.Directory, state: d.State,
-		inbox: d.Inbox, hasher: d.Hasher, accepted: d.AcceptedEnvironments, now: d.Now, jitter: d.Jitter,
+		syncer: d.Syncer, units: d.Units, system: d.System, state: d.State,
+		inbox: d.Inbox, accepted: d.AcceptedEnvironments, now: d.Now, jitter: d.Jitter,
 		logger: d.Logger,
 	}, nil
 }
@@ -167,6 +163,9 @@ func (i *Ingestor) IngestEvent(ctx context.Context, in EventInput, bodySHA256 [3
 		inserted, err = i.inbox.Insert(ctx, rec)
 		return err
 	})
+	if errors.Is(err, ErrInvalidEvent) {
+		return IngestResult{}, err
+	}
 	if err != nil {
 		return IngestResult{}, fmt.Errorf("%w: %w", ErrInboxUnavailable, err)
 	}
@@ -177,7 +176,7 @@ func (i *Ingestor) IngestEvent(ctx context.Context, in EventInput, bodySHA256 [3
 	work, cancel := context.WithTimeout(context.WithoutCancel(ctx), InlineBudget)
 	defer cancel()
 	row := InboxRow{InboxRecord: rec}
-	outcome, _ := i.process(work, row, domain.PurposeWebhook)
+	outcome, _ := i.process(work, row, domain.PurposeWebhook, nil)
 	return IngestResult{Stored: true, Outcome: outcome}, nil
 }
 
@@ -233,9 +232,10 @@ type DueReport struct {
 	GaveUp    int
 }
 
-// ProcessDue retries the inbox backlog (ADR-0019 D2 a). It stops, returning
-// domain.ErrReadBudgetSpent, at the first read refused by the shared budget: that
-// event is left as it was and the next run resumes.
+// ProcessDue retries the inbox backlog (ADR-0019 D2 a), pulling each user once per
+// call however many of their events are due (D3). It stops, returning
+// domain.ErrReadBudgetSpent or ctx's error, at the first read refused by the shared
+// budget or cut by ctx: that event is left as it was and the next run resumes.
 func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, limit int) (DueReport, error) {
 	var due []InboxRow
 	err := i.system.System(ctx, func(ctx context.Context) error {
@@ -247,6 +247,7 @@ func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, l
 		return DueReport{}, fmt.Errorf("subscriptions: inbox backlog: %w", err)
 	}
 	var report DueReport
+	pulls := pullMemo{}
 	for _, row := range due {
 		if err := ctx.Err(); err != nil {
 			return report, err
@@ -259,9 +260,9 @@ func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, l
 			report.GaveUp++
 			continue
 		}
-		outcome, err := i.process(ctx, row, purpose)
-		if errors.Is(err, domain.ErrReadBudgetSpent) {
-			return report, err
+		outcome, err := i.process(ctx, row, purpose, pulls)
+		if errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil {
+			return report, errors.Join(err, ctx.Err())
 		}
 		if outcome == domain.OutcomeFailedUpstream {
 			report.Failed++
@@ -275,7 +276,11 @@ func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, l
 // process decides and applies one stored event. A spent budget share on the backlog
 // path leaves the row untouched and is returned; every other failure is recorded as
 // a retry.
-func (i *Ingestor) process(ctx context.Context, row InboxRow, purpose domain.ReadPurpose) (domain.EventOutcome, error) {
+// pullMemo is one backlog run's pulls by user: a user pulled for one event is not
+// pulled again for the next (nil on the inline path).
+type pullMemo map[domain.UserID]error
+
+func (i *Ingestor) process(ctx context.Context, row InboxRow, purpose domain.ReadPurpose, pulls pullMemo) (domain.EventOutcome, error) {
 	var in EventInput
 	if err := json.Unmarshal(row.Projection, &in); err != nil {
 		return i.retry(ctx, row, nil, fmt.Errorf("decode projection: %w", err))
@@ -290,7 +295,7 @@ func (i *Ingestor) process(ctx context.Context, row InboxRow, purpose domain.Rea
 	}
 	switch resolution.Outcome {
 	case domain.OutcomeProcessed:
-		return i.pullEach(ctx, row, event, resolution, purpose)
+		return i.pullEach(ctx, row, event, resolution, purpose, pulls)
 	case domain.OutcomeConflictMultiUser:
 		i.syncer.logConflict(ctx, "event", resolution.Actions)
 		return i.revokeEach(ctx, row, resolution, purpose)
@@ -313,9 +318,16 @@ func (i *Ingestor) resolve(ctx context.Context, in EventInput) (domain.UserResol
 
 // pullEach pulls every resolved user in action order (transfer sources first),
 // skipping a user whose stored read already includes the event.
-func (i *Ingestor) pullEach(ctx context.Context, row InboxRow, event domain.Event, res domain.UserResolution, purpose domain.ReadPurpose) (domain.EventOutcome, error) {
+func (i *Ingestor) pullEach(ctx context.Context, row InboxRow, event domain.Event, res domain.UserResolution, purpose domain.ReadPurpose, pulls pullMemo) (domain.EventOutcome, error) {
 	pulled := false
 	for _, action := range res.Actions {
+		if err, done := pulls[action.UserID]; done {
+			if err != nil {
+				return i.retry(ctx, row, res.UserIDs, err)
+			}
+			pulled = true
+			continue
+		}
 		superseded, err := i.superseded(ctx, action.UserID, event)
 		if err != nil {
 			return i.retry(ctx, row, res.UserIDs, err)
@@ -323,8 +335,15 @@ func (i *Ingestor) pullEach(ctx context.Context, row InboxRow, event domain.Even
 		if superseded {
 			continue
 		}
-		if _, err := i.syncer.SyncUser(ctx, action.UserID, purpose); err != nil {
+		_, err = i.syncer.SyncUser(ctx, action.UserID, purpose)
+		if err != nil && !yields(ctx, purpose, err) && pulls != nil {
+			pulls[action.UserID] = err
+		}
+		if err != nil {
 			return i.retryOrYield(ctx, row, res.UserIDs, purpose, err)
+		}
+		if pulls != nil {
+			pulls[action.UserID] = nil
 		}
 		pulled = true
 	}
@@ -358,13 +377,18 @@ func (i *Ingestor) superseded(ctx context.Context, user domain.UserID, event dom
 	return domain.EventOutcomeFor(event, i.accepted, stateAt) == domain.OutcomeSuperseded, nil
 }
 
-// retryOrYield: on the backlog path a spent budget leaves the row for the next run;
-// inline, it is an ordinary retry.
+// retryOrYield: on the backlog path a spent budget or a cut run leaves the row for
+// the next run without counting an attempt; inline, it is an ordinary retry.
 func (i *Ingestor) retryOrYield(ctx context.Context, row InboxRow, users []domain.UserID, purpose domain.ReadPurpose, err error) (domain.EventOutcome, error) {
-	if purpose != domain.PurposeWebhook && errors.Is(err, domain.ErrReadBudgetSpent) {
-		return domain.OutcomeFailedUpstream, err
+	if yields(ctx, purpose, err) {
+		return domain.OutcomeFailedUpstream, errors.Join(err, ctx.Err())
 	}
 	return i.retry(ctx, row, users, err)
+}
+
+// yields reports a backlog read that must not count as a failed attempt.
+func yields(ctx context.Context, purpose domain.ReadPurpose, err error) bool {
+	return purpose != domain.PurposeWebhook && (errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil)
 }
 
 func (i *Ingestor) retry(ctx context.Context, row InboxRow, users []domain.UserID, cause error) (domain.EventOutcome, error) {
@@ -395,7 +419,7 @@ func (i *Ingestor) finish(ctx context.Context, eventID string, outcome domain.Ev
 }
 
 func (i *Ingestor) giveUp(ctx context.Context, row InboxRow) error {
-	i.logger.ErrorContext(ctx, "subscription_event_gave_up", slog.Int("attempts", row.Attempts), slog.String("type", row.Type))
+	i.logger.ErrorContext(ctx, "subscription_event_gave_up", alertEvent("subscription_event_gave_up"), slog.Int("attempts", row.Attempts), slog.String("type", row.Type))
 	_, err := i.finish(ctx, row.EventID, domain.OutcomeFailedUpstream, row.UserIDs)
 	return err
 }
