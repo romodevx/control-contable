@@ -81,9 +81,51 @@ variable "rate_limit_burst" {
 }
 
 variable "request_timeout" {
-  description = "REQUEST_TIMEOUT of a handler; must stay below the 30 s Cloud Run timeout."
+  description = "REQUEST_TIMEOUT of a handler; must stay below api_timeout (the Cloud Run timeout)."
   type        = string
   default     = "10s"
+}
+
+variable "api_timeout" {
+  description = "Cloud Run request timeout of an API revision, in seconds (\"<n>s\"). Must exceed request_timeout so the handler times out first and answers its own error."
+  type        = string
+  default     = "30s"
+  validation {
+    condition     = can(regex("^[0-9]+s$", var.api_timeout))
+    error_message = "api_timeout must be written as <n>s."
+  }
+  validation {
+    condition     = !can(regex("^[0-9]+s$", var.request_timeout)) || tonumber(trimsuffix(var.api_timeout, "s")) > tonumber(trimsuffix(var.request_timeout, "s"))
+    error_message = "api_timeout must be greater than request_timeout."
+  }
+}
+
+variable "api_startup_probe" {
+  description = "Startup probe of the API on /healthz. The defaults allow 30 s for start-up (migrations already ran in the job)."
+  type = object({
+    period_seconds    = number
+    timeout_seconds   = number
+    failure_threshold = number
+  })
+  default = {
+    period_seconds    = 2
+    timeout_seconds   = 2
+    failure_threshold = 15
+  }
+}
+
+variable "api_liveness_probe" {
+  description = "Liveness probe of the API on /healthz. A restart after period x threshold of failures."
+  type = object({
+    period_seconds    = number
+    timeout_seconds   = number
+    failure_threshold = number
+  })
+  default = {
+    period_seconds    = 30
+    timeout_seconds   = 3
+    failure_threshold = 3
+  }
 }
 
 variable "api_cpu" {
@@ -140,6 +182,28 @@ variable "worker_cpu" {
 
 variable "worker_memory" {
   description = "Memory of the worker."
+  type        = string
+  default     = "512Mi"
+}
+
+variable "migrate_timeout" {
+  description = "Timeout of one migrate job execution (\"<n>s\"). Long backfills belong in their own runbook, not in migrate up."
+  type        = string
+  default     = "900s"
+  validation {
+    condition     = can(regex("^[0-9]+s$", var.migrate_timeout))
+    error_message = "migrate_timeout must be written as <n>s."
+  }
+}
+
+variable "migrate_cpu" {
+  description = "vCPU of the migrate job."
+  type        = string
+  default     = "1"
+}
+
+variable "migrate_memory" {
+  description = "Memory of the migrate job."
   type        = string
   default     = "512Mi"
 }

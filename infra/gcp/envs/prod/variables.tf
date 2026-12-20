@@ -59,6 +59,12 @@ variable "db_availability_type" {
   default     = "ZONAL"
 }
 
+variable "db_disk_size_gb" {
+  description = "Initial Cloud SQL disk in GB (autoresize grows it; it never shrinks). Larger than staging for I/O headroom."
+  type        = number
+  default     = 20
+}
+
 variable "db_bootstrap_public_ip" {
   description = "Temporarily true only during the role bootstrap (runbook §3)."
   type        = bool

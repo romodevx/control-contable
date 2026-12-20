@@ -5,6 +5,7 @@ github_repository   = "<github-owner>/<repo-name>"
 github_repository_id       = "<numeric id: gh api repos/<owner>/<repo> -q .id>"
 github_repository_owner_id = "<numeric id: gh api repos/<owner>/<repo> -q .owner.id>"
 # alert_email          = "<address for security alerts>"
+# db_disk_size_gb      = 20
 # db_tier              = "db-custom-1-3840"
 # db_availability_type = "ZONAL"        # REGIONAL = HA, about 2x the database cost
 # api_min_instances    = 1

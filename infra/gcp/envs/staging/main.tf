@@ -36,6 +36,7 @@ module "database" {
   instance_name               = "${local.name_prefix}-pg"
   tier                        = var.db_tier
   availability_type           = "ZONAL"
+  disk_size_gb                = var.db_disk_size_gb
   retained_backups            = 7
   pitr_days                   = 7
   enable_public_ip            = var.db_bootstrap_public_ip
