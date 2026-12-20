@@ -114,11 +114,40 @@ version plus a new Cloud Run revision; **no code change, no downtime**. Rehearse
 
 | Secret | Steps | Failure window |
 |---|---|---|
-| Webhook bearer (`REVENUECAT_WEBHOOK_AUTH`) | 1. Add the new value as the secret's latest version and move the old one into `REVENUECAT_WEBHOOK_AUTH_PREVIOUS`; deploy the API revision (both are accepted). 2. In RevenueCat, change the integration's Authorization header to the new value. 3. After 24 h with `webhook_auth_failed` quiet, remove `…_PREVIOUS` and deploy again | None |
+| Webhook bearer (`REVENUECAT_WEBHOOK_AUTH`) | 1. Copy the current value into `REVENUECAT_WEBHOOK_AUTH_PREVIOUS`, add the new value as the secret's latest version and deploy the API revision (both are accepted): the exact commands are under [Bearer rotation commands](#bearer-rotation-commands). 2. In RevenueCat, change the integration's Authorization header to the new value. 3. After 24 h with `webhook_auth_failed` quiet, remove `…_PREVIOUS` (same section) | None |
 | Signing secret (`REVENUECAT_WEBHOOK_SIGNING_SECRET`) | RevenueCat invalidates the old secret when you rotate it, so there is a short window. 1. Rotate in RevenueCat and copy the new value. 2. Add it as a Secret Manager version. 3. Deploy the API revision (minutes) | Deliveries in the window answer `401` and are retried by RevenueCat for about 80 minutes; the worker, the daily sweep and the app's sync cover anything later. `webhook_auth_failed` fires: expected, note it in the change |
 | RevenueCat v2 API key (`REVENUECAT_API_KEY`) | 1. Create the new key in RevenueCat with `customer_information:customers:read` and `customer_information:subscriptions:read` only. 2. Add the Secret Manager version. 3. Deploy the **API and the worker**. 4. Revoke the old key in RevenueCat | None while both keys are valid |
 | `SUBSCRIPTIONS_DATABASE_URL` (`cc_webhook` password) | Follow [key-rotation.md](key-rotation.md) for role passwords: set the new verifier, add the version, deploy API and worker | A pool reconnect |
 | `PUSH_TOKEN_INDEX_PEPPER` | Changes every keyed user hash (logs, the sandbox allowlist). Recompute `REVENUECAT_SANDBOX_ALLOWED_USERS` in the same change ([key-rotation.md](key-rotation.md)) | Log correlation across the rotation; App Review's sandbox access fails closed until the allowlist matches |
+
+### Bearer rotation commands
+
+`REVENUECAT_WEBHOOK_AUTH_PREVIOUS` is not declared in Terraform (`secrets.tf`: retired values
+exist only while a rotation is in flight), so the rotation creates, injects and removes it by
+hand. Placeholders: `<project>`, `<region>`, `<prefix>` (the env's `name_prefix`) and `<api-sa>`
+(`terraform output service_accounts`, key `api`). No value ever appears on a command line: each
+one comes from Secret Manager or standard input. Do not run `terraform apply` between steps 1
+and 3: it would drop the hand-injected variable (the API service's env is Terraform-managed).
+
+```sh
+# 1a. Once per rotation: the slot for the outgoing value, readable by the API only.
+gcloud secrets create <prefix>-revenuecat-webhook-auth-previous --project=<project> \
+  --replication-policy=user-managed --locations=<region>
+gcloud secrets add-iam-policy-binding <prefix>-revenuecat-webhook-auth-previous --project=<project> \
+  --member=serviceAccount:<api-sa> --role=roles/secretmanager.secretAccessor
+# 1b. The outgoing value into the slot, straight from Secret Manager.
+gcloud secrets versions access latest --secret=<prefix>-revenuecat-webhook-auth --project=<project> \
+  | gcloud secrets versions add <prefix>-revenuecat-webhook-auth-previous --project=<project> --data-file=-
+# 1c. The new value (paste it, then Ctrl-D).
+gcloud secrets versions add <prefix>-revenuecat-webhook-auth --project=<project> --data-file=-
+# 1d. A new API revision that reads both.
+gcloud run services update <prefix>-api --project=<project> --region=<region> \
+  --update-secrets=REVENUECAT_WEBHOOK_AUTH_PREVIOUS=<prefix>-revenuecat-webhook-auth-previous:latest
+# 3. After 24 h with webhook_auth_failed quiet: stop accepting the old value, then delete it.
+gcloud run services update <prefix>-api --project=<project> --region=<region> \
+  --remove-secrets=REVENUECAT_WEBHOOK_AUTH_PREVIOUS
+gcloud secrets delete <prefix>-revenuecat-webhook-auth-previous --project=<project>
+```
 
 After any rotation: `webhook_auth_failed` back to zero within 5 minutes, one `revenuecat_read`
 line with `result=ok` from both the API and the worker, and a staging purchase reaching `pro`.
