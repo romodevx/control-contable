@@ -262,45 +262,77 @@ type DueReport struct {
 	GaveUp    int
 }
 
-// ProcessDue retries the inbox backlog (ADR-0019 D2 a), pulling each user once per
-// call however many of their events are due (D3). It stops, returning
-// domain.ErrReadBudgetSpent or ctx's error, at the first read refused by the shared
-// budget or cut by ctx: that event is left as it was and the next run resumes.
-func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, limit int) (DueReport, error) {
+// ProcessDue retries the inbox backlog (ADR-0019 D2 a) page by page until no due
+// event is left, pulling each user once per call however many of their events are
+// due, across pages (D3). It is bounded by ctx (the caller's time share) and the
+// shared read budget, not by a count: it stops, returning domain.ErrReadBudgetSpent
+// or ctx's error, at the first read refused by the budget or cut by ctx; that event
+// and every later one stay due and the next run resumes. pageSize bounds one read of
+// the inbox. Every settled event leaves the due set (finished, or retried no sooner
+// than the first backoff), so each page is new work; an event seen earlier in the
+// call (its retry already due again) ends the call rather than looping.
+func (i *Ingestor) ProcessDue(ctx context.Context, purpose domain.ReadPurpose, pageSize int) (DueReport, error) {
+	var report DueReport
+	pulls := pullMemo{}
+	seen := map[string]bool{}
+	for {
+		due, err := i.duePage(ctx, pageSize)
+		if err != nil {
+			return report, err
+		}
+		fresh := 0
+		for _, row := range due {
+			if seen[row.EventID] {
+				continue
+			}
+			seen[row.EventID] = true
+			fresh++
+			if err := i.processDueRow(ctx, row, purpose, pulls, &report); err != nil {
+				return report, err
+			}
+		}
+		if len(due) < pageSize || fresh == 0 {
+			return report, nil
+		}
+	}
+}
+
+func (i *Ingestor) duePage(ctx context.Context, pageSize int) ([]InboxRow, error) {
 	var due []InboxRow
 	err := i.system.System(ctx, func(ctx context.Context) error {
 		var err error
-		due, err = i.inbox.Due(ctx, i.now(), limit)
+		due, err = i.inbox.Due(ctx, i.now(), pageSize)
 		return err
 	})
 	if err != nil {
-		return DueReport{}, fmt.Errorf("subscriptions: inbox backlog: %w", err)
+		return nil, fmt.Errorf("subscriptions: inbox backlog: %w", err)
 	}
-	var report DueReport
-	pulls := pullMemo{}
-	for _, row := range due {
-		if err := ctx.Err(); err != nil {
-			return report, err
-		}
-		report.Attempted++
-		if i.now().Sub(row.ReceivedAt) >= GiveUpAfter {
-			if err := i.giveUp(ctx, row); err != nil {
-				return report, err
-			}
-			report.GaveUp++
-			continue
-		}
-		outcome, err := i.process(ctx, row, purpose, pulls)
-		if errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil {
-			return report, errors.Join(err, ctx.Err())
-		}
-		if outcome == domain.OutcomeFailedUpstream {
-			report.Failed++
-			continue
-		}
-		report.Processed++
+	return due, nil
+}
+
+// processDueRow settles one due event into report; an error ends the call.
+func (i *Ingestor) processDueRow(ctx context.Context, row InboxRow, purpose domain.ReadPurpose, pulls pullMemo, report *DueReport) error {
+	if err := ctx.Err(); err != nil {
+		return err
 	}
-	return report, nil
+	report.Attempted++
+	if i.now().Sub(row.ReceivedAt) >= GiveUpAfter {
+		if err := i.giveUp(ctx, row); err != nil {
+			return err
+		}
+		report.GaveUp++
+		return nil
+	}
+	outcome, err := i.process(ctx, row, purpose, pulls)
+	if errors.Is(err, domain.ErrReadBudgetSpent) || ctx.Err() != nil {
+		return errors.Join(err, ctx.Err())
+	}
+	if outcome == domain.OutcomeFailedUpstream {
+		report.Failed++
+		return nil
+	}
+	report.Processed++
+	return nil
 }
 
 // BacklogAge is how long the oldest unprocessed event has waited (zero when the

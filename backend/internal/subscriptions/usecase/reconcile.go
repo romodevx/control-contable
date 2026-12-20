@@ -28,8 +28,10 @@ const (
 	maxSweepBatch = 1000
 	// nearExpiryHorizon re-reads users whose access ends within 6 h (D2 b).
 	nearExpiryHorizon = 6 * time.Hour
-	// backlogBatch, nearExpiryBatch and reenableBatch bound one run's items per phase.
-	backlogBatch    = 100
+	// backlogPage is one inbox read of the backlog phase, which pages until its time
+	// share or the shared read budget runs out (k6 M7-7.2: a fixed batch drained 100
+	// events per run). nearExpiryBatch and reenableBatch bound their phases' items.
+	backlogPage     = 100
 	nearExpiryBatch = 200
 	reenableBatch   = 100
 	// eventRetentionDays and auditRetentionDays are the purge horizons (D4, D10).
@@ -190,7 +192,7 @@ func (j *ReconcileJob) Run(ctx context.Context) error {
 }
 
 func (j *ReconcileJob) backlog(ctx context.Context, run *reconcileRun) error {
-	report, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogBatch)
+	report, err := j.ingestor.ProcessDue(ctx, domain.PurposeReconcile, backlogPage)
 	run.backlog = report
 	// Read past the phase's deadline (a phase that ran out of time still reports the
 	// age), but bounded: a hung database must not stall the run or shutdown.
