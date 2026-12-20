@@ -315,7 +315,8 @@ Setting it to anything else stops every deploy at once.
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
    backend code deploys once the `backend` workflow passes.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
-   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
+   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`) →
+   vulnerability scan gate (§6.1) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
    → API revision with no traffic → `/healthz` smoke on its tag URL (`status: ok` requires
    the database) → 100% traffic → worker pool.
 3. Check: `curl -s <api_url>/healthz` → `{"database":"ok","status":"ok","version":"<sha>"}`;
@@ -340,6 +341,31 @@ Setting it to anything else stops every deploy at once.
    Check: an operator's `cmd/comp list` runs instead of refusing with "no deployment_marker
    row" (runbooks/subscriptions.md, Environment marker).
 6. After the first production deploy: `/projects register control-contable <port> <path>`.
+
+### 6.1 Container vulnerability scan (evidence, REL-09 I5)
+
+Terraform enables `containerscanning.googleapis.com` on the registry (staging) project
+(`enable_container_scanning`, default `true`). Artifact Analysis scans every pushed image
+(OS packages of the distroless base and the Go modules and standard library in the
+binaries). Every deploy, staging and production, waits for the scan of each digest it is
+about to run and **fails on any CRITICAL finding**, or when no finished scan exists
+(fail closed). Production re-checks the promoted digests, so a CVE published after the
+staging run still blocks the promotion.
+
+Evidence, kept for each deploy run:
+
+- **Run summary** → "Vulnerability scan (Artifact Analysis)": per image, digest, scan
+  status and CRITICAL/HIGH/MEDIUM counts.
+- **Run artifact** `vulnerability-scan-<environment>-<sha>-<attempt>` (90 days): the full
+  `gcloud artifacts docker images describe --show-all-metadata` JSON of each image.
+- **Live**, for as long as the image exists:
+  `gcloud artifacts docker images describe <registry>/<image>@<digest> --show-package-vulnerability --project <staging-project-id>`,
+  or the console: Artifact Registry → `control-contable` → image → digest → Vulnerabilities.
+
+The first production deploy needs one passing staging run of the release SHA; link its run
+(summary + artifact) in the release notes as the scan evidence. A CRITICAL finding is
+fixed, never waived in the workflow: bump the base image digest or the Go toolchain in
+`backend/Dockerfile` (or the vulnerable module in `go.mod`), merge, and promote the new SHA.
 
 ## 7. Rollback
 

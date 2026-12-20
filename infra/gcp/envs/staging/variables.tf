@@ -66,6 +66,12 @@ variable "extra_services" {
   default     = []
 }
 
+variable "enable_container_scanning" {
+  description = "Scan every pushed image (Artifact Analysis). The deploy workflow refuses CRITICAL findings and fails closed when no scan result exists, so keep it on (REL-09 I5)."
+  type        = bool
+  default     = true
+}
+
 variable "ai_enabled" {
   description = "Wire module_aiassist (ANTHROPIC_API_KEY secret env, AI_* env, AI alerts) into the API. True only after the key secret has a version (runbooks/aiassist.md, Enable AI)."
   type        = bool

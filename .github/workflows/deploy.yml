@@ -11,8 +11,9 @@ name: deploy
 # Nothing runs until the owner sets the repository variable DEPLOY_ENABLED to 'true'.
 # Order on every deploy: build + push + build-provenance attestation (staging only) ->
 # resolve the tag to digests and verify each attestation (signed by this workflow, from
-# dev) -> migrate job (cc_owner) -> API revision with no traffic -> smoke /healthz on it
-# -> shift 100% -> worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
+# dev) -> vulnerability scan gate (no CRITICAL; evidence kept 90 days) -> migrate job
+# (cc_owner) -> API revision with no traffic -> smoke /healthz on it -> shift 100% ->
+# worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
 # tags the images prod-<sha>, which the registry never cleans up (F10).
 # Migrations are expand/contract, so the running revision keeps working after them.
 #
@@ -281,6 +282,66 @@ jobs:
             echo "verified $name@$digest"
             echo "$name=$ref" >> "$GITHUB_OUTPUT"
           done
+      # REL-09 I5: Artifact Analysis scans every pushed image (containerscanning API,
+      # enabled by Terraform in the registry project). Wait for the scan of each verified
+      # digest, keep the full result as evidence, and refuse CRITICAL findings. No result
+      # (scanning off, unsupported image, failed scan) fails closed. Production re-checks
+      # the same digests: CVEs published after the staging run still block the promotion.
+      - name: Vulnerability scan gate (no CRITICAL)
+        env:
+          MIGRATE_IMAGE: ${{ steps.images.outputs.migrate }}
+          WORKER_IMAGE: ${{ steps.images.outputs.worker }}
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          EVIDENCE_DIR: ${{ runner.temp }}/vulnerability-scan
+          SCAN_ATTEMPTS: '20'
+          SCAN_INTERVAL_SECONDS: '30'
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          # Grafeas occurrences anywhere in the describe output: robust to how gcloud
+          # groups them. effectiveSeverity is the distro-adjusted severity.
+          status_jq='[.. | objects | select(.kind? == "DISCOVERY") | .discovery.analysisStatus] | first // "NONE"'
+          # shellcheck disable=SC2016 # $s is a jq variable, not a shell one
+          count_jq='[.. | objects | select(.kind? == "VULNERABILITY") | (.vulnerability.effectiveSeverity // .vulnerability.severity)] | map(select(. == $s)) | length'
+          {
+            echo "### Vulnerability scan (Artifact Analysis)"
+            echo "| image | digest | status | CRITICAL | HIGH | MEDIUM |"
+            echo "|---|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          blocked=0
+          for pair in "migrate=$MIGRATE_IMAGE" "worker=$WORKER_IMAGE" "api=$API_IMAGE"; do
+            name="${pair%%=*}"
+            ref="${pair#*=}"
+            out="$EVIDENCE_DIR/$name.json"
+            status=NONE
+            for attempt in $(seq "$SCAN_ATTEMPTS"); do
+              gcloud artifacts docker images describe "$ref" --show-all-metadata --format=json > "$out"
+              status=$(jq -r "$status_jq" "$out")
+              case "$status" in FINISHED_SUCCESS|COMPLETE|FINISHED_FAILED|FINISHED_UNSUPPORTED) break ;; esac
+              echo "$name: scan $status (attempt $attempt/$SCAN_ATTEMPTS)"; sleep "$SCAN_INTERVAL_SECONDS"
+            done
+            critical=$(jq --arg s CRITICAL "$count_jq" "$out")
+            high=$(jq --arg s HIGH "$count_jq" "$out")
+            medium=$(jq --arg s MEDIUM "$count_jq" "$out")
+            echo "| $name | \`${ref#*@}\` | $status | $critical | $high | $medium |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != FINISHED_SUCCESS ] && [ "$status" != COMPLETE ]; then
+              echo "::error::$name: no finished vulnerability scan (status $status); is containerscanning.googleapis.com enabled on the registry project?"
+              blocked=1
+            elif [ "$critical" -gt 0 ]; then
+              echo "::error::$name: $critical CRITICAL vulnerabilities; see the vulnerability-scan artifact"
+              jq -r '.. | objects | select(.kind? == "VULNERABILITY") | select((.vulnerability.effectiveSeverity // .vulnerability.severity) == "CRITICAL") | .noteName' "$out" | sort -u
+              blocked=1
+            fi
+          done
+          [ "$blocked" = 0 ] || exit 1
+      - name: Keep the scan evidence
+        if: always() && steps.images.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vulnerability-scan-${{ needs.plan.outputs.environment }}-${{ needs.plan.outputs.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/vulnerability-scan
+          retention-days: 90
+          if-no-files-found: error
       - name: Record the serving revision (rollback target)
         id: before
         run: |

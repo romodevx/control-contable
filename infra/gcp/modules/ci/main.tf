@@ -123,3 +123,13 @@ resource "google_artifact_registry_repository_iam_member" "deployer_writer" {
   role       = "roles/artifactregistry.writer"
   member     = "serviceAccount:${google_service_account.deployer.email}"
 }
+
+# REL-09 I5: the deploy job reads the scan results (Artifact Analysis occurrences) of
+# the digests it is about to deploy and refuses CRITICAL findings. Occurrences live in
+# the registry project; read-only.
+resource "google_project_iam_member" "deployer_scan_reader" {
+  count   = var.create_registry ? 1 : 0
+  project = var.project_id
+  role    = "roles/containeranalysis.occurrences.viewer"
+  member  = "serviceAccount:${google_service_account.deployer.email}"
+}

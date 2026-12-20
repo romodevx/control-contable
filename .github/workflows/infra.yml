@@ -64,12 +64,15 @@ jobs:
             terraform -chdir="infra/gcp/envs/$env" validate
           done
       # Plan-only module tests with a mocked Google provider: no credentials, no GCP API.
-      # The module pins the provider through the staging lock file.
-      - name: test (modules/app)
+      # Each module pins the provider through the staging lock file.
+      - name: test (modules with tests/)
         run: |
-          cp infra/gcp/envs/staging/.terraform.lock.hcl infra/gcp/modules/app/
-          terraform -chdir=infra/gcp/modules/app init -backend=false -input=false -lockfile=readonly
-          terraform -chdir=infra/gcp/modules/app test
+          for dir in infra/gcp/modules/*/; do
+            [ -d "${dir}tests" ] || continue
+            cp infra/gcp/envs/staging/.terraform.lock.hcl "$dir"
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" test
+          done
       - name: production workloads contain only api, worker and migrate
         run: bash scripts/check-production-workloads.sh
 

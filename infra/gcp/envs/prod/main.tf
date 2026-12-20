@@ -114,3 +114,11 @@ resource "google_artifact_registry_repository_iam_member" "prod_deployer_promote
   role       = "roles/artifactregistry.writer"
   member     = "serviceAccount:${module.ci.deployer_service_account}"
 }
+
+# REL-09 I5: the production deploy re-checks the scan results of the promoted digests
+# (new CVEs appear after the staging run). Occurrences live in the registry project.
+resource "google_project_iam_member" "prod_deployer_reads_scans" {
+  project = var.registry_project_id
+  role    = "roles/containeranalysis.occurrences.viewer"
+  member  = "serviceAccount:${module.ci.deployer_service_account}"
+}
