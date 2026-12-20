@@ -66,11 +66,14 @@ func (h *WebhookHandler) ReceiveRevenueCatWebhook(ctx context.Context, req gen.R
 // (subscriber attributes, prices, anything new) is never read.
 func eventInput(e gen.RevenueCatWebhook_Event) usecase.EventInput {
 	in := usecase.EventInput{
-		ID: e.Id, Type: e.Type, AppUserID: e.AppUserId, EventTimestampMs: e.EventTimestampMs,
+		ID: e.Id, Type: e.Type, EventTimestampMs: e.EventTimestampMs,
 		Aliases: deref(e.Aliases), TransferredFrom: deref(e.TransferredFrom), TransferredTo: deref(e.TransferredTo),
 		EntitlementIDs: deref(e.EntitlementIds), ExpirationAtMs: e.ExpirationAtMs, PurchasedAtMs: e.PurchasedAtMs,
 		GracePeriodExpirationAtMs: e.GracePeriodExpirationAtMs, ProductID: e.ProductId, Store: e.Store,
 		PeriodType: e.PeriodType, CancelReason: e.CancelReason, ExpirationReason: e.ExpirationReason,
+	}
+	if e.AppUserId != nil {
+		in.AppUserID = *e.AppUserId
 	}
 	if e.OriginalAppUserId != nil {
 		in.OriginalAppUserID = *e.OriginalAppUserId

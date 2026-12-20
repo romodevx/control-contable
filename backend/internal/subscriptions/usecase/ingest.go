@@ -8,6 +8,7 @@ import (
 	"log/slog"
 	"math"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
@@ -181,11 +182,14 @@ func (i *Ingestor) IngestEvent(ctx context.Context, in EventInput, bodySHA256 [3
 }
 
 func (i *Ingestor) record(in EventInput, bodySHA256 [32]byte) (InboxRecord, error) {
+	subject := subjectOf(in)
 	switch {
 	case in.ID == "" || len(in.ID) > maxEventID:
 		return InboxRecord{}, fmt.Errorf("%w: event id", ErrInvalidEvent)
-	case in.Type == "" || in.AppUserID == "":
-		return InboxRecord{}, fmt.Errorf("%w: type and app_user_id are required", ErrInvalidEvent)
+	case in.Type == "":
+		return InboxRecord{}, fmt.Errorf("%w: type", ErrInvalidEvent)
+	case subject == "":
+		return InboxRecord{}, fmt.Errorf("%w: app_user_id, or transferred_to on a TRANSFER", ErrInvalidEvent)
 	case in.EventTimestampMs <= 0:
 		return InboxRecord{}, fmt.Errorf("%w: event_timestamp_ms", ErrInvalidEvent)
 	case in.Environment != "SANDBOX" && in.Environment != "PRODUCTION":
@@ -200,10 +204,25 @@ func (i *Ingestor) record(in EventInput, bodySHA256 [32]byte) (InboxRecord, erro
 	}
 	now := i.now()
 	return InboxRecord{
-		EventID: in.ID, Type: in.Type, Environment: in.Environment, AppUserID: in.AppUserID,
+		EventID: in.ID, Type: in.Type, Environment: in.Environment, AppUserID: subject,
 		EventAt: time.UnixMilli(in.EventTimestampMs).UTC(), Projection: projection, BodySHA256: bodySHA256,
 		ReceivedAt: now, NextAttemptAt: now.Add(firstRetry),
 	}, nil
+}
+
+// transferType is the RevenueCat event that moves a purchase between app user ids.
+const transferType = "TRANSFER"
+
+// subjectOf is the id the inbox row is filed under: app_user_id, or on a TRANSFER
+// (which RevenueCat sends without one) the first destination.
+func subjectOf(in EventInput) string {
+	if id := strings.TrimSpace(in.AppUserID); id != "" {
+		return id
+	}
+	if in.Type == transferType && len(in.TransferredTo) > 0 {
+		return strings.TrimSpace(in.TransferredTo[0])
+	}
+	return ""
 }
 
 // DueReport counts one backlog run.

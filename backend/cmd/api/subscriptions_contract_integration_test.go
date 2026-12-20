@@ -107,11 +107,22 @@ func webhookBody(id, userID, extra string) string {
 }
 
 func (e webhookEnv) purchase(userID string) {
+	e.holds(userID, "sub_"+userID[24:])
+}
+
+// holds makes subscriptionID the RC customer userID's only active subscription.
+func (e webhookEnv) holds(userID, subscriptionID string) {
 	ends := time.Now().Add(30 * 24 * time.Hour)
 	e.fake.SetCustomer(rcfake.Customer{ID: userID, Aliases: []string{userID}, Subscriptions: []rcfake.FakeSubscription{{
-		ID: "sub_" + userID[24:], OriginalCustomerID: userID, ProductID: "cc_pro_monthly", EntitlementLookupKey: "pro",
+		ID: subscriptionID, OriginalCustomerID: userID, ProductID: "cc_pro_monthly", EntitlementLookupKey: "pro",
 		Store: "app_store", Environment: "sandbox", Status: "active", GivesAccess: true, EndsAt: &ends, WillRenew: true,
 	}}})
+}
+
+func transferBody(id, from, to string) string {
+	return `{"api_version":"1.0","event":{"id":"` + id + `","type":"TRANSFER","transferred_from":["` + from +
+		`"],"transferred_to":["` + to + `"],"environment":"SANDBOX","store":"APP_STORE","event_timestamp_ms":` +
+		strconv.FormatInt(time.Now().UnixMilli(), 10) + `}}`
 }
 
 type storedEvent struct {
@@ -131,6 +142,29 @@ func (e webhookEnv) event(t *testing.T, id string) storedEvent {
 	return s
 }
 
+// proAudit is the users' pro audit trail as "user/action", oldest first, read as
+// cc_comp_admin (the only reader the append-only table admits).
+func (e webhookEnv) proAudit(t *testing.T, users ...string) []string {
+	t.Helper()
+	tx, err := e.owner.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	defer func() { _ = tx.Rollback() }()
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	require.NoError(t, err)
+	rows, err := tx.QueryContext(t.Context(), `SELECT user_id::text || '/' || action FROM entitlement_audit
+WHERE kind = 'pro' AND user_id::text = ANY($1) ORDER BY at, id`, "{"+strings.Join(users, ",")+"}")
+	require.NoError(t, err)
+	defer func() { _ = rows.Close() }()
+	var out []string
+	for rows.Next() {
+		var entry string
+		require.NoError(t, rows.Scan(&entry))
+		out = append(out, entry)
+	}
+	require.NoError(t, rows.Err())
+	return out
+}
+
 func (e webhookEnv) proEndsAt(t *testing.T, userID string) (time.Time, bool) {
 	t.Helper()
 	var ends time.Time
@@ -147,6 +181,7 @@ func (e webhookEnv) proEndsAt(t *testing.T, userID string) (time.Time, bool) {
 func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 	env := newWebhookEnv(t)
 	user := env.signUp(t, signUpEmail, acceptableSample).User.Id.String()
+	dest := env.signUp(t, "beto.transfer@example.mx", acceptableSample).User.Id.String()
 
 	flagtest.OnOff(t, "module_subscriptions", func(t *testing.T, f flagtest.Static, on bool) {
 		env.apply(t, subscriptionsModules, f)
@@ -189,6 +224,31 @@ func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 
 			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
 			assert.Equal(t, "failed_upstream", env.event(t, "evt-down").outcome)
+		})
+		t.Run("200: a TRANSFER without app_user_id moves pro source-first (B1)", func(t *testing.T) {
+			env.holds(user, "sub_transfer")
+			require.Equal(t, http.StatusOK, env.deliver(t, webhookBody("evt-before-transfer", user, "")).Code)
+			_, holds := env.proEndsAt(t, user)
+			require.True(t, holds, "the source holds pro before the transfer")
+			env.fake.SetCustomer(rcfake.Customer{ID: user, Aliases: []string{user}})
+			env.holds(dest, "sub_transfer")
+
+			rec := env.deliver(t, transferBody("evt-transfer", user, dest))
+
+			require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+			stored := env.event(t, "evt-transfer")
+			assert.Equal(t, "processed", stored.outcome)
+			_, sourceHolds := env.proEndsAt(t, user)
+			_, destHolds := env.proEndsAt(t, dest)
+			assert.False(t, sourceHolds, "the source lost pro")
+			assert.True(t, destHolds, "the destination gained pro")
+			order := env.proAudit(t, user, dest)
+			assert.Equal(t, []string{user + "/revoked", dest + "/granted"}, order[len(order)-2:], "revoked before granted")
+		})
+		t.Run("400: a TRANSFER without a destination", func(t *testing.T) {
+			body := strings.Replace(transferBody("evt-transfer-empty", user, user), `"transferred_to":["`+user+`"]`, `"transferred_to":[]`, 1)
+			rec := env.deliver(t, body)
+			require.Equal(t, http.StatusBadRequest, rec.Code, rec.Body.String())
 		})
 		t.Run("400: valid contract, nothing to store (no environment)", func(t *testing.T) {
 			body := strings.Replace(webhookBody("evt-noenv", user, ""), `"environment":"SANDBOX",`, "", 1)

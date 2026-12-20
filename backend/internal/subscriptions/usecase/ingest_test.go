@@ -172,6 +172,12 @@ func TestIngest_Validation(t *testing.T) {
 		"id over 128":         func(e *EventInput) { e.ID = strings.Repeat("e", 129) },
 		"missing type":        func(e *EventInput) { e.Type = "" },
 		"missing app user id": func(e *EventInput) { e.AppUserID = "" },
+		"transfer without a destination": func(e *EventInput) {
+			e.Type, e.AppUserID, e.TransferredFrom, e.TransferredTo = "TRANSFER", "", []string{"a"}, nil
+		},
+		"transfer to a blank id": func(e *EventInput) {
+			e.Type, e.AppUserID, e.TransferredTo = "TRANSFER", "", []string{" "}
+		},
 		"missing timestamp":   func(e *EventInput) { e.EventTimestampMs = 0 },
 		"unknown environment": func(e *EventInput) { e.Environment = "STAGING" },
 		"missing environment": func(e *EventInput) { e.Environment = "" },
@@ -268,17 +274,18 @@ func TestIngest_SupersededWhenANewerReadIncludesTheEvent(t *testing.T) {
 }
 
 // A transfer is applied source-first: the source lets go before the destination's
-// grant meets the unique pro index.
+// grant meets the unique pro index. RevenueCat sends TRANSFER without app_user_id; the
+// inbox column then holds the first destination.
 func TestIngest_TransferPullsSourceThenDestination(t *testing.T) {
 	env := newIngestEnv(t, userA, userB)
 	env.state.pros[userA] = proRow{grant: ProGrant{SubscriptionID: "sub-1", EndsAt: t0.Add(time.Hour)}}
 	env.state.mirrors[userA] = Mirror{UserID: userA, State: domain.StateActive, StateAt: t0.Add(-time.Hour)}
 	env.source.snapshots[userA] = snapshotOf(userA, t0.Add(time.Minute))
 	env.source.snapshots[userB] = snapshotOf(userB, t0.Add(time.Minute), activeSub("sub-1", t0.Add(30*24*time.Hour)))
-	in := event("evt-1", userB)
-	in.Type = "TRANSFER"
-	in.OriginalAppUserID, in.Aliases = "", nil // app_user_id is the destination
-	in.TransferredFrom, in.TransferredTo = []string{string(userA)}, []string{string(userB)}
+	in := EventInput{
+		ID: "evt-1", Type: "TRANSFER", Environment: "PRODUCTION", EventTimestampMs: t0.UnixMilli(),
+		TransferredFrom: []string{string(userA)}, TransferredTo: []string{string(userB)},
+	}
 
 	result, err := env.ingestor.IngestEvent(t.Context(), in, digest)
 
@@ -286,8 +293,9 @@ func TestIngest_TransferPullsSourceThenDestination(t *testing.T) {
 	assert.Equal(t, domain.OutcomeProcessed, result.Outcome)
 	assert.Equal(t, []domain.UserID{userA, userB}, env.source.calls, "source first")
 	assert.Equal(t, 0, env.state.conflicts)
-	assert.NotContains(t, env.state.pros, userA)
-	assert.Contains(t, env.state.pros, userB)
+	assert.Equal(t, []string{"revoked/" + string(userA), "granted/" + string(userB)}, env.state.audits,
+		"the source loses pro before the destination gains it")
+	assert.Equal(t, string(userB), env.inbox.row("evt-1").AppUserID)
 	assert.ElementsMatch(t, []domain.UserID{userA, userB}, env.inbox.row("evt-1").UserIDs)
 }
 

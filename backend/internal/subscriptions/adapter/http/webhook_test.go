@@ -37,7 +37,7 @@ func request() gen.ReceiveRevenueCatWebhookRequestObject {
 	return gen.ReceiveRevenueCatWebhookRequestObject{Body: &gen.RevenueCatWebhook{
 		ApiVersion: "1.0",
 		Event: gen.RevenueCatWebhook_Event{
-			Id: "evt-1", Type: "RENEWAL", AppUserId: "0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01",
+			Id: "evt-1", Type: "RENEWAL", AppUserId: ptr("0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01"),
 			OriginalAppUserId: ptr("0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01"), Aliases: &[]string{"a"},
 			TransferredFrom: &[]string{"b"}, TransferredTo: &[]string{"c"},
 			Environment: &env, EventTimestampMs: 1766145600000, ExpirationAtMs: ptr(int64(2)),
