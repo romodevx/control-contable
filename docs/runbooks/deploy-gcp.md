@@ -39,7 +39,12 @@ nothing here turns one on.
 ## 1. One-time: projects and APIs
 
 Prerequisites on the operator's machine: `gcloud`, `terraform >= 1.9`, Docker, `openssl`,
-`gh`. The Cloud SQL Auth Proxy (§3) is a Google binary the owner installs.
+`gh`, and `go` at the version in `backend/go.mod` (§3.2 runs `backend/cmd/scram-verifier`).
+The Cloud SQL Auth Proxy (§3) is a Google binary the owner installs.
+
+Run every command from the **repository root** unless the block says otherwise: §2 and §3
+`terraform` commands run inside `infra/gcp/envs/<env>`, and the shell snippets that use
+`backend/…` or `$PWD/infra/…` paths expect the root.
 
 ```sh
 gcloud auth login
@@ -83,6 +88,11 @@ cp terraform.tfvars.example terraform.tfvars  # fill in; both files are git-igno
 terraform init -backend-config=backend.hcl
 ```
 
+`terraform.tfvars` must carry `github_repository_id` and `github_repository_owner_id`
+before the first plan of §3.1: the WIF provider in the foundation pins the repository by
+these immutable ids (§5, REL-09 F5). Get them with
+`gh api repos/<github-owner>/<repo-name> -q '.id, .owner.id'`.
+
 ## 3. Apply order (per environment: staging first, then prod)
 
 Every `apply` below is shown to the owner as a plan first (`terraform plan -out=tfplan`,
@@ -124,6 +134,9 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    done
    unset pw
    read -rs PGPASSWORD && export PGPASSWORD      # the postgres password from step 1
+   # macOS/Windows (Docker Desktop) reach the proxy at host.docker.internal. On Linux that
+   # name does not exist and the proxy listens on 127.0.0.1 only: add `--network host`
+   # to `docker run` and use `host=127.0.0.1` in the connection string instead.
    docker run --rm -i -e PGPASSWORD -e CC_OWNER_VERIFIER -e CC_APP_VERIFIER \
      -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
      -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
@@ -206,7 +219,7 @@ GRANT CONNECT ON DATABASE control_contable TO "operator@example.com";
 GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
 ```
 
-**3.3 Application keys (§4), then 3.4 workloads**: once every id in
+**3.3 Workloads, after the application keys (§4)**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
 `secret_ids` lists `anthropic-api-key` only while `ai_enabled = true` (it is derived from the
 secrets the workloads reference): with AI off the workloads start without it; when enabling AI
@@ -293,7 +306,7 @@ gh api -X POST "repos/$R/environments/production/deployment-branch-policies" -f 
 
 The WIF provider accepts only `deploy.yml` on `dev` (staging) or `main` (production), and
 only for this repository by immutable id (REL-09 F5). Put the ids in each `terraform.tfvars`
-before §3.1: `gh api repos/$R -q '.id, .owner.id'`.
+before §3.1 (see §2): `gh api repos/$R -q '.id, .owner.id'`.
 
 Environment variables, from `terraform output github_variables` of each env (none is a
 secret; WIF needs no key). For production, `GCP_REGISTRY` is the **staging** registry path:
@@ -322,7 +335,10 @@ Setting it to anything else stops every deploy at once.
 3. Check: `curl -s <api_url>/healthz` → `{"database":"ok","status":"ok","version":"<sha>"}`;
    worker logs show `worker started` and `leadership acquired`
    (`gcloud logging read 'resource.type="cloud_run_worker_pool"' --limit 20 --project …`).
-4. Production, after staging has run that SHA and the release is on `main`: Run workflow
+4. Production, after staging has run that SHA and the release is on `main`. The
+   `production` environment deploys only from `main`, so the **first** production deploy
+   waits for the first release merge `dev` → `main` (owner approval, merge commit + SemVer
+   tag; `rules/git-workflow`). Then: Run workflow
    from `main`, environment `production`, `image_tag=<full dev SHA from the staging run
    summary>`. The job waits for the owner's approval in the `production` environment. It
    deploys the verified digests, then tags them `prod-<sha>`. The registry keeps `prod-*`
