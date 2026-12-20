@@ -1,0 +1,105 @@
+package store
+
+import (
+	"context"
+	"fmt"
+	"time"
+
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
+	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
+)
+
+// mirrorSQL reads one user's row; RLS (cc_app) admits the context user's only.
+const mirrorSQL = `SELECT user_id::text AS user_id, state, product_id, period, store, environment,
+  rc_subscription_id, expires_at, will_renew, management_url, rc_state_at
+FROM subscriptions WHERE user_id = ?`
+
+// mirrorRow is a scanned subscriptions row.
+type mirrorRow struct {
+	UserID           string
+	State            string
+	ProductID        *string
+	Period           *string
+	Store            *string
+	Environment      *string
+	RcSubscriptionID *string
+	ExpiresAt        *time.Time
+	WillRenew        bool
+	ManagementURL    *string
+	RcStateAt        time.Time
+}
+
+// Mirrors implements usecase.MirrorReader over the cc_app unit of work.
+type Mirrors struct{}
+
+var _ usecase.MirrorReader = Mirrors{}
+
+// NewMirrors returns the reader.
+func NewMirrors() Mirrors { return Mirrors{} }
+
+// Mirror implements usecase.MirrorReader.
+func (Mirrors) Mirror(ctx context.Context, user domain.UserID) (usecase.Mirror, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return usecase.Mirror{}, false, err
+	}
+	var rows []mirrorRow
+	if err := db.Raw(mirrorSQL, string(user)).Scan(&rows).Error; err != nil {
+		return usecase.Mirror{}, false, fmt.Errorf("subscriptions store: mirror: %w", err)
+	}
+	if len(rows) == 0 {
+		return usecase.Mirror{}, false, nil
+	}
+	r := rows[0]
+	return usecase.Mirror{
+		UserID: domain.UserID(r.UserID), State: domain.PlanState(r.State), ProductID: r.ProductID, Period: r.Period,
+		Store: r.Store, Environment: r.Environment, SubscriptionID: r.RcSubscriptionID, ExpiresAt: r.ExpiresAt,
+		WillRenew: r.WillRenew, ManagementURL: r.ManagementURL, StateAt: r.RcStateAt,
+	}, true, nil
+}
+
+// SyncKeys implements usecase.SyncKeys over the cc_webhook unit of work.
+type SyncKeys struct{}
+
+var _ usecase.SyncKeys = SyncKeys{}
+
+// NewSyncKeys returns the store.
+func NewSyncKeys() SyncKeys { return SyncKeys{} }
+
+type syncKeyRow struct {
+	LastSyncKeyHash []byte
+	LastSyncedAt    *time.Time
+}
+
+// LastSyncKey implements usecase.SyncKeys.
+func (SyncKeys) LastSyncKey(ctx context.Context, user domain.UserID) ([32]byte, time.Time, bool, error) {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return [32]byte{}, time.Time{}, false, err
+	}
+	var rows []syncKeyRow
+	err = db.Raw(`SELECT last_sync_key_hash, last_synced_at FROM subscriptions WHERE user_id = ?`, string(user)).Scan(&rows).Error
+	if err != nil {
+		return [32]byte{}, time.Time{}, false, fmt.Errorf("subscriptions store: last sync key: %w", err)
+	}
+	if len(rows) == 0 || len(rows[0].LastSyncKeyHash) != len([32]byte{}) || rows[0].LastSyncedAt == nil {
+		return [32]byte{}, time.Time{}, false, nil
+	}
+	return [32]byte(rows[0].LastSyncKeyHash), *rows[0].LastSyncedAt, true, nil
+}
+
+// RecordSyncKey implements usecase.SyncKeys. The mirror row exists after any stored
+// or superseded read; with none (nothing was written) there is nothing to replay.
+func (SyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at time.Time) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	err = db.Exec(`UPDATE subscriptions SET last_sync_key_hash = ?, last_synced_at = ? WHERE user_id = ?`,
+		bytea(hash[:]), at, string(user)).Error
+	if err != nil {
+		return fmt.Errorf("subscriptions store: record sync key: %w", err)
+	}
+	return nil
+}

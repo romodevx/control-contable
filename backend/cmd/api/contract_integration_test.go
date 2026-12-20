@@ -95,7 +95,7 @@ type contractWiring struct {
 	wrapApp func(t *testing.T, app *sql.DB) *sql.DB
 	// subscriptions, when set, builds the real module_subscriptions over this
 	// database (the webhook contract tests); otherwise the stub serves it.
-	subscriptions func(t *testing.T, pg *pgtest.Database, app *sql.DB, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule
+	subscriptions func(t *testing.T, pg *pgtest.Database, app *sql.DB, appTx *pgdb.TxManager, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule
 }
 
 type aiCostCaps struct{ user, global int64 }
@@ -192,7 +192,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 	}
 	subscriptions := stubSubscriptionsModule(t)
 	if wiring.subscriptions != nil {
-		subscriptions = wiring.subscriptions(t, pg, app, auth.limits, logger)
+		subscriptions = wiring.subscriptions(t, pg, app, appTx, auth.limits, logger)
 	}
 	return contractEnv{
 		handler: newHandlerWithSubscriptions(t, cfg, db, svc, auth, records, taxEngine, logger, subscriptions, wiring.aiReader),

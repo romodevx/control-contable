@@ -198,7 +198,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	subscriptions, err := newSubscriptionsModule(subscriptionsWiring{
 		env: cfg.Env, cfg: cfg.Subscriptions, pepper: reminderKeys.PushTokenIndexPepper,
-		webhookPool: subscriptionPool, appPool: pool, limits: auth.limits, logger: logger, now: time.Now,
+		webhookPool: subscriptionPool, appPool: pool, appTx: appTx, limits: auth.limits, logger: logger, now: time.Now,
 	})
 	if err != nil {
 		return err
@@ -392,6 +392,7 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		aiAdviceHandler:             d.aiQuota.adviceHandler,
 		aiActivitySuggestionHandler: d.aiQuota.activitySuggestionHandler,
 		webhookHandler:              d.subscriptions.handler(),
+		subscriptionStatusHandler:   d.subscriptions.statusHandler(),
 	}
 	if d.auth.authn == nil {
 		return nil, errors.New("api: no authenticator: secured operations would run unauthenticated")
@@ -433,7 +434,8 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 		return nil, errors.New("api: no AI activity suggestion handler: module_activity operations would panic")
 	}
 	userLimits, err := mergeLimits(d.taxpayers.userLimits, d.incomes.userLimits, d.expenses.userLimits, d.taxEngine.userLimits,
-		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits)
+		d.dashboard.userLimits, d.history.userLimits, d.annual.userLimits, d.reminders.userLimits, d.aiQuota.userLimits,
+		d.subscriptions.userLimits)
 	if err != nil {
 		return nil, err
 	}
@@ -456,6 +458,8 @@ func newHandler(cfg config.Config, d deps) (http.Handler, error) {
 			"createDocumentExtraction": aiassistUploadLimit,
 			webhookOperation:           subscriptionshttp.WebhookBodyLimit,
 		},
+		// syncSubscription's contract: any body answers 400 validation_failed.
+		BodylessOperations: []string{"syncSubscription"},
 		// Per-client limits of each auth operation, after the flag gate
 		// (MODULE-auth §5), keyed like the edge limiter.
 		OperationLimits: operationLimits,
