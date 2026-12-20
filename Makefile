@@ -30,7 +30,8 @@ ERROR_TABLE_PAGES := module_auth=docs/modules/auth.md module_taxpayers=docs/modu
 	module_incomes=docs/modules/incomes.md module_expenses=docs/modules/expenses.md \
 	module_tax_engine=docs/modules/tax-engine.md module_dashboard=docs/modules/dashboard.md \
 	module_history=docs/modules/history.md module_annual=docs/modules/annual.md \
-	module_reminders=docs/modules/reminders.md
+	module_reminders=docs/modules/reminders.md \
+	module_subscriptions=docs/modules/subscriptions.md
 ERROR_TABLE := node $(CONTRACT_TOOLS)/error-table.js $(API_BUNDLE)
 
 .PHONY: contract-tools contract-lint contract-lint-test mock api-docs api-bundle \
