@@ -41,7 +41,11 @@ abstract class SubscriptionsClient {
   /// out-of-order delivery converges to the latest RevenueCat read. Edge rate limit is 300.
   /// requests per minute per client. This endpoint has no user authentication or principal.
   ///
-  /// [xRevenueCatWebhookSignature] - HMAC signature over the timestamp and raw request body.
+  /// [xRevenueCatWebhookSignature] - HMAC-SHA256 signature over `<t>.<raw body>`: comma-separated pairs with exactly one.
+  /// `t` (decimal Unix seconds) and one or more `v1` (64 lowercase hex characters), in any.
+  /// order. The authenticator parses it before contract validation, so a missing, malformed,.
+  /// stale or mismatched signature answers the same `401` as a bad bearer secret, never a.
+  /// `400` that would tell which check failed.
   @POST('/v1/webhooks/revenuecat')
   Future<void> receiveRevenueCatWebhook({
     @Header('X-RevenueCat-Webhook-Signature')

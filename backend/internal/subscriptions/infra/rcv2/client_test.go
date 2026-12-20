@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+
+	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
 )
 
 func TestClientGetsCustomerAndBoundedSubscriptionPages(t *testing.T) {
@@ -177,6 +179,11 @@ func TestClientTimeoutCancellationAndBudgetDenial(t *testing.T) {
 	}), denied, time.Now, func(time.Duration) time.Duration { return 0 }, noSleep, 10)
 	_, err = c.GetSnapshot(context.Background(), "user", PurposeSync)
 	require.ErrorContains(t, err, "shared budget")
+	require.ErrorIs(t, err, domain.ErrReadBudgetSpent, "a spent share is not an outage: callers yield or answer 429")
+	var spent *domain.BudgetSpentError
+	require.True(t, errors.As(err, &spent))
+	require.Equal(t, 3*time.Second, spent.RetryAfter)
+	require.Zero(t, c.failures, "a spent share never counts toward the breaker")
 	require.Equal(t, 1, denied.calls)
 }
 

@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Control Contable API
-  version: 0.22.0
+  version: 0.22.1
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -3946,7 +3946,7 @@ paths:
     post:
       tags: [Subscriptions]
       operationId: receiveRevenueCatWebhook
-      x-frozen: sha256:763685d24679f2d3296b000712bd11bf7005a4613cd6e18cfa7eb661df1f6b96
+      x-frozen: sha256:5799bd1a3ac4d3e92edf6177b7b889ba248c2f4a42decdbc278b213a38261925
       summary: RevenueCat webhook receiver (idempotent by event id)
       description: |
         Authenticated by the shared bearer secret configured in RevenueCat and the required
@@ -3964,8 +3964,13 @@ paths:
         - name: X-RevenueCat-Webhook-Signature
           in: header
           required: true
-          description: HMAC signature over the timestamp and raw request body.
-          schema: { type: string, minLength: 1, maxLength: 256, pattern: '^t=[0-9]+,v1=[0-9a-f]+(,v1=[0-9a-f]+)*$' }
+          description: |
+            HMAC-SHA256 signature over `<t>.<raw body>`: comma-separated pairs with exactly one
+            `t` (decimal Unix seconds) and one or more `v1` (64 lowercase hex characters), in any
+            order. The authenticator parses it before contract validation, so a missing, malformed,
+            stale or mismatched signature answers the same `401` as a bad bearer secret, never a
+            `400` that would tell which check failed.
+          schema: { type: string, minLength: 1, maxLength: 256 }
       requestBody:
         required: true
         content:
@@ -9637,16 +9642,26 @@ components:
           plan: null
           synced_at: null
     RevenueCatWebhook:
-      x-frozen: sha256:345fb75b991e2b0b7099b8596749d65b7c7dded97e7042688fc9eb1cb2af6a4e
+      x-frozen: sha256:193106f96e90ce49bcb0e766f4a83e3fca65367f092a99f85588c92ab66c7ac5
       type: object
       required: [api_version, event]
-      description: Allowlisted webhook subset; unknown fields are accepted but never stored.
+      description: >-
+        Allowlisted webhook subset; unknown fields are accepted but never stored.
+        `app_user_id` is required on every event but `TRANSFER`, which RevenueCat sends with
+        `transferred_to` (at least one id) and `transferred_from` instead.
       properties:
         api_version: { type: string, minLength: 1, maxLength: 32, examples: ['1.0'] }
         event:
           type: object
-          required: [id, type, app_user_id, event_timestamp_ms]
+          required: [id, type, event_timestamp_ms]
           additionalProperties: true
+          anyOf:
+            - required: [app_user_id]
+              properties: { app_user_id: { type: string, minLength: 1 } }
+            - required: [type, transferred_to]
+              properties:
+                type: { type: string, const: TRANSFER }
+                transferred_to: { type: array, minItems: 1 }
           properties:
             id: { type: string, minLength: 1, maxLength: 128 }
             type: { type: string, minLength: 1, maxLength: 64, examples: [INITIAL_PURCHASE, RENEWAL, CANCELLATION, EXPIRATION, TRANSFER, TEST] }
@@ -9691,6 +9706,15 @@ components:
             store: APP_STORE
             event_timestamp_ms: 1791907200000
             expiration_at_ms: 1794585600000
+        - api_version: '1.0'
+          event:
+            id: 9B1C3E5A-7D2F-4A60-8C1E-5F3B7D9A2C4E
+            type: TRANSFER
+            transferred_from: [0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01]
+            transferred_to: [0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d02]
+            environment: PRODUCTION
+            store: APP_STORE
+            event_timestamp_ms: 1791907200000
 
     # ------------------------------------------------------------ history
     # Frozen at M8-01 (docs/project-specs/MODULE-history.md §9).

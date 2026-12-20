@@ -112,11 +112,24 @@ M7-2.2 before the client is written):
   is re-read at least once every 24 h, so a refund or chargeback whose deliveries were all
   lost (flag OFF window, a long DB outage, a botched rotation) is caught within a day on any
   plan length, not at the end of a yearly period. The sweep is spread evenly over the day
-  (cursor over `user_id`, `ceil(active / 288)` users per 5-minute run), runs at the lowest
+  (`ceil(active / 288)` users per 5-minute run, **stalest `last_full_read_at` first**, chosen
+  by the database each run, so a restarted worker loses nothing; *amended at M7-3 review,
+  which replaced an in-memory `user_id` cursor*). The lists order by `last_attempt_at`: a
+  failed reconcile read stamps it and counts `read_failures` (reset by the next stored read),
+  so a customer whose read keeps failing moves to the back, is retried every pass, and
+  raises the `subscriptions_reconcile_read_failed` event with `consecutive_failures`
+  instead of stalling the sweep (security review M7-3 N1). Lists
+  (b) and (c) are database-derived too: (b) skips users read within the hour, stalest
+  first, and (c) re-reads rows not fully read since `module_subscriptions` was last turned
+  ON (`feature_flags.updated_at`). Each phase gets its own share of the run's time, so a
+  slow RC cannot let the backlog starve (b)–(d). The sweep runs at the lowest
   priority, and may spend at most **25 % of RC's 480 rpm budget (120 rpm)** through the shared
   RC token bucket (D8); when its share is spent it yields and resumes next run. Each sweep read
   that changes the stored decision increments `subscriptions_sweep_mismatch_total{reason}`
-  (alert on any `pro_revoked` mismatch: it means a lost revocation). Polling is limited to
+  (alert on any `pro_revoked` mismatch: it means a lost revocation). Metrics are structured
+  logs, as in the rest of the repo: one `subscriptions_reconcile_run` summary per run (counts
+  per phase, mismatches by reason, `sweep_lag_seconds`) and an `event`-tagged line per
+  alertable case for the log-match alert policies (M7-4.5). Polling is limited to
   these four bounded cases.
 - **State mapping** (domain, pure, table-tested):
   - `pro.ends_at` = `active_entitlements[pro].expires_at` (RC already extends it through the
@@ -133,8 +146,12 @@ M7-2.2 before the client is written):
     renewal; the two reads must both say "no access" before access is removed).
   - No active `pro` (expiry, refund, `in_billing_retry`, `paused`, transfer away) → the `pro`
     row is **deleted**; history stays in `subscriptions` and the inbox. A null `expires_at`
-    (a lifetime product we do not sell) → `ends_at = fetch + 24 h` and an error log; it is a
-    store-configuration bug, never an open-ended grant.
+    (a lifetime product we do not sell) → **no grant**: the row is stored `expired`, a held
+    `pro` is revoked, and the alertable error `subscription_null_expiry` is logged; it is a
+    store-configuration bug, never an open-ended grant. *(Amended at M7-3 review: the first
+    text said `ends_at = fetch + 24 h`, but every daily sweep read would re-grant that
+    window, which is an open-ended grant by repetition. Support answers an affected user
+    with a D10 comp.)*
   - Plan shown to the user = the subscription that gives `pro` with the latest
     `current_period_ends_at`; otherwise the most recent expired one. `state` ∈ `active`,
     `grace_period`, `billing_retry`, `paused`, `expired`; `will_renew` =

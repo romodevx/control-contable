@@ -241,7 +241,18 @@ func (d *Database) Connect(t testing.TB, role Role) *sql.DB {
 	return db
 }
 
-func (c *Cluster) open(ctx context.Context, user, password, database string) (*sql.DB, error) {
+// URL is the connection URL of role on this database, for code under test that opens
+// its own pool (a composition root's opener and its options).
+func (d *Database) URL(t testing.TB, role Role) string {
+	t.Helper()
+	password, ok := rolePasswords[role]
+	if !ok {
+		t.Fatalf("pgtest: unknown role %q", role)
+	}
+	return d.cluster.dsn(string(role), password, d.Name)
+}
+
+func (c *Cluster) dsn(user, password, database string) string {
 	dsn := url.URL{
 		Scheme:   "postgres",
 		User:     url.UserPassword(user, password),
@@ -249,7 +260,11 @@ func (c *Cluster) open(ctx context.Context, user, password, database string) (*s
 		Path:     "/" + database,
 		RawQuery: "sslmode=disable",
 	}
-	db, err := sql.Open(driverName, dsn.String())
+	return dsn.String()
+}
+
+func (c *Cluster) open(ctx context.Context, user, password, database string) (*sql.DB, error) {
+	db, err := sql.Open(driverName, c.dsn(user, password, database))
 	if err != nil {
 		return nil, fmt.Errorf("pgtest: open %s@%s: %w", user, database, err)
 	}

@@ -2,6 +2,7 @@ package rcv2
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"time"
 
@@ -10,6 +11,12 @@ import (
 )
 
 const budgetKey = "all-revenuecat-reads"
+
+// budgetDerivation keys the digests of the budget's bucket keys. The budget has one
+// key (budgetKey), which is no personal data, so the derivation is public: it only
+// has to be identical in the API and the worker, and the API's limiter secret (the
+// email pepper) never reaches the worker.
+const budgetDerivation = "control-contable/revenuecat-read-budget/v1"
 
 var errUnknownPurpose = errors.New("unknown revenuecat request purpose")
 
@@ -37,6 +44,13 @@ type SharedBudget struct {
 
 type bucketTaker interface {
 	Take(context.Context, string) (bool, time.Duration, error)
+}
+
+// NewBudgetStore is the rate-limit store of the RevenueCat budget over pool (cc_app in
+// the API, cc_worker in the worker). Every process builds it the same way, so all of
+// them spend from the same rate_limit_buckets rows.
+func NewBudgetStore(pool *sql.DB, now func() time.Time) (*ratelimitpg.Store, error) {
+	return ratelimitpg.NewStore(pool, []byte(budgetDerivation), now)
 }
 
 // NewSharedBudget reuses a Postgres rate-limit store. Every role's store must be
