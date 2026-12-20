@@ -100,6 +100,14 @@ type contractWiring struct {
 
 type aiCostCaps struct{ user, global int64 }
 
+// devAccountPurger is deleteMe's purger keyed as the dev stack keys it (no pepper).
+func devAccountPurger(t testing.TB) accountPurger {
+	t.Helper()
+	purger, err := newAccountPurger(config.EnvDev, config.Secret{})
+	require.NoError(t, err)
+	return purger
+}
+
 // newAppTx is the shared cc_app unit of work over app (appTx in run()).
 func newAppTx(t testing.TB, app *sql.DB) *pgdb.TxManager {
 	t.Helper()
@@ -164,6 +172,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 	appTx := newAppTx(t, app)
 	auth, err := newAuthModule(authWiring{
 		keys: testAuthKeys(), outbox: testOutboxKeys(), pool: app, tx: appTx, logger: logger, now: time.Now, argon2: fastArgon2,
+		purger: devAccountPurger(t),
 	})
 	require.NoError(t, err)
 	wiring.env, wiring.keys, wiring.tx, wiring.auth, wiring.logger, wiring.flags = config.EnvDev, testTaxpayerKeys(), appTx, auth, logger, svc

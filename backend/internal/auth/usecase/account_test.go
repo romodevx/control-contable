@@ -216,10 +216,30 @@ func newDeleteAccount(units tx.Manager, accounts *fakeProfiles, passwords *fakeP
 }
 
 func newThrottledDeleteAccount(units tx.Manager, accounts *fakeProfiles, passwords *fakePasswords, attempts usecase.RateLimiter) (*usecase.DeleteAccount, func() string) {
+	return newPurgingDeleteAccount(units, accounts, passwords, attempts, &fakePurger{})
+}
+
+func newPurgingDeleteAccount(units tx.Manager, accounts *fakeProfiles, passwords *fakePasswords, attempts usecase.RateLimiter, purger *fakePurger) (*usecase.DeleteAccount, func() string) {
 	logger, logs := capturedLogs()
+	purger.accounts = accounts
 	return usecase.NewDeleteAccount(usecase.DeleteAccountDeps{
-		Tx: units, Passwords: passwords, Accounts: accounts, Attempts: attempts, Logger: logger,
+		Tx: units, Passwords: passwords, Accounts: accounts, Attempts: attempts, Purger: purger, Logger: logger,
 	}), logs.String
+}
+
+// fakePurger records the purges and whether the users row was already gone.
+type fakePurger struct {
+	accounts *fakeProfiles
+	purged   []string
+	err      error
+}
+
+func (f *fakePurger) PurgeAccountData(_ context.Context, id domain.UserID) error {
+	if f.accounts != nil && f.accounts.exists {
+		return errors.New("purged before the users row was deleted")
+	}
+	f.purged = append(f.purged, id.String())
+	return f.err
 }
 
 func TestDeleteAccount(t *testing.T) {
@@ -367,7 +387,47 @@ func (r *racingUOW) ReadWrite(ctx context.Context, userID string, work tx.Work) 
 
 func TestNewDeleteAccount_refusesToRunWithoutAnAttemptLimit(t *testing.T) {
 	assert.PanicsWithValue(t, "auth: NewDeleteAccount needs an attempt RateLimiter", func() {
-		usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: &uow{}, Passwords: &fakePasswords{}, Accounts: newFakeProfiles(t)})
+		usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: &uow{}, Passwords: &fakePasswords{}, Accounts: newFakeProfiles(t), Purger: &fakePurger{}})
+	})
+}
+
+func TestNewDeleteAccount_refusesToRunWithoutAPurger(t *testing.T) {
+	assert.PanicsWithValue(t, "auth: NewDeleteAccount needs an account data Purger", func() {
+		usecase.NewDeleteAccount(usecase.DeleteAccountDeps{Tx: &uow{}, Passwords: &fakePasswords{}, Accounts: newFakeProfiles(t), Attempts: &fakeLimiter{limit: 1}})
+	})
+}
+
+// M7-4.6: what other modules keep about the user outside the users-row cascade (the
+// RevenueCat inbox, the entitlement audit reasons) goes in the deletion's own
+// transaction, after the row is gone, and only when the delete happened.
+func TestDeleteAccount_purgesAccountDataInTheSameTransaction(t *testing.T) {
+	t.Run("a deletion purges after the users row is gone", func(t *testing.T) {
+		accounts, units, passwords, purger := newFakeProfiles(t), &uow{}, &fakePasswords{params: "p1"}, &fakePurger{}
+		uc, _ := newPurgingDeleteAccount(units, accounts, passwords, &fakeLimiter{limit: 10}, purger)
+
+		require.NoError(t, uc.Execute(t.Context(), accounts.account.ID, acceptedSample))
+
+		assert.Equal(t, []string{newUserID}, purger.purged)
+		assert.Equal(t, []string{"ro:" + newUserID, "rw:" + newUserID}, units.units, "no unit of work of its own")
+	})
+
+	t.Run("a delete that matched nothing purges nothing", func(t *testing.T) {
+		accounts, passwords, purger := newFakeProfiles(t), &fakePasswords{params: "p1"}, &fakePurger{}
+		units := &racingUOW{onWrite: func() { accounts.hash = "argon:p1:una frase nueva distinta" }}
+		uc, _ := newPurgingDeleteAccount(units, accounts, passwords, &fakeLimiter{limit: 10}, purger)
+
+		assert.ErrorIs(t, uc.Execute(t.Context(), accounts.account.ID, acceptedSample), usecase.ErrWrongPassword)
+		assert.Empty(t, purger.purged)
+	})
+
+	t.Run("a failed purge fails the deletion, so its transaction rolls back", func(t *testing.T) {
+		accounts, passwords, purger := newFakeProfiles(t), &fakePasswords{params: "p1"}, &fakePurger{err: errDB}
+		uc, logs := newPurgingDeleteAccount(&uow{}, accounts, passwords, &fakeLimiter{limit: 10}, purger)
+
+		err := uc.Execute(t.Context(), accounts.account.ID, acceptedSample)
+
+		require.ErrorIs(t, err, errDB)
+		assert.NotContains(t, logs(), `"event":"account_deleted"`)
 	})
 }
 

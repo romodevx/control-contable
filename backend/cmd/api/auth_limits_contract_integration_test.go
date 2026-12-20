@@ -132,7 +132,7 @@ func TestContract_authLoginLimits(t *testing.T) {
 		env := newLimitsEnv(t)
 		auth, err := newAuthModule(authWiring{
 			keys: testAuthKeys(), outbox: testOutboxKeys(), pool: env.app, tx: newAppTx(t, env.app), logger: logging.New(&syncBuffer{}, nil),
-			now: time.Now, argon2: fastArgon2,
+			now: time.Now, argon2: fastArgon2, purger: devAccountPurger(t),
 		})
 		require.NoError(t, err)
 		other := newHandlerWith(t, contractConfig(), pingOK{}, env.flags, auth, logging.New(&syncBuffer{}, nil))

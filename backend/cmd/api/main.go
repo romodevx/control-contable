@@ -136,7 +136,11 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err != nil {
 		return err
 	}
-	auth, err := newAuthModule(authWiring{keys: authKeys, outbox: outboxKeys, pool: pool, tx: appTx, logger: logger, now: time.Now})
+	purger, err := newAccountPurger(cfg.Env, reminderKeys.PushTokenIndexPepper)
+	if err != nil {
+		return err
+	}
+	auth, err := newAuthModule(authWiring{keys: authKeys, outbox: outboxKeys, pool: pool, tx: appTx, purger: purger, logger: logger, now: time.Now})
 	if err != nil {
 		return err
 	}
