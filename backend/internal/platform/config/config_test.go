@@ -240,7 +240,7 @@ func TestLoad_subscriptionsDatabaseURL(t *testing.T) {
 			"DATABASE_URL":                      dbURL,
 			"SUBSCRIPTIONS_DATABASE_URL":        subscriptionsDSN,
 			"REVENUECAT_API_KEY":                "api-key-fixture",
-			"REVENUECAT_WEBHOOK_AUTH":           "webhook-auth-fixture",
+			"REVENUECAT_WEBHOOK_AUTH":           webhookAuthFixture,
 			"REVENUECAT_WEBHOOK_SIGNING_SECRET": "signing-secret-fixture",
 		}
 	}

@@ -33,6 +33,7 @@ type api struct {
 	*aiExtractionHandler
 	*aiAdviceHandler
 	*aiActivitySuggestionHandler
+	*webhookHandler
 }
 
 // flagsHandler and authHandler name the embedded handlers: health.Handler,

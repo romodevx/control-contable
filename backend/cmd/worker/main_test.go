@@ -98,7 +98,7 @@ func TestNewRegistry_registersThePurgeAndTheAuthEmailDelivery(t *testing.T) {
 	reg, err := newRegistry(testWiring(t, config.Reminders{}))
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"records_purge", "auth_email_delivery", "key_reseal"}, reg.Names(), "dev without push token keys: no reminder job")
+	assert.Equal(t, []string{"records_purge", "auth_email_delivery", "key_reseal", "revenuecat_events_purge"}, reg.Names(), "dev without push token keys: no reminder job")
 }
 
 // With the push token keys (required outside dev) the reminder job (M9-06)
@@ -107,7 +107,24 @@ func TestNewRegistry_registersTheReminders(t *testing.T) {
 	reg, err := newRegistry(testWiring(t, testReminderKeys(t)))
 
 	require.NoError(t, err)
-	assert.Equal(t, []string{"records_purge", "auth_email_delivery", "reminders", "key_reseal"}, reg.Names())
+	assert.Equal(t, []string{"records_purge", "auth_email_delivery", "reminders", "key_reseal", "revenuecat_events_purge"}, reg.Names())
+}
+
+// The subscriptions purge runs whatever the module's configuration (retention is
+// owed for rows already stored); the reconcile job only once module_subscriptions is
+// configured with its cc_webhook pool (ADR-0019 D2/D4).
+func TestNewRegistry_registersTheSubscriptionJobsWhenConfigured(t *testing.T) {
+	w := testWiring(t, testReminderKeys(t))
+	w.subscriptions = config.Subscriptions{
+		Enabled: true, Mode: "fake", FakeBaseURL: "http://127.0.0.1:1", ProjectID: "proj_dev",
+		EntitlementID: "pro", AcceptedEnvironments: []string{"SANDBOX"},
+	}
+	w.subscriptionPool = w.pool
+
+	reg, err := newRegistry(w)
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"records_purge", "auth_email_delivery", "reminders", "key_reseal", "revenuecat_events_purge", "subscriptions_reconcile"}, reg.Names())
 }
 
 // newJobs pairs each production job with its own per-run timeout (M9-11
@@ -121,10 +138,11 @@ func TestNewJobs_pairsEachJobWithItsTimeout(t *testing.T) {
 		got[j.job.Name()] = j.timeout
 	}
 	assert.Equal(t, map[string]time.Duration{
-		"records_purge":       recordsPurgeTimeout,
-		"auth_email_delivery": authusecase.DeliveryRunTimeout,
-		"reminders":           remindersTimeout,
-		"key_reseal":          keyrotation.RunTimeout,
+		"records_purge":           recordsPurgeTimeout,
+		"auth_email_delivery":     authusecase.DeliveryRunTimeout,
+		"reminders":               remindersTimeout,
+		"key_reseal":              keyrotation.RunTimeout,
+		"revenuecat_events_purge": subscriptionsPurgeTimeout,
 	}, got)
 }
 

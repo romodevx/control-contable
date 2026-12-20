@@ -33,6 +33,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
 	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
 	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
 	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
@@ -93,24 +94,18 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_worker"); err != nil {
 		return err
 	}
-	// The cc_webhook pool exists only while module_subscriptions is configured;
-	// DatabaseURL is zero otherwise (and in fake mode), and boot needs no pool.
-	if !cfg.Subscriptions.DatabaseURL.IsZero() {
-		subscriptionPool, err := pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
-		if err != nil {
-			return fmt.Errorf("open subscriptions database: %w", err)
-		}
+	// The cc_webhook pool exists only while module_subscriptions is configured, with
+	// the API's 2 s statement timeout and role check (subscriptionscore.OpenPool).
+	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
+	if err != nil {
+		return err
+	}
+	if subscriptionPool != nil {
 		defer closeDatabase(subscriptionPool, logger)
-		checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
-		err = pgdb.CheckRuntimeRoleAs(checkCtx, subscriptionPool, "cc_webhook")
-		cancel()
-		if err != nil {
-			return fmt.Errorf("refusing to start: subscriptions database role: %w", err)
-		}
 	}
 	reg, err := newRegistry(jobWiring{
 		pool: pool, logger: logger, push: push, reminderKeys: keys, outbox: outbox, resealKeys: resealKeys,
-		env: cfg.Env, now: clock.NewSystem(),
+		env: cfg.Env, now: clock.NewSystem(), subscriptions: cfg.Subscriptions, subscriptionPool: subscriptionPool,
 	})
 	if err != nil {
 		return err
@@ -149,6 +144,10 @@ type jobWiring struct {
 	env config.Environment
 	// now is the reminder job's and its estimate's clock.
 	now clock.Clock
+	// subscriptions and subscriptionPool (cc_webhook) build subscriptions_reconcile;
+	// the job is not built while either is unset.
+	subscriptions    config.Subscriptions
+	subscriptionPool *sql.DB
 }
 
 // newRegistry registers the production jobs (newJobs).
@@ -206,7 +205,20 @@ func newJobs(w jobWiring) ([]scheduledJob, error) {
 	if err != nil {
 		return nil, err
 	}
-	return append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout}), nil
+	jobs = append(jobs, scheduledJob{job: reseal, timeout: keyrotation.RunTimeout})
+	subscriptionsPurge, err := newSubscriptionsPurgeJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	jobs = append(jobs, subscriptionsPurge)
+	if !w.subscriptions.Enabled || w.subscriptionPool == nil {
+		return jobs, nil
+	}
+	reconcile, err := newSubscriptionsReconcileJob(units, w)
+	if err != nil {
+		return nil, err
+	}
+	return append(jobs, reconcile), nil
 }
 
 // newEmailDeliveryJob wires the auth email delivery: the outbox opened with

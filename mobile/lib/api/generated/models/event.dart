@@ -14,8 +14,8 @@ abstract class Event with _$Event {
   const factory Event({
     required String id,
     required String type,
-    @JsonKey(name: 'app_user_id') required String appUserId,
     @JsonKey(name: 'event_timestamp_ms') required int eventTimestampMs,
+    @JsonKey(includeIfNull: false, name: 'app_user_id') String? appUserId,
     @JsonKey(includeIfNull: false, name: 'original_app_user_id')
     String? originalAppUserId,
     @JsonKey(includeIfNull: false) List<String>? aliases,

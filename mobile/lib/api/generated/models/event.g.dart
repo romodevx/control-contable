@@ -9,8 +9,8 @@ part of 'event.dart';
 _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
   id: json['id'] as String,
   type: json['type'] as String,
-  appUserId: json['app_user_id'] as String,
   eventTimestampMs: (json['event_timestamp_ms'] as num).toInt(),
+  appUserId: json['app_user_id'] as String?,
   originalAppUserId: json['original_app_user_id'] as String?,
   aliases: (json['aliases'] as List<dynamic>?)
       ?.map((e) => e as String)
@@ -41,8 +41,8 @@ _Event _$EventFromJson(Map<String, dynamic> json) => _Event(
 Map<String, dynamic> _$EventToJson(_Event instance) => <String, dynamic>{
   'id': instance.id,
   'type': instance.type,
-  'app_user_id': instance.appUserId,
   'event_timestamp_ms': instance.eventTimestampMs,
+  'app_user_id': ?instance.appUserId,
   'original_app_user_id': ?instance.originalAppUserId,
   'aliases': ?instance.aliases,
   'transferred_from': ?instance.transferredFrom,
