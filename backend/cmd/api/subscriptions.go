@@ -22,10 +22,6 @@ import (
 // webhookOperation is the RevenueCat webhook's operationId.
 const webhookOperation = "receiveRevenueCatWebhook"
 
-// webhookStatementTimeout bounds every statement on the cc_webhook pool (ADR-0019 D3:
-// the per-user write transaction is short and does no network I/O).
-const webhookStatementTimeout = 2 * time.Second
-
 // webhookHandler is module_subscriptions' webhook (M7-3.3).
 type webhookHandler = subscriptionshttp.WebhookHandler
 
@@ -75,25 +71,6 @@ type subscriptionsWiring struct {
 	limits      *ratelimitpg.Store
 	logger      *slog.Logger
 	now         func() time.Time
-}
-
-// openSubscriptionsPool opens the cc_webhook pool with the 2 s statement timeout and
-// checks its role (login and session user). nil when the module is not configured.
-func openSubscriptionsPool(ctx context.Context, cfg config.Subscriptions) (*sql.DB, error) {
-	if !cfg.Enabled || cfg.DatabaseURL.IsZero() {
-		return nil, nil
-	}
-	pool, err := pgdb.Open(cfg.DatabaseURL.Reveal(), pgdb.WithStatementTimeout(webhookStatementTimeout))
-	if err != nil {
-		return nil, fmt.Errorf("open subscriptions database: %w", err)
-	}
-	checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
-	defer cancel()
-	if err := pgdb.CheckRuntimeRoleAs(checkCtx, pool, "cc_webhook"); err != nil {
-		_ = pool.Close()
-		return nil, fmt.Errorf("refusing to start: subscriptions database role: %w", err)
-	}
-	return pool, nil
 }
 
 // newSubscriptionsModule wires the webhook: authenticator (bearer + HMAC, D5), the

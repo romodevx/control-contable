@@ -5,6 +5,7 @@
 package subscriptions
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
@@ -13,12 +14,40 @@ import (
 	"time"
 
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 	"github.com/romodevx/control-contable/backend/internal/platform/tx"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcv2"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/userhash"
 	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
 )
+
+const (
+	// StatementTimeout bounds every statement on the cc_webhook pool (ADR-0019 D3: a
+	// locked per-user transaction never waits longer), in the API and the worker.
+	StatementTimeout = 2 * time.Second
+	// roleCheckTimeout bounds the boot-time role check.
+	roleCheckTimeout = 10 * time.Second
+)
+
+// OpenPool opens the cc_webhook pool with StatementTimeout and refuses any login
+// but cc_webhook (current_user and session_user). It returns nil, nil while the
+// module is not configured.
+func OpenPool(ctx context.Context, cfg config.Subscriptions) (*sql.DB, error) {
+	if !cfg.Enabled || cfg.DatabaseURL.IsZero() {
+		return nil, nil
+	}
+	pool, err := pgdb.Open(cfg.DatabaseURL.Reveal(), pgdb.WithStatementTimeout(StatementTimeout))
+	if err != nil {
+		return nil, fmt.Errorf("open subscriptions database: %w", err)
+	}
+	checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
+	defer cancel()
+	if err := pgdb.CheckRuntimeRoleAs(checkCtx, pool, "cc_webhook"); err != nil {
+		return nil, errors.Join(fmt.Errorf("refusing to start: subscriptions database role: %w", err), pool.Close())
+	}
+	return pool, nil
+}
 
 // Deps are what the core needs from a composition root.
 type Deps struct {
@@ -81,8 +110,8 @@ func New(d Deps) (Core, error) {
 		return Core{}, err
 	}
 	ingestor, err := usecase.NewIngestor(usecase.IngestDeps{
-		Syncer: syncer, Units: d.Units, System: d.Units, Directory: store.NewDirectory(), State: store.NewState(),
-		Inbox: store.NewInbox(), Hasher: hasher, AcceptedEnvironments: d.Cfg.AcceptedEnvironments,
+		Syncer: syncer, Units: d.Units, System: d.Units, State: store.NewState(),
+		Inbox: store.NewInbox(), AcceptedEnvironments: d.Cfg.AcceptedEnvironments,
 		Now: d.Now, Jitter: mathrand.Float64, Logger: d.Logger,
 	})
 	if err != nil {

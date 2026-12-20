@@ -31,6 +31,7 @@ import (
 	"github.com/romodevx/control-contable/backend/adapter/http/health"
 	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
 	"github.com/romodevx/control-contable/backend/adapter/http/router"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
 	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
@@ -107,7 +108,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	}
 	// The cc_webhook pool exists only while module_subscriptions is configured
 	// (fake mode included); nil otherwise, and boot needs no pool.
-	subscriptionPool, err := openSubscriptionsPool(ctx, cfg.Subscriptions)
+	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
 	if err != nil {
 		return err
 	}

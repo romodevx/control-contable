@@ -33,6 +33,7 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
 	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
+	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
 	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
 	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
@@ -93,21 +94,14 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_worker"); err != nil {
 		return err
 	}
-	// The cc_webhook pool exists only while module_subscriptions is configured;
-	// DatabaseURL is zero otherwise, and boot needs no pool.
-	var subscriptionPool *sql.DB
-	if !cfg.Subscriptions.DatabaseURL.IsZero() {
-		subscriptionPool, err = pgdb.Open(cfg.Subscriptions.DatabaseURL.Reveal())
-		if err != nil {
-			return fmt.Errorf("open subscriptions database: %w", err)
-		}
+	// The cc_webhook pool exists only while module_subscriptions is configured, with
+	// the API's 2 s statement timeout and role check (subscriptionscore.OpenPool).
+	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
+	if err != nil {
+		return err
+	}
+	if subscriptionPool != nil {
 		defer closeDatabase(subscriptionPool, logger)
-		checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
-		err = pgdb.CheckRuntimeRoleAs(checkCtx, subscriptionPool, "cc_webhook")
-		cancel()
-		if err != nil {
-			return fmt.Errorf("refusing to start: subscriptions database role: %w", err)
-		}
 	}
 	reg, err := newRegistry(jobWiring{
 		pool: pool, logger: logger, push: push, reminderKeys: keys, outbox: outbox, resealKeys: resealKeys,
