@@ -100,6 +100,33 @@ func TestCandidates_SweepIsStalestFirst(t *testing.T) {
 	assert.Equal(t, []domain.UserID{userD, userC, userA, userB}, e.candidates(t, usecase.ModeSweep, time.Time{}, 10))
 }
 
+// Security review M7 L1: a grace-period holder keeps pro until the grace deadline (up
+// to 30 days out), past the near-expiry horizon, so the sweep re-reads it too: a
+// refund whose every delivery is lost revokes within a day. Pacing and lag count it.
+func TestCandidates_SweepIncludesGraceHolders(t *testing.T) {
+	e := newEnv(t)
+	e.register(t, userC, userD)
+	e.seed(t, map[domain.UserID]mirrorRow{
+		userA: {state: "active", expiresIn: 720 * time.Hour, readAgo: 20 * time.Hour, pro: true},
+		userB: {state: "grace_period", expiresIn: 240 * time.Hour, readAgo: 30 * time.Hour, pro: true},
+		userC: {state: "billing_retry", expiresIn: 240 * time.Hour, readAgo: 40 * time.Hour}, // no access, no pro
+		userD: {state: "grace_period", expiresIn: 240 * time.Hour, readAgo: 50 * time.Hour},  // pro already gone
+	})
+
+	assert.Equal(t, []domain.UserID{userB, userA}, e.candidates(t, usecase.ModeSweep, time.Time{}, 10))
+
+	var holders int
+	var oldest *time.Time
+	require.NoError(t, e.workerUnits(t).System(t.Context(), func(ctx context.Context) error {
+		var err error
+		holders, oldest, err = store.NewWorker().SweepStats(ctx)
+		return err
+	}))
+	assert.Equal(t, 2, holders, "the sweep paces itself on every pro holder")
+	require.NotNil(t, oldest)
+	assert.WithinDuration(t, time.Now().Add(-30*time.Hour), *oldest, time.Minute, "the grace holder's read is the lag")
+}
+
 // N1: a failed read is recorded as an attempt; the user moves behind every other
 // holder (still listed, so it is retried each pass), its failures count up, and a
 // stored read resets them.
@@ -206,9 +233,9 @@ func TestCandidates_QueriesAreIndexBacked(t *testing.T) {
 	e := newEnv(t)
 	owner := e.db.Connect(t, pgtest.RoleOwner)
 	for name, tc := range map[string]struct{ query, index string }{
-		"sweep": {`SELECT s.user_id FROM subscriptions s WHERE s.state = 'active'
+		"sweep": {`SELECT s.user_id FROM subscriptions s WHERE s.state IN ('active','grace_period')
   AND EXISTS (SELECT 1 FROM entitlements e WHERE e.user_id = s.user_id AND e.kind = 'pro')
-  ORDER BY s.last_attempt_at NULLS FIRST, s.user_id LIMIT 10`, "subscriptions_attempt_active_idx"},
+  ORDER BY s.last_attempt_at NULLS FIRST, s.user_id LIMIT 10`, "subscriptions_attempt_holder_idx"},
 		"near_expiry": {`SELECT s.user_id FROM subscriptions s
  WHERE s.state IN ('active','grace_period','billing_retry')
    AND s.expires_at BETWEEN now() - interval '24 hours' AND now() + interval '6 hours'
