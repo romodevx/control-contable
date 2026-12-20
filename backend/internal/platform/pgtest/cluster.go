@@ -39,14 +39,19 @@ const (
 )
 
 var rolePasswords = map[Role]string{
-	RoleOwner:   "pgtest-cc-owner",
+	RoleOwner:   ownerPassword,
 	RoleApp:     "pgtest-cc-app",
 	RoleWebhook: "pgtest-cc-webhook",
 	RoleWorker:  "pgtest-cc-worker",
+	// roles.sql gives the local operator login the owner's password.
+	RoleCompOperator: ownerPassword,
 }
 
+// ownerPassword is cc_owner's (and the local comp operator's) test password.
+const ownerPassword = "pgtest-cc-owner" //nolint:gosec // G101: the throwaway test cluster's password
+
 // runtimeRoles get CONNECT on every test database, as roles.sql grants on the real one.
-var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker}
+var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker, RoleCompOperator}
 
 // Option configures Start.
 type Option func(*options)
