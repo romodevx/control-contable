@@ -128,7 +128,8 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
      -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
      -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
      psql "host=host.docker.internal port=5432 user=postgres dbname=control_contable sslmode=disable" \
-       --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -f /sql/bootstrap-roles.sql
+       --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -v deployment_env=<dev|staging|production> \
+       -f /sql/bootstrap-roles.sql
 
    # verify-ca against the instance's server CA, which Terraform mounts in every workload
    # at $(terraform output -raw db_ca_path). The binaries refuse anything weaker outside dev (F3).

@@ -12,9 +12,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
 )
 
 const (
@@ -44,10 +42,10 @@ RETURNING (xmax = 0)`
 
 const revokeSQL = `DELETE FROM entitlements WHERE user_id = $1::uuid AND kind = 'comp'`
 
-// listSQL is every user's current comp from the audit trail (the comp policy shows
+// listSQL is every user's comp from the audit trail (the comp policy shows
 // cc_comp_admin one user's row only; the audit is readable whole): each user's last
-// comp entry unless it is a revocation, open-ended first, then by end. O(n log n)
-// over the comp audit rows.
+// comp entry unless it is a revocation, open-ended first, then by end; a dated comp
+// past its end is listed as expired. O(n log n) over the comp audit rows.
 const listSQL = `SELECT user_id::text, until, operator, at FROM (
   SELECT DISTINCT ON (user_id) user_id, action, until, operator, at
   FROM entitlement_audit WHERE kind = 'comp' ORDER BY user_id, at DESC, id DESC
@@ -59,16 +57,26 @@ var (
 	errNoUser = errors.New("no user with that id")
 )
 
-// userHasher is the keyed user hash of the module's logs.
-type userHasher interface {
-	Hash(user domain.UserID) string
-}
+// targetSQL reads the database's environment marker (its ALTER DATABASE default),
+// the session's value (which connection options or a role setting could override)
+// and the operator login.
+const targetSQL = `SELECT coalesce((
+  SELECT substr(s, length('app.deployment_env=') + 1)
+  FROM pg_db_role_setting r CROSS JOIN LATERAL unnest(r.setconfig) s
+  WHERE r.setrole = 0 AND s LIKE 'app.deployment\_env=%'
+    AND r.setdatabase = (SELECT oid FROM pg_database WHERE datname = current_database())
+), ''), coalesce(current_setting('app.deployment_env', true), ''), session_user::text`
+
+// auditIDSQL finds this transaction's audit row: at is the transaction's now() and
+// the operator its session_user, so a concurrent commit never matches.
+const auditIDSQL = `SELECT id::text FROM entitlement_audit
+WHERE user_id = $1::uuid AND kind = 'comp' AND at = now() AND operator = session_user
+ORDER BY id DESC LIMIT 1`
 
 // comper runs one validated command.
 type comper struct {
 	db     *sql.DB
-	env    config.Environment
-	hasher userHasher
+	env    string // the database's environment, set by run
 	out    io.Writer
 	logger *slog.Logger
 }
@@ -79,16 +87,31 @@ func (c comper) dryRun(cmd command) error {
 	return err
 }
 
-func (c comper) run(ctx context.Context, cmd command) error {
+// run checks the login, reads the database's environment, applies the typed
+// confirmations against it, then lists, prints the dry run or writes.
+func (c comper) run(ctx context.Context, cmd command, loopback bool) error {
 	checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
 	if err := pgdb.CheckRuntimeRole(checkCtx, c.db); err != nil {
 		return fmt.Errorf("refusing to run: the operator login's database role: %w", err)
 	}
-	if cmd.action == actionList {
-		return c.list(ctx)
+	tgt := target{loopback: loopback}
+	if err := c.db.QueryRowContext(checkCtx, targetSQL).Scan(&tgt.marker, &tgt.session, &tgt.operator); err != nil {
+		return fmt.Errorf("read the database's environment: %w", err)
 	}
-	return c.write(ctx, cmd)
+	env, err := cmd.authorize(tgt)
+	if err != nil {
+		return err
+	}
+	c.env = env
+	switch {
+	case cmd.action == actionList:
+		return c.list(ctx)
+	case !cmd.apply:
+		return c.dryRun(cmd)
+	default:
+		return c.write(ctx, cmd)
+	}
 }
 
 // write grants or revokes in one transaction: the audit row commits with it.
@@ -114,13 +137,19 @@ func (c comper) write(ctx context.Context, cmd command) (err error) {
 	if err != nil {
 		return err
 	}
+	var auditID string
+	if err := tx.QueryRowContext(ctx, auditIDSQL, cmd.user).Scan(&auditID); err != nil {
+		return fmt.Errorf("read the audit row: %w", err)
+	}
 	if err := tx.Commit(); err != nil {
 		return fmt.Errorf("commit: %w", err)
 	}
+	// The operation and the audit row only: the row holds the user, operator and
+	// reason behind RLS; no user id, hash or reason reaches a log.
 	c.logger.InfoContext(ctx, eventChanged, slog.String("event", eventChanged), slog.String("action", change),
-		slog.String("user_hash", c.hasher.Hash(domain.UserID(cmd.user))), slog.Bool("forever", cmd.action == actionGrant && cmd.until == nil),
-		slog.String("environment", string(c.env)))
-	_, err = fmt.Fprintf(c.out, "%s comp for user %s%s in %s (operator %s)\n", change, cmd.user, untilText(cmd), c.env, operator)
+		slog.String("audit_id", auditID))
+	_, err = fmt.Fprintf(c.out, "%s comp for user %s%s in %s (operator %s, audit %s)\n",
+		change, cmd.user, untilText(cmd), c.env, operator, auditID)
 	return err
 }
 
@@ -160,13 +189,17 @@ func (c comper) list(ctx context.Context) error {
 	if _, err := tx.ExecContext(ctx, `SET LOCAL ROLE `+compAdminRole); err != nil {
 		return fmt.Errorf("enter %s: %w", compAdminRole, err)
 	}
+	var now time.Time
+	if err := tx.QueryRowContext(ctx, `SELECT now()`).Scan(&now); err != nil {
+		return fmt.Errorf("list: %w", err)
+	}
 	rows, err := tx.QueryContext(ctx, listSQL)
 	if err != nil {
 		return fmt.Errorf("list: %w", err)
 	}
 	defer func() { _ = rows.Close() }()
 	w := tabwriter.NewWriter(c.out, 0, 0, 2, ' ', 0)
-	_, _ = fmt.Fprintln(w, "USER\tUNTIL\tOPERATOR\tSINCE")
+	_, _ = fmt.Fprintln(w, "USER\tUNTIL\tSTATUS\tOPERATOR\tSINCE")
 	for rows.Next() {
 		var user, operator string
 		var until sql.NullTime
@@ -174,11 +207,14 @@ func (c comper) list(ctx context.Context) error {
 		if err := rows.Scan(&user, &until, &operator, &at); err != nil {
 			return fmt.Errorf("list: %w", err)
 		}
-		end := "forever"
+		end, status := "forever", "active"
 		if until.Valid {
 			end = until.Time.UTC().Format(time.RFC3339)
+			if !until.Time.After(now) {
+				status = "expired"
+			}
 		}
-		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\n", user, end, operator, at.UTC().Format(time.RFC3339))
+		_, _ = fmt.Fprintf(w, "%s\t%s\t%s\t%s\t%s\n", user, end, status, operator, at.UTC().Format(time.RFC3339))
 	}
 	if err := rows.Err(); err != nil {
 		return fmt.Errorf("list: %w", err)

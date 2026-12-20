@@ -15,7 +15,12 @@
 --
 --   CC_OWNER_VERIFIER, CC_APP_VERIFIER, CC_WEBHOOK_VERIFIER, CC_WORKER_VERIFIER
 --   psql "host=127.0.0.1 port=5432 user=postgres dbname=control_contable sslmode=disable" \
---     --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -f bootstrap-roles.sql
+--     --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable \
+--     -v deployment_env=<dev|staging|production> -f bootstrap-roles.sql
+--
+-- deployment_env marks the database (app.deployment_env): cmd/comp trusts it, never
+-- the operator's APP_ENV, and refuses an unmarked shared database. Re-running only
+-- this statement on an already bootstrapped instance is safe (runbooks/subscriptions.md).
 --
 -- (sslmode=disable only on the loopback leg to the Cloud SQL Auth Proxy, which itself
 -- talks TLS to the instance.)
@@ -85,6 +90,8 @@ GRANT cc_owner TO postgres WITH INHERIT FALSE, SET TRUE;
 REVOKE ALL ON DATABASE postgres FROM PUBLIC;
 REVOKE ALL ON DATABASE template1 FROM PUBLIC;
 ALTER DATABASE :"db_name" OWNER TO cc_owner;
+-- Before SET ROLE: a placeholder setting needs the bootstrap login, not the owner.
+ALTER DATABASE :"db_name" SET app.deployment_env = :'deployment_env';
 
 -- As the new owner: a GRANT by a non-owner only warns, so these must run as cc_owner.
 SET ROLE cc_owner;

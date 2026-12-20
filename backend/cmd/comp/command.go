@@ -12,8 +12,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/google/uuid"
-
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
 )
 
 // The comp actions (ADR-0019 D10).
@@ -33,63 +31,80 @@ const (
 	maxReason = 200
 )
 
-// command is one validated invocation.
+// Database deployment markers (app.deployment_env, set per database by the role
+// bootstrap): "local" is the compose stack, "dev" the shared dev database.
+const (
+	markerLocal = "local"
+	markerDev   = "dev"
+)
+
+// localOperator is the compose stack's operator login (roles.sql); shared
+// environments only have IAM operator logins.
+const localOperator = "cc_comp_operator"
+
+// command is one parsed invocation.
 type command struct {
 	action action
 	user   string     // canonical lower-case uuid; empty for list
 	until  *time.Time // grant: exclusive end; nil is open-ended (-forever)
 	reason string     // grant / revoke; never logged
 	apply  bool       // false: dry run, nothing is written
+	// confirm and confirmForever are the typed confirmations, checked against the
+	// database's environment by authorize.
+	confirm, confirmForever string
 }
 
-// target is where the command runs: APP_ENV and whether the DSN names this machine.
+// target is the database the command runs against, as the database itself says:
+// its app.deployment_env marker, never the operator's APP_ENV (security review M7-4
+// R1: the Auth Proxy listens on loopback, so neither the DSN nor a laptop variable
+// tells a local database from production).
 type target struct {
-	env      config.Environment
-	loopback bool
+	marker   string // the database's app.deployment_env; "" when it has none
+	session  string // the session's app.deployment_env, which must equal marker
+	operator string // session_user
+	loopback bool   // the DSN names this machine
 }
 
-// isLocal reports a developer's own database: dev on a loopback or socket host.
-// Anything else (a shared dev database, staging or production even through the
-// Cloud SQL Auth Proxy on loopback) needs the typed -confirm to write.
-func (t target) isLocal() bool { return t.env == config.EnvDev && t.loopback }
-
-// targetOf classifies dsn (URL or keyword form) for env.
-func targetOf(env config.Environment, dsn string) target {
-	return target{env: env, loopback: isLoopbackHost(dsnHost(dsn))}
-}
-
-func dsnHost(dsn string) string {
-	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
-		u, err := url.Parse(dsn)
-		if err != nil {
-			return "unparsable"
-		}
-		if host := u.Hostname(); host != "" {
-			return host
-		}
-		return u.Query().Get("host")
+// environment is the marker, or "local" for an unmarked compose database (the local
+// operator login over loopback); any other unmarked database is refused.
+func (t target) environment() (string, error) {
+	if t.session != t.marker {
+		return "", errors.New("the session overrides the database's app.deployment_env (options or a role setting): refusing")
 	}
-	for _, field := range strings.Fields(dsn) {
-		if key, value, ok := strings.Cut(field, "="); ok && key == "host" {
-			return strings.Trim(value, "'")
-		}
+	if t.marker != "" {
+		return t.marker, nil
 	}
-	return ""
+	if t.loopback && t.operator == localOperator {
+		return markerLocal, nil
+	}
+	return "", errors.New("the database has no app.deployment_env marker: refusing (the role bootstrap sets it; runbooks/subscriptions.md)")
 }
 
-// isLoopbackHost: no host (libpq's default socket), a socket directory, localhost or
-// a loopback address.
-func isLoopbackHost(host string) bool {
-	if host == "" || strings.HasPrefix(host, "/") || host == "localhost" {
-		return true
+// authorize applies the typed confirmations against the database's environment and
+// returns it: writing anywhere but local or dev needs -confirm=<environment>; a
+// -confirm that does not match refuses everywhere; -forever outside local and dev
+// needs -confirm-forever=<the same user id>.
+func (c command) authorize(t target) (string, error) {
+	env, err := t.environment()
+	if err != nil {
+		return "", err
 	}
-	ip := net.ParseIP(host)
-	return ip != nil && ip.IsLoopback()
+	if c.confirm != "" && c.confirm != env {
+		return "", fmt.Errorf("-confirm=%q does not match the database's environment %q", c.confirm, env)
+	}
+	lenient := env == markerLocal || env == markerDev
+	if c.apply && !lenient && c.confirm == "" {
+		return "", fmt.Errorf("writing to the %s database needs -confirm=%s", env, env)
+	}
+	if c.action == actionGrant && c.until == nil && !lenient && !strings.EqualFold(c.confirmForever, c.user) {
+		return "", fmt.Errorf("-forever on the %s database needs -confirm-forever=<the same user id>", env)
+	}
+	return env, nil
 }
 
-// parseCommand parses args (action first, then flags) and applies the production
-// guard (ADR-0019 D10). The reason never appears in an error.
-func parseCommand(args []string, tgt target, now time.Time, errOut io.Writer) (command, error) {
+// parseCommand parses and checks args (action first, then flags); the environment
+// guard runs once connected (command.authorize). The reason never appears in an error.
+func parseCommand(args []string, now time.Time, errOut io.Writer) (command, error) {
 	if len(args) == 0 {
 		return command{}, errors.New("usage: comp grant|revoke|list [flags]")
 	}
@@ -101,11 +116,11 @@ func parseCommand(args []string, tgt target, now time.Time, errOut io.Writer) (c
 	flags.SetOutput(errOut)
 	user := flags.String("user", "", "the user's id (uuid)")
 	until := flags.String("until", "", "last day of the comp, YYYY-MM-DD (UTC, inclusive; at most 365 days ahead)")
-	forever := flags.Bool("forever", false, "open-ended comp (outside dev also needs -confirm-forever)")
+	forever := flags.Bool("forever", false, "open-ended comp (outside local and dev also needs -confirm-forever)")
 	reason := flags.String("reason", "", "why (3-200 characters; audited, never logged)")
 	apply := flags.Bool("apply", false, "write (default: dry run, nothing is written)")
-	confirm := flags.String("confirm", "", "the target environment, typed exactly; required to write outside a local dev database")
-	confirmForever := flags.String("confirm-forever", "", "the user's id again; required for -forever outside dev")
+	confirm := flags.String("confirm", "", "the database's environment (app.deployment_env), typed exactly; required to write outside local and dev")
+	confirmForever := flags.String("confirm-forever", "", "the user's id again; required for -forever outside local and dev")
 	if err := flags.Parse(args[1:]); err != nil {
 		return command{}, err
 	}
@@ -116,7 +131,7 @@ func parseCommand(args []string, tgt target, now time.Time, errOut io.Writer) (c
 		action: act, user: *user, until: *until, forever: *forever, reason: *reason, apply: *apply,
 		confirm: *confirm, confirmForever: *confirmForever,
 	}
-	return in.validate(tgt, now)
+	return in.validate(now)
 }
 
 // rawCommand is the parsed flags before validation.
@@ -127,15 +142,12 @@ type rawCommand struct {
 	confirm, confirmForever string
 }
 
-func (in rawCommand) validate(tgt target, now time.Time) (command, error) {
-	if err := in.checkConfirm(tgt); err != nil {
-		return command{}, err
-	}
+func (in rawCommand) validate(now time.Time) (command, error) {
 	if in.action == actionList {
-		if in.user != "" || in.until != "" || in.forever || in.reason != "" || in.confirmForever != "" {
-			return command{}, errors.New("list takes no -user, -until, -forever, -reason or -confirm-forever")
+		if in.user != "" || in.until != "" || in.forever || in.reason != "" || in.confirmForever != "" || in.apply {
+			return command{}, errors.New("list takes no -user, -until, -forever, -reason, -confirm-forever or -apply")
 		}
-		return command{action: actionList}, nil
+		return command{action: actionList, confirm: in.confirm}, nil
 	}
 	user, err := canonicalUser(in.user)
 	if err != nil {
@@ -144,39 +156,25 @@ func (in rawCommand) validate(tgt target, now time.Time) (command, error) {
 	if err := checkReason(in.reason); err != nil {
 		return command{}, err
 	}
-	cmd := command{action: in.action, user: user, reason: in.reason, apply: in.apply}
+	cmd := command{action: in.action, user: user, reason: in.reason, apply: in.apply, confirm: in.confirm}
 	if in.action == actionRevoke {
 		if in.until != "" || in.forever || in.confirmForever != "" {
 			return command{}, errors.New("revoke takes no -until, -forever or -confirm-forever")
 		}
 		return cmd, nil
 	}
-	cmd.until, err = in.grantEnd(user, tgt, now)
+	cmd.until, err = in.grantEnd(now)
+	cmd.confirmForever = in.confirmForever
 	return cmd, err
 }
 
-// checkConfirm: writing outside a local dev database needs -confirm equal to
-// APP_ENV; a -confirm that does not match refuses anywhere.
-func (in rawCommand) checkConfirm(tgt target) error {
-	if in.confirm != "" && in.confirm != string(tgt.env) {
-		return fmt.Errorf("-confirm=%q does not match the target environment %q", in.confirm, tgt.env)
-	}
-	if in.apply && !tgt.isLocal() && in.confirm == "" {
-		return fmt.Errorf("writing to %s (not a local dev database) needs -confirm=%s", tgt.env, tgt.env)
-	}
-	return nil
-}
-
 // grantEnd is the grant's exclusive end: the day after -until at 00:00 UTC, or nil
-// for -forever (outside dev only with -confirm-forever naming the same user).
-func (in rawCommand) grantEnd(user string, tgt target, now time.Time) (*time.Time, error) {
+// for -forever.
+func (in rawCommand) grantEnd(now time.Time) (*time.Time, error) {
 	if in.forever == (in.until != "") {
 		return nil, errors.New("grant needs exactly one of -until or -forever")
 	}
 	if in.forever {
-		if tgt.env != config.EnvDev && !strings.EqualFold(in.confirmForever, user) {
-			return nil, fmt.Errorf("-forever in %s needs -confirm-forever=<the same user id>", tgt.env)
-		}
 		return nil, nil //nolint:nilnil // nil end is the open-ended comp
 	}
 	if in.confirmForever != "" {
@@ -196,6 +194,34 @@ func (in rawCommand) grantEnd(user string, tgt target, now time.Time) (*time.Tim
 	return &end, nil
 }
 
+// dsnLoopback reports whether dsn (URL or keyword form) names this machine.
+func dsnLoopback(dsn string) bool { return isLoopbackHost(dsnHost(dsn)) }
+
+func dsnHost(dsn string) string {
+	if strings.HasPrefix(dsn, "postgres://") || strings.HasPrefix(dsn, "postgresql://") {
+		u, err := url.Parse(dsn)
+		if err != nil {
+			return "unparsable"
+		}
+		if host := u.Hostname(); host != "" {
+			return host
+		}
+		return u.Query().Get("host")
+	}
+	for _, field := range strings.Fields(dsn) {
+		if key, value, ok := strings.Cut(field, "="); ok && key == "host" {
+			return strings.Trim(value, "'")
+		}
+	}
+	return ""
+}
+func isLoopbackHost(host string) bool {
+	if host == "" || strings.HasPrefix(host, "/") || host == "localhost" {
+		return true
+	}
+	ip := net.ParseIP(host)
+	return ip != nil && ip.IsLoopback()
+}
 func canonicalUser(raw string) (string, error) {
 	if raw == "" {
 		return "", errors.New("-user is required")

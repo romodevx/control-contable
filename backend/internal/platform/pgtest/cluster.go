@@ -10,6 +10,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -225,6 +226,20 @@ func (c *Cluster) NewDatabase(t testing.TB) *Database {
 	}
 	return &Database{Name: name, cluster: c}
 }
+
+// SetDeploymentEnv marks the database's environment as the role bootstrap does
+// (ALTER DATABASE ... SET app.deployment_env, which a placeholder setting lets only a
+// superuser run); new connections see it.
+func (d *Database) SetDeploymentEnv(t testing.TB, env string) {
+	t.Helper()
+	stmt := "ALTER DATABASE " + QuoteIdent(d.Name) + " SET app.deployment_env = " + quoteLiteral(env) //nolint:gosec // G202: both parts quoted; ALTER DATABASE takes no bind parameters
+	if _, err := d.cluster.admin.ExecContext(t.Context(), stmt); err != nil {
+		t.Fatalf("pgtest: mark %s: %v", d.Name, err)
+	}
+}
+
+// quoteLiteral quotes s as an SQL string literal.
+func quoteLiteral(s string) string { return "'" + strings.ReplaceAll(s, "'", "''") + "'" }
 
 // Connect logs in to the database as role (with its own password, never SET ROLE)
 // and closes the pool when the test ends.

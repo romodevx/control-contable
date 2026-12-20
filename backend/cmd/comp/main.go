@@ -9,11 +9,13 @@
 // database user through the Auth Proxy in shared environments; cc_comp_operator
 // locally) and acts through SET ROLE cc_comp_admin, whose policy admits only the
 // named user's comp row. The operator recorded in entitlement_audit is that login's
-// session_user, never a flag or $USER. Grant and revoke are a dry run unless -apply;
-// writing anywhere but a local dev database needs -confirm=<APP_ENV> typed exactly;
-// -forever outside dev needs -confirm-forever=<the same user id>. The reason goes to
-// the audit row through app.audit_reason in the same transaction and is never
-// logged; the log line carries the keyed user hash, never the id. Runbook:
+// session_user, never a flag or $USER. The environment is the database's own
+// app.deployment_env marker (set by the role bootstrap), never the operator's
+// APP_ENV. Grant and revoke are a dry run unless -apply; writing anywhere but local
+// and dev needs -confirm=<that environment> typed exactly; -forever outside local and
+// dev needs -confirm-forever=<the same user id>. The reason goes to the audit row
+// through app.audit_reason in the same transaction and is never logged; the log line
+// carries the operation and the audit row id only. Runbook:
 // docs/runbooks/subscriptions.md.
 package main
 
@@ -28,16 +30,12 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/logging"
 	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
 )
 
-const (
-	envDatabaseURL = "COMP_DATABASE_URL"
-	envPepper      = "PUSH_TOKEN_INDEX_PEPPER"
-)
+const envDatabaseURL = "COMP_DATABASE_URL"
 
 func main() {
 	if err := runUntilSignal(); err != nil {
@@ -53,10 +51,10 @@ func runUntilSignal() error {
 	return run(ctx, os.Args[1:], os.LookupEnv, os.Stdout, os.Stderr)
 }
 
-// run reads the target from the environment, validates args against it and runs
-// the command, printing results on out and logs on logOut.
+// run validates args, connects as the operator's login, reads the database's own
+// environment marker and runs the command, printing results on out and logs on logOut.
 func run(ctx context.Context, args []string, lookup config.Lookup, out, logOut io.Writer) error {
-	env, err := config.ParseEnvironment(lookup)
+	cmd, err := parseCommand(args, time.Now().UTC(), logOut)
 	if err != nil {
 		return err
 	}
@@ -64,30 +62,18 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out, logOut i
 	if !ok || dsn == "" {
 		return fmt.Errorf("%s is required: the operator's own database login", envDatabaseURL)
 	}
-	tgt := targetOf(env, dsn)
-	cmd, err := parseCommand(args, tgt, time.Now().UTC(), logOut)
-	if err != nil {
-		return err
-	}
-	if !tgt.loopback {
-		if err := config.RequireVerifiedDatabaseTLS(env, envDatabaseURL, config.NewSecret(dsn)); err != nil {
+	loopback := dsnLoopback(dsn)
+	if !loopback {
+		// Off this machine the server's certificate must be verified, whatever the target.
+		if err := config.RequireVerifiedDatabaseTLS(config.EnvProduction, envDatabaseURL, config.NewSecret(dsn)); err != nil {
 			return err
 		}
-	}
-	pepper, _ := lookup(envPepper)
-	hasher, err := subscriptionscore.NewUserHasher(env, config.NewSecret(pepper))
-	if err != nil {
-		return fmt.Errorf("%s: %w", envPepper, err)
-	}
-	c := comper{env: env, hasher: hasher, out: out, logger: logging.New(logOut, nil)}
-	if !cmd.apply && cmd.action != actionList {
-		return c.dryRun(cmd)
 	}
 	pool, err := pgdb.Open(dsn)
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer func() { _ = pool.Close() }()
-	c.db = pool
-	return c.run(ctx, cmd)
+	c := comper{db: pool, out: out, logger: logging.New(logOut, nil)}
+	return c.run(ctx, cmd, loopback)
 }

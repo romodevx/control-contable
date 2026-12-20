@@ -15,8 +15,6 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/userhash"
 	"github.com/romodevx/control-contable/backend/migrations"
 )
 
@@ -55,7 +53,8 @@ func newCompEnv(t *testing.T) compEnv {
 	return e
 }
 
-// comp runs the CLI as the local operator login against this database.
+// comp runs the CLI as the local operator login against this database. APP_ENV is
+// dev on purpose: the CLI must ignore it and trust the database's marker.
 func (e compEnv) comp(t *testing.T, args ...string) error {
 	t.Helper()
 	env := map[string]string{"APP_ENV": "dev", "COMP_DATABASE_URL": e.db.URL(t, pgtest.RoleCompOperator)}
@@ -63,9 +62,25 @@ func (e compEnv) comp(t *testing.T, args ...string) error {
 	return run(t.Context(), args, lookup, e.out, e.logs)
 }
 
+// markAs sets the database's deployment marker, as the role bootstrap does.
+func (e compEnv) markAs(t *testing.T, env string) {
+	t.Helper()
+	e.db.SetDeploymentEnv(t, env)
+}
+
+// auditIDs are the user's comp audit row ids, oldest first.
+func (e compEnv) auditIDs(t *testing.T, user string) []string {
+	t.Helper()
+	var ids []string
+	for _, r := range e.audit(t, user) {
+		ids = append(ids, r.id)
+	}
+	return ids
+}
+
 type auditRow struct {
-	action, operator, source, reason string
-	until                            *time.Time
+	id, action, operator, source, reason string
+	until                                *time.Time
 }
 
 // audit is the user's comp audit trail, oldest first, read as cc_comp_admin.
@@ -76,14 +91,14 @@ func (e compEnv) audit(t *testing.T, user string) []auditRow {
 	defer func() { _ = tx.Rollback() }()
 	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
 	require.NoError(t, err)
-	rows, err := tx.QueryContext(t.Context(), `SELECT action, operator, source, coalesce(reason, ''), until
+	rows, err := tx.QueryContext(t.Context(), `SELECT id::text, action, operator, source, coalesce(reason, ''), until
 FROM entitlement_audit WHERE kind = 'comp' AND user_id = $1::uuid ORDER BY at, id`, user)
 	require.NoError(t, err)
 	defer func() { _ = rows.Close() }()
 	var out []auditRow
 	for rows.Next() {
 		var r auditRow
-		require.NoError(t, rows.Scan(&r.action, &r.operator, &r.source, &r.reason, &r.until))
+		require.NoError(t, rows.Scan(&r.id, &r.action, &r.operator, &r.source, &r.reason, &r.until))
 		out = append(out, r)
 	}
 	require.NoError(t, rows.Err())
@@ -155,8 +170,11 @@ func TestComp_GrantUpdateRevokeLeaveTheAuditTrail(t *testing.T) {
 
 	logs := e.logs.String()
 	assert.Equal(t, 3, strings.Count(logs, `"event":"comp_entitlement_changed"`))
-	assert.Contains(t, logs, userhash.NewDev().Hash(domain.UserID(compUser)))
-	assert.NotContains(t, logs, compUser, "the log carries the keyed hash, never the id")
+	for _, id := range e.auditIDs(t, compUser) {
+		assert.Contains(t, logs, `"audit_id":"`+id+`"`, "each line names its audit row")
+	}
+	assert.NotContains(t, logs, compUser, "the log carries the audit row, never the user")
+	assert.NotContains(t, logs, "user_hash")
 	for _, secret := range []string{reason, "open-ended for support", "support case closed"} {
 		assert.NotContains(t, logs, secret, "the reason is never logged")
 	}
@@ -207,4 +225,83 @@ func TestComp_RefusesAPrivilegedLogin(t *testing.T) {
 	assert.Contains(t, err.Error(), "role")
 	_, found := e.compEndsAt(t, compUser)
 	assert.False(t, found)
+}
+
+// TestComp_TrustsTheDatabaseMarker: the environment is the database's
+// app.deployment_env, never the operator's APP_ENV (security review M7-4 R1).
+func TestComp_TrustsTheDatabaseMarker(t *testing.T) {
+	grant := []string{"grant", "-user", compUser, "-until", time.Now().UTC().AddDate(0, 0, 10).Format(time.DateOnly), "-reason", reason, "-apply"}
+
+	t.Run("production refuses a dev-labelled CLI before any write", func(t *testing.T) {
+		e := newCompEnv(t)
+		e.markAs(t, "production")
+
+		require.ErrorContains(t, e.comp(t, grant...), "-confirm=production")
+		require.ErrorContains(t, e.comp(t, append(grant, "-confirm", "dev")...), "does not match")
+		require.ErrorContains(t, e.comp(t, "grant", "-user", compUser, "-forever", "-reason", reason, "-apply", "-confirm", "production"),
+			"-confirm-forever")
+		assert.Empty(t, e.audit(t, compUser))
+
+		require.NoError(t, e.comp(t, append(grant, "-confirm", "production")...))
+		assert.Len(t, e.audit(t, compUser), 1)
+		assert.Contains(t, e.out.String(), "in production")
+	})
+
+	t.Run("the shared dev database writes without -confirm", func(t *testing.T) {
+		e := newCompEnv(t)
+		e.markAs(t, "dev")
+
+		require.NoError(t, e.comp(t, "grant", "-user", compUser, "-forever", "-reason", reason, "-apply"))
+		assert.Len(t, e.audit(t, compUser), 1)
+		assert.Contains(t, e.out.String(), "in dev")
+	})
+
+	t.Run("a session override of the marker is refused", func(t *testing.T) {
+		e := newCompEnv(t)
+		e.markAs(t, "production")
+		env := map[string]string{"COMP_DATABASE_URL": e.db.URL(t, pgtest.RoleCompOperator) + "&options=-c%20app.deployment_env%3Ddev"}
+		lookup := func(name string) (string, bool) { v, ok := env[name]; return v, ok }
+
+		err := run(t.Context(), grant, lookup, e.out, e.logs)
+
+		require.ErrorContains(t, err, "overrides")
+		assert.Empty(t, e.audit(t, compUser))
+	})
+
+	t.Run("the unmarked compose database is local", func(t *testing.T) {
+		e := newCompEnv(t)
+
+		require.NoError(t, e.comp(t, grant...))
+		assert.Contains(t, e.out.String(), "in local")
+	})
+}
+
+func TestComp_ListMarksExpiredComps(t *testing.T) {
+	e := newCompEnv(t)
+	tx, err := e.owner.BeginTx(t.Context(), nil)
+	require.NoError(t, err)
+	for _, stmt := range []string{
+		`SET LOCAL ROLE cc_comp_admin`,
+		`SELECT set_config('app.current_user_id', '` + compUser + `', true)`,
+		`SELECT set_config('app.audit_source', 'comp_cli', true)`,
+		`SELECT set_config('app.audit_reason', 'expired fixture', true)`,
+		`INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at)
+		 VALUES ('` + compUser + `', 'comp', 'admin', now() - interval '3 days', now() - interval '1 day')`,
+	} {
+		_, err = tx.ExecContext(t.Context(), stmt)
+		require.NoError(t, err, stmt)
+	}
+	require.NoError(t, tx.Commit())
+	require.NoError(t, e.comp(t, "grant", "-user", otherUser, "-forever", "-reason", reason, "-apply"))
+	e.out.Reset()
+
+	require.NoError(t, e.comp(t, "list"))
+
+	lines := strings.Split(strings.TrimSpace(e.out.String()), "\n")
+	require.Len(t, lines, 3, e.out.String())
+	assert.Contains(t, lines[0], "STATUS")
+	assert.Contains(t, lines[1], otherUser)
+	assert.Contains(t, lines[1], "active")
+	assert.Contains(t, lines[2], compUser)
+	assert.Contains(t, lines[2], "expired")
 }
