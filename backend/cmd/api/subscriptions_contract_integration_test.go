@@ -46,6 +46,10 @@ type webhookEnv struct {
 	bearer  string
 	signing string
 	webhook *sql.DB // cc_webhook, to read the inbox and the mirror
+	// pg, logger and cfg are what the worker's reconcile job is wired from (M7-7.1).
+	pg     *pgtest.Database
+	logger *slog.Logger
+	cfg    config.Subscriptions
 }
 
 func newWebhookEnv(t *testing.T) webhookEnv {
@@ -56,17 +60,19 @@ func newWebhookEnv(t *testing.T) webhookEnv {
 	e := webhookEnv{c: contracttest.Load(t), fake: fake, bearer: rand.Text(), signing: rand.Text()}
 	e.contractEnv = newContractEnv(t, pingOK{}, func(w *contractWiring) {
 		w.subscriptions = func(t *testing.T, pg *pgtest.Database, app *sql.DB, appTx *pgdb.TxManager, limits *ratelimitpg.Store, logger *slog.Logger) subscriptionsModule {
+			e.pg, e.logger = pg, logger
 			e.webhook = pg.Connect(t, pgtest.RoleWebhook)
 			// Production's pool size, so pool exhaustion shows here too.
 			e.webhook.SetMaxOpenConns(pgdb.DefaultMaxOpenConns)
+			e.cfg = config.Subscriptions{
+				Enabled: true, Mode: "fake", FakeBaseURL: server.URL, ProjectID: rcfake.DefaultProjectID,
+				EntitlementID: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},
+				AcceptedEnvironments: []string{"SANDBOX"},
+				WebhookAuth:          config.NewSecret(e.bearer), SigningSecret: config.NewSecret(e.signing),
+			}
 			module, err := newSubscriptionsModule(subscriptionsWiring{
 				env: config.EnvDev, webhookPool: e.webhook, appPool: app, appTx: appTx, limits: limits, logger: logger, now: time.Now,
-				cfg: config.Subscriptions{
-					Enabled: true, Mode: "fake", FakeBaseURL: server.URL, ProjectID: rcfake.DefaultProjectID,
-					EntitlementID: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},
-					AcceptedEnvironments: []string{"SANDBOX"},
-					WebhookAuth:          config.NewSecret(e.bearer), SigningSecret: config.NewSecret(e.signing),
-				},
+				cfg: e.cfg,
 			})
 			require.NoError(t, err)
 			require.True(t, module.configured())

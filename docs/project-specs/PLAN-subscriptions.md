@@ -1,8 +1,9 @@
 # PLAN — Epic M7: subscriptions through RevenueCat
 
-Status: **draft, amended after the security BLOCK on PR #325** (2026-12-19; R1–R5 and S1–S7 of
-`.claude/reviews/M7-plan-security.md` applied here, in ADR-0019 and in the threat model);
-waiting for the security re-review and owner approval
+Status (2026-12-19): **built and tested against fakes through M7-5.4, M7-7.1, M7-7.2 and
+M7-7.4**; the rest is owner-gated or a gate review ([§13](#13-status-2026-12-19)). The plan was
+amended after the security BLOCK on PR #325 (R1–R5 and S1–S7 of
+`.claude/reviews/M7-plan-security.md` applied here, in ADR-0019 and in the threat model).
 Epic branch: `epic/M7-subscriptions` from `dev`. One `story/M7-n-*` per story; subtask PRs get
 the light review, and those touching money, authn, RLS, migrations or crypto also get
 @code-reviewer. Full gates (qa-sr, code-reviewer, tech-lead, **security at ASVS L3**) on the
@@ -420,10 +421,10 @@ authn, RLS, concurrency, migrations).
 | M7-6.2 | Secret Manager versions (staging, then production), per-secret bindings verified, Cloud SQL IAM database users for named operators granted `cc_comp_admin`, and `terraform apply` with `subscriptions_enabled = true` | devops-sr | 0.3, 6.1 | 1 d | — | owner approval (deploy/apply) |
 | M7-6.3 | Términos and Aviso de privacidad update (incl. the 90-day event retention and its purpose, RevenueCat as processor); App Store EULA choice; store listing subscription text | owner + lawyer, pm | — | owner | — | **O4** |
 | **M7-7** | **QA, gates, docs** | | M7-3..M7-5 | **5.75 d** | | |
-| M7-7.1 | Fake-backed E2E (backend + app against `cmd/rcfake`): purchase, renewal, cancel, refund, refund with no webhook (sweep), grace, billing retry, transfer, alias merge (`conflict_multi_user`), duplicate and out-of-order webhooks, RC down, RC `429` storm (breaker stays closed); flag ON/OFF; `demo_monetization` preset smoke | qa-sr | 5.4, 3.4 | 1.25 d | — | — |
-| M7-7.2 | k6 against the fake: webhook 50 rps × 5 min, sync and GET at budgets; p95/p99 vs §2 | qa-sr | 3.3, 4.2 | 0.5 d | — | — |
+| M7-7.1 | **Done (2026-12-19), backend side:** `backend/cmd/api/subscriptions_e2e_integration_test.go` (real API wiring + worker reconcile job + rcfake, scenarios below §8). The app side is covered by the widget tests over `FakePurchasesGateway` (M7-5); no Flutter device E2E is built, and the store-sandbox device matrix is M7-7.3 (owner-gated). Original scope: Fake-backed E2E (backend + app against `cmd/rcfake`): purchase, renewal, cancel, refund, refund with no webhook (sweep), grace, billing retry, transfer, alias merge (`conflict_multi_user`), duplicate and out-of-order webhooks, RC down, RC `429` storm (breaker stays closed); flag ON/OFF; `demo_monetization` preset smoke | qa-sr | 5.4, 3.4 | 1.25 d | — | — |
+| M7-7.2 | **Done (2026-12-19), local run, results in §8:** `loadtest/k6/subscription*.js`. k6 against the fake: webhook 50 rps × 5 min, sync and GET at budgets; p95/p99 vs §2 | qa-sr | 3.3, 4.2 | 0.5 d | — | — |
 | M7-7.3 | Store sandbox matrix on devices (§8) | qa-sr | 5.5, 6.2 | 1.5 d | — | **O2, O5, O6, O7**, OB6 |
-| M7-7.4 | Docs: MODULE doc final, `docs/modules/subscriptions.md`, runbook `subscriptions.md` (rotation, RC outage, comp with IAM login and typed confirmation, alias-conflict resolution in RC, re-enable, backlog, sweep lag), c4.md sequence to REST v2 (read outside the transaction), data-model roles (`cc_comp_admin`, `cc_audit_definer`), CHANGELOG | doc-writer | 7.1 | 0.5 d | low | — |
+| M7-7.4 | **Done (2026-12-19):** `docs/modules/subscriptions.md`, MODULE doc final, runbook, c4 §5, data-model roles, CHANGELOG. Docs: MODULE doc final, `docs/modules/subscriptions.md`, runbook `subscriptions.md` (rotation, RC outage, comp with IAM login and typed confirmation, alias-conflict resolution in RC, re-enable, backlog, sweep lag), c4.md sequence to REST v2 (read outside the transaction), data-model roles (`cc_comp_admin`, `cc_audit_definer`), CHANGELOG | doc-writer | 7.1 | 0.5 d | low | — |
 | M7-7.5 | Tech-lead gate | tech-lead | 7.1 | 0.5 d | — | — |
 | M7-7.6 | Security gate, ASVS L3, threat-model verification column (T1–T13), rotation dry run on staging, comp CLI exercised through an IAM login | security | 7.1, 6.2 | 1.5 d | — | — |
 
@@ -514,6 +515,68 @@ M7-0.1 ─► M7-0.2 ─► M7-2.1 ─► M7-2.2 ─► M7-2.3 ─► M7-3.1 ─
 | Delete an account that received webhooks | its inbox rows are gone, its audit reasons read `redacted` |
 | Flag OFF in staging with active `pro` | access kept; endpoints `404`; re-enable sweep re-reads |
 
+### 8.1 Results of the fake-backed runs (M7-7.1, M7-7.2; 2026-12-19, local)
+
+**M7-7.1 backend E2E** (`go test -tags=integration -run TestE2E_ ./cmd/api/`): real API wiring over
+Postgres as `cc_app` and `cc_webhook`, the worker's `subscriptions_reconcile` job wired as
+`cmd/worker` wires it, and the dev RevenueCat fake. Covered, each with the real access policy:
+purchase → sync → `pro` (a read-only user creates again), renewal, cancel then expiry, refund
+(next create `402 entitlement_required`; reads and deletes still work), **refund with no webhook
+removed by the sweep** (with the `subscriptions_sweep_mismatch` `pro_revoked` alert), billing
+grace (`grace_period`, access to RC's deadline), billing retry (no access, `billing_retry`),
+transfer (source revoked before destination granted), alias merge (`conflict_multi_user` grants
+none, alert fires), duplicate (6 concurrent deliveries → one inbox row) and out-of-order webhooks
+(a stale purchase is `superseded` and does not bring `pro` back), RC down (webhook `200`, applied
+by the worker once RC is back; sync `503`, held `pro` untouched), an RC `429` storm (8 consecutive
+`429` syncs answer `503`, the breaker never opens, the next read works; a short `Retry-After` is
+honoured once), flag ON/OFF (OFF: `404` on all three, held `pro` works, comp works, the re-enable
+pass revokes a refund that happened while OFF) and the `demo_monetization` preset smoke
+(`demo_core` hides the module; the preset turns it on and the purchase flow works). No real
+RevenueCat call is made; every secret is generated at run time.
+
+**M7-7.2 k6** (`loadtest/k6/README.md`; local API with `REVENUECAT_MODE=fake`, 30 seeded users,
+Postgres 18 in a throwaway container, k6 v2.4.0; a laptop is not production capacity):
+
+| Scenario | Load | p95 | p99 | Budget (§2) | Verdict |
+|---|---|---|---|---|---|
+| `getSubscription` | 20 rps × 2 min | 12.4 ms | 14.4 ms | ≤ 100 / ≤ 250 ms | pass |
+| `syncSubscription` at its share | 0.5 rps × 2 min (new key each) | 30.6 ms | 35.2 ms | ≤ 1.5 s / ≤ 4 s | pass, 0 % errors |
+| Webhook, inside the reserved budget | 1 rps × 2 min (121 events) | 34.5 ms | 40.9 ms | ≤ 1.5 s / ≤ 4 s | pass; every event processed inline |
+| Webhook, **the 5-minute spec run** | 50 rps × 5 min (15,001 events, 32 client addresses) | 10.5 ms | 12.2 ms | ≤ 1.5 s / ≤ 4 s | pass, 0 % errors, all `200` |
+
+Findings of the runs (none is a defect; two change what the plan says about capacity):
+
+1. **A snapshot costs three RevenueCat requests** (customer, aliases, subscriptions), not one.
+   The sync share (96 rpm) therefore holds about **32 syncs a minute** in total: at 1 rps the run
+   answered `429 rate_limited` with `Retry-After` to 45 % of syncs (all 53 from the share's
+   refusals, by design); at 0.5 rps there were none. The "one RC round trip" in §2 is three
+   sequential requests, and the sweep share covers 57,600 users a day, not 170 k.
+2. **At 50 rps the webhook answers fast because almost nothing is processed inline.** Only 73 of
+   15,001 events were pulled in the run; 14,918 were stored as `failed_upstream` and left to the
+   worker, because the reserved share holds about 72 pulls a minute (ADR-0019 D6 and D8 working
+   as designed: `200`, nothing lost). The p95 above is therefore the **acceptance** latency; the
+   inline-processing latency is the 1 rps row. Whether 50 rps is a realistic RevenueCat burst is
+   an open question for the load model; the budget, not the API, is what saturates.
+   **Follow-up (QA finding), fixed on `test/M7-7.1-7.4`:** the worker drained the backlog at
+   **100 events per 5-minute run** (`backlogBatch`), whatever the budget would allow: the first
+   run after the burst took the 100 oldest events in 1.3 s, and at that pace the 14,918 stored
+   events took about 12 hours with the "backlog older than 15 min" alert firing throughout. The
+   backlog phase now pages (100 rows per inbox read) until its time share or the shared budget
+   ends it, with one pull per user per run across pages. **Real ceiling, from D8:** the reserved
+   share is a 216-request bucket refilled at 216 a minute, full at the start of each 5-minute run
+   unless webhooks spent it; the phase (40 % of the 4-minute run, 96 s) stops at the first
+   refusal, so it pulls **about 72 distinct users per run** (216 / 3 requests per snapshot) plus
+   the refill while it drains (3.6 requests, 1.2 pulls, a second): **≈ 860 users an hour, ≈ 20 k
+   a day**. The unit is users, not events: the k6 burst (15,001 events from 30 users) now drains
+   in one run; 15 k events from 15 k distinct users would still take ≈ 17 h. If that load is
+   realistic, the lever is D8 (a larger reserved share, or the backlog waiting for tokens inside
+   its 96 s: ≈ 72 + 1.2 × 96 ≈ 185 users per run), an ADR amendment, not the worker.
+3. The webhook's per-client edge limit is 300 requests a minute, so one source cannot send 50 rps
+   (5 rps per client): the run used 32 simulated client addresses (`TRUSTED_PROXY_HOPS=1`).
+   RevenueCat delivers from a small set of addresses; with fewer than 10 sources a sustained burst
+   would be answered `429` and retried by RevenueCat. Check RevenueCat's egress addresses when O1
+   lands and size the limit then.
+
 ## 9. Threat model (summary; full model in [threat-model-M7-subscriptions.md](../security/threat-model-M7-subscriptions.md))
 
 | Threat | Mitigation (ADR-0019) |
@@ -572,7 +635,7 @@ Everything else in this plan is decided (ADR-0019).
 | RC active-entitlement read briefly empty around a renewal (reported by RC users) | A renewing user flickers to read-only | Never delete `pro` from a read whose subscription still says `gives_access` with a future period end; the reconcile re-reads near expiry; covered by a domain test |
 | HMAC signing misconfigured in an RC integration | Every delivery `401` | RC can sign any integration and HMAC is required (no bearer-only mode); M7-6.1 checklist enables it on both integrations; the `webhook_auth_failed` alert fires within 5 min; the daily sweep and sync cover the gap |
 | Alias-merge conflicts hit legitimate users (shared device, family) | Those users lose `pro` until support acts | Alert at the first occurrence, runbook step in RC, comp as a temporary bridge (audited) |
-| Daily sweep outgrows its 120 rpm share | Sweep period > 24 h | Lag metric and alert; capacity ≈ 170 k active `pro` users per day; revisit with RC then |
+| Daily sweep outgrows its 120 rpm share | Sweep period > 24 h | Lag metric and alert; capacity ≈ 57,600 active `pro` users per day (120 rpm ÷ 3 requests per snapshot × 1,440; the earlier 170 k counted one request per read); revisit with RC then |
 | Sandbox purchases accepted in production (App Review) | Small free-access window | Flagged rows, alert > 5, accelerated sandbox renewals |
 | App Review rejection (3.1.2 copy, restore, EULA) | Resubmission | M7-AC8, REL-07 checklist, lawyer copy in O4 |
 | Webhook lag up to ≈ 2 h for cancellations | Refund revocation lag | Acceptable (PRD); near-expiry reconcile; sync on app resume |
@@ -582,11 +645,17 @@ Everything else in this plan is decided (ADR-0019).
 
 | Story | Status | Merged as |
 |---|---|---|
-| M7-0 Spec, contract and config | ADR-0019, threat model and this plan in PR #325; security BLOCK (R1–R5, S1–S7) applied in the docs; waiting for security re-review and owner approval | — |
-| M7-1 Data | not started | — |
-| M7-2 Domain, RC client, fake | not started | — |
-| M7-3 Ingestion | not started | — |
-| M7-4 User API, operations, observability | 4.1, 4.2, 4.3, 4.5, 4.6 built on `feature/M7-4.1-4.6` (with the M7-1 F1/F2 database fixes) and the PR #336 review fixes (database `deployment_marker` row for `cmd/comp`, sync reads outside any transaction with in-process singleflight per key, distribution-valid age alerts, worker absence and sync-share alerts, indexed deletion purge). The bodyless guard (commit 13913bd7) runs after authentication and the user limiter and before parameter validation; its commit message's "after validation" is wrong. 4.4 deferred: needs O1 and an outbox for the RC customer deletion. Security I3 (central comp detection) is a follow-up | — |
-| M7-5 Mobile | not started (M7-5.5 blocked on O6) | — |
-| M7-6 Store, RC and legal setup | blocked on owner (O1–O5) | — |
-| M7-7 QA, gates, docs | not started (M7-7.3 blocked on O2, O5–O7) | — |
+| M7-0 Spec, contract and config | Merged: plan, ADR-0019 and threat model (#325); contract 0.22.0, module spec and config (#326, #328). Security BLOCK items R1–R5, S1–S7 applied | #325, #328 |
+| M7-1 Data | Merged: migrations, `cc_comp_admin`, `cc_webhook`, definers, pools | #329 |
+| M7-2 Domain, RC client, fake | Merged: domain, REST v2 client, shared budget, `rcfake` and `cmd/rcfake` | #331 |
+| M7-3 Ingestion | Merged: webhook, inbox, `SyncUser`, reconcile worker, daily sweep | #335 |
+| M7-4 User API, operations, observability | Merged: 4.1, 4.2, 4.3, 4.5, 4.6 (`getSubscription`, `syncSubscription`, `cmd/comp`, alerts, account-deletion purge). **4.4 deferred** (RC customer deletion needs O1's `read_write` key and an outbox). Security I3 (central comp detection) is a follow-up | #337 |
+| M7-5 Mobile | Merged: 5.1–5.4 (Planes, purchase and restore flow, entry points) behind the fake gateway. **5.5 blocked on O6** (`purchases_flutter` install approval) | #334 |
+| M7-6 Store, RC and legal setup | **Blocked on the owner** (O1–O5) | — |
+| M7-7 QA, gates, docs | **7.1, 7.2, 7.4 done** on `test/M7-7.1-7.4` (§8.1). **7.3 blocked on O2, O5, O6, O7** (devices and sandbox accounts). 7.5 (tech lead) and 7.6 (security, ASVS L3, rotation dry run on staging, comp through an IAM login) are gate reviews that wait on the epic PR and, for 7.6, on M7-6.2 | — |
+
+**Open, owner-gated:** O1 RevenueCat account and keys · O2 store products and prices · O3 store
+tax and banking · O4 Términos and Aviso update · O5 Apple and Google accounts · O6 approve
+`purchases_flutter` · O7 sandbox testers · O8 production enablement (secrets, `terraform apply`,
+IAM operators, flag ON). Work they block: M7-4.4, M7-5.5, M7-6, M7-7.3 and every live check
+(real RevenueCat shapes, the device sandbox matrix, alias-conflict tooling in RevenueCat).

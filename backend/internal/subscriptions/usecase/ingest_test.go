@@ -471,3 +471,21 @@ func TestIngest_UnknownTypeIsLoggedAsOther(t *testing.T) {
 	assert.Contains(t, env.logs.String(), `"event":"subscription_event_outcome","type":"other"`)
 	assert.NotContains(t, env.logs.String(), "SOMETHING_NEW_42")
 }
+
+func TestProcessDue_PagesUntilTheBacklogIsDrained(t *testing.T) {
+	env := newIngestEnv(t, userA, userB, userC)
+	for n, user := range []domain.UserID{userA, userB, userC, userA, userB} {
+		env.source.errs[user] = errors.New("revenuecat upstream returned HTTP 503")
+		_, err := env.ingestor.IngestEvent(t.Context(), event(fmt.Sprintf("evt-%d", n), user), digest)
+		require.NoError(t, err)
+		delete(env.source.errs, user)
+	}
+	env.now = env.now.Add(time.Minute)
+	before := len(env.source.calls)
+
+	report, err := env.ingestor.ProcessDue(t.Context(), domain.PurposeReconcile, 2)
+
+	require.NoError(t, err)
+	assert.Equal(t, DueReport{Attempted: 5, Processed: 5}, report, "every page, not only the first")
+	assert.Len(t, env.source.calls[before:], 3, "one pull per user across pages")
+}

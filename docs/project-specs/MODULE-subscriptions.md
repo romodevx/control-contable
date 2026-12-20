@@ -1,9 +1,10 @@
 # MODULE-subscriptions — M7 Subscriptions (`module_subscriptions`)
 
-Status: **Spec (stage 1)** · Owner: PM · Date: 2026-12-19 · MoSCoW: **Must** · Depends on: M1, P0 access policy ·
+Status: **Built and proven against fakes (2026-12-19); not live** (owner-gated items open, see §8) · Owner: PM · Date: 2026-12-19 · MoSCoW: **Must** · Depends on: M1, P0 access policy ·
 Sources: [PLAN-subscriptions.md](PLAN-subscriptions.md) §§1–4, 8, 10 ·
 [PRD.md](PRD.md) §§2, 7–8 · [ADR-0019](../adr/0019-subscriptions-revenuecat.md) ·
-[threat-model-M7-subscriptions.md](../security/threat-model-M7-subscriptions.md)
+[threat-model-M7-subscriptions.md](../security/threat-model-M7-subscriptions.md) ·
+Module page: [docs/modules/subscriptions.md](../modules/subscriptions.md) · Runbook: [subscriptions.md](../runbooks/subscriptions.md)
 
 ## 1. Scope
 
@@ -255,4 +256,26 @@ Every error uses the shared `ErrorResponse`; all responses carry `Cache-Control:
 Contract 0.22.0 reshapes the three pre-release placeholder operations and freezes them with
 their schemas. `getSubscription`, `syncSubscription` and `receiveRevenueCatWebhook` are gated
 by `module_subscriptions`; the webhook uses the dedicated `revenueCatWebhookSecret` scheme,
-not user auth. Backend handlers and storage are later M7 stories.
+not user auth.
+
+| Area | State (2026-12-19) |
+|---|---|
+| Data, roles, pools (M7-1) | Built: `subscriptions`, `revenuecat_events`, `entitlement_audit`, `deployment_marker`, `cc_webhook`, `cc_comp_admin`, `cc_audit_definer`, definers |
+| Domain, REST v2 client, shared budget, fake (M7-2) | Built; the client has never spoken to real RevenueCat |
+| Webhook, sync, reconcile worker, daily sweep (M7-3) | Built |
+| `getSubscription`, `syncSubscription`, `cmd/comp`, alerts, deletion purge (M7-4.1–4.3, 4.5, 4.6) | Built. **M7-4.4** (delete the RC customer with the account) deferred: needs O1's `read_write` key |
+| Mobile Planes, purchase flow, entry points (M7-5.1–5.4) | Built behind `PurchasesGateway` with a fake. **M7-5.5** (`purchases_flutter`) blocked on O6 |
+| Fake-backed E2E and load (M7-7.1, M7-7.2) | Done: PLAN §8.1 |
+| Store, RevenueCat, legal setup (M7-6), device matrix (M7-7.3) | **Owner-gated** (O1–O8) |
+| Tech-lead and security gates (M7-7.5, M7-7.6) | Pending |
+
+### 8.1 What the load test changed in this spec
+
+- A snapshot is three requests (§3.4), so every capacity figure expressed in "reads" is a third
+  of the request figure: about **32 syncs a minute** in total (sync share, 96 rpm), about **72
+  webhook pulls a minute** (reserved share, 216 rpm) and **57,600 sweep reads a day** (120 rpm).
+- A webhook burst beyond the reserved share is not an error: the event is stored
+  `failed_upstream`, the answer stays `200`, and the worker applies it per user at the share's
+  pace (§3.2), 100 stored events per 5-minute run (a worker batch limit found by the run, PLAN
+  §8.1 follow-up). The webhook's `p95` budget therefore measures acceptance; inline processing is
+  measured separately (PLAN §8.1).

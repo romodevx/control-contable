@@ -8,6 +8,15 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Subscriptions QA and docs (M7-7.1, M7-7.2, M7-7.4): a lifecycle E2E of the real API wiring, the
+  worker's reconcile job and the dev RevenueCat fake (purchase, renewal, cancel, refund, refund with
+  no webhook, grace, billing retry, transfer, alias merge, duplicate and out-of-order webhooks,
+  RevenueCat down, a `429` storm, flag ON/OFF, the `demo_monetization` preset); k6 scripts for the
+  webhook, `getSubscription` and `syncSubscription` against the fake (local only) with their seed
+  script; the module page `docs/modules/subscriptions.md`; runbook sections for secret rotation,
+  RevenueCat outage, alias conflict, re-enable, backlog and sweep lag, capacity, and comp through an
+  IAM login; the c4 sequence for the REST v2 read outside the transaction; the `cc_webhook` role
+  grants in the data model.
 - `GET /v1/subscription` (`getSubscription`): the caller's access and plan, 600 reads per hour
   per user, behind `module_subscriptions` (M7-4.1).
 - `POST /v1/subscription/sync` (`syncSubscription`): the app's RevenueCat pull after a purchase
@@ -23,6 +32,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Subscriptions capacity figures corrected: one RevenueCat snapshot is three requests, so the app's
+  sync share holds about 32 syncs a minute, the reserved webhook share about 72 pulls a minute and
+  the daily sweep about 57,600 users (the earlier 170,000 counted one request per read).
 - Account deletion purges the user's subscription data in its own transaction. Inbox rows that
   also name another user are kept with the deleted user's id replaced by the keyed hash, and the
   purge's candidate scan is indexed (M7-4.6, M7-1 F2).
