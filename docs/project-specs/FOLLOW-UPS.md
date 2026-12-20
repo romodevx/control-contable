@@ -125,6 +125,7 @@ closed. The separate Anthropic Console monthly spend limit remains an owner acti
 | Production only: `REVENUECAT_SANDBOX_ALLOWED_USERS` = App Review and tester hashes recomputed with the production pepper | security epic gate (#340) | blocked-on-env | devops-sr |
 | M7 E2E and store tests size their windows with `time.Now()` (hours of slack, so not flaky); move them to an injected clock when a scenario needs minute precision | M7-7 light review (#338) | open-unblocked | qa-sr |
 | Webhook edge rate limit (300/min per client) vs RevenueCat's egress addresses; the backlog ceiling of about 20 000 users/day (ADR-0019 D8 lever) | M7 epic QA gate (#340) | blocked-on-owner | devops-sr |
+| Webhook auth-failure log sampler: one sampler per failure reason, so a bad-bearer flood cannot hide signature failures from a botched secret rotation (N1); dashboards for flood volume use the Cloud Run 401 request count, not the sampled log-line count (N2) | M7 epic security re-review (#341) | open-unblocked | backend-sr + devops-sr |
 
 ## Reminders and push (M9)
 
