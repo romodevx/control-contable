@@ -11,8 +11,9 @@ name: deploy
 # Nothing runs until the owner sets the repository variable DEPLOY_ENABLED to 'true'.
 # Order on every deploy: build + push + build-provenance attestation (staging only) ->
 # resolve the tag to digests and verify each attestation (signed by this workflow, from
-# dev) -> migrate job (cc_owner) -> API revision with no traffic -> smoke /healthz on it
-# -> shift 100% -> worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
+# dev) -> vulnerability scan gate (no CRITICAL; evidence kept 90 days) -> migrate job
+# (cc_owner) -> API revision with no traffic -> smoke /healthz on it -> shift 100% ->
+# worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
 # tags the images prod-<sha>, which the registry never cleans up (F10).
 # Migrations are expand/contract, so the running revision keeps working after them.
 #
@@ -39,13 +40,18 @@ on:
         type: string
         required: false
 
+# The SHA in the run name is how `plan` finds the last SHA deployed to staging.
+run-name: >-
+  deploy ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'staging' }}
+  ${{ github.event.workflow_run.head_sha || inputs.image_tag || github.sha }}
+
 permissions:
   contents: read
 
-# One deploy per environment at a time, queued, never cancelled mid-migration.
-concurrency:
-  group: deploy-${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'staging' }}
-  cancel-in-progress: false
+# No workflow-level concurrency: it held the whole run, so a production run waiting for
+# approval blocked plan and build of every later dispatch and silently cancelled the
+# queued one in between. The lock now sits on the jobs that need it (build: one push per
+# SHA; deploy: one per environment, queued, never cancelled mid-migration).
 
 jobs:
   plan:
@@ -59,6 +65,9 @@ jobs:
       )
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # list earlier deploy runs (last deployed SHA)
     outputs:
       environment: ${{ steps.decide.outputs.environment }}
       sha: ${{ steps.decide.outputs.sha }}
@@ -69,16 +78,44 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          fetch-depth: 2
+          fetch-depth: 0 # diff against the last deployed SHA, however far back
+      - name: Find the last SHA deployed to staging
+        id: last
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          JOB_NAME: Deploy to staging
+          RUNS_TO_SCAN: '30'
+        run: |
+          set -euo pipefail
+          # Successful runs whose "Deploy to staging" job succeeded (a run that decided
+          # deploy=false also succeeds, with that job skipped). The SHA is the run name's
+          # last word (run-name above).
+          sha=""
+          for run in $(gh run list --repo "$REPO" --workflow deploy.yml --branch dev \
+              --status success --limit "$RUNS_TO_SCAN" --json databaseId -q '.[].databaseId'); do
+            conclusion=$(gh run view "$run" --repo "$REPO" --json jobs \
+              -q '.jobs[] | select(.name == env.JOB_NAME) | .conclusion' 2>/dev/null || true)
+            if [ "$conclusion" = success ]; then
+              sha=$(gh run view "$run" --repo "$REPO" --json displayTitle -q '.displayTitle | split(" ") | last')
+              break
+            fi
+          done
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "last deployed to staging: ${sha:-none found}"
       - name: Decide
         id: decide
         env:
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
+          LAST_SHA: ${{ steps.last.outputs.sha }}
           INPUT_ENV: ${{ inputs.environment }}
           INPUT_TAG: ${{ inputs.image_tag }}
-          DISPATCH_SHA: ${{ github.sha }}
+          # The commit this run executes (and that attest-build-provenance records as the
+          # source digest); build, attest and verify must all use this one SHA.
+          WORKFLOW_SHA: ${{ github.sha }}
           # Runtime code only: tests, test data and docs never trigger a deploy.
           PATTERN: '^(backend/|\.github/workflows/deploy\.yml$)'
           IGNORE: '(_test\.go$|/testdata/|\.md$)'
@@ -87,10 +124,25 @@ jobs:
           deploy=true build=true
           if [ "$EVENT" = "workflow_run" ]; then
             env=staging sha="$RUN_SHA"
-            # Merges to dev land as one commit, so HEAD^1..HEAD is the merged change.
-            if ! git diff --name-only HEAD^1 HEAD | grep -vE "$IGNORE" | grep -qE "$PATTERN"; then
-              echo "No runtime backend change in $sha: nothing to deploy."
+            # N1: a workflow_run executes on the dev tip, so its attestation names the tip.
+            # A superseded head (dev moved on while `backend` ran) is skipped: building it
+            # would attest one commit as another. The tip's own run deploys both changes
+            # (it diffs against the last deployed SHA); if the tip triggers no run (no
+            # backend change), dispatch staging from dev.
+            if [ "$RUN_SHA" != "$WORKFLOW_SHA" ]; then
+              echo "::notice::$RUN_SHA is superseded by the dev tip $WORKFLOW_SHA: skipping; a newer run deploys the tip (or dispatch staging from dev)."
               deploy=false
+            # Diff against what staging runs, not HEAD^1: a docs-only merge right after a
+            # backend merge must not hide the backend change. Unknown or unrelated base
+            # (first deploy, history rewritten): deploy.
+            elif printf '%s' "$LAST_SHA" | grep -qE '^[0-9a-f]{40}$' \
+              && git merge-base --is-ancestor "$LAST_SHA" HEAD 2>/dev/null; then
+              if ! git diff --name-only "$LAST_SHA" HEAD | grep -vE "$IGNORE" | grep -qE "$PATTERN"; then
+                echo "No runtime backend change since $LAST_SHA (deployed): nothing to deploy."
+                deploy=false
+              fi
+            else
+              echo "No usable last deployed SHA (${LAST_SHA:-none}): deploying."
             fi
           else
             env="$INPUT_ENV"
@@ -103,7 +155,7 @@ jobs:
               sha="$INPUT_TAG" build=false
             else
               [ "$REF" = refs/heads/dev ] || { echo "::error::staging deploys run from dev only"; exit 1; }
-              sha="${INPUT_TAG:-$DISPATCH_SHA}"
+              sha="${INPUT_TAG:-$WORKFLOW_SHA}"
               [ -n "$INPUT_TAG" ] && build=false
             fi
           fi
@@ -122,12 +174,17 @@ jobs:
     if: needs.plan.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # Two runs of one SHA (a re-run and a dispatch) must not race on the immutable tags.
+    concurrency:
+      group: deploy-build-${{ needs.plan.outputs.sha }}
+      cancel-in-progress: false
     # The registry lives in staging; its WIF provider requires this environment.
     environment: staging
     permissions:
       contents: read
       id-token: write
       attestations: write
+      actions: read # re-runs read the digests recorded by earlier attempts of this run
     env:
       SHA: ${{ needs.plan.outputs.sha }}
       REGISTRY: ${{ vars.GCP_REGISTRY }}
@@ -136,6 +193,14 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ needs.plan.outputs.sha }}
+      # The deploy scripts come from this workflow's own commit, never from the image SHA
+      # being built or promoted (an older SHA may predate or alter them).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: deploy-tools
+          sparse-checkout: scripts/deploy
       - id: auth
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
@@ -147,25 +212,48 @@ jobs:
         env:
           TOKEN: ${{ steps.auth.outputs.access_token }}
         run: printf '%s' "$TOKEN" | docker login -u oauth2accesstoken --password-stdin "${REGISTRY%%/*}"
-      # Tags are immutable (one SHA, one digest): a re-run of an already pushed SHA skips
-      # the build instead of failing on the push.
-      - name: Check for existing images
-        id: exists
+      # Tags are immutable (one SHA, one digest), so a re-run never re-pushes an image. It
+      # re-attests an unattested digest only if an earlier attempt of THIS run recorded
+      # pushing it (its attestation step failed); any other unverifiable digest (another
+      # signer, ref or commit, or a tag created outside this run) fails the job. Logic and
+      # tests: scripts/deploy/provenance-check.sh (PR-1 security S1).
+      - name: Read the digests pushed by earlier attempts of this run
+        if: github.run_attempt > 1
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.run_id }}
+          RECORDED_DIR: ${{ runner.temp }}/recorded-digests
         run: |
-          if docker buildx imagetools inspect "$REGISTRY/api:$SHA" >/dev/null 2>&1 \
-            && docker buildx imagetools inspect "$REGISTRY/worker:$SHA" >/dev/null 2>&1 \
-            && docker buildx imagetools inspect "$REGISTRY/migrate:$SHA" >/dev/null 2>&1; then
-            echo "present=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "present=false" >> "$GITHUB_OUTPUT"
-          fi
+          mkdir -p "$RECORDED_DIR"
+          # None recorded is not an error here: the check then refuses unattested digests.
+          timeout 120 gh run download "$RUN_ID" --repo "$REPO" --pattern 'build-digests-*' \
+            --dir "$RECORDED_DIR" || echo "no recorded digests for run $RUN_ID"
+      - name: Check for existing images and their provenance
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+          RECORDED_DIR: ${{ runner.temp }}/recorded-digests
+        run: |
+          set -euo pipefail
+          mkdir -p "$RECORDED_DIR"
+          deploy-tools/scripts/deploy/provenance-check.sh migrate worker api
+          missing=false
+          for name in migrate worker api; do
+            grep -qx "${name}_digest=" "$GITHUB_OUTPUT" && missing=true
+          done
+          echo "missing=$missing" >> "$GITHUB_OUTPUT"
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-        if: steps.exists.outputs.present == 'false'
-      # The three targets share one build stage: the first push compiles, the next two
-      # are cache hits in the same builder. The GHA cache keeps go mod/build layers.
+        if: steps.exists.outputs.missing == 'true'
+      # The three targets share one build stage: the first build compiles, the next two
+      # are cache hits in the same builder. The GHA cache keeps the module download layer
+      # (backend/Dockerfile); every step exports it, so whichever target builds first
+      # leaves it for the next run.
       - name: migrate image
         id: migrate
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.migrate_digest == ''
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
@@ -178,7 +266,7 @@ jobs:
           cache-to: type=gha,scope=backend,mode=max
       - name: worker image
         id: worker
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.worker_digest == ''
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
@@ -188,9 +276,10 @@ jobs:
           tags: ${{ env.REGISTRY }}/worker:${{ env.SHA }}
           build-args: VERSION=${{ env.SHA }}
           cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
       - name: api image
         id: api
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.api_digest == ''
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
         with:
           context: backend
@@ -200,26 +289,49 @@ jobs:
           tags: ${{ env.REGISTRY }}/api:${{ env.SHA }}
           build-args: VERSION=${{ env.SHA }}
           cache-from: type=gha,scope=backend
+          cache-to: type=gha,scope=backend,mode=max
+      # Before attesting: a re-run of this run may re-attest exactly these digests (and
+      # nothing else) if an attestation step below fails.
+      - name: Record the digests this attempt pushed
+        if: steps.exists.outputs.missing == 'true'
+        env:
+          DIR: ${{ runner.temp }}/build-digests
+          MIGRATE: ${{ steps.migrate.outputs.digest }}
+          WORKER: ${{ steps.worker.outputs.digest }}
+          API: ${{ steps.api.outputs.digest }}
+        run: |
+          mkdir -p "$DIR"
+          [ -z "$MIGRATE" ] || echo "$MIGRATE" > "$DIR/migrate.digest"
+          [ -z "$WORKER" ] || echo "$WORKER" > "$DIR/worker.digest"
+          [ -z "$API" ] || echo "$API" > "$DIR/api.digest"
+      - name: Keep the pushed digests for re-runs
+        if: steps.exists.outputs.missing == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: build-digests-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/build-digests
+          retention-days: 7
+          if-no-files-found: error
       # Signed provenance (Sigstore) binds each digest to this workflow and commit; the
       # deploy job refuses any image without it.
       - name: Attest migrate build provenance
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.migrate_attest == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.REGISTRY }}/migrate
-          subject-digest: ${{ steps.migrate.outputs.digest }}
+          subject-digest: ${{ steps.migrate.outputs.digest || steps.exists.outputs.migrate_digest }}
       - name: Attest worker build provenance
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.worker_attest == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.REGISTRY }}/worker
-          subject-digest: ${{ steps.worker.outputs.digest }}
+          subject-digest: ${{ steps.worker.outputs.digest || steps.exists.outputs.worker_digest }}
       - name: Attest api build provenance
-        if: steps.exists.outputs.present == 'false'
+        if: steps.exists.outputs.api_attest == 'true'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-name: ${{ env.REGISTRY }}/api
-          subject-digest: ${{ steps.api.outputs.digest }}
+          subject-digest: ${{ steps.api.outputs.digest || steps.exists.outputs.api_digest }}
 
   deploy:
     name: Deploy to ${{ needs.plan.outputs.environment }}
@@ -229,6 +341,12 @@ jobs:
       (needs.build.result == 'success' || needs.build.result == 'skipped')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
+    # One deploy per environment at a time, queued, never cancelled mid-migration. A
+    # newer run replaces an older one that is still queued; a run waiting for production
+    # approval holds the slot until it is approved or rejected (runbook §6).
+    concurrency:
+      group: deploy-${{ needs.plan.outputs.environment }}
+      cancel-in-progress: false
     # production: required reviewers + main-only branch policy (runbook §6).
     environment:
       name: ${{ needs.plan.outputs.environment }}
@@ -247,6 +365,14 @@ jobs:
       MIGRATE_JOB: ${{ vars.MIGRATE_JOB }}
       CLOUDSDK_CORE_DISABLE_PROMPTS: '1'
     steps:
+      # The deploy scripts come from this workflow's own commit, never from the image SHA
+      # being built or promoted (an older SHA may predate or alter them).
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.sha }}
+          path: deploy-tools
+          sparse-checkout: scripts/deploy
       - id: auth
         uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3.1.0
         with:
@@ -277,10 +403,70 @@ jobs:
             ref="$REGISTRY/$name@$digest"
             gh attestation verify "oci://$ref" --repo "$REPO" \
               --signer-workflow "$REPO/.github/workflows/deploy.yml" \
-              --source-ref refs/heads/dev >/dev/null
+              --source-ref refs/heads/dev --source-digest "$SHA" >/dev/null
             echo "verified $name@$digest"
             echo "$name=$ref" >> "$GITHUB_OUTPUT"
           done
+      # REL-09 I5: Artifact Analysis scans every pushed image (containerscanning API,
+      # enabled by Terraform in the registry project). Wait for the scan of each verified
+      # digest and refuse CRITICAL findings. No result (scanning off, unsupported image,
+      # failed scan) or an output whose CRITICAL count cannot be cross-checked fails closed
+      # (scripts/deploy/scan-summary.sh, PR-1 security S3). Production re-checks the same
+      # digests: CVEs published after the staging run still block the promotion.
+      # The repository is public (S2): the evidence kept here is digest, scan time, status
+      # and per-severity counts only. The full report stays in Artifact Analysis (§6.1).
+      - name: Vulnerability scan gate (no CRITICAL)
+        env:
+          MIGRATE_IMAGE: ${{ steps.images.outputs.migrate }}
+          WORKER_IMAGE: ${{ steps.images.outputs.worker }}
+          API_IMAGE: ${{ steps.images.outputs.api }}
+          EVIDENCE_DIR: ${{ runner.temp }}/vulnerability-scan
+          RAW_DIR: ${{ runner.temp }}/vulnerability-scan-raw
+          SCAN_ATTEMPTS: '20'
+          SCAN_INTERVAL_SECONDS: '30'
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR" "$RAW_DIR"
+          status_jq='[.. | objects | select(.kind? == "DISCOVERY") | .discovery.analysisStatus] | first // "NONE"'
+          {
+            echo "### Vulnerability scan (Artifact Analysis)"
+            echo "| image | digest | status | CRITICAL | HIGH | MEDIUM |"
+            echo "|---|---|---|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          blocked=0
+          for pair in "migrate=$MIGRATE_IMAGE" "worker=$WORKER_IMAGE" "api=$API_IMAGE"; do
+            name="${pair%%=*}"
+            ref="${pair#*=}"
+            raw="$RAW_DIR/$name.json"
+            status=NONE
+            for attempt in $(seq "$SCAN_ATTEMPTS"); do
+              gcloud artifacts docker images describe "$ref" --show-all-metadata --format=json > "$raw"
+              status=$(jq -r "$status_jq" "$raw")
+              case "$status" in FINISHED_SUCCESS|COMPLETE|FINISHED_FAILED|FINISHED_UNSUPPORTED) break ;; esac
+              echo "$name: scan $status (attempt $attempt/$SCAN_ATTEMPTS)"; sleep "$SCAN_INTERVAL_SECONDS"
+            done
+            # Exits non-zero (fail closed) on unparsable output or a count mismatch.
+            deploy-tools/scripts/deploy/scan-summary.sh "$raw" "$name" "${ref#*@}" > "$EVIDENCE_DIR/$name.json"
+            read -r status critical high medium < <(jq -r \
+              '"\(.scan_status) \(.counts.CRITICAL) \(.counts.HIGH) \(.counts.MEDIUM)"' "$EVIDENCE_DIR/$name.json")
+            echo "| $name | \`${ref#*@}\` | $status | $critical | $high | $medium |" >> "$GITHUB_STEP_SUMMARY"
+            if [ "$status" != FINISHED_SUCCESS ] && [ "$status" != COMPLETE ]; then
+              echo "::error::$name: no finished vulnerability scan (status $status); is containerscanning.googleapis.com enabled on the registry project?"
+              blocked=1
+            elif [ "$critical" -gt 0 ]; then
+              echo "::error::$name: $critical CRITICAL vulnerabilities; details in Artifact Analysis (runbook deploy-gcp §6.1)"
+              blocked=1
+            fi
+          done
+          [ "$blocked" = 0 ] || exit 1
+      - name: Keep the scan evidence (digest, time, counts)
+        if: always() && steps.images.outcome == 'success'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vulnerability-scan-${{ needs.plan.outputs.environment }}-${{ needs.plan.outputs.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/vulnerability-scan
+          retention-days: 90
+          if-no-files-found: error
       - name: Record the serving revision (rollback target)
         id: before
         run: |
@@ -306,6 +492,8 @@ jobs:
           IMAGE: ${{ steps.images.outputs.api }}
         run: |
           tag="sha-${SHA:0:12}"
+          # Before the deploy: it can apply the tag and still exit non-zero, and the cleanup
+          # below keys on this output (it removes the tag only if it is on the service).
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
           gcloud run deploy "$API_SERVICE" --region "$REGION" --image "$IMAGE" \
             --no-traffic --tag "$tag" --quiet
@@ -340,11 +528,22 @@ jobs:
           gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --to-revisions "$REV=100"
           gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --remove-tags "$TAG"
       # REL-09 I2: an unhealthy revision must not stay reachable through its tag URL.
+      # Runs once the deploy step got as far as `gcloud run deploy`, and removes the tag
+      # only while it is on the service (the deploy may have failed before creating it, or
+      # the shift step may have removed it before failing).
       - name: Remove the smoke tag of a failed revision
         if: failure() && steps.api.outputs.tag != ''
         env:
           TAG: ${{ steps.api.outputs.tag }}
-        run: gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --remove-tags "$TAG"
+        run: |
+          set -euo pipefail
+          tags=$(gcloud run services describe "$API_SERVICE" --region "$REGION" --format=json \
+            | jq -r '.status.traffic[]?.tag // empty')
+          if printf '%s\n' "$tags" | grep -qxF "$TAG"; then
+            gcloud run services update-traffic "$API_SERVICE" --region "$REGION" --remove-tags "$TAG"
+          else
+            echo "tag $TAG is not on the service: nothing to remove"
+          fi
       - name: Deploy worker
         env:
           IMAGE: ${{ steps.images.outputs.worker }}

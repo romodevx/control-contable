@@ -1,6 +1,16 @@
 # APIs every environment needs. The bootstrap (runbook §1) enables only what Terraform
 # itself needs to start; everything else is declared here.
 
+locals {
+  # REL-09 I5: automatic vulnerability scanning of every image pushed to Artifact
+  # Registry (OS packages and Go modules). Only the registry project needs it; the
+  # deploy workflow refuses an image with CRITICAL findings (runbook §6).
+  scanning_services = var.enable_container_scanning ? [
+    "containeranalysis.googleapis.com",
+    "containerscanning.googleapis.com",
+  ] : []
+}
+
 resource "google_project_service" "this" {
   for_each = toset(concat([
     "artifactregistry.googleapis.com",
@@ -14,7 +24,7 @@ resource "google_project_service" "this" {
     "sts.googleapis.com",
     "logging.googleapis.com",
     "monitoring.googleapis.com",
-  ], var.extra_services))
+  ], local.scanning_services, var.extra_services))
   project            = var.project_id
   service            = each.value
   disable_on_destroy = false

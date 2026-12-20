@@ -36,7 +36,7 @@ module "database" {
   instance_name               = "${local.name_prefix}-pg"
   tier                        = var.db_tier
   availability_type           = var.db_availability_type
-  disk_size_gb                = 20
+  disk_size_gb                = var.db_disk_size_gb
   retained_backups            = 30
   pitr_days                   = 7
   enable_public_ip            = var.db_bootstrap_public_ip
@@ -105,12 +105,20 @@ resource "google_artifact_registry_repository_iam_member" "prod_pulls_staging_im
 
 # The production deployer resolves image digests, verifies their build attestations
 # against them, and tags promoted images prod-<sha> (REL-09 F6, F10) in the staging
-# repository. Writer is the narrowest predefined role with tag creation; a pushed image
-# still cannot reach production without a valid attestation from deploy.yml.
+# repository. REL-09 N1: it holds the custom promoter role that staging's modules/ci
+# creates (read images + tags.create only; no push, no delete), so apply staging first.
 resource "google_artifact_registry_repository_iam_member" "prod_deployer_promotes" {
   project    = var.registry_project_id
   location   = var.region
   repository = var.registry_repository_id
-  role       = "roles/artifactregistry.writer"
+  role       = "projects/${var.registry_project_id}/roles/${var.registry_promoter_role_id}"
   member     = "serviceAccount:${module.ci.deployer_service_account}"
+}
+
+# REL-09 I5: the production deploy re-checks the scan results of the promoted digests
+# (new CVEs appear after the staging run). Occurrences live in the registry project.
+resource "google_project_iam_member" "prod_deployer_reads_scans" {
+  project = var.registry_project_id
+  role    = "roles/containeranalysis.occurrences.viewer"
+  member  = "serviceAccount:${module.ci.deployer_service_account}"
 }

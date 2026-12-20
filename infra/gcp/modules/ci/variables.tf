@@ -84,3 +84,9 @@ variable "labels" {
   type        = map(string)
   default     = {}
 }
+
+variable "image_promoter_role_id" {
+  description = "Id of the custom role (registry project) that envs/prod binds to its deployer; must equal envs/prod registry_promoter_role_id."
+  type        = string
+  default     = "ccImagePromoter"
+}

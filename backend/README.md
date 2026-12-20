@@ -130,7 +130,8 @@ Every module ships behind a `module_<name>` flag in `feature_flags`, OFF by defa
 - `internal/platform/flags/flagtest`: `flagtest.OnOff(t, "module_x", suite)` runs a handler
   suite with the flag ON and OFF; `flagtest.AssertHidden` checks the OFF answer.
 - `cmd/flags list | enable <key> | disable <key> | apply-preset <name> | presets` runs as
-  `cc_owner` from `DATABASE_URL_OWNER` and refuses any other role. Locally:
+  `cc_owner` from `DATABASE_URL_OWNER` and refuses any other role; it needs `APP_ENV` and,
+  outside dev, an owner URL with `sslmode=verify-ca` or `verify-full`. Locally:
   `make flags ARGS="apply-preset demo_core"`. Running API instances see a change within
   the cache TTL.
 

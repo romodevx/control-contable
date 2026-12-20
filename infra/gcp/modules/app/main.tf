@@ -89,7 +89,7 @@ resource "google_cloud_run_v2_service" "api" {
 
   template {
     service_account                  = google_service_account.runtime["api"].email
-    timeout                          = "30s"
+    timeout                          = var.api_timeout
     max_instance_request_concurrency = var.api_concurrency
     execution_environment            = "EXECUTION_ENVIRONMENT_GEN2"
 
@@ -166,9 +166,9 @@ resource "google_cloud_run_v2_service" "api" {
           port = 8080
         }
         initial_delay_seconds = 0
-        period_seconds        = 2
-        timeout_seconds       = 2
-        failure_threshold     = 15
+        period_seconds        = var.api_startup_probe.period_seconds
+        timeout_seconds       = var.api_startup_probe.timeout_seconds
+        failure_threshold     = var.api_startup_probe.failure_threshold
       }
 
       liveness_probe {
@@ -176,9 +176,9 @@ resource "google_cloud_run_v2_service" "api" {
           path = "/healthz"
           port = 8080
         }
-        period_seconds    = 30
-        timeout_seconds   = 3
-        failure_threshold = 3
+        period_seconds    = var.api_liveness_probe.period_seconds
+        timeout_seconds   = var.api_liveness_probe.timeout_seconds
+        failure_threshold = var.api_liveness_probe.failure_threshold
       }
     }
   }
@@ -288,6 +288,9 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
     }
   }
 
+  # CD owns the image and the instance split: `gcloud run worker-pools deploy` (and the
+  # update-instance-split rollback) move instance_splits to the new revision, and a
+  # `terraform apply` must not move them back.
   lifecycle {
     ignore_changes = [
       template[0].containers[0].image,
@@ -295,6 +298,7 @@ resource "google_cloud_run_v2_worker_pool" "worker" {
       template[0].labels,
       client,
       client_version,
+      instance_splits,
     ]
   }
 
@@ -330,7 +334,7 @@ resource "google_cloud_run_v2_job" "migrate" {
 
     template {
       service_account = google_service_account.runtime["migrate"].email
-      timeout         = "900s"
+      timeout         = var.migrate_timeout
       max_retries     = 0 # a failed migration is investigated, never retried blindly
 
       vpc_access {
@@ -370,8 +374,8 @@ resource "google_cloud_run_v2_job" "migrate" {
 
         resources {
           limits = {
-            cpu    = "1"
-            memory = "512Mi"
+            cpu    = var.migrate_cpu
+            memory = var.migrate_memory
           }
         }
 
