@@ -335,21 +335,41 @@ erDiagram
     }
     subscriptions {
         uuid user_id PK
+        text state "none|active|grace_period|billing_retry|paused|expired"
         text product_id
         text period "weekly|monthly|yearly"
-        text store
-        text status
+        text store "app_store|play_store"
+        text environment "production|sandbox"
+        text rc_subscription_id
         timestamptz expires_at
         boolean will_renew
+        text management_url
         timestamptz rc_state_at "out-of-order guard"
+        bytea last_sync_key_hash
+        timestamptz last_full_read_at
+        timestamptz last_attempt_at "reconcile order (0600)"
+        int read_failures "consecutive failed reconcile reads"
+        timestamptz last_synced_at
     }
     revenuecat_events {
         text event_id PK
         text type
+        text environment
         text app_user_id
-        jsonb payload
+        uuid_array user_ids
+        timestamptz event_at
+        jsonb projection "allowlisted (ADR-0019 D4)"
+        bytea body_sha256
         timestamptz received_at
         timestamptz processed_at
+        timestamptz next_attempt_at
+        smallint attempts
+        text outcome
+    }
+    deployment_marker {
+        boolean singleton PK
+        text environment "local|dev|staging|production"
+        timestamptz set_at
     }
     estimate_views {
         uuid user_id PK
@@ -545,12 +565,12 @@ against `entitlements.ends_at`.
 | `cc_owner` | Owns schema; runs goose migrations | `cmd/migrate` only |
 | `cc_app` | DML on user tables (subject to RLS), SELECT on catalogs. **NOBYPASSRLS, not owner** | API |
 | `cc_webhook` | **LOGIN, NOBYPASSRLS, not owner**, its own pool (`SUBSCRIPTIONS_DATABASE_URL`, statement timeout 2 s) in the API and the worker, refused at boot unless `current_user` and `session_user` are both `cc_webhook`. SELECT, INSERT on `revenuecat_events` and UPDATE of `user_ids`, `processed_at`, `next_attempt_at`, `attempts`, `outcome` only; SELECT, INSERT, UPDATE, DELETE on its own `subscriptions` row; SELECT and the `kind = 'pro'` INSERT/UPDATE/DELETE on `entitlements` (RLS on `app.current_user_id`, set per transaction); EXECUTE `subscription_existing_users(uuid[])`, `subscription_pro_holder(text)`, `revenuecat_event_identities(text, jsonb)`; `rate_limit_take` on the RevenueCat token bucket only. It cannot read `users`, write `comp` rows or touch `entitlement_audit` (REVOKE ALL) | The RevenueCat write path: webhook handler, `syncSubscription`, reconcile job (M7-1, M7-3) |
-| `cc_worker` | EXECUTE `subscription_reconcile_users()` (ids only), `purge_revenuecat_events()`, `purge_entitlement_audit()`, `due_reminder_users()`, `purge_soft_deleted()`, `purge_ai_idempotency_keys()`. Reminders (M9-02, `20261021101000`), own rows only: SELECT + DELETE `devices`, SELECT `reminder_settings`, SELECT + INSERT + UPDATE (state columns) `notification_log`; SELECT `holidays`, `holiday_years`. Withholdings backfill (WH-08, `20261018100000`): EXECUTE `withholding_backfill_users()` (user ids only); SELECT own `taxpayers` (profile columns, never the RFC ciphertext), `taxpayer_regimes`, `incomes`, `expenses`; SELECT the catalogs; UPDATE own `incomes` / `expenses` facts and derived withholding columns only | Worker, `cmd/backfill-withholdings` |
+| `cc_worker` | EXECUTE `subscription_reconcile_candidates(text, interval, timestamptz, integer)` and `subscription_sweep_stats()` (ids and counts only), `revenuecat_event_identities(text, jsonb)`, `purge_revenuecat_events()`, `purge_entitlement_audit()`; `rate_limit_take` on the RevenueCat token bucket; `due_reminder_users()`, `purge_soft_deleted()`, `purge_ai_idempotency_keys()`. Reminders (M9-02, `20261021101000`), own rows only: SELECT + DELETE `devices`, SELECT `reminder_settings`, SELECT + INSERT + UPDATE (state columns) `notification_log`; SELECT `holidays`, `holiday_years`. Withholdings backfill (WH-08, `20261018100000`): EXECUTE `withholding_backfill_users()` (user ids only); SELECT own `taxpayers` (profile columns, never the RFC ciphertext), `taxpayer_regimes`, `incomes`, `expenses`; SELECT the catalogs; UPDATE own `incomes` / `expenses` facts and derived withholding columns only | Worker, `cmd/backfill-withholdings` |
 | `cc_auth_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the auth definer functions; column grants + policies scoped to the email HMAC bound by the running function (`app.auth_email_hash`). Also owns `claim_push_token` (M9-02, the API-side definer): its `devices` policies match the caller's own rows (`app_user_id()`, EXECUTE granted to it) plus, while a claim runs, the rows holding the installation id / token HMAC the claim binds (`app.device_claim_id`, `app.device_claim_hmac`, cleared before return). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` (ownership transfer only) | Auth definer functions (M1-03), device claim (M9-02) |
-| `cc_worker_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the worker's cross-user definer functions (`withholding_backfill_users()`, WH-08; `purge_soft_deleted(integer)`, M9-08; `purge_ai_idempotency_keys(integer)`, AI-2.2c; `purge_revenuecat_events*`, `subscription_reconcile_users()`, M7-1.1); one policy shows `users(id)` only; M7 reconciliation policies expose subscriptions and entitlements only to its no-login definer functions. The M9-08 policies (SELECT + DELETE) match only rows past the purge cutoffs on `incomes`, `expenses`, `personal_deductions`, `refresh_tokens`, `email_verifications`, `email_verification_failures`; the AI-2.2c policies match `ai_idempotency_keys` older than 24 hours. `due_reminder_users(...)` (M9-02): SELECT-only policies (`*_due_reminders`) on enabled `reminder_settings`, `devices(user_id)`, live `taxpayers(user_id)` and the dedupe columns of `notification_log`. `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Worker definer functions |
+| `cc_worker_definer` | **NOLOGIN, NOBYPASSRLS.** Owns the worker's cross-user definer functions (`withholding_backfill_users()`, WH-08; `purge_soft_deleted(integer)`, M9-08; `purge_ai_idempotency_keys(integer)`, AI-2.2c; `purge_revenuecat_events(integer)`, `purge_revenuecat_events_for_user(uuid, text)`, `subscription_reconcile_candidates(...)`, `subscription_sweep_stats()`, `subscription_existing_users(uuid[])`, `subscription_pro_holder(text)`, `revenuecat_event_identities(text, jsonb)`, M7); one policy shows `users(id)` only; M7 reconciliation policies expose subscriptions and entitlements only to its no-login definer functions, through column grants: `subscriptions(user_id, state, expires_at, last_full_read_at, will_renew, last_attempt_at)`, `entitlements(user_id, kind, rc_original_transaction_id)`, and on `revenuecat_events` SELECT `(event_id, user_ids, app_user_id, projection, received_at)`, UPDATE `(app_user_id, user_ids, projection)` (the deletion pseudonymization, 0800) and DELETE. The M9-08 policies (SELECT + DELETE) match only rows past the purge cutoffs on `incomes`, `expenses`, `personal_deductions`, `refresh_tokens`, `email_verifications`, `email_verification_failures`; the AI-2.2c policies match `ai_idempotency_keys` older than 24 hours. `due_reminder_users(...)` (M9-02): SELECT-only policies (`*_due_reminders`) on enabled `reminder_settings`, `devices(user_id)`, live `taxpayers(user_id)` and the dedupe columns of `notification_log`. `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Worker definer functions |
 | `cc_reseal_definer` | **NOLOGIN, NOINHERIT, NOBYPASSRLS.** Owns only the key re-seal definer functions (ADR-0012, `20261209100000`): `reseal_pending_users`, `reseal_pending_taxpayers`, `reseal_pending_devices`, `key_usage()`, `key_reseal_cursor(text)`, `key_reseal_save_cursor(text, text)`, EXECUTE `cc_worker`. SELECT-only `*_key_reseal` policies `USING (true)` on `users`, `taxpayers`, `devices`, gated on the role itself; column grants: ids, `user_id`, key ids and hash versions (never a ciphertext, hash or name). Read-write via its policy on `key_reseal_progress` (RLS enabled and forced). `cc_owner` is a member `WITH INHERIT FALSE, SET TRUE` | Key re-seal definer functions |
 | `cc_legal_loader` | **NOLOGIN, NOBYPASSRLS, NOINHERIT, no role memberships.** Corpus: SELECT, INSERT on `corpus_versions`; UPDATE `updated_at` only; SELECT, INSERT, UPDATE on `corpus_documents`; SELECT, INSERT on `corpus_passages`; SELECT, INSERT, DELETE on `rule_legal_refs`; no UPDATE on `corpus_passages` or `rule_legal_refs`. Activity catalog: SELECT, INSERT on catalogs, activities and hints; UPDATE `updated_at`, `content_digest` only on catalogs; no DELETE or child UPDATE. No privileges on user tables. `cc_owner` may `SET ROLE cc_legal_loader` with `INHERIT FALSE` | Reviewed offline public-catalog loads |
-| `cc_comp_admin` | **NOLOGIN, NOBYPASSRLS, NOINHERIT.** RLS confines SELECT/INSERT/UPDATE/DELETE on `entitlements` to the current user's `comp` row; SELECT on `entitlement_audit`. The local-only `cc_comp_operator` login and shared IAM operator logins receive SET membership only; `cc_owner` has membership for migrations | `cmd/comp` operator pool |
+| `cc_comp_admin` | **NOLOGIN, NOBYPASSRLS, NOINHERIT.** RLS confines SELECT/INSERT/UPDATE/DELETE on `entitlements` to the current user's `comp` row; SELECT on `entitlement_audit` and on `deployment_marker` (the database's environment, which the comp CLI trusts instead of `APP_ENV`; only `cc_owner` writes it, migration 1100). The local-only `cc_comp_operator` login and shared IAM operator logins receive SET membership only; `cc_owner` has membership for migrations | `cmd/comp` operator pool |
 | `cc_audit_definer` | **NOLOGIN, NOBYPASSRLS, NOINHERIT.** Owns the entitlement audit trigger and redaction/retention definers; only its trigger can insert audit rows, and redaction is the only reason update path | Entitlement audit functions |
 
 `SECURITY DEFINER` functions (`SET search_path = pg_catalog, public, pg_temp`, every
@@ -670,6 +690,8 @@ owner, but they do ENABLE (not FORCE) row level security as defense in depth:
 - `entitlement_audit`: ENABLE + FORCE RLS; written only by `cc_audit_definer` (trigger and
   definers; its UPDATE policy admits only `reason = 'redacted'` on the current user's rows),
   read by `cc_comp_admin`. No foreign key to `users`: the evidence survives deletion.
+- `deployment_marker`: ENABLE + FORCE RLS, one row (`singleton`); `cc_owner` writes it after
+  migrations in each shared database, `cc_comp_admin` reads it. No runtime role sees it.
 
 **Mandatory RLS isolation tests** (testcontainers, per table, in every migration PR):
 - user A's context cannot SELECT, UPDATE or DELETE user B's rows;
