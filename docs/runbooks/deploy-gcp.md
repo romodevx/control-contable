@@ -666,7 +666,7 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
 at INFO while AI is off, and at ERROR only when `module_aiassist` is ON or
-`AI_PROVIDER_REQUIRED=true`. When `ai_enabled = true`,
+`AI_PROVIDER_REQUIRED=true`, which Terraform sets on the API with `ai_enabled`. When `ai_enabled = true`,
 the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),

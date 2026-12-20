@@ -25,8 +25,8 @@ document contents, extracted values, prompts or provider responses during diagno
 
 A missing `ANTHROPIC_API_KEY` logs `event=ai_provider_key_missing` on every API start. Its
 level follows intent (PR-2): ERROR in `staging` and `production` only when AI is intended,
-that is `module_aiassist` is ON at startup or `AI_PROVIDER_REQUIRED=true` (Terraform is to
-set it with `ai_enabled`, see FOLLOW-UPS); the line carries `ai_intended=true`. Otherwise
+that is `module_aiassist` is ON at startup or `AI_PROVIDER_REQUIRED=true` (Terraform sets it
+on the API whenever `ai_enabled = true`); the line carries `ai_intended=true`. Otherwise
 (`ai_enabled = false`, the default) it is INFO and needs no action. Terraform creates its
 alert only when `ai_enabled = true`, where a missing key is a real fault: add the secret
 version and roll a new revision before enabling the module. `dev` and local/test
