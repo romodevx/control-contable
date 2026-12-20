@@ -1,0 +1,39 @@
+{
+ "image_summary": {
+  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+  "fully_qualified_digest": "reg.example/p/r/api@sha256:1111111111111111111111111111111111111111111111111111111111111111"
+ },
+ "discovery_summary": {
+  "discovery": [
+   {
+    "kind": "DISCOVERY",
+    "name": "projects/p/occurrences/d1",
+    "updateTime": "2026-12-20T10:00:00Z",
+    "discovery": {
+     "analysisStatus": "FINISHED_SUCCESS",
+     "lastScanTime": "2026-12-20T09:59:00Z"
+    }
+   }
+  ]
+ },
+ "package_vulnerability_summary": {
+  "vulnerabilities": {
+   "CRITICAL": [
+    {
+     "kind": "PACKAGE_VULNERABILITY",
+     "name": "projects/p/occurrences/v1",
+     "noteName": "projects/goog-vulnz/notes/CVE-0000-0001",
+     "vulnerability": {
+      "effectiveSeverity": "CRITICAL",
+      "severity": "CRITICAL",
+      "packageIssue": [
+       {
+        "affectedPackage": "example-pkg"
+       }
+      ]
+     }
+    }
+   ]
+  }
+ }
+}

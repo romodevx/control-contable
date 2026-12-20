@@ -14,6 +14,8 @@ on:
       - 'backend/internal/subscriptions/infra/rcfake/**'
       - 'infra/local/compose.yaml'
       - 'scripts/check-production-workloads.sh'
+      - 'scripts/deploy/**'
+      - '.github/workflows/deploy.yml'
       - '.github/workflows/infra.yml'
   push:
     branches: [dev, main]
@@ -26,6 +28,8 @@ on:
       - 'backend/internal/subscriptions/infra/rcfake/**'
       - 'infra/local/compose.yaml'
       - 'scripts/check-production-workloads.sh'
+      - 'scripts/deploy/**'
+      - '.github/workflows/deploy.yml'
       - '.github/workflows/infra.yml'
 
 permissions:
@@ -77,6 +81,13 @@ jobs:
           done
       - name: production workloads contain only api, worker and migrate
         run: bash scripts/check-production-workloads.sh
+      # deploy.yml's provenance re-attest guard and scan-evidence reducer (PR-1 security
+      # S1-S3): stubbed gh/docker and synthetic fixtures, no credentials.
+      - name: deploy scripts (shellcheck + tests)
+        run: |
+          shellcheck scripts/deploy/*.sh
+          scripts/deploy/provenance-check_test.sh
+          scripts/deploy/scan-summary_test.sh
 
   image:
     name: docker build (no push)
