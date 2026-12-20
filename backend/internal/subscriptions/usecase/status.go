@@ -122,8 +122,12 @@ type UserSyncer interface {
 // caller's mirror row (subscriptions.last_sync_key_hash / last_synced_at), inside the
 // caller's cc_webhook unit of work. The raw key is never stored.
 type SyncKeys interface {
+	// Lock serialises the caller's syncs until the unit of work ends.
+	Lock(ctx context.Context, user domain.UserID) error
 	LastSyncKey(ctx context.Context, user domain.UserID) (hash [32]byte, at time.Time, found bool, err error)
-	RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at time.Time) error
+	// RecordSyncKey stores the key on the caller's mirror row, creating a none row at
+	// stateAt (the read's instant) when the read wrote none.
+	RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at, stateAt time.Time) error
 }
 
 // SubscriptionSyncDeps are SubscriptionSync's ports.
@@ -164,63 +168,63 @@ func NewSubscriptionSync(d SubscriptionSyncDeps) (*SubscriptionSync, error) {
 
 // Sync replays the stored status when key is the caller's last sync key within 24
 // hours; otherwise it reads RevenueCat for the caller (ADR-0019 D2, the sync share of
-// the D8 budget), records the key and answers the status. A spent share is the
+// the D8 budget), records the key and answers the status. One cc_webhook unit holds
+// the caller's key lock across the read, so concurrent requests with one key make one
+// read: the later ones wait, then replay (code review M7-4 m1). The read itself runs
+// outside that unit, in the syncer's own. A spent share is the
 // domain.BudgetSpentError (429); a failed read is ErrSyncUnavailable (503). A holder
 // conflict (the subscription is still another user's) answers the stored status
 // without recording the key, so a retry pulls again; the syncer has already raised
 // its alert.
 func (s *SubscriptionSync) Sync(ctx context.Context, user domain.UserID, key string) (Status, error) {
 	hash := sha256.Sum256([]byte(key))
-	replay, err := s.isReplay(ctx, user, hash)
+	var replay bool
+	err := s.units.ReadWrite(ctx, string(user), func(unitCtx context.Context) error {
+		if err := s.keys.Lock(unitCtx, user); err != nil {
+			return fmt.Errorf("subscriptions: lock sync key: %w", err)
+		}
+		stored, at, found, err := s.keys.LastSyncKey(unitCtx, user)
+		if err != nil {
+			return fmt.Errorf("subscriptions: read sync key: %w", err)
+		}
+		replay = found && stored == hash && s.now().Sub(at) < syncKeyWindow
+		if replay {
+			return nil
+		}
+		// The read runs on the request's context, never inside this unit.
+		return s.pull(ctx, unitCtx, user, hash)
+	})
 	if err != nil {
 		return Status{}, err
 	}
 	if replay {
 		s.log(ctx, user, true, "replayed")
-		return s.status.Get(ctx, user)
-	}
-	_, err = s.syncer.SyncUser(ctx, user, domain.PurposeSync)
-	switch {
-	case err == nil:
-		if err := s.recordKey(ctx, user, hash); err != nil {
-			return Status{}, err
-		}
-		s.log(ctx, user, false, "synced")
-	case errors.Is(err, ErrHolderConflict):
-		s.log(ctx, user, false, "holder_conflict")
-	case errors.Is(err, domain.ErrReadBudgetSpent):
-		s.log(ctx, user, false, "budget_spent")
-		return Status{}, err
-	case errors.Is(err, ErrUpstream), errors.Is(err, context.DeadlineExceeded):
-		s.log(ctx, user, false, "unavailable")
-		return Status{}, fmt.Errorf("%w: %w", ErrSyncUnavailable, err)
-	default:
-		return Status{}, err
 	}
 	return s.status.Get(ctx, user)
 }
 
-func (s *SubscriptionSync) isReplay(ctx context.Context, user domain.UserID, hash [32]byte) (bool, error) {
-	var replay bool
-	err := s.units.ReadOnly(ctx, string(user), func(ctx context.Context) error {
-		stored, at, found, err := s.keys.LastSyncKey(ctx, user)
-		replay = err == nil && found && stored == hash && s.now().Sub(at) < syncKeyWindow
+// pull reads RevenueCat for user and records the key in the locked unit (unitCtx).
+func (s *SubscriptionSync) pull(ctx, unitCtx context.Context, user domain.UserID, hash [32]byte) error {
+	result, err := s.syncer.SyncUser(ctx, user, domain.PurposeSync)
+	switch {
+	case err == nil:
+		if err := s.keys.RecordSyncKey(unitCtx, user, hash, s.now(), result.ReadAt); err != nil {
+			return fmt.Errorf("subscriptions: record sync key: %w", err)
+		}
+		s.log(ctx, user, false, "synced")
+		return nil
+	case errors.Is(err, ErrHolderConflict):
+		s.log(ctx, user, false, "holder_conflict")
+		return nil
+	case errors.Is(err, domain.ErrReadBudgetSpent):
+		s.log(ctx, user, false, "budget_spent")
 		return err
-	})
-	if err != nil {
-		return false, fmt.Errorf("subscriptions: read sync key: %w", err)
+	case errors.Is(err, ErrUpstream), errors.Is(err, context.DeadlineExceeded):
+		s.log(ctx, user, false, "unavailable")
+		return fmt.Errorf("%w: %w", ErrSyncUnavailable, err)
+	default:
+		return err
 	}
-	return replay, nil
-}
-
-func (s *SubscriptionSync) recordKey(ctx context.Context, user domain.UserID, hash [32]byte) error {
-	err := s.units.ReadWrite(ctx, string(user), func(ctx context.Context) error {
-		return s.keys.RecordSyncKey(ctx, user, hash, s.now())
-	})
-	if err != nil {
-		return fmt.Errorf("subscriptions: record sync key: %w", err)
-	}
-	return nil
 }
 
 // log writes the sync metric line: keyed user hash, never the id or the key.

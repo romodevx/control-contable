@@ -89,15 +89,57 @@ func (SyncKeys) LastSyncKey(ctx context.Context, user domain.UserID) ([32]byte, 
 	return [32]byte(rows[0].LastSyncKeyHash), *rows[0].LastSyncedAt, true, nil
 }
 
-// RecordSyncKey implements usecase.SyncKeys. The mirror row exists after any stored
-// or superseded read; with none (nothing was written) there is nothing to replay.
-func (SyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at time.Time) error {
+// syncLockWait bounds the wait for another sync of the same user: longer than the
+// pool's 2 s statement timeout, since that sync holds the lock across a RevenueCat
+// read (3 s per attempt, a retry and a holder re-pull), and shorter than cc_webhook's
+// 30 s idle-in-transaction limit.
+const syncLockWait = "20s"
+
+// syncLockSQL takes the user's sync-key lock: a namespace apart from the state lock
+// ('subscriptions:'), which the read's own units take while this one is held.
+const syncLockSQL = `SELECT pg_advisory_xact_lock(hashtextextended('subscriptions-sync:' || ?, 0))`
+
+// Lock implements usecase.SyncKeys: the transaction-scoped per-user lock, waited for
+// up to syncLockWait, then the pool's statement timeout again.
+func (SyncKeys) Lock(ctx context.Context, user domain.UserID) error {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {
 		return err
 	}
-	err = db.Exec(`UPDATE subscriptions SET last_sync_key_hash = ?, last_synced_at = ? WHERE user_id = ?`,
-		bytea(hash[:]), at, string(user)).Error
+	var previous string
+	if err := db.Raw(`SELECT current_setting('statement_timeout')`).Scan(&previous).Error; err != nil {
+		return fmt.Errorf("subscriptions store: sync lock: %w", err)
+	}
+	for _, step := range []struct {
+		sql  string
+		args []any
+	}{
+		{`SELECT set_config('statement_timeout', ?, true)`, []any{syncLockWait}},
+		{syncLockSQL, []any{string(user)}},
+		{`SELECT set_config('statement_timeout', ?, true)`, []any{previous}},
+	} {
+		if err := db.Exec(step.sql, step.args...).Error; err != nil {
+			return fmt.Errorf("subscriptions store: sync lock: %w", err)
+		}
+	}
+	return nil
+}
+
+// recordSyncKeySQL stores the key on the user's row, or creates the none row a read
+// that wrote nothing leaves missing, at the read's instant (rc_state_at), so any
+// later RevenueCat state supersedes it.
+const recordSyncKeySQL = `INSERT INTO subscriptions (user_id, state, rc_state_at, last_sync_key_hash, last_synced_at)
+VALUES (?, 'none', ?, ?, ?)
+ON CONFLICT (user_id) DO UPDATE SET last_sync_key_hash = excluded.last_sync_key_hash,
+  last_synced_at = excluded.last_synced_at`
+
+// RecordSyncKey implements usecase.SyncKeys.
+func (SyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at, stateAt time.Time) error {
+	db, err := pgdb.Conn(ctx)
+	if err != nil {
+		return err
+	}
+	err = db.Exec(recordSyncKeySQL, string(user), stateAt, bytea(hash[:]), at).Error
 	if err != nil {
 		return fmt.Errorf("subscriptions store: record sync key: %w", err)
 	}

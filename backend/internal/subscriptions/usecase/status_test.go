@@ -124,38 +124,58 @@ type fakeUserSyncer struct {
 	purp  []domain.ReadPurpose
 }
 
-func (f *fakeUserSyncer) SyncUser(_ context.Context, user domain.UserID, purpose domain.ReadPurpose) (SyncResult, error) {
+// syncReadAt is the fake read's sent instant.
+var syncReadAt = t0.Add(-time.Second)
+
+func (f *fakeUserSyncer) SyncUser(ctx context.Context, user domain.UserID, purpose domain.ReadPurpose) (SyncResult, error) {
+	if _, nested := inUnit(ctx); nested {
+		return SyncResult{}, errors.New("the pull joined the key lock's transaction")
+	}
 	f.calls = append(f.calls, user)
 	f.purp = append(f.purp, purpose)
-	return SyncResult{}, f.err
+	return SyncResult{ReadAt: syncReadAt}, f.err
 }
 
 type storedKey struct {
-	hash [32]byte
-	at   time.Time
+	hash    [32]byte
+	at      time.Time
+	stateAt time.Time // the none row's rc_state_at when the key creates the row
 }
 
 type fakeSyncKeys struct {
 	keys      map[domain.UserID]storedKey
 	recordErr error
+	lockErr   error
+	// steps is the order of Lock / LastSyncKey / RecordSyncKey calls.
+	steps []string
+}
+
+func (f *fakeSyncKeys) Lock(ctx context.Context, user domain.UserID) error {
+	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
+		return errors.New("key lock outside the user's unit of work")
+	}
+	f.steps = append(f.steps, "lock")
+	return f.lockErr
 }
 
 func (f *fakeSyncKeys) LastSyncKey(ctx context.Context, user domain.UserID) ([32]byte, time.Time, bool, error) {
 	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
 		return [32]byte{}, time.Time{}, false, errors.New("key read outside the user's unit of work")
 	}
+	f.steps = append(f.steps, "read")
 	k, ok := f.keys[user]
 	return k.hash, k.at, ok, nil
 }
 
-func (f *fakeSyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at time.Time) error {
+func (f *fakeSyncKeys) RecordSyncKey(ctx context.Context, user domain.UserID, hash [32]byte, at, stateAt time.Time) error {
 	if u, ok := inUnit(ctx); !ok || u.user != string(user) {
 		return errors.New("key write outside the user's unit of work")
 	}
+	f.steps = append(f.steps, "record")
 	if f.recordErr != nil {
 		return f.recordErr
 	}
-	f.keys[user] = storedKey{hash: hash, at: at}
+	f.keys[user] = storedKey{hash: hash, at: at, stateAt: stateAt}
 	return nil
 }
 
@@ -194,7 +214,10 @@ func TestSubscriptionSync(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, []domain.UserID{userA}, e.syncer.calls)
 		assert.Equal(t, []domain.ReadPurpose{domain.PurposeSync}, e.syncer.purp, "the sync share of the budget")
-		assert.Equal(t, storedKey{hash: keyHash, at: t0}, e.keys.keys[userA], "only the key's SHA-256 is stored")
+		assert.Equal(t, storedKey{hash: keyHash, at: t0, stateAt: syncReadAt}, e.keys.keys[userA],
+			"only the key's SHA-256 is stored, with the read instant for a user without a mirror row")
+		assert.Equal(t, []string{"lock", "read", "record"}, e.keys.steps,
+			"the per-user key lock comes first and is held across the pull: one key, one pull")
 		assert.Equal(t, access.LevelTrial, got.Access.Level)
 		assert.Contains(t, e.logs.String(), `"event":"subscription_sync"`)
 		assert.Contains(t, e.logs.String(), `"replay":false`)
@@ -285,6 +308,12 @@ func TestSubscriptionSync(t *testing.T) {
 		e.keys.recordErr = errBoom
 		_, err = e.uc.Sync(t.Context(), userA, "key-1")
 		require.ErrorIs(t, err, errBoom)
+
+		e = newSyncStatusEnv(t, t0)
+		e.keys.lockErr = errBoom
+		_, err = e.uc.Sync(t.Context(), userA, "key-1")
+		require.ErrorIs(t, err, errBoom)
+		assert.Empty(t, e.syncer.calls, "no pull without the key lock")
 	})
 }
 

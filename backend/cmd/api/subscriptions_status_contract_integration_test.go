@@ -8,7 +8,9 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -191,4 +193,49 @@ func TestContract_syncSubscription_userBudget(t *testing.T) {
 
 	other := env.signUp(t, "uma.libre@example.mx", acceptableSample)
 	assert.Equal(t, http.StatusOK, env.do(env.syncRequest(other.Tokens.AccessToken, "budget-key", "")).Code, "the budget is per user")
+}
+
+// TestContract_syncSubscription_sameKeyOnce: one key is one RevenueCat pull, whether
+// the user has a mirror row or not, and however many requests carry it at once
+// (code review M7-4 m1).
+func TestContract_syncSubscription_sameKeyOnce(t *testing.T) {
+	env := newWebhookEnv(t)
+
+	t.Run("a user RevenueCat has never seen replays the same key", func(t *testing.T) {
+		session := env.signUp(t, "nadia.nueva@example.mx", acceptableSample)
+		user := session.User.Id.String()
+		token := session.Tokens.AccessToken
+		require.Equal(t, http.StatusOK, env.syncSubscription(t, token, "first-key").Code)
+
+		for range 4 {
+			env.fake.QueueFault(customerPath(user), rcfake.Fault{Status: http.StatusInternalServerError})
+		}
+		rec := env.syncSubscription(t, token, "first-key")
+
+		assert.Equal(t, http.StatusOK, rec.Code, "a replay makes no read: %s", rec.Body.String())
+	})
+
+	t.Run("concurrent requests with one key make one pull", func(t *testing.T) {
+		session := env.signUp(t, "carla.carrera@example.mx", acceptableSample)
+		user := session.User.Id.String()
+		token := session.Tokens.AccessToken
+		env.purchase(user)
+		// The first read is slow; every later one fails. A second pull would be a 503.
+		env.fake.QueueFault(customerPath(user), rcfake.Fault{Delay: 400 * time.Millisecond})
+		for range 4 {
+			env.fake.QueueFault(customerPath(user), rcfake.Fault{Status: http.StatusInternalServerError})
+		}
+
+		codes := make(chan int, 2)
+		var wg sync.WaitGroup
+		for range 2 {
+			wg.Go(func() { codes <- env.do(env.syncRequest(token, "same-key", "")).Code })
+		}
+		wg.Wait()
+		close(codes)
+
+		for code := range codes {
+			assert.Equal(t, http.StatusOK, code)
+		}
+	})
 }
