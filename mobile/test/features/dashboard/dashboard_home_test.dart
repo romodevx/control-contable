@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:control_contable/api/generated/models/dashboard.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/network/api_failure.dart';
+import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -488,7 +489,8 @@ void main() {
 
       await tester.tap(find.text('Ver planes'));
       await tester.pumpAndSettle();
-      expect(find.text('Planes'), findsOneWidget);
+      // M7-5.4: straight to Planes, no placeholder sheet.
+      expect(harness.location, SubscriptionsRoutes.plans);
     });
 
     testWidgets('read-only: a quick action opens the paywall', (tester) async {

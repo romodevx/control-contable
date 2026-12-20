@@ -47,6 +47,12 @@ An Android emulator reaches the host as `10.0.2.2`: add `API_BASE_URL=http://10.
 `API_BASE_URL` always wins when set. staging and prod refuse to boot without it or with plain
 HTTP (`AppConfigError`), so no environment host is baked into the source.
 
+Store purchases go through the `PurchasesGateway` port (`lib/core/purchases/`, ADR-0019 D12).
+Until the RevenueCat SDK adapter lands (M7-5.5), dev uses an in-memory fake store and staging
+and prod have no store (the Planes screen shows no plans). In dev,
+`--dart-define=RCFAKE_URL=http://localhost:8081` also records each fake purchase in
+`cmd/rcfake` (`POST /_fake/purchase`), so the local API's sync grants `pro` end to end.
+
 Android product flavors live in `android/app/build.gradle.kts`. iOS has one shared scheme per
 flavor (`ios/Runner.xcodeproj/xcshareddata/xcschemes/<flavor>.xcscheme`) running the
 `Debug-<flavor>`, `Profile-<flavor>` and `Release-<flavor>` build configurations; each sets the

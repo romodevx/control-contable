@@ -2,18 +2,20 @@ import 'dart:async';
 
 import 'package:control_contable/api/generated/models/access_level.dart';
 import 'package:control_contable/api/generated/models/access_summary.dart';
-import 'package:control_contable/core/access/paywall_sheet.dart';
+import 'package:control_contable/core/access/plans_location.dart';
 import 'package:control_contable/core/flags/app_module.dart';
 import 'package:control_contable/core/flags/flag_gate.dart';
 import 'package:control_contable/core/theme/app_spacing.dart';
 import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 /// The trial / access banner (MODULE-dashboard §2.6): days and records
 /// left on a trial, the read-only notice otherwise; nothing for `pro` and
-/// `comp`. Persistent, never a toast. "Ver planes" appears only with
-/// `module_subscriptions` (a placeholder until the M7 paywall).
+/// `comp`. Persistent, never a toast. "Ver planes" (opens Planes, M7-5.4)
+/// appears only with `module_subscriptions`.
 class AccessBanner extends StatelessWidget {
   /// The banner of [access].
   const new({required this.access, super.key});
@@ -60,15 +62,15 @@ class AccessBanner extends StatelessWidget {
               ),
               FlagGate(
                 module: AppModule.subscriptions,
-                child: TextButton(
-                  onPressed: () => unawaited(
-                    showPaywallSheet(
-                      context,
-                      title: l10n.dashboardPlansTitle,
-                      body: l10n.dashboardPlansBody,
-                    ),
-                  ),
-                  child: Text(l10n.dashboardSeePlans),
+                child: Consumer(
+                  builder: (context, ref, _) {
+                    final plans = ref.watch(plansLocationProvider);
+                    if (plans == null) return const SizedBox.shrink();
+                    return TextButton(
+                      onPressed: () => unawaited(context.push<void>(plans)),
+                      child: Text(l10n.dashboardSeePlans),
+                    );
+                  },
                 ),
               ),
             ],

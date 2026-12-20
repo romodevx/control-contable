@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:control_contable/core/flags/app_module.dart';
+import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:control_contable/core/forms/app_form.dart';
 import 'package:control_contable/core/forms/app_text_field.dart';
 import 'package:control_contable/core/forms/form_notice.dart';
@@ -155,6 +157,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
           children: [
             CobaltoPageHeader(
               title: l10n.cobaltoRegisterTitle,
+              // Owner product copy (RD-10 follow-up), with M7 only.
+              subtitle: ref.useFlag(AppModule.subscriptions)
+                  ? l10n.registerTrialNote
+                  : null,
               action: CobaltoHeaderAction.back,
               onAction: () => popOrGo(context, fallback: AuthRoutes.login),
             ),
