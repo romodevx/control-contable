@@ -188,7 +188,7 @@ Both come from the `subscriptions_reconcile_run` line (one per run, every 5 minu
 
 | Signal | Healthy | If not |
 |---|---|---|
-| `backlog_oldest_age_seconds` | below 900 | 1. Heartbeat present? If absent the worker is down or stuck: restart the worker pool. 2. A burst of events: each run retries the 100 oldest due events (one pull per user), so a backlog of N events needs about N/100 runs (5 minutes each) even when RevenueCat has budget; `budget_spent` containing `backlog` means the reserved share ran out first. Nothing is lost, and sync, the near-expiry pass and the daily sweep converge users sooner; see [Capacity](#capacity-and-load-test-results). 3. `subscription_event_retry` lines give the cause per event (`budget_spent`, `upstream`). 4. `subscription_event_gave_up`: an event retried for 48 h; the sweep still reconciles that user |
+| `backlog_oldest_age_seconds` | below 900 | 1. Heartbeat present? If absent the worker is down or stuck: restart the worker pool. 2. A burst of events: each run retries due events oldest first, one pull per user however many of their events are due, until the backlog's time share (96 s) or the reserved budget share runs out; the ceiling is about 72 distinct users per run (about 860 an hour), see [Capacity](#capacity-and-load-test-results). `budget_spent` containing `backlog` is the normal end of a run that did not drain the backlog. Nothing is lost, and sync, the near-expiry pass and the daily sweep converge users sooner; see [Capacity](#capacity-and-load-test-results). 3. `subscription_event_retry` lines give the cause per event (`budget_spent`, `upstream`). 4. `subscription_event_gave_up`: an event retried for 48 h; the sweep still reconciles that user |
 | `sweep_lag_seconds` | below 86400 | The oldest active `pro` user was last fully read more than a day ago. Worker down, the sweep share spent (`budget_spent` has `sweep`), or `read_failed.sweep` rising (one customer's read keeps failing: it moves to the back of the list and raises `subscriptions_reconcile_read_failed` with `consecutive_failures`) |
 | `sweep_mismatch.pro_revoked` | 0 | Each one is a lost revocation: RevenueCat delivery is missing events. Check the integration's delivery log in RevenueCat and `webhook_auth_failed` |
 | `read_failed` | empty | Per-phase counts of failed reads |
@@ -213,7 +213,17 @@ fewer reads than their request figures suggest.
 
 Consequences: a webhook burst above about one event per second for distinct users is **stored
 and retried** (still `200` to RevenueCat), not lost; sync above about 32 per minute across all
-users is answered `429` with `Retry-After`, and the app retries. The backlog drains at 100 events per 5-minute run (about 1,200 an hour), a limit of the worker's batch size rather than of the budget (PLAN §8.1). The sweep covers `40 x 1440 =
+users is answered `429` with `Retry-After`, and the app retries. The backlog is bounded by the budget, not by a batch (PLAN §8.1): each 5-minute run pages
+through due events until its time share (40 % of the 4-minute run, 96 s) passes or the reserved
+share refuses a read, then yields. The reserved bucket holds 216 requests and refills in a minute,
+so it is full when a run starts (unless webhooks are spending it) and the backlog stops at the
+first refusal: **about 72 distinct users per run (216 / 3), plus the trickle refilled while it
+drains (1.2 pulls a second), roughly 860 users an hour or 20 k a day**. Events are not the unit:
+one pull settles every pending event of its user, so the k6 burst of 15,001 events from 30 users
+drains in one run. A burst spread over N distinct users needs about N / 72 runs (15 k distinct
+users: about 17 hours, with the 15-minute backlog alert firing meanwhile; users still converge
+sooner through sync and the near-expiry pass). Raising that ceiling means a larger reserved share
+or waiting for tokens inside the 96 s (an ADR-0019 D8 change). The sweep covers `40 x 1440 =
 57,600` active `pro` users a day. Revisit these shares with RevenueCat's own limits before launch.
 
 ## Alerts

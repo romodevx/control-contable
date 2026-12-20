@@ -557,15 +557,20 @@ Findings of the runs (none is a defect; two change what the plan says about capa
    as designed: `200`, nothing lost). The p95 above is therefore the **acceptance** latency; the
    inline-processing latency is the 1 rps row. Whether 50 rps is a realistic RevenueCat burst is
    an open question for the load model; the budget, not the API, is what saturates.
-   **Follow-up (QA finding, not fixed here):** the worker drains the backlog at **100 events per
-   5-minute run** (`backlogBatch`), whatever the budget would allow. The first run after the burst
-   took the 100 oldest events in 1.3 s and the oldest pending event was 19 minutes old; at that
-   pace the 14,918 stored events take about 12 hours, and the "backlog older than 15 min" alert
-   fires for all of it. Users converge sooner through sync, the near-expiry pass and the daily
-   sweep, and one pull covers every pending event of a user, but the batch size, not the
-   RevenueCat budget, is the limit. Raising `backlogBatch` (pulls are already memoized per user)
-   or looping until the share is spent would drain a burst in minutes. Owner: backend-sr, with the
-   tech-lead gate (M7-7.5).
+   **Follow-up (QA finding), fixed on `test/M7-7.1-7.4`:** the worker drained the backlog at
+   **100 events per 5-minute run** (`backlogBatch`), whatever the budget would allow: the first
+   run after the burst took the 100 oldest events in 1.3 s, and at that pace the 14,918 stored
+   events took about 12 hours with the "backlog older than 15 min" alert firing throughout. The
+   backlog phase now pages (100 rows per inbox read) until its time share or the shared budget
+   ends it, with one pull per user per run across pages. **Real ceiling, from D8:** the reserved
+   share is a 216-request bucket refilled at 216 a minute, full at the start of each 5-minute run
+   unless webhooks spent it; the phase (40 % of the 4-minute run, 96 s) stops at the first
+   refusal, so it pulls **about 72 distinct users per run** (216 / 3 requests per snapshot) plus
+   the refill while it drains (3.6 requests, 1.2 pulls, a second): **≈ 860 users an hour, ≈ 20 k
+   a day**. The unit is users, not events: the k6 burst (15,001 events from 30 users) now drains
+   in one run; 15 k events from 15 k distinct users would still take ≈ 17 h. If that load is
+   realistic, the lever is D8 (a larger reserved share, or the backlog waiting for tokens inside
+   its 96 s: ≈ 72 + 1.2 × 96 ≈ 185 users per run), an ADR amendment, not the worker.
 3. The webhook's per-client edge limit is 300 requests a minute, so one source cannot send 50 rps
    (5 rps per client): the run used 32 simulated client addresses (`TRUSTED_PROXY_HOPS=1`).
    RevenueCat delivers from a small set of addresses; with fewer than 10 sources a sustained burst

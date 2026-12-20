@@ -385,3 +385,63 @@ func TestSweepPerRun(t *testing.T) {
 		assert.Equal(t, want, sweepPerRun(active), "active %d", active)
 	}
 }
+
+// seedDue stores one event per user whose inline pull failed, then lets RevenueCat
+// answer again and moves the clock past the first retry: every event is due.
+func (e reconcileEnv) seedDue(t *testing.T, users []domain.UserID) []string {
+	t.Helper()
+	ids := make([]string, len(users))
+	for n, user := range users {
+		ids[n] = fmt.Sprintf("evt-%04d", n)
+		e.source.errs[user] = errors.New("revenuecat upstream returned HTTP 503")
+		_, err := e.ingestor.IngestEvent(t.Context(), event(ids[n], user), digest)
+		require.NoError(t, err)
+		delete(e.source.errs, user)
+	}
+	return ids
+}
+
+// k6 (M7-7.2): a burst larger than one page drains in one run while the budget and
+// the backlog's time share allow, not 100 events per run.
+func TestReconcile_BacklogDrainsPastOnePageInOneRun(t *testing.T) {
+	users := fixtureUsers(3*backlogPage + 7)
+	env := newReconcileEnv(t, users...)
+	ids := env.seedDue(t, users)
+	env.now = env.now.Add(time.Minute)
+	before := len(env.pulled())
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	assert.Len(t, env.pulled()[before:], len(users), "one pull per user")
+	for _, id := range ids {
+		require.Equal(t, domain.OutcomeProcessed, env.inbox.row(id).Outcome, id)
+	}
+	assert.Contains(t, env.logs.String(), fmt.Sprintf(`"processed":%d`, len(users)))
+	assert.Contains(t, env.logs.String(), `"backlog_oldest_age_seconds":0`)
+}
+
+// A refusal from the shared budget ends the backlog phase cleanly: the refused event
+// and everything after it stay due, untouched, for the next run.
+func TestReconcile_BudgetRefusalStopsTheBacklogAndLeavesTheRestDue(t *testing.T) {
+	users := fixtureUsers(backlogPage + 30)
+	env := newReconcileEnv(t, users...)
+	ids := env.seedDue(t, users)
+	refused := backlogPage + 10
+	env.source.errs[users[refused]] = &domain.BudgetSpentError{RetryAfter: time.Minute}
+	env.now = env.now.Add(time.Minute)
+
+	require.NoError(t, env.job(t).Run(t.Context()))
+
+	for n, id := range ids {
+		row := env.inbox.row(id)
+		if n < refused {
+			require.Equal(t, domain.OutcomeProcessed, row.Outcome, id)
+			continue
+		}
+		require.False(t, row.Processed, id)
+		require.Equal(t, 1, row.Attempts, "%s: a spent share is not an attempt", id)
+		require.False(t, row.NextAttemptAt.After(env.now), "%s stays due", id)
+	}
+	assert.Contains(t, env.logs.String(), `"budget_spent":["backlog"]`)
+	assert.Contains(t, env.logs.String(), fmt.Sprintf(`"attempted":%d,"processed":%d`, refused+1, refused))
+}
