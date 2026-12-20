@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"log/slog"
+	"strings"
 	"testing"
 	"time"
 
@@ -16,6 +17,7 @@ import (
 	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
 	"github.com/romodevx/control-contable/backend/internal/platform/clock"
 	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
 	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
 	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
 )
@@ -106,25 +108,64 @@ func TestNewAIQuotaModuleWithoutAPIKeyBuildsExtractionAndWarnsOnce(t *testing.T)
 	require.Equal(t, 1, bytes.Count(logs.Bytes(), []byte("ANTHROPIC_API_KEY is not configured")))
 }
 
-// The flag is read per request (it can flip at runtime), so a missing key is
-// always reported at startup; only the severity depends on the environment.
+// A missing key is reported at startup at ERROR only where AI is intended (FOLLOW-UPS
+// row 189): module_aiassist ON at startup or AI_PROVIDER_REQUIRED=true, in a shared
+// environment. Otherwise it is expected (ai_enabled = false) and logged at INFO.
 func TestAIMissingKeySeverity(t *testing.T) {
 	for _, tc := range []struct {
-		name string
-		env  config.Environment
-		want slog.Level
+		name     string
+		env      config.Environment
+		intended bool
+		want     slog.Level
 	}{
-		{name: "local warns", env: config.EnvDev, want: slog.LevelWarn},
-		{name: "staging errors", env: config.EnvStaging, want: slog.LevelError},
-		{name: "production errors", env: config.EnvProduction, want: slog.LevelError},
+		{name: "local intended warns", env: config.EnvDev, intended: true, want: slog.LevelWarn},
+		{name: "local not intended informs", env: config.EnvDev, want: slog.LevelInfo},
+		{name: "staging intended errors", env: config.EnvStaging, intended: true, want: slog.LevelError},
+		{name: "production intended errors", env: config.EnvProduction, intended: true, want: slog.LevelError},
+		{name: "staging not intended informs", env: config.EnvStaging, want: slog.LevelInfo},
+		{name: "production not intended informs", env: config.EnvProduction, want: slog.LevelInfo},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env))
-			severity := "ERROR"
-			if tc.want == slog.LevelWarn {
-				severity = "WARN"
+			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env, tc.intended))
+		})
+	}
+}
+
+// The startup line reads module_aiassist and AI_PROVIDER_REQUIRED to decide its level.
+func TestNewAIQuotaModuleMissingKeyLevelFollowsIntent(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		flagOn   bool
+		required bool
+		want     string
+	}{
+		{name: "flag off, not required", want: "level=INFO"},
+		{name: "flag on", flagOn: true, want: "level=ERROR"},
+		{name: "required without flag", required: true, want: "level=ERROR"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var logs bytes.Buffer
+			cfg := config.AI{
+				Required: tc.required, ConsentVersion: "2026-12-v2", ExtractModel: "claude-haiku-5-5", EscalationModel: "claude-sonnet-5-5",
+				RequestTimeout: 20 * time.Second,
+				Prices:         config.DefaultAIPrices(), CircuitFailureThreshold: 5, CircuitCooldown: time.Minute, TrialScanLimit: 10, TrialAdviceLimit: 10, PaidScanLimit: 300, PaidAdviceLimit: 300,
+				TrialDailyCallLimit: 30, PaidDailyCallLimit: 100, UserDailyCostCapMicroUSD: 500_000, GlobalDailyCostCapMicroUSD: 20_000_000,
+				MaxInflightPerUser: 2, PerMinuteCallLimit: 6,
 			}
-			require.Equal(t, severity, aiKeyMissingSeverity(tc.env))
+			_, err := newAIQuotaModule(aiQuotaWiring{
+				env: config.EnvProduction, config: cfg, tx: noopTx{}, clock: clock.NewFixed(time.Date(2026, time.December, 18, 12, 0, 0, 0, time.UTC)),
+				logger: slog.New(slog.NewTextHandler(&logs, nil)), flags: flagtest.Static{"module_aiassist": tc.flagOn},
+				limits: &ratelimitpg.Store{}, taxpayers: aiTaxpayerQueriesStub{}, categories: categoryCodeReaderStub{}, rules: adviceRulesStub{},
+			})
+			require.NoError(t, err)
+			var line string
+			for _, l := range strings.Split(logs.String(), "\n") {
+				if strings.Contains(l, "event=ai_provider_key_missing") {
+					line = l
+				}
+			}
+			require.Contains(t, line, tc.want)
+			require.Contains(t, line, "severity="+strings.TrimPrefix(tc.want, "level="))
 		})
 	}
 }

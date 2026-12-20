@@ -41,6 +41,12 @@ variable "registry_repository_id" {
   default     = "control-contable"
 }
 
+variable "registry_promoter_role_id" {
+  description = "Custom role id created in registry_project_id by the staging modules/ci (image_promoter_role_id)."
+  type        = string
+  default     = "ccImagePromoter"
+}
+
 variable "db_tier" {
   description = "Cloud SQL tier for production (dedicated core: covered by the Cloud SQL SLA)."
   type        = string
@@ -51,6 +57,12 @@ variable "db_availability_type" {
   description = "ZONAL at launch; REGIONAL adds a hot standby for about twice the database cost (owner decision)."
   type        = string
   default     = "ZONAL"
+}
+
+variable "db_disk_size_gb" {
+  description = "Initial Cloud SQL disk in GB (autoresize grows it; it never shrinks). Larger than staging for I/O headroom."
+  type        = number
+  default     = 20
 }
 
 variable "db_bootstrap_public_ip" {

@@ -81,9 +81,63 @@ variable "rate_limit_burst" {
 }
 
 variable "request_timeout" {
-  description = "REQUEST_TIMEOUT of a handler; must stay below the 30 s Cloud Run timeout."
+  description = "REQUEST_TIMEOUT of a handler; must stay below api_timeout (the Cloud Run timeout)."
   type        = string
   default     = "10s"
+}
+
+variable "api_timeout" {
+  description = "Cloud Run request timeout of an API revision, in seconds (\"<n>s\"). Must exceed request_timeout so the handler times out first and answers its own error."
+  type        = string
+  default     = "30s"
+  validation {
+    condition     = can(regex("^[0-9]+s$", var.api_timeout))
+    error_message = "api_timeout must be written as <n>s."
+  }
+  validation {
+    condition     = !can(regex("^[0-9]+s$", var.request_timeout)) || tonumber(trimsuffix(var.api_timeout, "s")) > tonumber(trimsuffix(var.request_timeout, "s"))
+    error_message = "api_timeout must be greater than request_timeout."
+  }
+}
+
+variable "api_startup_probe" {
+  description = "Startup probe of the API on /healthz. The defaults allow 30 s for start-up (migrations already ran in the job)."
+  type = object({
+    period_seconds    = number
+    timeout_seconds   = number
+    failure_threshold = number
+  })
+  default = {
+    period_seconds    = 2
+    timeout_seconds   = 2
+    failure_threshold = 15
+  }
+  validation {
+    condition = alltrue([
+      for v in values(var.api_startup_probe) : floor(v) == v
+    ]) && var.api_startup_probe.failure_threshold >= 1 && var.api_startup_probe.timeout_seconds >= 1 && var.api_startup_probe.timeout_seconds <= var.api_startup_probe.period_seconds && var.api_startup_probe.period_seconds <= 240
+    error_message = "api_startup_probe: whole seconds, failure_threshold >= 1, 1 <= timeout_seconds <= period_seconds <= 240 (Cloud Run rejects anything else only at apply)."
+  }
+}
+
+variable "api_liveness_probe" {
+  description = "Liveness probe of the API on /healthz. A restart after period x threshold of failures."
+  type = object({
+    period_seconds    = number
+    timeout_seconds   = number
+    failure_threshold = number
+  })
+  default = {
+    period_seconds    = 30
+    timeout_seconds   = 3
+    failure_threshold = 3
+  }
+  validation {
+    condition = alltrue([
+      for v in values(var.api_liveness_probe) : floor(v) == v
+    ]) && var.api_liveness_probe.failure_threshold >= 1 && var.api_liveness_probe.timeout_seconds >= 1 && var.api_liveness_probe.timeout_seconds <= var.api_liveness_probe.period_seconds && var.api_liveness_probe.period_seconds <= 3600
+    error_message = "api_liveness_probe: whole seconds, failure_threshold >= 1, 1 <= timeout_seconds <= period_seconds <= 3600 (Cloud Run rejects anything else only at apply)."
+  }
 }
 
 variable "api_cpu" {
@@ -142,6 +196,38 @@ variable "worker_memory" {
   description = "Memory of the worker."
   type        = string
   default     = "512Mi"
+}
+
+variable "migrate_timeout" {
+  description = "Timeout of one migrate job execution (\"<n>s\"). Long backfills belong in their own runbook, not in migrate up."
+  type        = string
+  default     = "900s"
+  validation {
+    condition     = can(regex("^[0-9]+s$", var.migrate_timeout))
+    error_message = "migrate_timeout must be written as <n>s."
+  }
+}
+
+variable "migrate_cpu" {
+  description = "vCPU of the migrate job: a whole Cloud Run CPU size."
+  type        = string
+  default     = "1"
+  validation {
+    condition     = contains(["1", "2", "4", "6", "8"], var.migrate_cpu)
+    error_message = "migrate_cpu must be one of 1, 2, 4, 6 or 8."
+  }
+}
+
+variable "migrate_memory" {
+  description = "Memory of the migrate job (\"<n>Mi\" or \"<n>Gi\", at least 512Mi)."
+  type        = string
+  default     = "512Mi"
+  validation {
+    condition = can(regex("^[0-9]+(Mi|Gi)$", var.migrate_memory)) && (
+      endswith(var.migrate_memory, "Gi") ? tonumber(trimsuffix(var.migrate_memory, "Gi")) >= 1 : tonumber(trimsuffix(var.migrate_memory, "Mi")) >= 512
+    )
+    error_message = "migrate_memory must be written as <n>Mi or <n>Gi and be at least 512Mi."
+  }
 }
 
 variable "worker_gomemlimit" {

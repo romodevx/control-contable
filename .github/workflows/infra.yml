@@ -14,6 +14,8 @@ on:
       - 'backend/internal/subscriptions/infra/rcfake/**'
       - 'infra/local/compose.yaml'
       - 'scripts/check-production-workloads.sh'
+      - 'scripts/deploy/**'
+      - '.github/workflows/deploy.yml'
       - '.github/workflows/infra.yml'
   push:
     branches: [dev, main]
@@ -26,6 +28,8 @@ on:
       - 'backend/internal/subscriptions/infra/rcfake/**'
       - 'infra/local/compose.yaml'
       - 'scripts/check-production-workloads.sh'
+      - 'scripts/deploy/**'
+      - '.github/workflows/deploy.yml'
       - '.github/workflows/infra.yml'
 
 permissions:
@@ -62,16 +66,31 @@ jobs:
           for env in staging prod; do
             terraform -chdir="infra/gcp/envs/$env" init -backend=false -input=false -lockfile=readonly
             terraform -chdir="infra/gcp/envs/$env" validate
+            # Plan-only root tests (mocked provider, no state, no GCP API).
+            if [ -d "infra/gcp/envs/$env/tests" ]; then terraform -chdir="infra/gcp/envs/$env" test; fi
           done
       # Plan-only module tests with a mocked Google provider: no credentials, no GCP API.
-      # The module pins the provider through the staging lock file.
-      - name: test (modules/app)
+      # Each module pins the provider through the staging lock file.
+      - name: test (modules with tests/)
         run: |
-          cp infra/gcp/envs/staging/.terraform.lock.hcl infra/gcp/modules/app/
-          terraform -chdir=infra/gcp/modules/app init -backend=false -input=false -lockfile=readonly
-          terraform -chdir=infra/gcp/modules/app test
+          for dir in infra/gcp/modules/*/; do
+            [ -d "${dir}tests" ] || continue
+            cp infra/gcp/envs/staging/.terraform.lock.hcl "$dir"
+            terraform -chdir="$dir" init -backend=false -input=false -lockfile=readonly
+            terraform -chdir="$dir" test
+          done
       - name: production workloads contain only api, worker and migrate
         run: bash scripts/check-production-workloads.sh
+      # deploy.yml's provenance re-attest guard and scan-evidence reducer (PR-1 security
+      # S1-S3), plan decision and last-deployed finder (PR epic gate M2): stubbed
+      # gh/docker/git and synthetic fixtures, no credentials.
+      - name: deploy scripts (shellcheck + tests)
+        run: |
+          shellcheck scripts/deploy/*.sh
+          scripts/deploy/provenance-check_test.sh
+          scripts/deploy/scan-summary_test.sh
+          scripts/deploy/plan-decision_test.sh
+          scripts/deploy/last-deployed-sha_test.sh
 
   image:
     name: docker build (no push)

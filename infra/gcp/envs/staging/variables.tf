@@ -36,6 +36,12 @@ variable "db_tier" {
   default     = "db-f1-micro"
 }
 
+variable "db_disk_size_gb" {
+  description = "Initial Cloud SQL disk in GB (autoresize grows it; it never shrinks)."
+  type        = number
+  default     = 10
+}
+
 variable "db_bootstrap_public_ip" {
   description = "Temporarily true only during the role bootstrap (runbook §3)."
   type        = bool
@@ -64,6 +70,12 @@ variable "extra_services" {
   description = "Additional APIs to enable."
   type        = list(string)
   default     = []
+}
+
+variable "enable_container_scanning" {
+  description = "Scan every pushed image (Artifact Analysis). The deploy workflow refuses CRITICAL findings and fails closed when no scan result exists, so keep it on (REL-09 I5)."
+  type        = bool
+  default     = true
 }
 
 variable "ai_enabled" {

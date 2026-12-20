@@ -11,7 +11,7 @@ import (
 )
 
 // verifiedOwnerURL passes the TLS guard and fails fast if a command ever dials it.
-const verifiedOwnerURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-ca&connect_timeout=1"
+const verifiedOwnerURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
 
 func guardLookup(env string) func(string) (string, bool) {
 	values := map[string]string{"APP_ENV": env, ownerdb.SecretName: verifiedOwnerURL}

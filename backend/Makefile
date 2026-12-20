@@ -158,7 +158,7 @@ migrate-status: $(LOCAL_ENV)
 # Owner URL for cmd/flags on the LOCAL stack only (same construction as MIGRATE). Shared
 # environments set DATABASE_URL_OWNER from the secret manager instead.
 FLAGS = set -e; . $(LOCAL_ENV); \
-	DATABASE_URL_OWNER="postgres://cc_owner:$${CC_OWNER_PASSWORD}@$${CC_DB_HOST}:$${CC_DB_PORT}/$${CC_DB_NAME}?sslmode=disable" \
+	APP_ENV=dev DATABASE_URL_OWNER="postgres://cc_owner:$${CC_OWNER_PASSWORD}@$${CC_DB_HOST}:$${CC_DB_PORT}/$${CC_DB_NAME}?sslmode=disable" \
 	$(GO) run ./cmd/flags
 
 # Runtime URLs for cmd/api and cmd/worker on the LOCAL stack only, built from

@@ -40,6 +40,9 @@ const Tolerance = 5 * time.Minute
 // LogInterval is written, carrying `suppressed`: the failures not logged since the
 // previous line. Summed, 1 + suppressed over the lines accounts for every failure
 // (the tail of a flood is reported by the next line). Every request is still refused.
+// Each failure reason has its own sampler (FOLLOW-UPS row 128), so a bad-bearer flood
+// cannot hide the signature failures of a botched signing-secret rotation. Dashboards
+// measuring flood volume use the Cloud Run 401 request count, not these sampled lines.
 const (
 	LogWindow   = 5 * time.Minute
 	LogBurst    = 25
@@ -73,7 +76,28 @@ type Authenticator struct {
 	maxBodyBytes     int64
 	now              func() time.Time
 	logger           *slog.Logger
-	failures         failureSampler
+	failures         [reasonCount]failureSampler
+}
+
+// failureReason is a fixed set, so the samplers are a bounded array an attacker cannot grow.
+type failureReason int
+
+const (
+	reasonBearer failureReason = iota
+	reasonBody
+	reasonSignatureMalformed
+	reasonSignatureStale
+	reasonSignatureMismatch
+	reasonCount
+)
+
+// reasonLabels are the `reason` values logged for each failureReason.
+var reasonLabels = [reasonCount]string{
+	reasonBearer:             "bearer",
+	reasonBody:               "body",
+	reasonSignatureMalformed: "signature_malformed",
+	reasonSignatureStale:     "signature_stale",
+	reasonSignatureMismatch:  "signature_mismatch",
 }
 
 // failureSampler decides which authentication failures are logged.
@@ -142,7 +166,7 @@ func New(cfg Config) (*Authenticator, error) {
 func (a *Authenticator) Authenticate(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !a.validBearer(r.Header) {
-			a.reject(w, r, "bearer")
+			a.reject(w, r, reasonBearer)
 			return
 		}
 		body, err := readBody(w, r, a.maxBodyBytes)
@@ -151,7 +175,7 @@ func (a *Authenticator) Authenticate(next http.Handler) http.Handler {
 				_ = httperr.Write(w, r, apperr.Mapper{}, apperr.New(apperr.CodePayloadTooLarge, "Request body is too large."))
 				return
 			}
-			a.reject(w, r, "body")
+			a.reject(w, r, reasonBody)
 			return
 		}
 		signatureValues := r.Header.Values(HeaderSignature)
@@ -160,8 +184,7 @@ func (a *Authenticator) Authenticate(next http.Handler) http.Handler {
 			if len(signatureValues) == 1 {
 				header = signatureValues[0]
 			}
-			reason := a.verifySignature(header, body)
-			if reason != "" {
+			if reason, ok := a.verifySignature(header, body); !ok {
 				a.reject(w, r, reason)
 				return
 			}
@@ -196,28 +219,31 @@ func (a *Authenticator) validBearer(header http.Header) bool {
 	return len(values) == 1 && matches == 1
 }
 
-func (a *Authenticator) verifySignature(header string, body []byte) string {
+// verifySignature reports whether the signature authenticates body. reason says why it
+// does not and is meaningful only when ok is false.
+func (a *Authenticator) verifySignature(header string, body []byte) (reason failureReason, ok bool) {
 	signature, timestamp, err := parseSignature(header)
 	if err != nil {
-		return "signature_malformed"
+		return reasonSignatureMalformed, false
 	}
 	delta := a.now().Sub(time.Unix(signature.Timestamp, 0))
 	if delta > Tolerance || delta < -Tolerance {
-		return "signature_stale"
+		return reasonSignatureStale, false
 	}
 	want := computeMAC(a.signingSecret, timestamp, body)
 	for _, got := range signature.V1 {
 		if hmac.Equal(want, got) {
-			return ""
+			ok = true
+			return reason, ok
 		}
 	}
-	return "signature_mismatch"
+	return reasonSignatureMismatch, false
 }
 
-func (a *Authenticator) reject(w http.ResponseWriter, r *http.Request, reason string) {
-	if logged, suppressed := a.failures.admit(a.now()); logged {
+func (a *Authenticator) reject(w http.ResponseWriter, r *http.Request, reason failureReason) {
+	if logged, suppressed := a.failures[reason].admit(a.now()); logged {
 		a.logger.WarnContext(r.Context(), "webhook_auth_failed", slog.String("event", "webhook_auth_failed"),
-			slog.String("reason", reason), slog.Int("suppressed", suppressed))
+			slog.String("reason", reasonLabels[reason]), slog.Int("suppressed", suppressed))
 	}
 	w.Header().Set("WWW-Authenticate", bearerChallenge)
 	_ = httperr.Write(w, r, apperr.Mapper{}, apperr.New(apperr.CodeUnauthorized, authenticationRequired))

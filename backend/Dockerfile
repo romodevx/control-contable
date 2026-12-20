@@ -18,12 +18,16 @@ FROM ${GO_IMAGE} AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOOS=linux GOFLAGS=-mod=readonly GOTOOLCHAIN=local
 COPY go.mod go.sum ./
-RUN --mount=type=cache,target=/go/pkg/mod go mod download && go mod verify
+# The module cache is a LAYER, not a cache mount: CI exports layers to the GitHub
+# Actions cache (cache-to type=gha, mode=max) but never cache mounts, so a mount here
+# re-downloaded every module on every CI build. The layer is keyed by go.mod/go.sum.
+RUN go mod download && go mod verify
 COPY . .
 # VERSION is reported by the API's /healthz (main.version); CI passes the git SHA.
 ARG VERSION=0.0.0-dev
-RUN --mount=type=cache,target=/go/pkg/mod \
-    --mount=type=cache,target=/root/.cache/go-build \
+# go-build stays a cache mount: it speeds up local rebuilds; in CI the layer above is
+# what is reused (the source changes on every commit anyway).
+RUN --mount=type=cache,target=/root/.cache/go-build \
     for cmd in api worker migrate; do \
       go build -trimpath -buildvcs=false \
         -ldflags="-s -w -X main.version=${VERSION}" \

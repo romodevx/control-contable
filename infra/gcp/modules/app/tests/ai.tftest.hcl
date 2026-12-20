@@ -86,8 +86,14 @@ run "ai_enabled_defaults" {
       AI_GLOBAL_DAILY_COST_CAP_MICRO_USD = "20000000"
       AI_CIRCUIT_FAILURE_THRESHOLD       = "5"
       AI_CIRCUIT_COOLDOWN                = "1m"
+      AI_PROVIDER_REQUIRED               = "true"
     }
     error_message = "AI_* env must equal the backend defaults, with AI_PRICES omitted."
+  }
+
+  assert {
+    condition     = one([for e in google_cloud_run_v2_service.api[0].template[0].containers[0].env : e.value if e.name == "AI_PROVIDER_REQUIRED"]) == "true"
+    error_message = "ai_enabled must set AI_PROVIDER_REQUIRED=true on the API, so a missing key logs at ERROR (FOLLOW-UPS, QA note 2)."
   }
 
   assert {

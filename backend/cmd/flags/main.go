@@ -1,6 +1,8 @@
 // Command flags is the owner's module feature-flag admin CLI (P0-20; backs
 // the /flags skill). It connects as cc_owner, the only role allowed to write
-// feature_flags, through the owner URL in DATABASE_URL_OWNER:
+// feature_flags, through the owner URL in DATABASE_URL_OWNER. APP_ENV is
+// required; outside dev the URL must verify the server certificate (sslmode
+// verify-ca or verify-full) or the CLI refuses before connecting:
 //
 //	flags list                   every flag, ON/off/hidden, its prerequisites
 //	                             and a summary
@@ -79,15 +81,33 @@ func run(ctx context.Context, args []string, lookup config.Lookup, out io.Writer
 	if err != nil {
 		return err
 	}
-	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, envDatabaseURL)
+	dsn, err := ownerDSN(ctx, lookup)
 	if err != nil {
-		return fmt.Errorf("%s: %w", envDatabaseURL, err)
+		return err
 	}
 	db, err := sql.Open(driverName, dsn.Reveal())
 	if err != nil {
 		return fmt.Errorf("open database: %w", err)
 	}
 	return errors.Join(execute(ctx, cmd, db, out), db.Close())
+}
+
+// ownerDSN reads APP_ENV and the owner URL and, like cmd/migrate, refuses before any
+// connection an owner URL that does not verify the server certificate outside dev
+// (REL-09 F3). It reports every problem found.
+func ownerDSN(ctx context.Context, lookup config.Lookup) (config.Secret, error) {
+	env, envErr := config.ParseEnvironment(lookup)
+	dsn, err := config.NewEnvSecrets(lookup).Secret(ctx, envDatabaseURL)
+	if err != nil {
+		return config.Secret{}, errors.Join(envErr, fmt.Errorf("%s: %w", envDatabaseURL, err))
+	}
+	if envErr != nil {
+		return config.Secret{}, envErr
+	}
+	if err := config.RequireVerifiedDatabaseTLS(env, envDatabaseURL, dsn); err != nil {
+		return config.Secret{}, err
+	}
+	return dsn, nil
 }
 
 func parseCommand(args []string) (command, error) {

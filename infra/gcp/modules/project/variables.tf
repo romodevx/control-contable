@@ -14,3 +14,9 @@ variable "alert_email" {
   type        = string
   default     = ""
 }
+
+variable "enable_container_scanning" {
+  description = "Enable Artifact Analysis automatic image scanning (containerscanning.googleapis.com). True in the registry project (staging); billed per scanned image."
+  type        = bool
+  default     = false
+}

@@ -39,7 +39,12 @@ nothing here turns one on.
 ## 1. One-time: projects and APIs
 
 Prerequisites on the operator's machine: `gcloud`, `terraform >= 1.9`, Docker, `openssl`,
-`gh`. The Cloud SQL Auth Proxy (§3) is a Google binary the owner installs.
+`gh`, and `go` at the version in `backend/go.mod` (§3.2 runs `backend/cmd/scram-verifier`).
+The Cloud SQL Auth Proxy (§3) is a Google binary the owner installs.
+
+Run every command from the **repository root** unless the block says otherwise: §2 and §3
+`terraform` commands run inside `infra/gcp/envs/<env>`, and the shell snippets that use
+`backend/…` or `$PWD/infra/…` paths expect the root.
 
 ```sh
 gcloud auth login
@@ -83,6 +88,11 @@ cp terraform.tfvars.example terraform.tfvars  # fill in; both files are git-igno
 terraform init -backend-config=backend.hcl
 ```
 
+`terraform.tfvars` must carry `github_repository_id` and `github_repository_owner_id`
+before the first plan of §3.1: the WIF provider in the foundation pins the repository by
+these immutable ids (§5, REL-09 F5). Get them with
+`gh api repos/<github-owner>/<repo-name> -q '.id, .owner.id'`.
+
 ## 3. Apply order (per environment: staging first, then prod)
 
 Every `apply` below is shown to the owner as a plan first (`terraform plan -out=tfplan`,
@@ -124,6 +134,9 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    done
    unset pw
    read -rs PGPASSWORD && export PGPASSWORD      # the postgres password from step 1
+   # macOS/Windows (Docker Desktop) reach the proxy at host.docker.internal. On Linux that
+   # name does not exist and the proxy listens on 127.0.0.1 only: add `--network host`
+   # to `docker run` and use `host=127.0.0.1` in the connection string instead.
    docker run --rm -i -e PGPASSWORD -e CC_OWNER_VERIFIER -e CC_APP_VERIFIER \
      -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
      -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
@@ -206,7 +219,7 @@ GRANT CONNECT ON DATABASE control_contable TO "operator@example.com";
 GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
 ```
 
-**3.3 Application keys (§4), then 3.4 workloads**: once every id in
+**3.3 Workloads, after the application keys (§4)**: once every id in
 `terraform output secret_ids` has a version, set `create_workloads = true`, plan, apply.
 `secret_ids` lists `anthropic-api-key` only while `ai_enabled = true` (it is derived from the
 secrets the workloads reference): with AI off the workloads start without it; when enabling AI
@@ -293,7 +306,7 @@ gh api -X POST "repos/$R/environments/production/deployment-branch-policies" -f 
 
 The WIF provider accepts only `deploy.yml` on `dev` (staging) or `main` (production), and
 only for this repository by immutable id (REL-09 F5). Put the ids in each `terraform.tfvars`
-before §3.1: `gh api repos/$R -q '.id, .owner.id'`.
+before §3.1 (see §2): `gh api repos/$R -q '.id, .owner.id'`.
 
 Environment variables, from `terraform output github_variables` of each env (none is a
 secret; WIF needs no key). For production, `GCP_REGISTRY` is the **staging** registry path:
@@ -313,21 +326,31 @@ Setting it to anything else stops every deploy at once.
 
 1. Staging: Actions → `deploy` → Run workflow from `dev`, environment `staging`, empty
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
-   backend code deploys once the `backend` workflow passes.
+   backend code deploys once the `backend` workflow passes. A run whose commit is no longer
+   the `dev` tip is skipped (a notice says so). `backend` runs on every push to `dev`, so
+   even a docs-only tip gets its own run, and that run diffs from the last SHA deployed to
+   staging: the tip's run deploys the skipped change. If the tip is red, fix it or
+   dispatch staging from `dev`.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
-   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
+   verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
+   commit = the deployed SHA) →
+   vulnerability scan gate (§6.1) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
    → API revision with no traffic → `/healthz` smoke on its tag URL (`status: ok` requires
    the database) → 100% traffic → worker pool.
 3. Check: `curl -s <api_url>/healthz` → `{"database":"ok","status":"ok","version":"<sha>"}`;
    worker logs show `worker started` and `leadership acquired`
    (`gcloud logging read 'resource.type="cloud_run_worker_pool"' --limit 20 --project …`).
-4. Production, after staging has run that SHA and the release is on `main`: Run workflow
+4. Production, after staging has run that SHA and the release is on `main`. The
+   `production` environment deploys only from `main`, so the **first** production deploy
+   waits for the first release merge `dev` → `main` (owner approval, merge commit + SemVer
+   tag; `rules/git-workflow`). Then: Run workflow
    from `main`, environment `production`, `image_tag=<full dev SHA from the staging run
    summary>`. The job waits for the owner's approval in the `production` environment. It
    deploys the verified digests, then tags them `prod-<sha>`. The registry keeps `prod-*`
    tags forever, so every production release stays available as a rollback target.
-   An image that has no attestation (for example, one pushed by hand, or a build whose
-   attestation step failed) is refused. Rebuild it by dispatching staging from `dev`.
+   An image without a valid attestation for that commit (pushed by hand, a tag created
+   outside the workflow, or a build whose attestation step failed in a run that is not
+   re-run) is refused: see §6.2.
 5. Once per environment, after the first migrate job that creates `deployment_marker`
    (migration `20261220001100`): connect as `cc_owner` (the `migrate-database-url` secret)
    and write the environment row, or `cmd/comp` refuses that database:
@@ -340,6 +363,63 @@ Setting it to anything else stops every deploy at once.
    Check: an operator's `cmd/comp list` runs instead of refusing with "no deployment_marker
    row" (runbooks/subscriptions.md, Environment marker).
 6. After the first production deploy: `/projects register control-contable <port> <path>`.
+
+### 6.1 Container vulnerability scan (evidence, REL-09 I5)
+
+Terraform enables `containerscanning.googleapis.com` on the registry (staging) project
+(`enable_container_scanning`, default `true`). Artifact Analysis scans every pushed image
+(OS packages of the distroless base and the Go modules and standard library in the
+binaries). Every deploy, staging and production, waits for the scan of each digest it is
+about to run and **fails on any CRITICAL finding**, or when no finished scan exists
+(fail closed). The CRITICAL count is cross-checked against the scan's vulnerability
+summary; a mismatch or an output it cannot parse also fails closed
+(`scripts/deploy/scan-summary.sh`, tested in the `infra` workflow). So does a scan older
+than 7 days (`MAX_SCAN_AGE_DAYS`): continuous analysis stops for images idle 30 days, so a
+late promotion of an old SHA needs a fresh scan (pull the digest once, or rebuild from
+`dev`). Production re-checks the promoted digests, so a CVE published after the
+staging run still blocks the promotion.
+
+The repository is public, so nothing published by the workflow names a vulnerability
+(PR-1 security S2). Evidence, kept for each deploy run:
+
+- **Run summary** → "Vulnerability scan (Artifact Analysis)": per image, digest, scan
+  status and CRITICAL/HIGH/MEDIUM counts.
+- **Run artifact** `vulnerability-scan-<environment>-<sha>-<attempt>` (90 days): per image
+  only the digest, scan status, scan time, record time and per-severity counts.
+- **Full report (CVE ids, packages, fixed versions): only in Artifact Analysis**, private
+  to the staging project, readable by the owner (or anyone with
+  `roles/containeranalysis.occurrences.viewer` there), for as long as the image exists:
+  `gcloud artifacts docker images describe <registry>/<image>@<digest> --show-package-vulnerability --project <staging-project-id>`,
+  or the console: Artifact Registry → `control-contable` → image → digest → Vulnerabilities.
+  Never paste it into an issue, PR or release note.
+
+The first production deploy needs one passing staging run of the release SHA; link its run
+(summary + artifact) in the release notes as the scan evidence. A CRITICAL finding is
+fixed, never waived in the workflow: bump the base image digest or the Go toolchain in
+`backend/Dockerfile` (or the vulnerable module in `go.mod`), merge, and promote the new SHA.
+
+### 6.2 Refused image provenance (build job, PR-1 security S1)
+
+The build job refuses `<image>:<sha>` when its digest does not verify (signer `deploy.yml`,
+ref `dev`, commit `<sha>`) and it is not a digest that an earlier attempt of the **same
+run** pushed and recorded (artifact `build-digests-<run_id>-<attempt>`). The one case it
+repairs by itself is a failed attestation step: **re-run that run** (Actions → the run →
+Re-run failed jobs) and it attests the recorded digest. Never dispatch a new run for that.
+
+Any other refusal (an attestation from another signer, ref or commit; a tag created outside
+the workflow; an attestations API error that persists) needs the owner:
+
+1. Inspect it: `gh attestation verify oci://<registry>/<image>@<digest> --repo <owner>/<repo>`
+   and `gcloud artifacts docker images describe <registry>/<image>:<sha> --project <staging-project-id>`.
+   Treat an unexpected digest as a security incident (who created the tag: Cloud Audit
+   Logs, `artifactregistry.googleapis.com` data access in the staging project).
+2. With the owner's yes (a deletion), remove the tag(s) of that SHA:
+   `gcloud artifacts docker tags delete <registry>/<image>:<sha> --project <staging-project-id>`.
+3. Dispatch staging from `dev` again: it rebuilds, pushes and attests.
+
+Residual: the production promoter role holds `artifactregistry.tags.create` on the whole
+repository (it writes `prod-<sha>`), so it could create `<image>:<sha>` for a SHA not built
+yet. That now fails the build (no matching attestation) instead of being attested.
 
 ## 7. Rollback
 
@@ -452,7 +532,7 @@ APP_ENV=<env> DATABASE_URL_OWNER=<owner-dsn> go run ./cmd/corpusload load -dir .
 ```
 
 `corpusload` and `activityload` need `APP_ENV` (`dev`, `staging` or `production`) and, outside
-dev, an owner DSN with `sslmode=verify-ca` or `verify-full` (the `cmd/migrate` guard). In staging
+dev, an owner DSN with `sslmode=verify-ca` plus `sslrootcert`, or `verify-full` (the `cmd/migrate` guard). In staging
 and production every write (`load`, `approve`, `activate`, `retire`) is refused unless it carries
 `-confirm-production`, and it prints `target: <host>:<port>/<database> (APP_ENV=...)` before
 writing: check that line names the database you meant. `load -dry-run`, `diff`, `verify` and
@@ -585,7 +665,8 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 `AI_*` variable (it runs on the backend defaults with AI unavailable), and no AI alert
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
-at ERROR on every start in staging and prod; ignore it while AI is off. When `ai_enabled = true`,
+at INFO while AI is off, and at ERROR only when `module_aiassist` is ON or
+`AI_PROVIDER_REQUIRED=true`, which Terraform sets on the API with `ai_enabled`. When `ai_enabled = true`,
 the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),
