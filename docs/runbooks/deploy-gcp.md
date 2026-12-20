@@ -327,8 +327,10 @@ Setting it to anything else stops every deploy at once.
 1. Staging: Actions → `deploy` → Run workflow from `dev`, environment `staging`, empty
    `image_tag` (builds the dev head). Afterwards every merge to `dev` that changes runtime
    backend code deploys once the `backend` workflow passes. A run whose commit is no longer
-   the `dev` tip is skipped (a notice says so): the tip's run deploys it, or dispatch
-   staging from `dev` if the tip triggers none.
+   the `dev` tip is skipped (a notice says so). `backend` runs on every push to `dev`, so
+   even a docs-only tip gets its own run, and that run diffs from the last SHA deployed to
+   staging: the tip's run deploys the skipped change. If the tip is red, fix it or
+   dispatch staging from `dev`.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
    verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
    commit = the deployed SHA) →
@@ -664,7 +666,7 @@ Off by default: with `ai_enabled = false` the API gets neither `ANTHROPIC_API_KE
 exists. Wiring the key unconditionally would break every deploy: Cloud Run refuses a
 revision whose secret has no version. Without a key the API logs `ai_provider_key_missing`
 at INFO while AI is off, and at ERROR only when `module_aiassist` is ON or
-`AI_PROVIDER_REQUIRED=true`. When `ai_enabled = true`,
+`AI_PROVIDER_REQUIRED=true`, which Terraform sets on the API with `ai_enabled`. When `ai_enabled = true`,
 the event is nearly unreachable because Cloud Run rejects a revision whose secret has no version.
 
 Checklist (full commands in [aiassist: Enable AI](aiassist.md#enable-ai-in-an-environment)),

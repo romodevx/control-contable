@@ -83,3 +83,52 @@ run "request_timeout_below_revision_timeout" {
 
   expect_failures = [var.api_timeout]
 }
+
+# PR epic gate M3: probes and migrate sizing fail at plan, not at apply.
+run "rejects_probe_timeout_above_period" {
+  command = plan
+  variables {
+    api_startup_probe = { period_seconds = 2, timeout_seconds = 5, failure_threshold = 15 }
+  }
+  expect_failures = [var.api_startup_probe]
+}
+
+run "rejects_probe_zero_failure_threshold" {
+  command = plan
+  variables {
+    api_liveness_probe = { period_seconds = 30, timeout_seconds = 3, failure_threshold = 0 }
+  }
+  expect_failures = [var.api_liveness_probe]
+}
+
+run "rejects_startup_probe_period_above_limit" {
+  command = plan
+  variables {
+    api_startup_probe = { period_seconds = 300, timeout_seconds = 2, failure_threshold = 1 }
+  }
+  expect_failures = [var.api_startup_probe]
+}
+
+run "rejects_fractional_migrate_cpu" {
+  command = plan
+  variables {
+    migrate_cpu = "0.5"
+  }
+  expect_failures = [var.migrate_cpu]
+}
+
+run "rejects_small_migrate_memory" {
+  command = plan
+  variables {
+    migrate_memory = "256Mi"
+  }
+  expect_failures = [var.migrate_memory]
+}
+
+run "rejects_unitless_migrate_memory" {
+  command = plan
+  variables {
+    migrate_memory = "1024"
+  }
+  expect_failures = [var.migrate_memory]
+}

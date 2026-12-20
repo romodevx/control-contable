@@ -34,8 +34,11 @@ locals {
   # module_aiassist settings (backend/internal/platform/config/ai.go). Only on the API and
   # only when ai_enabled: with AI off the binary keeps its built-in defaults. Settings not
   # listed here (timeouts, retries, monthly scan/advice limits, decode concurrency) keep
-  # the backend defaults.
+  # the backend defaults. AI_PROVIDER_REQUIRED declares the intent, so a revision that
+  # starts without ANTHROPIC_API_KEY logs ai_provider_key_missing at ERROR (alerted) even
+  # before module_aiassist is turned on for anyone. The worker never calls the provider.
   ai_env = var.ai_enabled ? merge({
+    AI_PROVIDER_REQUIRED               = "true"
     AI_EXTRACT_MODEL                   = var.ai_settings.extract_model
     AI_ESCALATION_MODEL                = var.ai_settings.escalation_model
     AI_PER_MINUTE_CALL_LIMIT           = tostring(var.ai_settings.per_minute_call_limit)

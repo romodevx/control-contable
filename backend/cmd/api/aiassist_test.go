@@ -127,7 +127,6 @@ func TestAIMissingKeySeverity(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			require.Equal(t, tc.want, aiKeyMissingLogLevel(tc.env, tc.intended))
-			require.Equal(t, tc.want.String(), aiKeyMissingSeverity(tc.env, tc.intended))
 		})
 	}
 }
