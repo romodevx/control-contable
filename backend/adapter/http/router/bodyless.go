@@ -39,7 +39,9 @@ func bodylessOperations(spec *openapi3.T, ids []string) (map[string]bool, error)
 }
 
 // refuseBody answers validation_failed (field "body") when the request carries
-// any byte of body; the check reads at most one byte, under the route's body cap.
+// any byte of body. It wraps validate, so it runs after the flag gate, the client
+// limiter, authentication and the user limiter (an anonymous caller gets 401, not
+// 400) and before parameter and header validation. It reads at most one byte: O(1).
 func refuseBody(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Body != nil && r.Body != http.NoBody {

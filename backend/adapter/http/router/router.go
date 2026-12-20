@@ -89,7 +89,8 @@ type Options struct {
 	OperationBodyLimits map[string]int64
 	// BodylessOperations are operationIds whose contract declares no request
 	// body and says any body answers 400 (syncSubscription): a request
-	// carrying one is refused as validation_failed before the handler. Each
+	// carrying one is refused as validation_failed after authentication and
+	// the user limiter, before parameter validation and the handler. Each
 	// must be a declared operation without a requestBody.
 	BodylessOperations []string
 	// NotBuilt lists the operationIds whose handler does not exist yet

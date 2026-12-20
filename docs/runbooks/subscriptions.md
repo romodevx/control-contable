@@ -20,32 +20,44 @@ comp list
 | Login | The operator's **own** database login in `COMP_DATABASE_URL`: a Cloud SQL IAM database user through the Cloud SQL Auth Proxy with IAM authentication in shared environments (grants: [deploy-gcp.md](deploy-gcp.md)); `cc_comp_operator` locally. Never a runtime or owner login: the command refuses a superuser, BYPASSRLS or owner login |
 | Role | Every statement runs after `SET LOCAL ROLE cc_comp_admin`, whose policy admits only the named user's `comp` row |
 | Operator | The audit row records PostgreSQL's `session_user`, never `$USER` or a flag |
-| Environment | `APP_ENV` (`dev`, `staging`, `production`); `PUSH_TOKEN_INDEX_PEPPER` outside dev, for the keyed user hash of the log line |
+| Environment | The **database's** `app.deployment_env` marker, read after connecting; the operator's `APP_ENV` plays no part. The role bootstrap sets it: `local` in the compose stack (`infra/local/postgres/bootstrap/roles.sql`), `dev`/`staging`/`production` on Cloud SQL (`-v deployment_env=…` to `infra/gcp/db/bootstrap-roles.sql`). To mark an instance bootstrapped before M7-4, run as `postgres`: `ALTER DATABASE control_contable SET app.deployment_env = '<env>';`. It is a placeholder setting, so only the bootstrap login may set it; if Cloud SQL refuses it, the command keeps refusing that database (fail closed) until it is marked |
 
 Rules the command enforces:
 
 - **Dry run by default.** `grant` and `revoke` print the effect and write nothing until `-apply`.
-- **Typed confirmation.** Writing anywhere but a dev database on a loopback or socket host needs
-  `-confirm=<APP_ENV>` typed exactly (`-confirm=production`). The Auth Proxy listens on
-  loopback, so production through the proxy still needs it. A `-confirm` that does not match
-  `APP_ENV` refuses everywhere.
+  A dry run still connects, to read the environment and check the confirmations.
+- **Marker required.** A database without `app.deployment_env` is refused, unless it is the
+  compose stack (the `cc_comp_operator` login on a loopback host), which counts as `local`. A
+  session whose value differs from the database's (connection `options`, a role setting) is
+  refused.
+- **Typed confirmation.** Writing anywhere but `local` and `dev` needs
+  `-confirm=<the database's environment>` typed exactly (`-confirm=production`). A `-confirm`
+  that does not match the database refuses everywhere, so a laptop still exporting
+  `APP_ENV=dev` cannot reach production through the Auth Proxy without typing it.
 - **Dates.** `-until 2027-01-31` grants through the end of that UTC day; it must be today or
   later and at most 365 days ahead.
-- **Open-ended.** `-forever` outside dev also needs `-confirm-forever=<the same user id>`.
+- **Open-ended.** `-forever` outside `local` and `dev` also needs
+  `-confirm-forever=<the same user id>`.
 - **Reason.** 3–200 characters, required for grant and revoke. It reaches the audit row through
   `app.audit_reason` in the same transaction (the database refuses a comp change without one,
   and labels every comp change `comp_cli`) and is **never logged**. Account deletion redacts it.
-- **Log line.** `comp_entitlement_changed` with `action`, `user_hash` (keyed hash, never the
-  id), `forever` and `environment`.
+- **Log line.** `comp_entitlement_changed` with `action` and `audit_id` only, in every
+  environment: the audit row holds the user, operator, reason and time behind RLS. No user id,
+  hash or pepper is involved (stdout echoes the id the operator typed, on their own terminal).
 
-`list` shows every current comp from the audit trail, open-ended first. A comp granted before
+Rotating `PUSH_TOKEN_INDEX_PEPPER` (M7-7.4) changes every keyed user hash: inbox rows
+pseudonymized at an account deletion keep the old-pepper hash, so they match logs written
+before the rotation only.
+
+`list` shows each user's latest comp from the audit trail, open-ended first, with a `STATUS`
+column: `active`, or `expired` for a dated comp past its end (nothing deletes those rows). A comp granted before
 the audit trail existed (before M7-1) has no audit row and is not listed: grant it again through
 the command to bring it under audit.
 
 Local example (the compose stack's operator login):
 
 ```bash
-cd backend && APP_ENV=dev COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/control_contable?sslmode=disable' \
+cd backend && COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/control_contable?sslmode=disable' \
   go run ./cmd/comp grant -user <uuid> -until 2027-01-31 -reason "App Review demo"
 ```
 
@@ -54,15 +66,19 @@ cd backend && APP_ENV=dev COMP_DATABASE_URL='postgres://cc_comp_operator@localho
 The backend writes one structured log line per signal (`jsonPayload.event`, never a user id,
 a store id or a payload); `infra/gcp/modules/app/monitoring_subscriptions.tf` turns them into
 log-based metrics and alert policies while `subscriptions_enabled = true`, on the API service
-and the worker pool. Start every investigation in Cloud Logging filtered to the event.
+and the worker pool. The two age metrics are distributions with explicit bucket edges at 900 s
+and 86400 s (up to 7 days), read with `ALIGN_PERCENTILE_99`: `ALIGN_MAX` is for numeric series
+only. Start every investigation in Cloud Logging filtered to the event.
 
 | Alert | Event (fields) | Fires when | First checks |
 |---|---|---|---|
 | Webhook authentication failures | `webhook_auth_failed` (`reason`) | > 20 in 5 min | A rotated bearer or signing secret not yet in RevenueCat, or someone probing the endpoint |
 | RevenueCat read latency | `revenuecat_read` (`purpose`, `result`, `latency_ms`) | p95 > 1500 ms over 10 min | status.revenuecat.com; the circuit state |
-| Reserved or total budget spent | `revenuecat_budget_spent` (`share`, `purpose`) | > 10 refusals of the reserved or total share in 10 min | A webhook storm or a backlog replay; sync refusals (429 to the app) are expected and excluded |
-| Backlog older than 15 min | `subscriptions_reconcile_run` (`backlog_oldest_age_seconds`) | max > 900 s for 15 min | Worker running? RevenueCat reachable? `subscription_event_retry` lines say why |
-| Sweep more than 24 h behind | `subscriptions_reconcile_run` (`sweep_lag_seconds`) | > 86400 s | Worker schedule; the sweep share (`budget_spent` in the run line) |
+| Reserved or total budget spent | `revenuecat_budget_spent` (`share`, `purpose`) | > 10 refusals of the reserved or total share in 10 min | A webhook storm or a backlog replay |
+| Sync share exhausted | `revenuecat_budget_spent` (`share=sync`) | > 100 refusals in 10 min | App syncs answered 429 by our own budget (threat model T8): a sync flood, possibly many fresh trial accounts; check sign-ups and `subscription_sync` per user hash |
+| Backlog older than 15 min | `subscriptions_reconcile_run` (`backlog_oldest_age_seconds`) | p99 > 900 s for 15 min | Worker running? RevenueCat reachable? `subscription_event_retry` lines say why |
+| Sweep more than 24 h behind | `subscriptions_reconcile_run` (`sweep_lag_seconds`) | p99 > 86400 s | Worker schedule; the sweep share (`budget_spent` in the run line) |
+| Worker not running | `subscriptions_reconcile_heartbeat` (`module_enabled`) | absent for 15 min | The worker pool is down or the job is stuck; while it is, no backlog, sweep or refund alert can fire |
 | Repeated transfers | `subscription_transfer` (`subscription_hash`) | > 2 for one store subscription in 24 h | One purchase bouncing between accounts: shared Apple ID / Google account, or abuse |
 | Alias conflict | `subscription_alias_conflict` | any | RevenueCat merged two of our users; both lost `pro` until resolved in RevenueCat (M7-7.4 procedure); comp as a temporary bridge |
 | Holder conflict | `subscription_holder_conflict` | any | A subscription another user still holds; the next read of the holder settles it |
