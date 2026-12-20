@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	"github.com/romodevx/control-contable/backend/internal/platform/config"
 	"github.com/romodevx/control-contable/backend/internal/platform/flags"
 )
 
@@ -259,4 +260,55 @@ func TestRunRejectsBadUsageBeforeConnecting(t *testing.T) {
 
 	require.True(t, errors.Is(err, errUsage))
 	assert.False(t, looked)
+}
+
+func TestRunRequiresAppEnv(t *testing.T) {
+	env := lookupFrom(map[string]string{envDatabaseURL: "postgres://cc_owner@unreachable.invalid/db?sslmode=disable"})
+
+	err := run(t.Context(), []string{"list"}, env, &bytes.Buffer{})
+
+	require.ErrorContains(t, err, "APP_ENV")
+}
+
+// REL-1 code-gate: like cmd/migrate (REL-09 F3), the owner connection must verify the
+// server certificate outside dev, before anything is dialed.
+func TestRunRefusesUnverifiedTLSOutsideDev(t *testing.T) {
+	tests := []struct {
+		name    string
+		appEnv  string
+		sslmode string
+		refused bool
+	}{
+		{name: "production require", appEnv: "production", sslmode: "require", refused: true},
+		{name: "staging disable", appEnv: "staging", sslmode: "disable", refused: true},
+		{name: "staging missing", appEnv: "staging", sslmode: "", refused: true},
+		{name: "production verify-ca", appEnv: "production", sslmode: "verify-ca"},
+		{name: "staging verify-full", appEnv: "staging", sslmode: "verify-full"},
+		{name: "dev disable", appEnv: "dev", sslmode: "disable"},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			dsn := "postgres://cc_owner@unreachable.invalid/db?connect_timeout=1"
+			if tc.sslmode != "" {
+				dsn += "&sslmode=" + tc.sslmode
+			}
+			env := lookupFrom(map[string]string{"APP_ENV": tc.appEnv, envDatabaseURL: dsn})
+
+			err := run(t.Context(), []string{"list"}, env, &bytes.Buffer{})
+
+			require.Error(t, err, "the database is unreachable either way")
+			if tc.refused {
+				require.ErrorIs(t, err, config.ErrUnverifiedDatabaseTLS)
+				return
+			}
+			assert.NotErrorIs(t, err, config.ErrUnverifiedDatabaseTLS)
+		})
+	}
+}
+
+func lookupFrom(env map[string]string) config.Lookup {
+	return func(key string) (string, bool) {
+		v, ok := env[key]
+		return v, ok
+	}
 }
