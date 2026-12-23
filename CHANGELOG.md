@@ -35,16 +35,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The app's K follows the brand kit's 01-Pliegue symbol (LK-2): `KontlaMark` uses the kit's
-  geometry and colors, and the iOS and Android launcher icons are the kit's `Icono.svg` (white K
-  on cobalt).
-- The app's logo is the Kontla K (LK-1): the Cobalto login shows the K mark (read out as
-  "Kontla") instead of the written name, and the boot splash shows the K unfolding face by face and
-  folding away in a loop (still under reduced motion). Drawn from the logo geometry; no asset or
-  dependency.
-- The landing uses the brand kit's 01-Pliegue logo (LK-3): the full logo in color, its white
-  version on dark themes, the kit symbol as favicon and a new share image; the kit files live in
-  `docs/design/kit/01-Pliegue/`.
+- Kontla logo from the brand kit's route 01 Pliegue (LK; masters in `docs/design/kit/01-Pliegue/`):
+  the Cobalto login shows the K mark (read out as "Kontla") instead of the written name, in the
+  kit's white version on dark themes; the boot splash shows the K unfolding face by face and
+  folding away in a loop (still under reduced motion); the iOS and Android launcher icons are the
+  kit's `Icono.svg`; the landing uses the kit's full logo (white on dark), its symbol as favicon
+  and a new share image. The app draws the kit geometry with `KontlaMark` (no new dependency).
 - Kontla brand system v1.0 (AB-1): `docs/design/BRAND.md` records the owner's brand identity and
   design system (2026-12-23) as the source of truth. The Cobalto direction takes its tokens with no
   widget, logic or behavior change: light and dark palettes (§05, §06), the mobile type scale (hero

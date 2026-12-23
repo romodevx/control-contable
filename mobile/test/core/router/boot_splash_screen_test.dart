@@ -30,4 +30,28 @@ void main() {
     ).bootLoading;
     expect(find.bySemanticsLabel(label), findsOneWidget);
   });
+
+  testWidgets('under reduced motion the splash shows the still K', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        locale: Locale('es'),
+        localizationsDelegates: [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: MediaQuery(
+          data: MediaQueryData(disableAnimations: true),
+          child: BootSplashScreen(),
+        ),
+      ),
+    );
+
+    expect(tester.hasRunningAnimations, isFalse);
+    expect(find.byType(KontlaMark), findsOneWidget);
+  });
 }

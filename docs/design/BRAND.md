@@ -380,7 +380,7 @@ not used. `docs/design/kit/01-Pliegue/` keeps the files in use: `Kontla-color.sv
 and `Icono.svg` (white K on cobalt, the app icon). Keep their proportions; never redraw or
 recolour them. The landing serves them from `landing/public/assets/`; the app draws the same K
 geometry with `KontlaMark` (`mobile/lib/core/widgets/kontla_mark.dart`), whose paths and colours
-must match `Simbolo-color.svg`.
+must match `Simbolo-color.svg`; on dark themes it draws the white version (`Simbolo-blanco.svg`).
 
 Not yet adopted (each needs an owner decision): Lucide icons (a new package; the app uses Material
 icons) and the Kontlita character illustrations.

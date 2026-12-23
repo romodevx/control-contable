@@ -2,7 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kontla/core/widgets/kontla_mark.dart';
 
-Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
+Widget _host(
+  Widget child, {
+  bool disableAnimations = false,
+  Brightness brightness = Brightness.light,
+}) => MaterialApp(
+  theme: ThemeData(brightness: brightness),
   home: MediaQuery(
     data: MediaQueryData(disableAnimations: disableAnimations),
     child: Scaffold(body: Center(child: child)),
@@ -40,7 +45,47 @@ void main() {
     });
   });
 
+  group('KontlaMark on dark', () {
+    test('is the kit white version: a white body, no inner faces', () {
+      expect(kontlaMarkColorFor(0, Brightness.dark), const Color(0xFFFFFFFF));
+      for (var i = 1; i < kontlaMarkFacets.length; i++) {
+        expect(kontlaMarkColorFor(i, Brightness.dark), isNull);
+      }
+      for (var i = 0; i < kontlaMarkFacets.length; i++) {
+        expect(
+          kontlaMarkColorFor(i, Brightness.light),
+          kontlaMarkFacets[i].color,
+        );
+      }
+    });
+
+    testWidgets('follows the theme brightness', (tester) async {
+      await tester.pumpWidget(
+        _host(const KontlaMark(size: 48), brightness: Brightness.dark),
+      );
+      final paint = tester.widget<CustomPaint>(
+        find.descendant(
+          of: find.byType(KontlaMark),
+          matching: find.byType(CustomPaint),
+        ),
+      );
+      expect(paint.painter, isNotNull);
+      expect(
+        (paint.painter! as dynamic).brightness as Brightness,
+        Brightness.dark,
+      );
+    });
+  });
+
   group('KontlaMarkLoader', () {
+    testWidgets('stops its ticker when it leaves the tree', (tester) async {
+      await tester.pumpWidget(_host(const KontlaMarkLoader(size: 96)));
+      expect(tester.hasRunningAnimations, isTrue);
+
+      await tester.pumpWidget(_host(const SizedBox()));
+      expect(tester.hasRunningAnimations, isFalse);
+    });
+
     testWidgets('unfolds and refolds in a loop', (tester) async {
       await tester.pumpWidget(_host(const KontlaMarkLoader(size: 96)));
 

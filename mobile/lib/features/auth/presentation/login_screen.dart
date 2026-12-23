@@ -141,11 +141,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// The Cobalto Login top: the K mark (read out as the app's name) and the
-/// tagline, then the form's heading.
 /// The login's K mark size (BRAND §15 "destacados" × 1.5).
 const double _brandMarkSize = 48;
 
+/// The Cobalto Login top: the K mark (read out as the app's name) and the
+/// tagline, then the form's heading.
 class _CobaltoBrand extends StatelessWidget {
   const new();
 

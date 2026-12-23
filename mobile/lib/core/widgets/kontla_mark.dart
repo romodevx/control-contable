@@ -1,10 +1,11 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/material.dart';
 
 /// Colors of the Kontla symbol, route 01 "Pliegue" of the brand kit
 /// (`docs/design/kit/01-Pliegue/Simbolo-color.svg`, BRAND.md).
 ///
-/// Brand primitives, the same in light and dark: the mark is the logo, not a
-/// themed control, so it does not read the design tokens.
+/// Brand primitives, not design tokens: the mark is the logo, not a themed
+/// control. On dark themes it becomes the kit's white version
+/// (`Simbolo-blanco.svg`, see [kontlaMarkColorFor]).
 abstract final class KontlaMarkColors {
   /// The cobalt body of the K.
   static const Color cobalt = Color(0xFF2340C8);
@@ -80,7 +81,9 @@ Path _floor() => Path()
   ..close();
 
 /// The four faces, in the order they unfold: the cobalt body first, then the
-/// shadowed fold and the floor, and the vermillion accent last.
+/// shadowed fold and the floor, and the vermillion accent last. The kit paints
+/// the accent before the floor; the two only share an edge, so the drawing is
+/// the same and the accent can arrive last.
 const List<KontlaMarkFacet> kontlaMarkFacets = [
   KontlaMarkFacet(
     color: KontlaMarkColors.cobalt,
@@ -104,6 +107,17 @@ const List<KontlaMarkFacet> kontlaMarkFacets = [
   ),
 ];
 
+/// The white of the kit's version for dark backgrounds.
+const Color _onDark = Color(0xFFFFFFFF);
+
+/// The fill of face [index] on a [brightness] background, or null when the
+/// face is not drawn. On dark, the mark is the kit's white version
+/// (`Simbolo-blanco.svg`): a white body and no inner faces.
+Color? kontlaMarkColorFor(int index, Brightness brightness) {
+  if (brightness == Brightness.light) return kontlaMarkFacets[index].color;
+  return index == 0 ? _onDark : null;
+}
+
 /// The Kontla K, drawn from the kit symbol's geometry (no image asset).
 ///
 /// With a [semanticLabel] it is one image read out as that label; without
@@ -122,7 +136,10 @@ class KontlaMark extends StatelessWidget {
   Widget build(BuildContext context) {
     final mark = CustomPaint(
       size: Size.square(size),
-      painter: const _KontlaMarkPainter(progress: null),
+      painter: _KontlaMarkPainter(
+        progress: null,
+        brightness: Theme.of(context).brightness,
+      ),
     );
     final label = semanticLabel;
     if (label == null) return ExcludeSemantics(child: mark);
@@ -148,8 +165,9 @@ class KontlaMarkLoader extends StatefulWidget {
   /// Where in the cycle each face starts unfolding, one after the other.
   static const double _stagger = 0.08;
 
-  /// How long one face takes to unfold (BRAND §17 "slow", 450 ms, × 1.2).
-  static const double _unfold = 0.22;
+  /// How long one face takes to unfold: 0.225 of the cycle, 540 ms (BRAND §17
+  /// "slow", 450 ms, × 1.2).
+  static const double _unfold = 0.225;
 
   /// When the faces start folding away together.
   static const double _refoldStart = 0.78;
@@ -218,7 +236,10 @@ class _KontlaMarkLoaderState extends State<KontlaMarkLoader>
         animation: _controller,
         builder: (context, _) => CustomPaint(
           size: Size.square(widget.size),
-          painter: _KontlaMarkPainter(progress: _controller.value),
+          painter: _KontlaMarkPainter(
+            progress: _controller.value,
+            brightness: Theme.of(context).brightness,
+          ),
         ),
       ),
     );
@@ -226,10 +247,13 @@ class _KontlaMarkLoaderState extends State<KontlaMarkLoader>
 }
 
 class _KontlaMarkPainter extends CustomPainter {
-  const new({required this.progress});
+  const new({required this.progress, required this.brightness});
 
   /// Cycle position for [KontlaMarkLoader], or null to draw the still mark.
   final double? progress;
+
+  /// The background it is drawn on: dark draws the kit's white version.
+  final Brightness brightness;
 
   /// How far a hidden face is turned about its hinge, in radians.
   static const double _foldAngle = -0.5;
@@ -254,9 +278,10 @@ class _KontlaMarkPainter extends CustomPainter {
     final t = progress;
     final p = t == null ? 1.0 : KontlaMarkLoader.facetProgress(index, t);
     final opacity = p.clamp(0.0, 1.0);
-    if (opacity == 0) return;
+    final color = kontlaMarkColorFor(index, brightness);
+    if (opacity == 0 || color == null) return;
     final paint = Paint()
-      ..color = facet.color.withValues(alpha: facet.color.a * opacity)
+      ..color = color.withValues(alpha: color.a * opacity)
       ..isAntiAlias = true;
     if (p == 1) {
       canvas.drawPath(facet.outline(), paint);
@@ -277,5 +302,5 @@ class _KontlaMarkPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_KontlaMarkPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress || oldDelegate.brightness != brightness;
 }
