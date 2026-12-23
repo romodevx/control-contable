@@ -35,6 +35,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The app's logo is the Kontla K (LK-1): the Cobalto login shows the K mark (read out as
+  "Kontla") instead of the written name, and the boot splash shows the K unfolding face by face and
+  folding away in a loop (still under reduced motion). Drawn from the logo geometry; no asset or
+  dependency.
 - The landing uses the brand kit's 01-Pliegue logo (LK-3): the full logo in color, its white
   version on dark themes, the kit symbol as favicon and a new share image; the kit files live in
   `docs/design/kit/01-Pliegue/`.
