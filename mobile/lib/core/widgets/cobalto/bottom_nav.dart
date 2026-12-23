@@ -51,7 +51,7 @@ const double _maxLabelScale = 1.3;
 
 /// The Cobalto bottom navigation (PLAN-redesign-cobalto RD-1.5, ADR-0018):
 /// Inicio · Movimientos · Capturar · Anual · Ajustes, with Capturar as the
-/// raised central button wearing the marigold `captureRing`.
+/// raised central button wearing the vermillion `captureRing`.
 ///
 /// A pure widget: it draws [selected] and reports taps through
 /// [onSelected]; routing is the shell's (RD-2). Every slot is a ≥ 48×48

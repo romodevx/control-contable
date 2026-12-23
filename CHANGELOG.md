@@ -35,6 +35,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- Kontla brand system v1.0 (AB-1): `docs/design/BRAND.md` records the owner's brand identity and
+  design system (2026-12-23) as the source of truth. The Cobalto direction takes its tokens with no
+  widget, logic or behavior change: light and dark palettes (§05, §06), the mobile type scale (hero
+  36, screen title 30, section 22, card title 18, body and buttons 16), 12/12/16 radii, and the
+  logo's vermillion as the Capturar ring. Two chart series deviate where the spec's own
+  accessibility rule requires it (ISR #9B3A9F, expense series #B83A1F; documented). Every contrast
+  pair and chart-series floor passes; goldens regenerated.
 - Landing page brand system (LP2-1): the landing follows the Kontla brand system v1.0
   (`docs/design/BRAND.md`, merged with AB-1): its font import, §05/§06 tokens, §08 type scale,
   §11 radii, cobalt primary buttons (vermillion accent only), tabular `$… MXN` amounts.
