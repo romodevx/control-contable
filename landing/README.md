@@ -4,8 +4,9 @@ Static marketing page for Kontla, served by Firebase Hosting (ADR-0020 brand; al
 
 - `public/index.html`: the whole page (inline CSS and JS, no build step, no third-party scripts;
   fonts from Google Fonts). Based on the owner's design canvas (2026-12-23) and the Kontla logo.
-- `public/assets/`: `kontla-logo.png` (owner's master logo), `og-image.png` (1200x630 share
-  image) and `favicon.svg` (the isotipo, redrawn as SVG; also inlined in the header and footer).
+- `public/assets/`: the brand kit's 01-Pliegue logo — `kontla-color.svg` (header and footer),
+  `kontla-blanco.svg` (the same on dark themes), `favicon.svg` (the kit's `Simbolo-color.svg`) —
+  and `og-image.png` (1200x630 share image). Masters: `docs/design/kit/01-Pliegue/`.
 - `firebase.json`: hosting config with security and cache headers.
 
 Design follows the Kontla brand system v1.0 (`docs/design/BRAND.md`): §05/§06 light and dark
