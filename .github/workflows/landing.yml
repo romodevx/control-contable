@@ -1,0 +1,31 @@
+name: landing
+
+# Not a required check: the workflow-level paths filter would leave a required
+# check pending forever on PRs that skip landing/. To make it required, switch
+# to the changes + landing-ok pattern of backend.yml.
+
+on:
+  pull_request:
+    paths:
+      - 'landing/**'
+      - 'scripts/landing_test.sh'
+      - '.github/workflows/landing.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Landing static checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Static checks
+        run: bash scripts/landing_test.sh
