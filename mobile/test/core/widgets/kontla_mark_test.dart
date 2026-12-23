@@ -11,15 +11,22 @@ Widget _host(Widget child, {bool disableAnimations = false}) => MaterialApp(
 
 void main() {
   group('KontlaMark', () {
-    test('draws the five facets of the logo in its colors', () {
-      expect(kontlaMarkFacets, hasLength(5));
-      expect(kontlaMarkFacets.map((f) => f.color).toSet(), {
-        KontlaMarkColors.cobalt,
-        KontlaMarkColors.indigoShade,
-        KontlaMarkColors.cobaltShade,
-        KontlaMarkColors.vermillion,
-      });
-    });
+    test(
+      'draws the four facets of the kit symbol (01-Pliegue) in its colors',
+      () {
+        // docs/design/kit/01-Pliegue/Simbolo-color.svg
+        expect(kontlaMarkFacets, hasLength(4));
+        expect(kontlaMarkViewBox, const Rect.fromLTWH(-5, -5, 110, 110));
+        expect(KontlaMarkColors.cobalt, const Color(0xFF2340C8));
+        expect(KontlaMarkColors.indigoShade, const Color(0xFF14267F));
+        expect(KontlaMarkColors.cobaltShade, const Color(0xFF1934AD));
+        expect(KontlaMarkColors.vermillion, const Color(0xFFEF482A));
+        expect(kontlaMarkFacets.first.color, KontlaMarkColors.cobalt);
+        expect(kontlaMarkFacets.last.color, KontlaMarkColors.vermillion);
+        final bounds = kontlaMarkFacets.first.outline().getBounds();
+        expect(bounds, const Rect.fromLTRB(0, 1, 99, 99));
+      },
+    );
 
     testWidgets('is one image read out as its label, at the given size', (
       tester,
