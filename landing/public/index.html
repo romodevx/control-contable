@@ -36,6 +36,10 @@
   --bg:#0B1230;--bg-alt:#101936;--surface:#151F43;--surface-2:#1B2850;
   --text:#F3F5FB;--text-2:#B9C6E6;--border:#30406B;--border-strong:#7184AE;--focus:#AABCFF;
   --secondary-bg:#1D3066;color-scheme:dark}}
+.logo-on-dark{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .logo-on-light{display:none}:root:not([data-theme="light"]) .logo-on-dark{display:inline}}
+:root[data-theme="dark"] .logo-on-light{display:none}
+:root[data-theme="dark"] .logo-on-dark{display:inline}
 :root[data-theme="dark"]{
   --primary:#AABCFF;--primary-hover:#C4D0FF;--primary-pressed:#91A8FF;--primary-fg:#0B1230;
   --bg:#0B1230;--bg-alt:#101936;--surface:#151F43;--surface-2:#1B2850;
@@ -108,8 +112,8 @@ details summary{cursor:pointer;font-weight:600;font-size:18px;line-height:28px}
 <header style="position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--border)">
   <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:72px">
     <a href="#inicio" aria-label="Kontla, ir al inicio" style="display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)">
-      <svg width="34" height="34" viewBox="-8 26 332 332" aria-hidden="true"><path d="M1 227V102Q1 90 13 84L112 35V127Z" fill="#2442C9"/><path d="M112 127 205 54Q213 48 223 48H315L193 145 112 210Z" fill="#2442C9"/><path d="M1 227 112 127V210L1 287Z" fill="#172A8A"/><path d="M112 210 193 145 273 268Z" fill="#F04A2B"/><path d="M1 287 112 210 273 268 182 344Z" fill="#1E37B0"/></svg>
-      <span style="font-family:var(--font-heading);font-weight:800;font-size:25px;letter-spacing:-.025em">Kontla</span>
+      <img class="logo-on-light" src="assets/kontla-color.svg" alt="" width="147" height="36">
+      <img class="logo-on-dark" src="assets/kontla-blanco.svg" alt="" width="147" height="36">
     </a>
     <nav class="nav" style="display:flex;align-items:center;gap:28px;font-size:14px;line-height:20px" aria-label="Principal">
       <a class="nav-link" href="#demo">Demo</a>
@@ -253,8 +257,8 @@ details summary{cursor:pointer;font-weight:600;font-size:18px;line-height:28px}
   <div class="wrap" style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap">
     <div>
       <p style="display:flex;align-items:center;gap:8px;color:var(--text)">
-        <svg width="26" height="26" viewBox="-8 26 332 332" aria-hidden="true"><path d="M1 227V102Q1 90 13 84L112 35V127Z" fill="#2442C9"/><path d="M112 127 205 54Q213 48 223 48H315L193 145 112 210Z" fill="#2442C9"/><path d="M1 227 112 127V210L1 287Z" fill="#172A8A"/><path d="M112 210 193 145 273 268Z" fill="#F04A2B"/><path d="M1 287 112 210 273 268 182 344Z" fill="#1E37B0"/></svg>
-        <b style="font-family:var(--font-heading);font-size:20px">Kontla</b>
+        <img class="logo-on-light" src="assets/kontla-color.svg" alt="Kontla" width="114" height="28">
+        <img class="logo-on-dark" src="assets/kontla-blanco.svg" alt="Kontla" width="114" height="28">
       </p>
       <p style="margin-top:10px">Educación fiscal para México. La información es educativa y no sustituye la asesoría de un contador.</p>
     </div>
