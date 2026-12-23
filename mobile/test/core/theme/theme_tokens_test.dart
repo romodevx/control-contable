@@ -287,6 +287,10 @@ void main() {
     expect(c.iva, const Color(0xFF2340C8));
     expect(c.withholdings, const Color(0xFF895000));
     expect(c.captureRing, const Color(0xFFEF482A));
+    expect(c.heroMuted, const Color(0xFFC4D0FF));
+    // Documented deviations from §16 (see cobalto.dart).
+    expect(c.isr, const Color(0xFF9B3A9F));
+    expect(c.expense, const Color(0xFFB83A1F));
   });
 
   test('Cobalto dark keeps the brand system values', () {
@@ -306,6 +310,12 @@ void main() {
     expect(c.favor, const Color(0xFF66E2B3));
     expect(c.withholdings, const Color(0xFFFFD081));
     expect(c.captureRing, const Color(0xFFEF482A));
+    expect(c.heroBg, const Color(0xFF1B33A6));
+    expect(c.heroMuted, const Color(0xFFDFE6FF));
+    // Dark chart tones the spec leaves open (see cobalto.dart).
+    expect(c.iva, const Color(0xFFAABCFF));
+    expect(c.isr, const Color(0xFFE070B0));
+    expect(c.expense, const Color(0xFFFF8F70));
   });
 
   // BRAND.md §09 (mobile type scale) and §11 (radii): hero = Financial

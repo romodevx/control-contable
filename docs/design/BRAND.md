@@ -363,8 +363,10 @@ Token mapping (brand → `AppColors`): background → `bg`; surface → `surface
 primaryForeground → `primary` / `onPrimary`; primaryPressed (light) / primaryHover (dark) →
 `accent` (selected chips); infoBackground / indigo → `legendBg` / `legendText`; error → `error`;
 success → `income`, `favor`; §16 series → `iva`, `isr`, `withholdings`, `expense`; vermillion →
-`captureRing` (the only accent use in the app chrome). The estimate hero uses indigo `#14267F`
-(light) and primary 700 `#1B33A6` (dark) so it stays distinct from the surfaces.
+`captureRing` (the only accent use in the app chrome). The estimate hero (`heroBg`) uses indigo `#14267F`
+(light) and primary 700 `#1B33A6` (dark) so it stays distinct from the surfaces; its secondary
+text (`heroMuted`, no spec value) is primary 200 `#C4D0FF` (light) and primary 100 `#DFE6FF`
+(dark).
 
 Chart series deviations (§16 vs §20; detail in `cobalto.dart`): ISR `#9B3A9F` instead of
 `#7041B8` (too close to IVA for side-by-side series) and the expense series `#B83A1F` instead of
