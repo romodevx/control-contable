@@ -21,7 +21,7 @@ const eventBudgetSpent = "revenuecat_budget_spent"
 // key (budgetKey), which is no personal data, so the derivation is public: it only
 // has to be identical in the API and the worker, and the API's limiter secret (the
 // email pepper) never reaches the worker.
-const budgetDerivation = "control-contable/revenuecat-read-budget/v1"
+const budgetDerivation = "kontla/revenuecat-read-budget/v1"
 
 var errUnknownPurpose = errors.New("unknown revenuecat request purpose")
 

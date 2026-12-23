@@ -393,7 +393,7 @@ make api-error-tables         # regenerate the error table on this page after a 
 
 The deferred items are in the [security gate §4](../reviews/M3-M4-security-gate.md#4-carried-m3m4-follow-ups),
 the [tech-lead gate follow-ups](../reviews/M3-M4-tech-lead-gate.md#follow-ups-not-fixed-here) and the
-[PLAN M3/M4 follow-ups](../project-specs/PLAN-control-contable.md#m3m4-follow-ups). The ones a user
+[PLAN M3/M4 follow-ups](../project-specs/PLAN-kontla.md#m3m4-follow-ups). The ones a user
 or an operator can notice:
 
 - The income basis of 620, 622 and 624, the booking-date rules and the withholding table are

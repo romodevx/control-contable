@@ -201,7 +201,7 @@ func TestGetDashboard_withoutPrincipalIs401(t *testing.T) {
 	rec := httptest.NewRecorder()
 	require.NoError(t, resp.VisitGetDashboardResponse(rec))
 	assert.Equal(t, 401, rec.Code)
-	assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"))
+	assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"))
 	assert.Empty(t, uc.calls)
 }
 

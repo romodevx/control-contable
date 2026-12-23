@@ -281,4 +281,4 @@ func TestContract_authAccount(t *testing.T) {
 }
 
 // realmChallenge is the contract's WWWAuthenticate const.
-const realmChallenge = `Bearer realm="control-contable"`
+const realmChallenge = `Bearer realm="kontla"`

@@ -19,9 +19,9 @@ const (
 	// hashHex is the printed length: 128 bits.
 	hashHex = 32
 	// derivation separates this key from every other use of the pepper.
-	derivation = "control-contable/subscriptions/user-hash/v1"
+	derivation = "kontla/subscriptions/user-hash/v1"
 	// devDerivationLabel keys the dev stack only, where no pepper is configured.
-	devDerivationLabel = "control-contable-dev-subscriptions-user-hash-v1"
+	devDerivationLabel = "kontla-dev-subscriptions-user-hash-v1"
 )
 
 // Hasher implements usecase.UserHasher.

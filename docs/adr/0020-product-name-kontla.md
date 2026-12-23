@@ -32,7 +32,7 @@ Rename every user-facing name and every identifier that is still free to change:
 | iOS bundle id / Android application id | `mx.romodevx.controlContable` / `mx.romodevx.control_contable` | `mx.kontla.app` (+ `.dev`, `.staging`) |
 | Android namespace and Kotlin package | `mx.romodevx.control_contable` | `mx.kontla.app` |
 | Dart package | `control_contable` | `kontla` |
-| Go module | `github.com/romodevx/control-contable/backend` | `github.com/romodevx/kontla/backend` |
+| Go module | `github.com/romodevx/kontla/backend` | `github.com/romodevx/kontla/backend` |
 | Reminder deep link scheme | `controlcontable://` | `kontla://` |
 | Database name (Cloud SQL, local compose, test template) | `control_contable` | `kontla` |
 | Terraform `app` label, Artifact Registry repo, state prefixes | `control-contable` | `kontla` |
@@ -53,20 +53,42 @@ that no user sees, and changing them would only add risk:
 - The `cc_` prefix of database roles, the `CC_` prefix of environment variables and the
   `cc-*` Terraform `name_prefix` of cloud resources.
 - Historical records: `docs/reviews/`, `.gstack/qa-reports/`, the CHANGELOG history, and the file name
-  `PLAN-control-contable.md`, which many documents link to.
+  `PLAN-kontla.md`, which many documents link to.
 - The common-password blocklist keeps the old service name and adds the new one.
 
 ## Consequences
 
-- The GitHub repository is still `romodevx/control-contable` until the owner renames it.
+- The GitHub repository is still `romodevx/kontla` until the owner renames it.
   GitHub redirects the old URL, and the Go module path does not need to resolve for a main module.
 - A local database created before this change sits in the old `control-contable-pgdata`
   volume. The renamed compose project starts with a new, empty `kontla-pgdata` volume, and
   `make migrate` rebuilds it. The old volume is not deleted.
 - The bundle and application id `mx.kontla.app` is the reverse DNS of `kontla.app`. Buy that
   domain before the first store submission, or accept the risk that someone else registers it.
-- Links to past pull requests and files keep the `romodevx/control-contable` host, because
+- Links to past pull requests and files keep the `romodevx/kontla` host, because
   that is the repository's name today. GitHub redirects them after a rename.
 - The Firebase, RevenueCat and store records are created with the new ids when the owner
   sets them up, so they need no migration.
 - If the IMPI search finds a conflict, the same table is the checklist for another rename.
+
+## Amendment (2026-12-23, before launch)
+
+The owner asked for Kontla across the whole project, and nothing is deployed yet, so the
+constants listed above as kept on purpose change now, while it costs nothing:
+
+- The GitHub repository is `romodevx/kontla`. GitHub redirects the old URLs.
+- HMAC and derivation labels: `kontla/rate-limit-key/v1`, `kontla/revenuecat-read-budget/v1`,
+  `kontla/subscriptions/user-hash/v1`, `kontla-dev-subscriptions-user-hash-v1` and
+  `kontla reminders collapse id v1`. Only local development values change: rate-limit buckets
+  restart and local user hashes differ. No production value exists yet.
+- The bearer challenge is `Bearer realm="kontla"` (OpenAPI `WWWAuthenticate` const and
+  CONTRACT.md updated). No client parses it.
+- The access-token issuer and audience are `kontla` and `kontla-api`. Local sessions issued
+  before the change are refused once, and the app signs in again.
+- The plan file is `PLAN-kontla.md`, and every link to it was updated.
+
+Still kept: applied migrations (immutable, including the `control-contable.invalid`
+placeholder URLs, which the real legal URLs replace before launch); the `cc_`/`CC_`/`cc-`
+technical prefixes of database roles, environment variables and cloud resources; and the
+historical records. After launch, a label or token claim changes only with a new version and
+a migration plan.

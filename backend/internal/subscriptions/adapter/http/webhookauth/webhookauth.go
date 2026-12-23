@@ -49,7 +49,7 @@ const (
 	LogInterval = 10 * time.Second
 )
 
-const bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
+const bearerChallenge = `Bearer realm="kontla"` //nolint:gosec // G101: an auth challenge, not a credential
 
 const authenticationRequired = "Authentication required."
 

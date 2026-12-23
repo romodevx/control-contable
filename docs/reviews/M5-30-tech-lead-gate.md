@@ -110,7 +110,7 @@ This is not a defect. It is noted for the CPA review (FU2).
 
 ## Follow-ups
 
-None blocks M5's merge. Added to [PLAN §M5 follow-ups](../project-specs/PLAN-control-contable.md#m5-follow-ups).
+None blocks M5's merge. Added to [PLAN §M5 follow-ups](../project-specs/PLAN-kontla.md#m5-follow-ups).
 
 | ID | Item | Owner | Target |
 |---|---|---|---|

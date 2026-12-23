@@ -286,7 +286,7 @@ make api-error-tables         # regenerate the error table on this page after a 
 
 Accepted risks R-1 to R-4 and the deferred items are listed in
 [M1-17 §4](../reviews/M1-17-security-gate.md#4-carried-m1-security-follow-ups) and in the
-[PLAN M1 follow-ups](../project-specs/PLAN-control-contable.md#m1-follow-ups). The ones a
+[PLAN M1 follow-ups](../project-specs/PLAN-kontla.md#m1-follow-ups). The ones a
 user can notice:
 
 - An access token stays valid for up to 15 minutes after logout. A deleted account gets
