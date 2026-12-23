@@ -10,13 +10,15 @@
 <meta property="og:locale" content="es_MX">
 <meta property="og:title" content="Kontla · Saber cuánto. Entender por qué.">
 <meta property="og:description" content="Educación fiscal con IA para México. Cada cifra explicada, con su fundamento.">
-<meta property="og:image" content="assets/kontla-logo.png">
+<meta property="og:image" content="assets/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&amp;family=Instrument+Sans:wght@400..600&amp;display=swap" rel="stylesheet">
 <style>
-:root{--azul:#2340C8;--marino:#14267F;--noche:#0F1A3D;--niebla:#F3F5FB;--crema:#FFF6E9;--coral:#EF482A;--tinta:#0F1A3D;--sub:#3B4670;--linea:rgba(15,26,61,.14);--fondo:#F3F5FB;--tarjeta:#FFFFFF;--acento:#2340C8;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;color-scheme:light}
+:root{--azul:#2340C8;--marino:#14267F;--noche:#0F1A3D;--niebla:#F3F5FB;--crema:#FFF6E9;--coral:#EF482A;--coral-cta:#CF3A1D;--tinta:#0F1A3D;--sub:#3B4670;--linea:rgba(15,26,61,.14);--fondo:#F3F5FB;--tarjeta:#FFFFFF;--acento:#2340C8;--display:'Bricolage Grotesque',system-ui,sans-serif;--body:'Instrument Sans',system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tinta:#F3F5FB;--sub:#C5CCE6;--linea:rgba(243,245,251,.16);--fondo:#0F1A3D;--tarjeta:#14267F;--acento:#8FA6FF;color-scheme:dark}}
 :root[data-theme="dark"]{--tinta:#F3F5FB;--sub:#C5CCE6;--linea:rgba(243,245,251,.16);--fondo:#0F1A3D;--tarjeta:#14267F;--acento:#8FA6FF;color-scheme:dark}
 *{box-sizing:border-box}
@@ -28,12 +30,16 @@ p{margin:0}
 button,select{font:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:6px}
+.cta-box :focus-visible{outline-color:#fff}
+.skip-link{position:absolute;left:16px;top:-60px;z-index:50;background:var(--tarjeta);color:var(--tinta);padding:12px 18px;border-radius:12px;font-weight:600}
+.skip-link:focus{top:12px}
+.foot-nav a{display:inline-flex;align-items:center;min-height:44px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .wrap{max-width:1200px;margin:0 auto;padding:0 24px}
 .eyebrow{font-size:13px;letter-spacing:.14em;text-transform:uppercase;font-weight:600;color:var(--acento)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:15px 24px;border-radius:999px;border:0;font-weight:600;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
 .btn:hover{transform:translateY(-2px)}
-.btn-primary{background:var(--coral);color:#fff;box-shadow:0 10px 24px -10px rgba(239,72,42,.7)}
+.btn-primary{background:var(--coral-cta);color:#fff;box-shadow:0 10px 24px -10px rgba(207,58,29,.7)}
 .btn-ghost{color:var(--tinta);box-shadow:inset 0 0 0 1.5px var(--linea)}
 .sec{padding:120px 0}
 .sec-h{font-size:clamp(36px,5vw,60px);margin-top:14px;max-width:18ch}
@@ -61,6 +67,7 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#contenido">Saltar al contenido</a>
 
 <header style="position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--fondo) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--linea)">
   <div class="wrap" style="display:flex;align-items:center;justify-content:space-between;height:72px">
@@ -72,14 +79,14 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
       <a class="nav-link" href="#demo">Demo</a>
       <a class="nav-link" href="#como">Cómo funciona</a>
       <a class="nav-link" href="#faq">Preguntas</a>
-      <button id="tema" type="button" aria-label="Cambiar entre modo claro y oscuro">
+      <button id="tema" type="button" aria-label="Modo oscuro" aria-pressed="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor"/></svg>
       </button>
     </nav>
   </div>
 </header>
 
-<main>
+<main id="contenido">
 <section id="inicio" class="sec" style="padding-top:96px;padding-bottom:80px">
   <div class="wrap hero-grid">
     <div>
@@ -150,7 +157,7 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
   <div class="wrap">
     <p class="eyebrow">Cómo funciona</p>
     <h2 class="sec-h">Tres pasos para entender cada cifra.</h2>
-    <ol class="grid-3" style="list-style:none;padding:0;margin:56px 0 0">
+    <ol class="grid-3" role="list" style="list-style:none;padding:0;margin:56px 0 0">
       <li class="card"><p class="eyebrow">01</p><h3 style="font-size:28px;margin-top:14px">Cuéntanos tu caso</h3><p class="muted" style="margin-top:12px">Régimen, actividad y tipo de gasto. Así Kontla sabe qué reglas aplican.</p></li>
       <li class="card"><p class="eyebrow">02</p><h3 style="font-size:28px;margin-top:14px">Mira la cuenta paso a paso</h3><p class="muted" style="margin-top:12px">Cada cifra aparece con su explicación, sin fórmulas escondidas.</p></li>
       <li class="card"><p class="eyebrow">03</p><h3 style="font-size:28px;margin-top:14px">Decide con criterio</h3><p class="muted" style="margin-top:12px">Sabrás qué preguntar a tu contador y qué documentos conservar.</p></li>
@@ -174,7 +181,7 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
 
 <section class="sec">
   <div class="wrap grid-2">
-    <div class="card"><p class="eyebrow">Lectura de facturas</p><h3 style="font-size:32px;margin-top:14px">Sube tu CFDI y entiende cada concepto.</h3><p class="muted" style="margin-top:14px">Kontla lee el archivo, separa el IVA, las retenciones y el total, y te dice qué parte es deducible según tu caso.</p></div>
+    <div class="card"><p class="eyebrow">Lectura de facturas</p><h3 style="font-size:32px;margin-top:14px">Sube tu CFDI y entiende cada concepto.</h3><p class="muted" style="margin-top:14px">Kontla lee el archivo, separa el IVA, las retenciones y el total, y te explica qué parte podría ser deducible según tu caso.</p></div>
     <div class="card"><p class="eyebrow">Fundamento legal</p><h3 style="font-size:32px;margin-top:14px">Cada explicación cita su base.</h3><p class="muted" style="margin-top:14px">Ves el artículo o disposición en que se apoya cada cálculo, para verificarlo tú mismo.</p></div>
     <div class="card"><p class="eyebrow">Resumen mensual</p><h3 style="font-size:32px;margin-top:14px">Tu mes en una sola pantalla.</h3><p class="muted" style="margin-top:14px">Ingresos, gastos y obligaciones próximas, con una explicación corta de lo que cambió.</p></div>
     <div class="card"><p class="eyebrow">Tu información</p><h3 style="font-size:32px;margin-top:14px">Tú decides qué se queda.</h3><p class="muted" style="margin-top:14px">Tus documentos son tuyos. Puedes revisar, corregir o borrar lo que cargaste.</p></div>
@@ -188,7 +195,7 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
     <div style="margin-top:40px;display:grid;gap:12px">
       <details class="card" style="padding:22px 26px"><summary>¿Kontla sustituye a mi contador?</summary><p class="muted" style="margin-top:12px">No. Te ayuda a entender tus cifras y a llegar mejor preparado a tu contador.</p></details>
       <details class="card" style="padding:22px 26px"><summary>¿Las respuestas son cálculos definitivos?</summary><p class="muted" style="margin-top:12px">Son explicaciones educativas con su fundamento. Las decisiones fiscales reales dependen de tu situación específica.</p></details>
-      <details class="card" style="padding:22px 26px"><summary>¿Mis datos fiscales están protegidos?</summary><p class="muted" style="margin-top:12px">Sí. Puedes ver, corregir o eliminar la información que cargas en cualquier momento.</p></details>
+      <details class="card" style="padding:22px 26px"><summary>¿Qué pasa con mis datos fiscales?</summary><p class="muted" style="margin-top:12px">Son tuyos. Puedes ver, corregir o eliminar la información que cargas en cualquier momento.</p></details>
     </div>
   </div>
 </section>
@@ -215,7 +222,7 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
       </p>
       <p style="margin-top:10px">Educación fiscal para México. La información es educativa y no sustituye la asesoría de un contador.</p>
     </div>
-    <nav style="display:flex;gap:24px;flex-wrap:wrap" aria-label="Pie de página"><a href="#demo">Demo</a><a href="#como">Cómo funciona</a><a href="#faq">Preguntas</a></nav>
+    <nav class="foot-nav" style="display:flex;gap:24px;flex-wrap:wrap" aria-label="Pie de página"><a href="#demo">Demo</a><a href="#como">Cómo funciona</a><a href="#faq">Preguntas</a></nav>
   </div>
 </footer>
 
@@ -227,15 +234,26 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
   var isr = document.getElementById('res-isr');
   var opciones = document.querySelectorAll('.opt');
 
+  var TEXTOS = {
+    personal: {
+      iva: 'No aplica: la compra es para uso personal.',
+      isr: 'No es deducible para ISR por ser gasto personal.'
+    },
+    sueldos: {
+      iva: 'Por lo general no: en sueldos y salarios no cobras IVA a clientes, así que no hay IVA contra el cual acreditarlo.',
+      isr: 'Por lo general no: en sueldos y salarios las compras para trabajar no se deducen mes a mes. En la declaración anual existen otras deducciones personales.'
+    },
+    negocio: {
+      iva: 'Posible, si la compra es para tu actividad, la factura (CFDI) está a tu nombre y el pago cumple los requisitos.',
+      isr: 'Puede deducirse mediante depreciación. El monto depende de tu régimen ({regimen}), así que Kontla te lo explica con tu caso.'
+    }
+  };
+
   function render() {
-    var personal = uso === 'personal';
-    iva.textContent = personal
-      ? 'No aplica: la compra es para uso personal.'
-      : 'Posible, si la compra es para tu actividad, la factura (CFDI) está a tu nombre y el pago cumple los requisitos.';
-    isr.textContent = personal
-      ? 'No es deducible para ISR por ser gasto personal.'
-      : 'Puede deducirse mediante depreciación. El monto depende de tu régimen (' +
-        regimen.options[regimen.selectedIndex].text + '), así que Kontla te lo explica con tu caso.';
+    var clave = uso === 'personal' ? 'personal' : (regimen.value === 'sueldos' ? 'sueldos' : 'negocio');
+    var nombre = regimen.options[regimen.selectedIndex].text;
+    iva.textContent = TEXTOS[clave].iva;
+    isr.textContent = TEXTOS[clave].isr.replace('{regimen}', nombre);
   }
 
   opciones.forEach(function (boton) {
@@ -248,11 +266,23 @@ details summary{cursor:pointer;font-weight:600;font-size:18px}
   regimen.addEventListener('change', render);
   render();
 
-  document.getElementById('tema').addEventListener('click', function () {
-    var root = document.documentElement;
+  var tema = document.getElementById('tema');
+  var root = document.documentElement;
+  function esOscuro() {
     var actual = root.getAttribute('data-theme');
-    var oscuro = actual === 'dark' || (!actual && matchMedia('(prefers-color-scheme: dark)').matches);
-    root.setAttribute('data-theme', oscuro ? 'light' : 'dark');
+    return actual === 'dark' || (!actual && matchMedia('(prefers-color-scheme: dark)').matches);
+  }
+  function aplicarTema(valor) {
+    if (valor) { root.setAttribute('data-theme', valor); }
+    tema.setAttribute('aria-pressed', String(esOscuro()));
+  }
+  var guardado = null;
+  try { guardado = localStorage.getItem('kontla-tema'); } catch (e) { guardado = null; }
+  aplicarTema(guardado === 'dark' || guardado === 'light' ? guardado : null);
+  tema.addEventListener('click', function () {
+    var valor = esOscuro() ? 'light' : 'dark';
+    aplicarTema(valor);
+    try { localStorage.setItem('kontla-tema', valor); } catch (e) { /* storage blocked: keep in-memory choice */ }
   });
 })();
 </script>

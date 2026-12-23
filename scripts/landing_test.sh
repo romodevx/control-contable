@@ -13,9 +13,17 @@ fail() { echo "FAIL: $1"; failures=$((failures + 1)); }
 [[ -f "$INDEX" ]] || { echo "FAIL: $INDEX missing"; exit 1; }
 
 grep -q '<html lang="es"' "$INDEX" || fail 'html lang must be "es"'
-grep -q '<meta name="description"' "$INDEX" || fail "meta description missing"
+grep -qE '<meta name="description" content="[^"]{50,}"' "$INDEX" || fail "meta description missing or too short"
 grep -q '<meta property="og:title"' "$INDEX" || fail "og:title missing"
-grep -q '<meta property="og:image"' "$INDEX" || fail "og:image missing"
+og_image="$(grep -oE '<meta property="og:image" content="[^"]+"' "$INDEX" | sed -E 's/.*content="([^"]+)"/\1/' || true)"
+if [[ -z "$og_image" ]]; then
+  fail "og:image missing"
+else
+  # Absolute URLs are set at deploy time; the file itself must ship under public/.
+  [[ -f "$PUBLIC/${og_image#https://*/}" ]] || [[ -f "$PUBLIC/${og_image#/}" ]] || fail "og:image file $og_image missing"
+fi
+grep -q 'class="skip-link"' "$INDEX" || fail "skip link missing"
+grep -q 'id="tema"[^>]*aria-pressed=' "$INDEX" || fail "theme toggle must expose aria-pressed"
 grep -q '<meta name="viewport"' "$INDEX" || fail "viewport meta missing"
 grep -q '<h1' "$INDEX" || fail "h1 missing"
 [[ "$(grep -c '<h1' "$INDEX")" -eq 1 ]] || fail "exactly one h1 expected"
