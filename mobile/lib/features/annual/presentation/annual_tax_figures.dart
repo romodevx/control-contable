@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/annual_tax.dart';
-import 'package:control_contable/api/generated/models/payment_source_counts.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/presentation/annual_labels.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_tax.dart';
+import 'package:cuentla/api/generated/models/payment_source_counts.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/annual/presentation/annual_labels.dart';
+import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// A computed section's annual ISR: income, personal deductions (PF), the

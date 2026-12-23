@@ -12,12 +12,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/access"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
 )
 
 func TestQuotaServiceRunMetersOnlySuccessAndRejectsAtLimit(t *testing.T) {

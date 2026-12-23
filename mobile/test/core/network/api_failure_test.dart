@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/token_pair.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/api/generated/models/token_pair.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:json_annotation/json_annotation.dart';

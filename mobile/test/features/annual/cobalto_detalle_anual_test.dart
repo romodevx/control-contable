@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/core/widgets/cobalto/hero_card.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

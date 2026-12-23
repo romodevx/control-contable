@@ -1,4 +1,4 @@
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
+import 'package:cuentla/features/auth/presentation/auth_copy.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

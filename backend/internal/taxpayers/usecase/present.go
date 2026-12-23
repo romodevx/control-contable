@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
 )
 
 // Client-safe messages. They never echo the input, an RFC or another

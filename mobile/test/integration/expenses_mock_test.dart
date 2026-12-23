@@ -8,17 +8,17 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/operation_kind.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/supplier_kind.dart';
-import 'package:control_contable/api/generated/models/supplier_regime.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
+import 'package:cuentla/api/generated/models/expense_create.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/operation_kind.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/supplier_kind.dart';
+import 'package:cuentla/api/generated/models/supplier_regime.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/expenses/data/expenses_repository.dart';
+import 'package:cuentla/features/taxpayers/application/client_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

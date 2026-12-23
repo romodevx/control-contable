@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
 )
 
 // The response bodies of getTaxpayerEstimate and getEstimateBreakdown,

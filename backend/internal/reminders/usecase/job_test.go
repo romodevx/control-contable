@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.uber.org/goleak"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase/pushtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase/pushtest"
 )
 
 const (
@@ -169,7 +169,7 @@ func TestReminderJob_EarlyReminder(t *testing.T) {
 	assert.Equal(t, usecase.PushNotification{
 		Title:      "Tu pago mensual estimado vence el lunes 18 de mayo",
 		Body:       "Revisa tu estimado de abril para: Ana, Taller Sur.",
-		DeepLink:   "controlcontable://estimate?period=2026-04",
+		DeepLink:   "cuentla://estimate?period=2026-04",
 		CollapseID: domain.CollapseID(jobCollapseKey(), jobUser1, april, domain.KindEarly),
 	}, sends[0].Notification)
 	assert.Equal(t, []uuid.UUID{uuid.MustParse(dev1), uuid.MustParse(dev2)}, sends[0].DeviceIDs)

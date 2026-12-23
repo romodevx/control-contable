@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/money_suggestions.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/core/forms/money_suggestions.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

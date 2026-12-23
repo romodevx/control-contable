@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/subscription_store.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/features/subscriptions/application/subscription_status.dart';
-import 'package:control_contable/features/subscriptions/domain/manage_subscription.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/subscription_store.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/features/subscriptions/application/subscription_status.dart';
+import 'package:cuentla/features/subscriptions/domain/manage_subscription.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

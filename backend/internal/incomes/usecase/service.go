@@ -11,11 +11,11 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/platform/usertext"
 )
 
 // maxDescription is the longest description, in characters (contract

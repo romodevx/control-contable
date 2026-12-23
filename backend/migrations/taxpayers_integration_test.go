@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 // Taxpayers migration (M2-03): taxpayers and taxpayer_regimes, docs/project-specs/

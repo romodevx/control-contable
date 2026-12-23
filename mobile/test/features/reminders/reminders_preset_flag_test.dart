@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_screen.dart';
-import 'package:control_contable/features/reminders/reminders_routes.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/reminders/presentation/reminders_screen.dart';
+import 'package:cuentla/features/reminders/reminders_routes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/annual_inputs_update.dart';
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/api/generated/models/annual_inputs.dart';
+import 'package:cuentla/api/generated/models/annual_inputs_update.dart';
+import 'package:cuentla/core/forms/checkbox_controller.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
 
 /// The labels of the annual facts form, already localized.
 typedef AnnualFactsFormCopy = ({

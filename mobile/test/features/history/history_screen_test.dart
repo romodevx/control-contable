@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/history/presentation/history_screen.dart';
-import 'package:control_contable/features/incomes/application/income_records.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
+import 'package:cuentla/api/generated/models/history_year.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/history/presentation/history_screen.dart';
+import 'package:cuentla/features/incomes/application/income_records.dart';
+import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';

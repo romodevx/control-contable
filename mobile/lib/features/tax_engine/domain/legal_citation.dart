@@ -1,4 +1,4 @@
-import 'package:control_contable/api/generated/models/citation.dart';
+import 'package:cuentla/api/generated/models/citation.dart';
 
 /// A law the app can name in full and link to its official text.
 typedef OfficialLaw = ({String name, Uri url});

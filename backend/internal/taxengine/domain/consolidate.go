@@ -3,8 +3,8 @@ package domain
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // The line codes of the consolidated IVA, in the order ConsolidateIVA

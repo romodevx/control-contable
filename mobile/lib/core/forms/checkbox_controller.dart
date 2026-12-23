@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
 import 'package:flutter/foundation.dart';
 
 /// A checkbox field (a consent, an opt-in). A required box left unchecked is

@@ -5,17 +5,17 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/router"
-	historyhttp "github.com/romodevx/control-contable/backend/internal/history/adapter/http"
-	histdomain "github.com/romodevx/control-contable/backend/internal/history/domain"
-	historyinfra "github.com/romodevx/control-contable/backend/internal/history/infra"
-	histusecase "github.com/romodevx/control-contable/backend/internal/history/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	taxenginehttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/cuentla/backend/adapter/http/router"
+	historyhttp "github.com/romodevx/cuentla/backend/internal/history/adapter/http"
+	histdomain "github.com/romodevx/cuentla/backend/internal/history/domain"
+	historyinfra "github.com/romodevx/cuentla/backend/internal/history/infra"
+	histusecase "github.com/romodevx/cuentla/backend/internal/history/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	taxenginehttp "github.com/romodevx/cuentla/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
 )
 
 // historyHandler serves module_history (M8-04).

@@ -12,9 +12,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
 )
 
 // Fixture presets of the annual smoke. demo_full is the only seeded preset

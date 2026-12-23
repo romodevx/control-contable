@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
 )
 
 // defs601 are the 601 PM definitions of the catalog (contract example regime601).

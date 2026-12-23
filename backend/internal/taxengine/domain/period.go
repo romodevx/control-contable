@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 const (

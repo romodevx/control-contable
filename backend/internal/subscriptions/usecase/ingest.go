@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
 )
 
 const (

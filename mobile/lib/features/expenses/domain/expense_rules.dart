@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/deductibility.dart';
-import 'package:control_contable/api/generated/models/expense_category.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/api/generated/models/deductibility.dart';
+import 'package:cuentla/api/generated/models/expense_category.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
 
 /// The category paid electronically or not at all (LISR 27-III).
 const String fuelCategory = 'combustible';

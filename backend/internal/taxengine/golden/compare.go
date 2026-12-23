@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
 )
 
 // compare lists every way got differs from want, to the centavo, plus every

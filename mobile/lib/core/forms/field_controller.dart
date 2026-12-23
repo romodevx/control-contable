@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
 import 'package:flutter/widgets.dart';
 
 /// One text field's text, focus and error, and the house validation policy

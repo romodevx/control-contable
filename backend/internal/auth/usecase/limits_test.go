@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // The per-account limits of MODULE-auth §5. A change here is a change to the

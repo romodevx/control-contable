@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/cobalto/text_weight.dart';
 import 'package:flutter/material.dart';
 
 /// One option of a [CobaltoSegmentedFilter].

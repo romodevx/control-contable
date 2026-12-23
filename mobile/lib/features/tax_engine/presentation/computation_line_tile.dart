@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/citation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/domain/rate_percent.dart';
-import 'package:control_contable/features/tax_engine/presentation/citation_disclosure.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/citation.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/tax_engine/domain/rate_percent.dart';
+import 'package:cuentla/features/tax_engine/presentation/citation_disclosure.dart';
+import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
+import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 const double _cpaIconSize = 18;

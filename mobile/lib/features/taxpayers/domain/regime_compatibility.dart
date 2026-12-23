@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
 
 /// The incompatible pairs among [selected] (in selection order), keyed by
 /// the code of the later regime of each pair; the value names the earlier

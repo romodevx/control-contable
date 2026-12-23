@@ -1,5 +1,5 @@
-import 'package:control_contable/features/incomes/domain/income_basis.dart';
-import 'package:control_contable/features/incomes/domain/income_math.dart';
+import 'package:cuentla/features/incomes/domain/income_basis.dart';
+import 'package:cuentla/features/incomes/domain/income_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../taxpayers/taxpayers_fakes.dart' show heldRegime;

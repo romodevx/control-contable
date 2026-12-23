@@ -1,10 +1,10 @@
 import 'dart:math' as math;
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/server_field_errors.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 
 const int _secondsPerMinute = 60;
 

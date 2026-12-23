@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
 )
 
 // Auth service migration (M1-03): legal_documents, trial_registry and the SECURITY

@@ -16,9 +16,9 @@ import (
 // carries money and rates: the engine, the money type and the shared
 // fiscal kernel (ADR-0001 O7, ADR-0002).
 var noFloatPatterns = []string{
-	"github.com/romodevx/control-contable/backend/internal/taxengine/...",
-	"github.com/romodevx/control-contable/backend/internal/platform/money/...",
-	"github.com/romodevx/control-contable/backend/internal/kernel/...",
+	"github.com/romodevx/cuentla/backend/internal/taxengine/...",
+	"github.com/romodevx/cuentla/backend/internal/platform/money/...",
+	"github.com/romodevx/cuentla/backend/internal/kernel/...",
 }
 
 // floatProbe is a fixture package with one float of each form forbidigo

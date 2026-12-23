@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
 )
 
 func TestQuotaPolicySummary(t *testing.T) {

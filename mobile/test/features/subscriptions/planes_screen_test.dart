@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/access_summary.dart';
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
+import 'package:cuentla/api/generated/models/access_level.dart';
+import 'package:cuentla/api/generated/models/access_summary.dart';
+import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

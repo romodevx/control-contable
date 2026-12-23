@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
 import 'package:flutter/foundation.dart';
 
 /// One option of a choice field: the `value` sent to the server and the

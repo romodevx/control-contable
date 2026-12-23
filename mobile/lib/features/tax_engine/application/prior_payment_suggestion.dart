@@ -1,5 +1,5 @@
-import 'package:control_contable/features/tax_engine/application/estimate.dart';
-import 'package:control_contable/features/tax_engine/domain/prior_payment_suggestion.dart';
+import 'package:cuentla/features/tax_engine/application/estimate.dart';
+import 'package:cuentla/features/tax_engine/domain/prior_payment_suggestion.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

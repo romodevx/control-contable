@@ -1,8 +1,8 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/purchases/dev_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/purchases/rcfake_purchases_gateway.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/purchases/dev_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/purchases/rcfake_purchases_gateway.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

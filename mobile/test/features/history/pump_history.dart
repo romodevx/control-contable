@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
-import 'package:control_contable/features/annual/data/annual_repository.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
-import 'package:control_contable/features/history/data/history_repository.dart';
-import 'package:control_contable/features/history/history_routes.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/history_viewed_request.dart';
+import 'package:cuentla/api/generated/models/history_year.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/annual/data/annual_inputs_repository.dart';
+import 'package:cuentla/features/annual/data/annual_repository.dart';
+import 'package:cuentla/features/expenses/data/expenses_repository.dart';
+import 'package:cuentla/features/history/data/history_repository.dart';
+import 'package:cuentla/features/history/history_routes.dart';
+import 'package:cuentla/features/incomes/data/incomes_repository.dart';
+import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -145,7 +145,7 @@ class HistoryHarness {
             taxpayer(regimes: [heldRegime('612')]),
           ],
     );
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       brightness: brightness,
       enabledModules: {...modules, if (redesign) AppModule.redesignCobalto},

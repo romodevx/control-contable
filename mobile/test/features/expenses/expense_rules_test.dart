@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/deductibility.dart';
-import 'package:control_contable/api/generated/models/expense_category.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/features/expenses/domain/expense_rules.dart';
+import 'package:cuentla/api/generated/models/deductibility.dart';
+import 'package:cuentla/api/generated/models/expense_category.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/features/expenses/domain/expense_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../taxpayers/taxpayers_fakes.dart';

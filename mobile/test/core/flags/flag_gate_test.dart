@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/flags/flags_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

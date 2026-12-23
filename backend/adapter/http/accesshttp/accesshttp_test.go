@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/accesshttp"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
+	"github.com/romodevx/cuentla/backend/adapter/http/accesshttp"
+	"github.com/romodevx/cuentla/backend/internal/platform/access"
 )
 
 func intPtr(n int) *int { return &n }

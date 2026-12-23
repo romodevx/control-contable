@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 // previewPayment stands in for the payment method a preview does not know:

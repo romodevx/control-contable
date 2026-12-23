@@ -1,11 +1,11 @@
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/app/feature_modules.dart';
-import 'package:control_contable/app/font_licenses.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/data/firebase_push_messaging.dart';
+import 'package:cuentla/app/app.dart';
+import 'package:cuentla/app/feature_modules.dart';
+import 'package:cuentla/app/font_licenses.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/diagnostics/error_reporter.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/reminders/application/push_messaging.dart';
+import 'package:cuentla/features/reminders/data/firebase_push_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -44,7 +44,7 @@ Future<void> bootstrap(
         ...appFeatureWiring,
         ...overrides,
       ],
-      child: const ControlContableApp(),
+      child: const CuentlaApp(),
     ),
   );
 }

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/incomes/presentation/income_edit_screen.dart';
-import 'package:control_contable/features/incomes/presentation/income_form_screen.dart';
-import 'package:control_contable/features/incomes/presentation/incomes_screen.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/incomes/presentation/income_edit_screen.dart';
+import 'package:cuentla/features/incomes/presentation/income_form_screen.dart';
+import 'package:cuentla/features/incomes/presentation/incomes_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Locations owned by `module_incomes`. They scope to the active taxpayer,

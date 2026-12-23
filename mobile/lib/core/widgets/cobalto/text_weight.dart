@@ -1,4 +1,4 @@
-import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/widgets.dart';
 
 /// Sets a text style's weight the way the app theme does: on variable faces

@@ -1,5 +1,5 @@
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/widgets/cobalto/section_card.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The heading over one day of movements: "Hoy", "Ayer", otherwise the

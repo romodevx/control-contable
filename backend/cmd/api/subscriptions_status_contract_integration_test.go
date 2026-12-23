@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcfake"
+	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/rcfake"
 )
 
 // Contract tests of getSubscription and syncSubscription (M7-4.1, M7-4.2) through the

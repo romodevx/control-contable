@@ -1,7 +1,7 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/network/api_dio.dart';
-import 'package:control_contable/core/network/auth_interceptor.dart';
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/network/api_dio.dart';
+import 'package:cuentla/core/network/auth_interceptor.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

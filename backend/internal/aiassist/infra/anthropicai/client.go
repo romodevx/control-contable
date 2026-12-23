@@ -17,9 +17,9 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 	"github.com/anthropics/anthropic-sdk-go/v2/shared/constant"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 const (

@@ -1,7 +1,7 @@
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/router/boot_splash_screen.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/app/app.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/router/boot_splash_screen.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -24,7 +24,7 @@ void main() {
     tester,
   ) async {
     final semantics = tester.ensureSemantics();
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
     await _openNotFound(tester);
 
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
@@ -58,7 +58,7 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = _maxSupportedTextScale;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
     expect(tester.takeException(), isNull);
 
     await _openNotFound(tester);

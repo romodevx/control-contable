@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	taxengine "github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	taxengine "github.com/romodevx/cuentla/backend/internal/taxengine/domain"
 )
 
 // Every disclaimer code the tax engine can attach must be in the contract's

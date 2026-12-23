@@ -7,12 +7,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
 )
 
 // The targeted half of the engine property suite (M5-24): every published

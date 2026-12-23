@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/features/incomes/application/income_list.dart';
-import 'package:control_contable/features/incomes/application/income_records.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/records/stacked_undo.dart';
+import 'package:cuentla/features/incomes/application/income_list.dart';
+import 'package:cuentla/features/incomes/application/income_records.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

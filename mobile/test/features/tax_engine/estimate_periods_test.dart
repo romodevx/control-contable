@@ -1,4 +1,4 @@
-import 'package:control_contable/features/tax_engine/domain/estimate_periods.dart';
+import 'package:cuentla/features/tax_engine/domain/estimate_periods.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

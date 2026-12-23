@@ -1,4 +1,4 @@
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
+import 'package:cuentla/core/diagnostics/error_reporter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 

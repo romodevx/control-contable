@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_footer.dart';
-import 'package:control_contable/core/forms/form_scope.dart';
-import 'package:control_contable/core/forms/unsaved_changes.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_footer.dart';
+import 'package:cuentla/core/forms/form_scope.dart';
+import 'package:cuentla/core/forms/unsaved_changes.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 

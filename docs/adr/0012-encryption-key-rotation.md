@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Status | **Accepted** (2026-12-09, with amendments: reviewed against the implementation merged in [#180](https://github.com/romodevx/control-contable/pull/180); see [Review amendments](#review-amendments-2026-12-09) and [Known limits](#known-limits)). Proposed 2026-10-15 on WP3 branch `feature/key-reseal-job` |
+| Status | **Accepted** (2026-12-09, with amendments: reviewed against the implementation merged in [#180](https://github.com/romodevx/cuentla/pull/180); see [Review amendments](#review-amendments-2026-12-09) and [Known limits](#known-limits)). Proposed 2026-10-15 on WP3 branch `feature/key-reseal-job` |
 | Date | 2026-10-15 |
 | Related | WP3 encryption key rotation / re-seal job, PR #180, story FU2 (key rotation hardening), ADR-0013 (pepper rotation, separate), [ADR-0011](0011-access-and-authorization.md), migration `20261024100000_key_reseal.sql`, [key rotation runbook](../runbooks/key-rotation.md) |
 | Owner | architect (drafted by backend-sr) |
@@ -145,7 +145,7 @@ items 3 and 4 were completed in FU2-3. See the current operator procedure in
    gated on `app.key_reseal_scan`, which any session can set. It is safe today only because every
    other `cc_worker_definer` function on `taxpayers` filters explicitly. FU2-2 addressed this:
    a dedicated definer role owns the re-seal scan functions and the policy, replacing the GUC.
-   Done in FU2-2 ([#204](https://github.com/romodevx/control-contable/pull/204), migration
+   Done in FU2-2 ([#204](https://github.com/romodevx/cuentla/pull/204), migration
    `20261209100000`): `cc_reseal_definer`, policies gated on the role alone.
 2. **Re-seal bumps `updated_at`.** The `users`, `taxpayers` and `devices` `*_set_updated_at`
    triggers stamp `updated_at` on every rewrite, although the user-visible value did not change

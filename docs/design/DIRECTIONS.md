@@ -1,4 +1,4 @@
-# Design directions — Control Contable
+# Design directions — Cuentla
 
 ## Chosen direction: Cobalto (2026-12-18)
 

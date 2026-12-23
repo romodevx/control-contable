@@ -1,8 +1,8 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

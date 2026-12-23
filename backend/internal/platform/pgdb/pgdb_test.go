@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
 )
 
 // unreachableDSN points at a closed loopback port: connecting is refused at once,

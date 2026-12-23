@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_picker.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_step.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_picker.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

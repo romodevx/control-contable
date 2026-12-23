@@ -8,9 +8,9 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
 )
 
 // dummySecretBytes is the size of the random phrase behind the dummy hash.

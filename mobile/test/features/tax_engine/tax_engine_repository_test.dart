@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:cuentla/api/generated/api_client.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

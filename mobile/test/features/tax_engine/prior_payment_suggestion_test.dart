@@ -1,4 +1,4 @@
-import 'package:control_contable/features/tax_engine/domain/prior_payment_suggestion.dart';
+import 'package:cuentla/features/tax_engine/domain/prior_payment_suggestion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'estimate_fixtures.dart';

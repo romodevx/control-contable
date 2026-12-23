@@ -8,11 +8,11 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/register_request.dart';
-import 'package:control_contable/api/generated/models/verify_email_request.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
+import 'package:cuentla/api/generated/models/register_request.dart';
+import 'package:cuentla/api/generated/models/verify_email_request.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/features/auth/application/legal_documents.dart';
+import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

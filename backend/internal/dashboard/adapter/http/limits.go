@@ -3,7 +3,7 @@ package dashboardhttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // dashboardReadBudget is getDashboard's per-user budget (MODULE-dashboard

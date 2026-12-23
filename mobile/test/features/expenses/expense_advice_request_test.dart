@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/features/expenses/application/expense_advice_request.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_request.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/features/expenses/application/expense_advice_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'expenses_fakes.dart';

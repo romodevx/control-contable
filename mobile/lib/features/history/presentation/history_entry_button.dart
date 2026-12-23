@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/features/history/history_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/features/history/history_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

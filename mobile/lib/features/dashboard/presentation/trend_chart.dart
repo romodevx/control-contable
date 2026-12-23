@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/trend_point.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_labels.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_paint.dart';
+import 'package:cuentla/api/generated/models/trend_point.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:cuentla/features/dashboard/presentation/trend_labels.dart';
+import 'package:cuentla/features/dashboard/presentation/trend_paint.dart';
 import 'package:flutter/material.dart';
 
 /// Width of one month column: a ≥ 44 px target, so a full year scrolls

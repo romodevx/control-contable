@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
+import 'package:cuentla/api/generated/models/annual_estimate.dart';
+import 'package:cuentla/api/generated/models/annual_section_kind.dart';
 
 /// Salaries (605): the employer withholds; there is no provisional payment.
 const String _salaryRegime = '605';

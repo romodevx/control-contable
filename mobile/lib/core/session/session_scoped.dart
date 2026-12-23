@@ -1,4 +1,4 @@
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Ties the provider being built through [ref] to the signed-in user: when

@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/salary_statement.dart';
-import 'package:control_contable/api/generated/models/salary_statement_list.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/application/annual_input_data.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_card.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_list.dart';
-import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
-import 'package:control_contable/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
-import 'package:control_contable/features/annual/presentation/salary_statement_sheet.dart';
-import 'package:control_contable/features/annual/presentation/salary_statement_tile.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/salary_statement.dart';
+import 'package:cuentla/api/generated/models/salary_statement_list.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/core/widgets/cobalto/section_card.dart';
+import 'package:cuentla/features/annual/application/annual_estimate.dart';
+import 'package:cuentla/features/annual/application/annual_input_data.dart';
+import 'package:cuentla/features/annual/presentation/annual_input_card.dart';
+import 'package:cuentla/features/annual/presentation/annual_input_list.dart';
+import 'package:cuentla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:cuentla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
+import 'package:cuentla/features/annual/presentation/salary_statement_sheet.dart';
+import 'package:cuentla/features/annual/presentation/salary_statement_tile.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

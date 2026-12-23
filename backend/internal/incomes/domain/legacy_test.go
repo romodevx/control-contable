@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 // MODULE-withholdings §5.2: the deprecated counterparty_type of a record

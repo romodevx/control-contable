@@ -1,5 +1,5 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

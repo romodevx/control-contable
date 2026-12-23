@@ -1,5 +1,5 @@
-import 'package:control_contable/features/taxpayers/presentation/stop_notice.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/features/taxpayers/presentation/stop_notice.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// What a read-only user (`402 entitlement_required`: trial over, no plan)

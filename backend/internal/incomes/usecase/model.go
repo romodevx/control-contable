@@ -3,9 +3,9 @@ package usecase
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // List page sizes (contract Limit).

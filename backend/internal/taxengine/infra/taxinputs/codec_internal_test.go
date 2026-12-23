@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
 )
 
 func ptr[T any](v T) *T { return &v }

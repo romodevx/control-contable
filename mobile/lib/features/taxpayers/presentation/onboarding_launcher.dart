@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

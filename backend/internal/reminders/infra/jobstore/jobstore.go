@@ -15,9 +15,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 const (

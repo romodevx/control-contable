@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/annual_input_target.dart';
-import 'package:control_contable/api/generated/models/annual_missing_input.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/api/generated/models/annual_input_target.dart';
+import 'package:cuentla/api/generated/models/annual_missing_input.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
 
 /// Where [input] is completed for [taxpayerId] in [fiscalYear]: its annual
 /// screen (ANN-19..21), or the monthly tax-inputs form opened at its key

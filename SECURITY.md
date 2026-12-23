@@ -1,6 +1,6 @@
 # Security policy
 
-Control Contable handles Mexican taxpayer data (RFC, CURP, income and expense records), so we
+Cuentla handles Mexican taxpayer data (RFC, CURP, income and expense records), so we
 take reports seriously and answer them privately.
 
 ## Reporting a vulnerability
@@ -9,7 +9,7 @@ take reports seriously and answer them privately.
 
 Report it through GitHub's private vulnerability reporting:
 **Security → Report a vulnerability** on this repository
-(<https://github.com/romodevx/control-contable/security/advisories/new>).
+(<https://github.com/romodevx/cuentla/security/advisories/new>).
 
 Please include:
 

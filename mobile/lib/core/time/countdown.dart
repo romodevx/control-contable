@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:control_contable/core/time/clock.dart';
+import 'package:cuentla/core/time/clock.dart';
 import 'package:flutter/foundation.dart';
 
 const Duration _tick = Duration(seconds: 1);

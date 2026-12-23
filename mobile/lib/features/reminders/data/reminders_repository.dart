@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/clients/reminders_client.dart';
-import 'package:control_contable/api/generated/models/device_create.dart';
-import 'package:control_contable/api/generated/models/device_platform.dart';
-import 'package:control_contable/api/generated/models/reminder_settings.dart';
-import 'package:control_contable/api/generated/models/tax_calendar.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
+import 'package:cuentla/api/generated/clients/reminders_client.dart';
+import 'package:cuentla/api/generated/models/device_create.dart';
+import 'package:cuentla/api/generated/models/device_platform.dart';
+import 'package:cuentla/api/generated/models/reminder_settings.dart';
+import 'package:cuentla/api/generated/models/tax_calendar.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/reminders/domain/push_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The reminder operations of M9 (`/v1/devices`, `/v1/reminder-settings`,

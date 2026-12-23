@@ -1,7 +1,7 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/purchases/purchases_identity.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/purchases/purchases_identity.dart';
+import 'package:cuentla/features/auth/application/profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The store's current offering for the signed-in user: the SDK is pointed

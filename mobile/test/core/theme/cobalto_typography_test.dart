@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_theme.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/core/theme/app_theme.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

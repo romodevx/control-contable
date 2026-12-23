@@ -1,4 +1,4 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
 import 'package:intl/intl.dart';
 
 /// The smallest saving the Planes screen advertises (PLAN-subscriptions §7).

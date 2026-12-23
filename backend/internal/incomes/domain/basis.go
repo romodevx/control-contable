@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+import "github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 
 // Tax names a tax whose income date depends on the regime.
 type Tax string

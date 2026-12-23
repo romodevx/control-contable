@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/flags/flags_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

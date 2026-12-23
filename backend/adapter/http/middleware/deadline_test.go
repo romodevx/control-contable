@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/httperr"
-	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
+	"github.com/romodevx/cuentla/backend/adapter/http/middleware"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
 )
 
 // hangingManager is a tx.Manager over a database that never answers: every

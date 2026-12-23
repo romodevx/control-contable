@@ -1,4 +1,4 @@
-import 'package:control_contable/core/forms/money.dart';
+import 'package:cuentla/core/forms/money.dart';
 
 /// The minus sign (U+2212) of negative amounts (DIRECTIONS.md "Numbers").
 const String minusSign = '−';

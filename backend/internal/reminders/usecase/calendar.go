@@ -12,8 +12,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 // ErrMissingDependency reports a use case wired without one of its ports.

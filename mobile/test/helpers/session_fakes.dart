@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/token_pair.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
+import 'package:cuentla/api/generated/models/token_pair.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/services.dart';
 
 /// A token pair as `login`, `verifyEmail` or `refreshSession` answer it.

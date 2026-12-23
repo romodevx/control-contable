@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/history_year_totals.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/history_year_totals.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// "Suma de estimados mensuales": the year's ISR, IVA payable,

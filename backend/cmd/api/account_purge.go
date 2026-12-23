@@ -3,11 +3,11 @@ package main
 import (
 	"context"
 
-	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
-	authdomain "github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	subscriptionsdomain "github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
+	subscriptionscore "github.com/romodevx/cuentla/backend/cmd/internal/subscriptions"
+	authdomain "github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	subscriptionsdomain "github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/store"
 )
 
 // accountPurger is deleteMe's AccountDataPurger (M7-4.6): the subscriptions module's

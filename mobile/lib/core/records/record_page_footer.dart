@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
 import 'package:flutter/material.dart';
 
 /// The end of a paged record list: once built (it scrolled into view) it

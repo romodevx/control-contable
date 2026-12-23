@@ -1,4 +1,4 @@
-import 'package:control_contable/features/taxpayers/domain/regime_in_effect.dart';
+import 'package:cuentla/features/taxpayers/domain/regime_in_effect.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'taxpayers_fakes.dart';

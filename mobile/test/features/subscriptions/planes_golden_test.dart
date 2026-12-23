@@ -1,14 +1,14 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
-import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
-import 'package:control_contable/features/subscriptions/presentation/planes_screen.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/features/auth/data/auth_repository.dart';
+import 'package:cuentla/features/auth/data/profile_repository.dart';
+import 'package:cuentla/features/subscriptions/data/pending_purchase_store.dart';
+import 'package:cuentla/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:cuentla/features/subscriptions/presentation/planes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

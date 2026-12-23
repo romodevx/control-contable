@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
 )
 
 const (

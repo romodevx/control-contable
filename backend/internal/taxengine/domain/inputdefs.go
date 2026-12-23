@@ -4,8 +4,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // InputDef is one regimes.required_inputs element (contract TaxInputDef):

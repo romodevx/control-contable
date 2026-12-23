@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
 )
 
 func (w *world) salary(now time.Time) *annual.SalaryStatements {

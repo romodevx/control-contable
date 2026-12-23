@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/taxengine/annualgolden"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/golden"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/annualgolden"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/golden"
 )
 
 func file(s string) *fstest.MapFile { return &fstest.MapFile{Data: []byte(s)} }

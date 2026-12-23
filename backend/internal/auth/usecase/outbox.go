@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
 )
 
 // EmailKind says which auth email an OutboundEmail is.

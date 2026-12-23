@@ -13,9 +13,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
 )
 
 // Contract tests of the WH-07 contract step (0.10.1, ADR-0008): derived

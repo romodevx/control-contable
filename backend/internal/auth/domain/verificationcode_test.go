@@ -14,7 +14,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
 )
 
 // unbiasedLimit is the largest multiple of 10^6 that fits in a uint32

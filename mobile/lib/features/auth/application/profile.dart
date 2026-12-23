@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/me.dart';
-import 'package:control_contable/api/generated/models/user.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
+import 'package:cuentla/api/generated/models/me.dart';
+import 'package:cuentla/api/generated/models/user.dart';
+import 'package:cuentla/features/auth/data/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The signed-in user's profile and access state (`GET /v1/me`), read once

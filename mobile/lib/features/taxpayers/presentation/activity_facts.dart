@@ -1,5 +1,5 @@
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// A SAT activity's catalog description and its code ("Código SAT 621"),

@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/annual_breakdown_line.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line_operation.dart';
-import 'package:control_contable/features/tax_engine/presentation/computation_line_tile.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown_line.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown_line_operation.dart';
+import 'package:cuentla/features/tax_engine/presentation/computation_line_tile.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// `AnnualLineSource` values of the contract.

@@ -10,12 +10,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/principal"
 )
 
 type fakeRefresher struct {

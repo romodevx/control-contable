@@ -1,16 +1,16 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/history/application/history.dart';
-import 'package:control_contable/features/history/data/history_repository.dart';
-import 'package:control_contable/features/history/domain/history_viewed.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/api/generated/models/history_viewed_request.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/history/application/history.dart';
+import 'package:cuentla/features/history/data/history_repository.dart';
+import 'package:cuentla/features/history/domain/history_viewed.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 const _logName = 'history';

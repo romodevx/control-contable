@@ -5,16 +5,16 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/router"
-	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	remindershttp "github.com/romodevx/control-contable/backend/internal/reminders/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/pushtoken"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/store"
-	remindersusecase "github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/adapter/http/router"
+	"github.com/romodevx/cuentla/backend/cmd/internal/sealing"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	remindershttp "github.com/romodevx/cuentla/backend/internal/reminders/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/pushtoken"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/store"
+	remindersusecase "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 // remindersHandler serves the module_reminders operations: getTaxCalendar

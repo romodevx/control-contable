@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
 )
 
 const moduleTaxEngine = "module_tax_engine"

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/features/taxpayers/domain/regime_in_effect.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/features/taxpayers/domain/regime_in_effect.dart';
+import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

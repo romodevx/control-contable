@@ -3,7 +3,7 @@ package usecase
 import (
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 var (

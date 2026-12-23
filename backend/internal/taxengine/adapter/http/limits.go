@@ -3,7 +3,7 @@ package taxenginehttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // inputWriteBudget is the per-user write budget of putTaxInputs

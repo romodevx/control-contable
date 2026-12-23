@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/widgets.dart';
 
 /// Room the sticky footer takes (primary row, secondary row, padding). A

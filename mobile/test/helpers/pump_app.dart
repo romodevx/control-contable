@@ -1,10 +1,10 @@
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/app/feature_modules.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
+import 'package:cuentla/app/app.dart';
+import 'package:cuentla/app/feature_modules.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_repository.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -28,7 +28,7 @@ final AppConfig testConfig = AppConfig.resolve(flavor: AppFlavor.dev);
 /// reads the push installation marker, M9 security gate F1). [settle]
 /// `false` pumps a few frames instead of settling, for a screen that shows
 /// an endless spinner while it loads.
-Future<void> pumpControlContableApp(
+Future<void> pumpCuentlaApp(
   WidgetTester tester, {
   Brightness brightness = Brightness.light,
   List<Override> overrides = const [],
@@ -56,7 +56,7 @@ Future<void> pumpControlContableApp(
         ),
         ...overrides,
       ],
-      child: const ControlContableApp(),
+      child: const CuentlaApp(),
     ),
   );
   if (settle) {

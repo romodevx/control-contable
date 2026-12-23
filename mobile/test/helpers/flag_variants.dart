@@ -1,8 +1,8 @@
-import 'package:control_contable/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/app_module.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// One state of a module flag a flag-aware suite runs under: `enabled` is
-/// what `GET /v1/flags` answers (pass it to `pumpControlContableApp`).
+/// what `GET /v1/flags` answers (pass it to `pumpCuentlaApp`).
 typedef FlagVariant = ({String name, bool isOn, Set<AppModule> enabled});
 
 /// [module] ON, then OFF, each on top of [base] (the other modules the

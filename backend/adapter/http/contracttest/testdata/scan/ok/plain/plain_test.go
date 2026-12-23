@@ -3,7 +3,7 @@ package plain
 import (
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
 )
 
 func TestPlain(t *testing.T) {

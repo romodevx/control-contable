@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/activity_link.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/advice_fundamento.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
+import 'package:cuentla/api/generated/models/activity_link.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/features/ai_assist/presentation/advice_fundamento.dart';
+import 'package:cuentla/features/ai_assist/presentation/ai_advice_action.dart';
+import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

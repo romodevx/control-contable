@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Routes every way out of a form page (system back, the app bar's back)

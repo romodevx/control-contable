@@ -1,4 +1,4 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// An empty record month: what is missing, a warm line on why it is worth

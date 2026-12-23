@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _pbxprojPath = 'ios/Runner.xcodeproj/project.pbxproj';
 const _schemesDir = 'ios/Runner.xcodeproj/xcshareddata/xcschemes';
 const _infoPlistPath = 'ios/Runner/Info.plist';
-const _baseBundleId = 'mx.romodevx.controlContable';
+const _baseBundleId = 'mx.cuentla.app';
 const _testsBundleId = '$_baseBundleId.RunnerTests';
 
 class _Flavor {
@@ -26,9 +26,9 @@ class _Flavor {
 }
 
 const _flavors = [
-  _Flavor('dev', '$_baseBundleId.dev', 'Control Contable Dev'),
-  _Flavor('staging', '$_baseBundleId.staging', 'Control Contable Staging'),
-  _Flavor('prod', _baseBundleId, 'Control Contable'),
+  _Flavor('dev', '$_baseBundleId.dev', 'Cuentla Dev'),
+  _Flavor('staging', '$_baseBundleId.staging', 'Cuentla Staging'),
+  _Flavor('prod', _baseBundleId, 'Cuentla'),
 ];
 
 /// Build type → the Flutter xcconfig its configurations must be based on.
@@ -159,7 +159,7 @@ void main() {
     for (final config in runnerDefaults) {
       expect(
         config.setting('APP_DISPLAY_NAME'),
-        'Control Contable',
+        'Cuentla',
         reason: config.name,
       );
     }

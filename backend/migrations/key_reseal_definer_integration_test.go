@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 // Re-seal definer role (FU2-2, ADR-0012): the cross-user reads of the key re-seal run as

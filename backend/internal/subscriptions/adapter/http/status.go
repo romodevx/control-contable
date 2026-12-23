@@ -4,14 +4,14 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/accesshttp"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/cuentla/backend/adapter/http/accesshttp"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/principal"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
 )
 
 const (

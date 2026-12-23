@@ -11,14 +11,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/infra/annualinputs"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/platform/access"
+	"github.com/romodevx/cuentla/backend/internal/platform/access/accessgorm"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/infra/annualinputs"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

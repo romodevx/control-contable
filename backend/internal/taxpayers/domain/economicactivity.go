@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
+	"github.com/romodevx/cuentla/backend/internal/platform/usertext"
 )
 
 // MaxEconomicActivityLabelLength matches the contract's rune limit.

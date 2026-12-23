@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/history/domain"
-	"github.com/romodevx/control-contable/backend/internal/history/usecase"
+	"github.com/romodevx/cuentla/backend/internal/history/domain"
+	"github.com/romodevx/cuentla/backend/internal/history/usecase"
 )
 
 // The response body of getHistory, field for field as the contract

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/features/tax_engine/application/tax_inputs.dart';
-import 'package:control_contable/features/tax_engine/presentation/tax_input_fields.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/core/access/paywall_sheet.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/features/tax_engine/application/tax_inputs.dart';
+import 'package:cuentla/features/tax_engine/presentation/tax_input_fields.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

@@ -8,8 +8,8 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
 )
 
 // statusByCode follows the response descriptions of the contract:

@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/tax_input_def.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/api/generated/models/tax_input_def.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/core/forms/checkbox_controller.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
 
 /// The editable state of one `TaxInputDef`, by its kind.
 sealed class TaxInputEntry {

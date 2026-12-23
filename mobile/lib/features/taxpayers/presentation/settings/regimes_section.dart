@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/end_regime_panel.dart';
-import 'package:control_contable/features/taxpayers/presentation/taxpayer_tile.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/end_regime_panel.dart';
+import 'package:cuentla/features/taxpayers/presentation/taxpayer_tile.dart';
+import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

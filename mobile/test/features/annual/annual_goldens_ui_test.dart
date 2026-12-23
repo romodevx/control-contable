@@ -1,4 +1,4 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

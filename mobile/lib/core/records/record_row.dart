@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// One record in a month list, in the columns of its form: the date, what

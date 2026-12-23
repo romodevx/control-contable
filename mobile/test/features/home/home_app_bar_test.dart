@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/auth/presentation/sign_out_button.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Ajustes' *Cerrar sesión* ([SignOutAction]): a full-width outlined

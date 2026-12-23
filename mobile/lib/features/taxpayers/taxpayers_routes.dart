@@ -1,9 +1,9 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_screen.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/add_regime_screen.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/regime_options_screen.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/add_regime_screen.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/regime_options_screen.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Path parameter of a taxpayer's id.

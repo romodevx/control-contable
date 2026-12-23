@@ -6,10 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	expenses "github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/infra/ratecatalog"
+	expenses "github.com/romodevx/cuentla/backend/internal/expenses/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/infra/ratecatalog"
 )
 
 // The view is what the composition root hands fiscal.DeriveWithholdings.

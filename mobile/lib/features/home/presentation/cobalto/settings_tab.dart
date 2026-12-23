@@ -1,11 +1,11 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/account_card.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/account_section.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/sign_out_row.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/taxpayers_section.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/home/presentation/cobalto/settings/account_card.dart';
+import 'package:cuentla/features/home/presentation/cobalto/settings/account_section.dart';
+import 'package:cuentla/features/home/presentation/cobalto/settings/sign_out_row.dart';
+import 'package:cuentla/features/home/presentation/cobalto/settings/taxpayers_section.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The Ajustes tab (PLAN-redesign-cobalto RD-9.1), only in the Cobalto

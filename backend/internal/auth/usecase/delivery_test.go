@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
 )
 
 const deliveryBatch = 3

@@ -23,11 +23,11 @@
 package pm
 
 import (
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
 )
 
 // Error is a pm error; its values are constants matched with errors.Is.

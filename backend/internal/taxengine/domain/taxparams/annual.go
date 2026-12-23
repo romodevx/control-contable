@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Keys of the annual return parameters (MODULE-annual §2.7, §2.9; ANN-04).

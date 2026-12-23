@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
 )
 
 const (

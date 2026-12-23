@@ -1,20 +1,20 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/annual/presentation/annual_entry_button.dart';
-import 'package:control_contable/features/auth/presentation/account_button.dart';
-import 'package:control_contable/features/auth/presentation/sign_out_button.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_home.dart';
-import 'package:control_contable/features/expenses/presentation/expenses_entry_button.dart';
-import 'package:control_contable/features/history/presentation/history_entry_button.dart';
-import 'package:control_contable/features/incomes/presentation/incomes_entry_button.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_entry_button.dart';
-import 'package:control_contable/features/tax_engine/presentation/open_estimate_button.dart';
-import 'package:control_contable/features/taxpayers/presentation/add_taxpayer_button.dart';
-import 'package:control_contable/features/taxpayers/presentation/no_regime_prompt.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_launcher.dart';
-import 'package:control_contable/features/taxpayers/presentation/taxpayer_switcher.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/annual/presentation/annual_entry_button.dart';
+import 'package:cuentla/features/auth/presentation/account_button.dart';
+import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
+import 'package:cuentla/features/dashboard/presentation/dashboard_home.dart';
+import 'package:cuentla/features/expenses/presentation/expenses_entry_button.dart';
+import 'package:cuentla/features/history/presentation/history_entry_button.dart';
+import 'package:cuentla/features/incomes/presentation/incomes_entry_button.dart';
+import 'package:cuentla/features/reminders/presentation/reminders_entry_button.dart';
+import 'package:cuentla/features/tax_engine/presentation/open_estimate_button.dart';
+import 'package:cuentla/features/taxpayers/presentation/add_taxpayer_button.dart';
+import 'package:cuentla/features/taxpayers/presentation/no_regime_prompt.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_launcher.dart';
+import 'package:cuentla/features/taxpayers/presentation/taxpayer_switcher.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Home. With `module_dashboard` on it is the dashboard of the active

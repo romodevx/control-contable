@@ -1,21 +1,21 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/annual/presentation/annual_entry_button.dart';
-import 'package:control_contable/features/auth/presentation/account_button.dart';
-import 'package:control_contable/features/auth/presentation/sign_out_button.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/expenses/presentation/expenses_screen.dart';
-import 'package:control_contable/features/history/presentation/history_entry_button.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
-import 'package:control_contable/features/incomes/incomes_routes.dart';
-import 'package:control_contable/features/incomes/presentation/incomes_screen.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_entry_button.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_screen.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:cuentla/features/annual/presentation/annual_entry_button.dart';
+import 'package:cuentla/features/auth/presentation/account_button.dart';
+import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
+import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
+import 'package:cuentla/features/expenses/expenses_routes.dart';
+import 'package:cuentla/features/expenses/presentation/expenses_screen.dart';
+import 'package:cuentla/features/history/presentation/history_entry_button.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
+import 'package:cuentla/features/incomes/incomes_routes.dart';
+import 'package:cuentla/features/incomes/presentation/incomes_screen.dart';
+import 'package:cuentla/features/reminders/presentation/reminders_entry_button.dart';
+import 'package:cuentla/features/tax_engine/presentation/estimate_screen.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -26,7 +26,7 @@ import '../reminders/pump_reminders.dart';
 import '../taxpayers/taxpayers_fakes.dart';
 import 'pump_shell.dart';
 
-const String _reminderLink = 'controlcontable://estimate?period=2026-04';
+const String _reminderLink = 'cuentla://estimate?period=2026-04';
 
 /// RD-2.3: every location outside the shell answers the same with the
 /// redesign ON and OFF, so links (reminder pushes, `/estimado`) keep working.

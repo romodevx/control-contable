@@ -1,4 +1,4 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/taxpayers/domain/masked_rfc.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/taxpayers/domain/masked_rfc.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Characters shown before the hidden part of a masked RFC, by length.

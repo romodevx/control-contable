@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/principal"
 )
 
 // Refresher rotates a refresh token (usecase.RefreshSession).

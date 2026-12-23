@@ -1,4 +1,4 @@
-import 'package:control_contable/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/field_error.dart';
 import 'package:flutter/widgets.dart';
 
 /// What a form needs from any of its fields, whatever the input (text,

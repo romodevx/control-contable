@@ -12,10 +12,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
-	legalsources "github.com/romodevx/control-contable/backend/internal/legalcorpus/sources"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/refs"
+	legalsources "github.com/romodevx/cuentla/backend/internal/legalcorpus/sources"
 )
 
 var (

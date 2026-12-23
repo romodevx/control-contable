@@ -6,9 +6,9 @@ import (
 
 	"gorm.io/gorm/clause"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/incomes/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 var _ usecase.BackfillStore = Store{}

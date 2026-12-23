@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 // Tax inputs migrations (M5-20): the catalog's new input kinds and taxpayer_tax_inputs,

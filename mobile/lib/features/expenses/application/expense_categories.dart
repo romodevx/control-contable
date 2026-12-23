@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
+import 'package:cuentla/api/generated/models/expense_category_list.dart';
+import 'package:cuentla/features/expenses/data/expenses_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
+import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
+import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
 import 'package:flutter/foundation.dart';
 
 /// A SAT activity the user picked (catalog row or AI suggestion) with the

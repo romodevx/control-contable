@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/core/network/dio_provider.dart';
+import 'package:cuentla/api/generated/api_client.dart';
+import 'package:cuentla/core/network/dio_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The API client generated from `docs/api/openapi.yaml` (`make mobile-client`,

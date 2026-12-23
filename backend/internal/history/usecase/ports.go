@@ -11,7 +11,7 @@ package usecase
 import (
 	"context"
 
-	"github.com/romodevx/control-contable/backend/internal/history/domain"
+	"github.com/romodevx/cuentla/backend/internal/history/domain"
 )
 
 // Flags reports whether a module is effectively ON (its prerequisites

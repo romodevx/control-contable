@@ -32,19 +32,19 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
-	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
-	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
-	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/worker"
-	reminders "github.com/romodevx/control-contable/backend/internal/reminders/usecase"
-	retentioninfra "github.com/romodevx/control-contable/backend/internal/retention/infra"
-	retention "github.com/romodevx/control-contable/backend/internal/retention/usecase"
+	"github.com/romodevx/cuentla/backend/cmd/internal/sealing"
+	subscriptionscore "github.com/romodevx/cuentla/backend/cmd/internal/subscriptions"
+	authinfra "github.com/romodevx/cuentla/backend/internal/auth/infra"
+	authusecase "github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	keyrotation "github.com/romodevx/cuentla/backend/internal/keyrotation/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/worker"
+	reminders "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	retentioninfra "github.com/romodevx/cuentla/backend/internal/retention/infra"
+	retention "github.com/romodevx/cuentla/backend/internal/retention/usecase"
 )
 
 // roleCheckTimeout bounds the startup check of the runtime database role.

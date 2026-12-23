@@ -1,5 +1,5 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/network/https_only_interceptor.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/network/https_only_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

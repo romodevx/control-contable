@@ -8,13 +8,13 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/annual_inputs_update.dart';
-import 'package:control_contable/api/generated/models/filed_payment_entry.dart';
-import 'package:control_contable/api/generated/models/filed_payments_update.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
+import 'package:cuentla/api/generated/models/annual_inputs_update.dart';
+import 'package:cuentla/api/generated/models/filed_payment_entry.dart';
+import 'package:cuentla/api/generated/models/filed_payments_update.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/annual/data/annual_inputs_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

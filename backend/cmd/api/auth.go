@@ -11,19 +11,19 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/router"
-	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
-	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/auth/infra"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	reminderstore "github.com/romodevx/control-contable/backend/internal/reminders/infra/store"
+	"github.com/romodevx/cuentla/backend/adapter/http/router"
+	"github.com/romodevx/cuentla/backend/cmd/internal/sealing"
+	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/auth/infra"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	reminderstore "github.com/romodevx/cuentla/backend/internal/reminders/infra/store"
 )
 
 // signUpNoticeInterval is D3's "at most once per hour" per email for the

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/tax_calendar_entry.dart';
-import 'package:control_contable/api/generated/models/tax_calendar_moved_reason.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/reminders/application/upcoming_due_dates.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/tax_calendar_entry.dart';
+import 'package:cuentla/api/generated/models/tax_calendar_moved_reason.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/reminders/application/upcoming_due_dates.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

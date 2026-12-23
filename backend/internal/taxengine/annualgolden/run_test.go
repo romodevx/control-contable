@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/annualgolden"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/golden"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/annualgolden"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/golden"
 )
 
 // fakeEstimator is the consumer-side Estimator: the sections it knows and a

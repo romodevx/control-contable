@@ -1,4 +1,4 @@
-import 'package:control_contable/features/annual/annual_routes.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

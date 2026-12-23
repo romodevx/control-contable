@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/clients/auth_client.dart';
-import 'package:control_contable/api/generated/models/delete_account_request.dart';
-import 'package:control_contable/api/generated/models/me.dart';
-import 'package:control_contable/api/generated/models/user.dart';
-import 'package:control_contable/api/generated/models/user_update.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/clients/auth_client.dart';
+import 'package:cuentla/api/generated/models/delete_account_request.dart';
+import 'package:cuentla/api/generated/models/me.dart';
+import 'package:cuentla/api/generated/models/user.dart';
+import 'package:cuentla/api/generated/models/user_update.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The signed-in user's own account (`/v1/me`). Every method throws an

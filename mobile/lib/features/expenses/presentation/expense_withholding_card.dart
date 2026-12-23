@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/supplier_kind.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/core/fiscal/withholding_labels.dart';
-import 'package:control_contable/core/fiscal/withholding_preview_loader.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/widgets/derived_withholding_card.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
-import 'package:control_contable/features/expenses/domain/expense_preview_query.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/supplier_kind.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/core/fiscal/withholding_labels.dart';
+import 'package:cuentla/core/fiscal/withholding_preview_loader.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/widgets/derived_withholding_card.dart';
+import 'package:cuentla/features/expenses/application/expense_form_model.dart';
+import 'package:cuentla/features/expenses/domain/expense_preview_query.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// What the expense card says (MODULE-withholdings §2.3): what a persona

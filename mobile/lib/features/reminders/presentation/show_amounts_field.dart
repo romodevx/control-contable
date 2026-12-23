@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The amounts opt-in (default off) and the lock-screen privacy note.

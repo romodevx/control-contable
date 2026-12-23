@@ -8,7 +8,7 @@ import (
 	"os"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcfake"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/rcfake"
 )
 
 func main() {

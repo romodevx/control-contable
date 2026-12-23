@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 // tableReport is one table's outcome: counts and record ids only, never an

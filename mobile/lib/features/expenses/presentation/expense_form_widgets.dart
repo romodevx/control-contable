@@ -1,8 +1,8 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/polite_announcement.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/polite_announcement.dart';
+import 'package:cuentla/features/expenses/application/expense_form_model.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 

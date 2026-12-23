@@ -12,7 +12,7 @@ COVER_PROFILE ?= coverage.out
 COVER_MIN     ?= 80
 # Anchored to the module path: only the top-level cmd/ and the generated server are left
 # out, never a business package that happens to have a cmd/ or gen/ directory (P0-30).
-COVER_EXCLUDE ?= ^github.com/romodevx/control-contable/backend/(adapter/http/gen|cmd)/
+COVER_EXCLUDE ?= ^github.com/romodevx/cuentla/backend/(adapter/http/gen|cmd)/
 
 .DEFAULT_GOAL := check
 
@@ -121,7 +121,7 @@ db-roles-check: $(LOCAL_ENV)
 	  case $$role in cc_app) pw=$$CC_APP_PASSWORD;; cc_webhook) pw=$$CC_WEBHOOK_PASSWORD;; cc_worker) pw=$$CC_WORKER_PASSWORD;; esac; \
 	  PGPASSWORD="$$pw"; export PGPASSWORD; \
 	  $(COMPOSE) exec -T -e PGPASSWORD postgres \
-	    psql --no-psqlrc -h 127.0.0.1 -U $$role -d "$${CC_DB_NAME:-control_contable}" -f /bootstrap/check-runtime-role.sql; \
+	    psql --no-psqlrc -h 127.0.0.1 -U $$role -d "$${CC_DB_NAME:-cuentla}" -f /bootstrap/check-runtime-role.sql; \
 	done
 
 ## db-psql-app: LOCAL ONLY. Run SQL from stdin as cc_app (RLS applies), e.g. the docs/runbooks/auth.md procedures; PSQL_ARGS="-v user_id=…"
@@ -131,7 +131,7 @@ db-psql-app: $(LOCAL_ENV)
 	@$(ASSERT_LOCAL)
 	@set -e; . $(LOCAL_ENV); PGPASSWORD="$$CC_APP_PASSWORD"; export PGPASSWORD; \
 	  $(COMPOSE) exec -T -e PGPASSWORD postgres \
-	    psql --no-psqlrc -v ON_ERROR_STOP=1 -h 127.0.0.1 -U cc_app -d "$${CC_DB_NAME:-control_contable}" $(PSQL_ARGS)
+	    psql --no-psqlrc -v ON_ERROR_STOP=1 -h 127.0.0.1 -U cc_app -d "$${CC_DB_NAME:-cuentla}" $(PSQL_ARGS)
 
 # Owner URL for cmd/migrate on the LOCAL stack only, built from infra/local/.env inside the
 # recipe so the password never appears in make's output. Shared environments set
@@ -163,7 +163,7 @@ FLAGS = set -e; . $(LOCAL_ENV); \
 
 # Runtime URLs for cmd/api and cmd/worker on the LOCAL stack only, built from
 # infra/local/.env inside the recipe (passwords never echoed). API_PORT 3000 is
-# control-contable's slot in the project registry (8080, the config default for
+# cuentla's slot in the project registry (8080, the config default for
 # Cloud Run, is often taken locally).
 API_PORT ?= 3000
 RUN_ENV  = set -e; . $(LOCAL_ENV); APP_ENV=dev

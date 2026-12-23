@@ -39,7 +39,7 @@ make -C backend db-up
 ```
 
 Expect `local target confirmed: docker=unix://… db_host=127.0.0.1`, then
-`Container control-contable-postgres Healthy`. The container binds to loopback only, and the
+`Container cuentla-postgres Healthy`. The container binds to loopback only, and the
 role bootstrap (`infra/local/postgres`) runs the first time the data volume is created.
 
 ```sh
@@ -182,8 +182,8 @@ Usually a previous `make api` or `make mock` is still running in another shell: 
 
 ### Stale container from another checkout or worktree
 
-The compose project (`control-contable`), the container (`control-contable-postgres`) and the
-volume (`control-contable-pgdata`) have fixed names. Every clone and worktree on the machine
+The compose project (`cuentla`), the container (`cuentla-postgres`) and the
+volume (`cuentla-pgdata`) have fixed names. Every clone and worktree on the machine
 shares one database. Symptoms:
 
 - `db-up` recreates a container that another checkout started;
@@ -193,7 +193,7 @@ shares one database. Symptoms:
 Find who started it:
 
 ```sh
-docker inspect control-contable-postgres \
+docker inspect cuentla-postgres \
   --format '{{index .Config.Labels "com.docker.compose.project.working_dir"}}'
 ```
 

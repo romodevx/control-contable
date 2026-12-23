@@ -5,9 +5,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
 )
 
 // SettingsDeps are the ports of Settings. Store must run on Tx's units of

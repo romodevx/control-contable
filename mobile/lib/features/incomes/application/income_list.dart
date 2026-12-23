@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/records/record_list.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/core/records/record_list.dart';
+import 'package:cuentla/features/incomes/data/incomes_repository.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

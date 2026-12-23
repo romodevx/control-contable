@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/worker"
+	"github.com/romodevx/cuentla/backend/internal/platform/worker"
 )
 
 // Ticks is a worker.NewTicker whose tickers fire only when the test calls Tick.

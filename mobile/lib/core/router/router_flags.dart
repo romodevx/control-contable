@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/app_module.dart';
 import 'package:flutter/foundation.dart';
 
 /// The router's view of the module flags: whether the first answer has

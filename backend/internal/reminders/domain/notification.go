@@ -131,7 +131,7 @@ const (
 	titleEarlyFmt = "Tu pago mensual estimado vence el %s"
 	bodyNamesFmt  = "Revisa tu estimado de %s para: %s."
 	amountsSuffix = ". Cifras aproximadas."
-	deepLinkFmt   = "controlcontable://estimate?period=%s"
+	deepLinkFmt   = "cuentla://estimate?period=%s"
 	pendingText   = "estimado pendiente"
 	amountFmt     = "%s: %s estimado"
 )

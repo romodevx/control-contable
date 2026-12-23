@@ -1,4 +1,4 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// Progressive disclosure inside a form: a 44 px header button that shows

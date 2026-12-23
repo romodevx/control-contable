@@ -1,5 +1,5 @@
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

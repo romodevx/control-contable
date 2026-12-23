@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../helpers/synthetic_password.dart';

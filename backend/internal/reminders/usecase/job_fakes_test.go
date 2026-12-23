@@ -12,9 +12,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 // jobLogRow is one in-memory notification_log row.

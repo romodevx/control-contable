@@ -5,10 +5,10 @@ import (
 	"encoding/json"
 	"net/http"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/accesshttp"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/dashboard/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/adapter/http/accesshttp"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/dashboard/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // The response body of getDashboard, field for field as the contract

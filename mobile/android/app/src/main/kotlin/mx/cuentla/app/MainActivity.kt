@@ -1,4 +1,4 @@
-package mx.romodevx.control_contable
+package mx.cuentla.app
 
 import io.flutter.embedding.android.FlutterActivity
 

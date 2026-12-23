@@ -9,8 +9,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags"
 )
 
 func TestParseCommand(t *testing.T) {

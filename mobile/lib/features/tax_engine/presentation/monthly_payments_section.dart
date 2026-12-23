@@ -1,14 +1,14 @@
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_disclosure.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/tax_engine/application/tax_input_entries.dart';
-import 'package:control_contable/features/tax_engine/application/tax_inputs.dart';
-import 'package:control_contable/features/tax_engine/domain/tax_input_months.dart';
-import 'package:control_contable/features/tax_engine/presentation/prior_payment_suggestion_line.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/features/taxpayers/presentation/option_fields.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/form_disclosure.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/tax_engine/application/tax_input_entries.dart';
+import 'package:cuentla/features/tax_engine/application/tax_inputs.dart';
+import 'package:cuentla/features/tax_engine/domain/tax_input_months.dart';
+import 'package:cuentla/features/tax_engine/presentation/prior_payment_suggestion_line.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/features/taxpayers/presentation/option_fields.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	aiassistusecase "github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 func TestAdviceFactsErrorMarksOnlyUnknownCategory(t *testing.T) {

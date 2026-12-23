@@ -1,16 +1,15 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/application/regime_wizard.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart'
-    as periods;
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:cuentla/features/taxpayers/application/regime_wizard.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart' as periods;
 import 'package:flutter/foundation.dart';
 
 /// `details[].field` of a refused start month.

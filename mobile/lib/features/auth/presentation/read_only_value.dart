@@ -1,4 +1,4 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 
 /// A value the user can read but not change, laid out like a field (label

@@ -1,16 +1,16 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/domain/masked_rfc.dart';
-import 'package:control_contable/features/taxpayers/domain/rfc.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/step_header.dart';
-import 'package:control_contable/features/taxpayers/presentation/warning_block.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/core/forms/app_form.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_notice.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:cuentla/features/taxpayers/domain/masked_rfc.dart';
+import 'package:cuentla/features/taxpayers/domain/rfc.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:cuentla/features/taxpayers/presentation/step_header.dart';
+import 'package:cuentla/features/taxpayers/presentation/warning_block.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// After the create, when the server warned (non-blocking): the taxpayer

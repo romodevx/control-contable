@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
 
 /// The detail code of a user-text field holding an invisible character
 /// (control, format, line or paragraph separator; ADR-0004 Amendment 1).

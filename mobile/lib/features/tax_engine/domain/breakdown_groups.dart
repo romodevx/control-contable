@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/breakdown_line.dart';
-import 'package:control_contable/api/generated/models/breakdown_line_tax.dart';
+import 'package:cuentla/api/generated/models/breakdown_line.dart';
+import 'package:cuentla/api/generated/models/breakdown_line_tax.dart';
 
 /// The lines of one tax of a breakdown, in `seq` order.
 typedef BreakdownGroup = ({BreakdownLineTax tax, List<BreakdownLine> lines});

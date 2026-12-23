@@ -1,8 +1,8 @@
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/checkbox_controller.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Width the checkbox column takes, so [AppCheckboxField.below] lines up

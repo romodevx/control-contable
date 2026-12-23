@@ -2,10 +2,10 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/features/ai_assist/application/ai_error.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/api/generated/models/ai_quota.dart';
+import 'package:cuentla/api/generated/models/document_draft.dart';
+import 'package:cuentla/features/ai_assist/application/ai_error.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 

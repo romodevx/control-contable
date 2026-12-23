@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
 )
 
 type config struct {

@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
 )
 
 func TestContract_suggestEconomicActivitiesIsHiddenWhenEitherFlagIsOff(t *testing.T) {

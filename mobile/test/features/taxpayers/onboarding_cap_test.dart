@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/features/taxpayers/domain/taxpayer_cap.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_screen.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/features/taxpayers/domain/taxpayer_cap.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'pump_onboarding.dart';

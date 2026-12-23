@@ -1,8 +1,8 @@
 package domain
 
 import (
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // RateCatalog is the expenses module's consumer-side port for the tax

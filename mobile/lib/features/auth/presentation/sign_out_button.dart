@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/features/auth/application/sign_out.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/features/auth/application/sign_out.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

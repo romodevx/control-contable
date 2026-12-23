@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/iva_components.dart';
-import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/api/generated/models/taxpayer_iva_components.dart';
-import 'package:control_contable/features/tax_engine/domain/iva.dart';
+import 'package:cuentla/api/generated/models/iva_components.dart';
+import 'package:cuentla/api/generated/models/tax_result_outcome.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:cuentla/api/generated/models/taxpayer_iva_components.dart';
+import 'package:cuentla/features/tax_engine/domain/iva.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'estimate_fixtures.dart';

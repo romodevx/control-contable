@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
+	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
 )
 
 // The per-client limits of MODULE-auth §5, by operationId. getMe, updateMe

@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/usertext"
 )
 
 // Use case errors. Stores return the ones that describe stored state; the

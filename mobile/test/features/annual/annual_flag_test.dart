@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

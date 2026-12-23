@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/taxpayers/application/regime_catalog.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/regime_options_form.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/core/router/back_navigation.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/cobalto/page_header.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/taxpayers/application/regime_catalog.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/regime_options_form.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

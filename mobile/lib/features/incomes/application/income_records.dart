@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/core/session/session_scoped.dart';
-import 'package:control_contable/features/incomes/application/income_list.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/api/generated/models/income_create.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/fiscal/tax_data_revision.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/records/stacked_undo.dart';
+import 'package:cuentla/core/session/session_scoped.dart';
+import 'package:cuentla/features/incomes/application/income_list.dart';
+import 'package:cuentla/features/incomes/data/incomes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The writes of incomes: create, edit, delete and its Undo (restore).

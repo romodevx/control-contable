@@ -11,11 +11,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/cuentla/backend/internal/platform/principal"
 )
 
 const sessionUser = "0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01"

@@ -11,11 +11,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
-	legalpostgres "github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgres"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	legaldomain "github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
+	legalpostgres "github.com/romodevx/cuentla/backend/internal/legalcorpus/infra/postgres"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 // Push is opt-in per environment: FCM_PROJECT_ID turns it on, and the
@@ -30,15 +30,15 @@ func TestLoadWorker_push(t *testing.T) {
 		},
 		{
 			name:  "project and key from the secret manager",
-			env:   map[string]string{"APP_ENV": "staging", "FCM_PROJECT_ID": "control-contable-stg"},
-			want:  config.PushConfig{ProjectID: "control-contable-stg"},
+			env:   map[string]string{"APP_ENV": "staging", "FCM_PROJECT_ID": "cuentla-stg"},
+			want:  config.PushConfig{ProjectID: "cuentla-stg"},
 			creds: true,
 		},
 		{
 			name:    "project without key: runtime credentials",
-			env:     map[string]string{"APP_ENV": "production", "FCM_PROJECT_ID": "control-contable"},
+			env:     map[string]string{"APP_ENV": "production", "FCM_PROJECT_ID": "cuentla"},
 			secrets: stubSecrets{"FCM_CREDENTIALS_JSON": config.ErrSecretNotFound},
-			want:    config.PushConfig{ProjectID: "control-contable"},
+			want:    config.PushConfig{ProjectID: "cuentla"},
 		},
 	}
 	for _, tt := range tests {
@@ -63,7 +63,7 @@ func TestLoadWorker_pushErrors(t *testing.T) {
 	}{
 		{"project id shape", "Not_A_Project", stubSecrets{}, `FCM_PROJECT_ID "Not_A_Project"`},
 		{"project id too short", "abc", stubSecrets{}, `FCM_PROJECT_ID "abc"`},
-		{"secret manager failure", "control-contable", stubSecrets{"FCM_CREDENTIALS_JSON": errBackend}, "secret FCM_CREDENTIALS_JSON"},
+		{"secret manager failure", "cuentla", stubSecrets{"FCM_CREDENTIALS_JSON": errBackend}, "secret FCM_CREDENTIALS_JSON"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {

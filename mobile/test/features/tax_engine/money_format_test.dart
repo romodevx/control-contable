@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:control_contable/features/tax_engine/domain/money_format.dart';
+import 'package:cuentla/features/tax_engine/domain/money_format.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

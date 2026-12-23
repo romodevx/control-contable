@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"strings"
 
-	activitydomain "github.com/romodevx/control-contable/backend/internal/activitycatalog/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	activitydomain "github.com/romodevx/cuentla/backend/internal/activitycatalog/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 // Repository searches the active economic activity catalog with PostgreSQL FTS.

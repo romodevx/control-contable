@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/clients/incomes_client.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/api/generated/models/income_defaults.dart';
-import 'package:control_contable/api/generated/models/income_page.dart';
-import 'package:control_contable/api/generated/models/platform_activity.dart';
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/network/dio_provider.dart';
-import 'package:control_contable/features/incomes/domain/income_preview_query.dart';
+import 'package:cuentla/api/generated/clients/incomes_client.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/api/generated/models/income_create.dart';
+import 'package:cuentla/api/generated/models/income_defaults.dart';
+import 'package:cuentla/api/generated/models/income_page.dart';
+import 'package:cuentla/api/generated/models/platform_activity.dart';
+import 'package:cuentla/api/generated/models/withholding_preview.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/network/dio_provider.dart';
+import 'package:cuentla/features/incomes/domain/income_preview_query.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/pushtoken"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/pushtoken"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 // rotationVaults are the vaults of a push token key rotation over random

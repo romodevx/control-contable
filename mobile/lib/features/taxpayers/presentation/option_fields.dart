@@ -1,16 +1,16 @@
-import 'package:control_contable/api/generated/models/regime_option_def.dart';
-import 'package:control_contable/api/generated/models/regime_option_def_type.dart';
-import 'package:control_contable/core/forms/app_choice_fields.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/features/taxpayers/domain/decimal_rate.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/regime_option_def.dart';
+import 'package:cuentla/api/generated/models/regime_option_def_type.dart';
+import 'package:cuentla/core/forms/app_choice_fields.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/checkbox_controller.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
+import 'package:cuentla/features/taxpayers/domain/decimal_rate.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Keyboard of a decimal field (a rate): digits and a decimal mark.

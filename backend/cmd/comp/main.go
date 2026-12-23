@@ -30,9 +30,9 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 const envDatabaseURL = "COMP_DATABASE_URL"

@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	taxdomain "github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	taxdomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
 )
 
 func taxPeriod(t *testing.T, raw string) taxdomain.Period {

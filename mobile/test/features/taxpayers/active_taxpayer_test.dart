@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/masked_rfc.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/features/taxpayers/domain/masked_rfc.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

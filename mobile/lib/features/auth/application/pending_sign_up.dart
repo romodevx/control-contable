@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:control_contable/core/time/clock.dart';
+import 'package:cuentla/core/time/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

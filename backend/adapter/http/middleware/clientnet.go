@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"net/netip"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clientnet"
+	"github.com/romodevx/cuentla/backend/internal/platform/clientnet"
 )
 
 // ipv4NetworkBits is the IPv4 prefix that identifies one client network for

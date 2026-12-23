@@ -1,19 +1,19 @@
-import 'package:control_contable/api/generated/models/annual_balance_kind.dart';
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/annual_section.dart';
-import 'package:control_contable/api/generated/models/annual_section_status.dart';
-import 'package:control_contable/api/generated/models/annual_tax.dart';
-import 'package:control_contable/api/generated/models/annual_year_status.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/domain/annual_headline.dart';
-import 'package:control_contable/features/annual/presentation/annual_breakdown_button.dart';
-import 'package:control_contable/features/annual/presentation/annual_labels.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_balance_kind.dart';
+import 'package:cuentla/api/generated/models/annual_estimate.dart';
+import 'package:cuentla/api/generated/models/annual_section.dart';
+import 'package:cuentla/api/generated/models/annual_section_status.dart';
+import 'package:cuentla/api/generated/models/annual_tax.dart';
+import 'package:cuentla/api/generated/models/annual_year_status.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/annual/domain/annual_headline.dart';
+import 'package:cuentla/features/annual/presentation/annual_breakdown_button.dart';
+import 'package:cuentla/features/annual/presentation/annual_labels.dart';
+import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
+import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The headline on the navy hero: each headline section's balance in words

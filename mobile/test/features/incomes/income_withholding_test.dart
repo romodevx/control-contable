@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/api/generated/models/income_basis.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/operation_kind.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/api/generated/models/withholder.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/incomes/incomes_routes.dart';
+import 'package:cuentla/api/generated/models/counterparty_kind.dart';
+import 'package:cuentla/api/generated/models/income_basis.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/operation_kind.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/warning_code.dart';
+import 'package:cuentla/api/generated/models/withholder.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/incomes/incomes_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';

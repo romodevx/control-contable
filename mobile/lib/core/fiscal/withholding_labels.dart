@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/operation_kind.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/yes_no.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/operation_kind.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/api/generated/models/warning_code.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/forms/yes_no.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 
 /// What was sold or bought, in plain words (MODULE-withholdings §2.1 Q2,
 /// §2.2 E3). There is no "subcontratación": its 6 % was repealed (WH-07).

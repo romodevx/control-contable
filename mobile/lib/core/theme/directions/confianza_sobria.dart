@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
+import 'package:cuentla/core/theme/app_colors.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/theme/design_direction.dart';
 import 'package:flutter/painting.dart';
 
 // Direction "A · Confianza sobria" (docs/design/DIRECTIONS.md, PR #3).

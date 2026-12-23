@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 func TestNewAdvisoryLeader_requiresAPool(t *testing.T) {

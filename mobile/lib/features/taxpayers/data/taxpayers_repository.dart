@@ -1,18 +1,18 @@
-import 'package:control_contable/api/generated/clients/tax_engine_client.dart';
-import 'package:control_contable/api/generated/clients/taxpayers_client.dart';
-import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/tax_inputs_update.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_create.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime_create.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime_update.dart';
-import 'package:control_contable/api/generated/models/taxpayer_update.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/clients/tax_engine_client.dart';
+import 'package:cuentla/api/generated/clients/taxpayers_client.dart';
+import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/api/generated/models/tax_inputs_update.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_create.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime_create.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime_update.dart';
+import 'package:cuentla/api/generated/models/taxpayer_update.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The taxpayer operations of onboarding and settings (`/v1/regimes`,

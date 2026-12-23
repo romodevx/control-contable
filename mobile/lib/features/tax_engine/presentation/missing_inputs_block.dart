@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/missing_input.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/missing_input.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

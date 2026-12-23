@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/ai_badge.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/incomes/incomes_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/cobalto/ai_badge.dart';
+import 'package:cuentla/features/expenses/expenses_routes.dart';
+import 'package:cuentla/features/incomes/incomes_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

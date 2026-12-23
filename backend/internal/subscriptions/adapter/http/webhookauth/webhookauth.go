@@ -20,8 +20,8 @@ import (
 	"time"
 	"unicode"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/httperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 // HeaderSignature is the RevenueCat webhook signature header.

@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// One-of filter chips over a record list: *Todos* plus one chip per

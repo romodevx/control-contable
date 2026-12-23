@@ -80,7 +80,7 @@ needs no row (it counts as `local`); `'local'` may be set there too.
 Local example (the compose stack's operator login):
 
 ```bash
-cd backend && COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/control_contable?sslmode=disable' \
+cd backend && COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/cuentla?sslmode=disable' \
   go run ./cmd/comp grant -user <uuid> -until 2027-01-31 -reason "App Review demo"
 ```
 
@@ -96,7 +96,7 @@ operator: the login exists as an IAM database user, has `CONNECT` on the applica
 # 1. Start the proxy with IAM database authentication, on a port of your choice.
 cloud-sql-proxy --auto-iam-authn --port 5433 <project>:<region>:<instance>
 # 2. Dry run first: it connects, reads the marker, checks the confirmations, writes nothing.
-cd backend && COMP_DATABASE_URL='postgres://<iam-user>@127.0.0.1:5433/control_contable?sslmode=disable' \
+cd backend && COMP_DATABASE_URL='postgres://<iam-user>@127.0.0.1:5433/cuentla?sslmode=disable' \
   go run ./cmd/comp grant -user <uuid> -until 2027-01-31 -reason "App Review demo" -confirm=staging
 # 3. The same command with -apply writes one comp row and one audit row naming you.
 ```

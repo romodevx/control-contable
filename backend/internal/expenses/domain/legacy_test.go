@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // MODULE-withholdings §5.2: a persona moral's expense stored before WH-07

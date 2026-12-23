@@ -1,5 +1,5 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/features/subscriptions/domain/manage_subscription.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/features/subscriptions/domain/manage_subscription.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

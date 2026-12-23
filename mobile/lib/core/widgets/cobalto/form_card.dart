@@ -1,5 +1,5 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 
 /// A Cobalto card of form fields or record facts (AgregarIngreso "Montos",

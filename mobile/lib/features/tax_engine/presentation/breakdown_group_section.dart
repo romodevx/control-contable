@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/breakdown_line_tax.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/domain/breakdown_groups.dart';
-import 'package:control_contable/features/tax_engine/presentation/breakdown_line_tile.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/breakdown_line_tax.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/tax_engine/domain/breakdown_groups.dart';
+import 'package:cuentla/features/tax_engine/presentation/breakdown_line_tile.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// One tax of a breakdown under its heading: the regime's ISR, the month's

@@ -1,5 +1,5 @@
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/features/auth/application/legal_documents.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,9 +1,9 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/tax_engine/presentation/breakdown_screen.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_screen.dart';
-import 'package:control_contable/features/tax_engine/presentation/tax_inputs_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/tax_engine/presentation/breakdown_screen.dart';
+import 'package:cuentla/features/tax_engine/presentation/estimate_screen.dart';
+import 'package:cuentla/features/tax_engine/presentation/tax_inputs_screen.dart';
 import 'package:go_router/go_router.dart';
 
 const String _taxpayerId = 'taxpayerId';

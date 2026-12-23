@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Withheld splits a withholding by who withheld it from the taxpayer.

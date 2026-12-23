@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/presentation/login_screen.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/auth/auth_routes.dart';
+import 'package:cuentla/features/auth/presentation/login_screen.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

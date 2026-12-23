@@ -1,7 +1,7 @@
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/time/clock.dart';
+import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/time/clock.dart';
 import 'package:dio/dio.dart';
 
 /// The RevenueCat entitlement every plan unlocks (its lookup key).

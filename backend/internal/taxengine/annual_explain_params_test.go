@@ -6,10 +6,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual/explain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual/pm"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/explain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/pm"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
 )
 
 // The annual ports on the embedded parameter catalog (PLAN ANN-10, ANN-12):

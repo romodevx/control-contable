@@ -3,7 +3,7 @@ package taxengine_test
 import (
 	"context"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 // seededHolidays is the holidays calendar the M9-03 migration seeds

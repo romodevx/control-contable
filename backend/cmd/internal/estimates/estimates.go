@@ -10,16 +10,16 @@ package estimates
 import (
 	"fmt"
 
-	expensesinfra "github.com/romodevx/control-contable/backend/internal/expenses/infra"
-	incomesinfra "github.com/romodevx/control-contable/backend/internal/incomes/infra"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/taxengine"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/infra/taxinputs"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/params"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
-	tpusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	expensesinfra "github.com/romodevx/cuentla/backend/internal/expenses/infra"
+	incomesinfra "github.com/romodevx/cuentla/backend/internal/incomes/infra"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/cuentla/backend/internal/taxengine"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/infra/taxinputs"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/params"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	tpusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 // Ledger is the incomes and expenses aggregate readers as the tax engine's

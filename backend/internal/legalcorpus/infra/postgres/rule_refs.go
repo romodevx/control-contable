@@ -4,7 +4,7 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 // RuleRefsRepository reads CPA rule mappings owned by an active corpus release.

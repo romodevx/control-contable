@@ -1,11 +1,11 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/incomes/incomes_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/incomes/incomes_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Heights of the skeleton blocks: year totals, then three months.

@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/infra"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/infra"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 const (

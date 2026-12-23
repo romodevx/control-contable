@@ -1,4 +1,4 @@
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';

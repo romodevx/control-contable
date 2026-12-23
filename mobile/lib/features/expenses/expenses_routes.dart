@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/expenses/presentation/cobalto/expense_detail_screen.dart';
-import 'package:control_contable/features/expenses/presentation/expense_edit_screen.dart';
-import 'package:control_contable/features/expenses/presentation/expense_form_screen.dart';
-import 'package:control_contable/features/expenses/presentation/expenses_screen.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
+import 'package:cuentla/features/expenses/presentation/expense_edit_screen.dart';
+import 'package:cuentla/features/expenses/presentation/expense_form_screen.dart';
+import 'package:cuentla/features/expenses/presentation/expenses_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Locations owned by `module_expenses`. They scope to the active

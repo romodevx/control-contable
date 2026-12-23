@@ -5,8 +5,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
 )
 
 var _ usecase.BackfillStore = Store{}

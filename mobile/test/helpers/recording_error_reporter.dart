@@ -1,4 +1,4 @@
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
+import 'package:cuentla/core/diagnostics/error_reporter.dart';
 
 /// An [ErrorReporter] that keeps every report, so tests can check what an
 /// absorbed failure left behind.

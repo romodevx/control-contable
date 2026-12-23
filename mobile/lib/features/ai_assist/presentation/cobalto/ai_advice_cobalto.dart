@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_source.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_verdict.dart';
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/verdict_pill.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/ai_assist/application/ai_advice_controller.dart';
-import 'package:control_contable/features/ai_assist/presentation/advice_fundamento.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_source.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_verdict.dart';
+import 'package:cuentla/core/theme/app_colors.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/cobalto/verdict_pill.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/ai_assist/application/ai_advice_controller.dart';
+import 'package:cuentla/features/ai_assist/presentation/advice_fundamento.dart';
+import 'package:cuentla/features/ai_assist/presentation/ai_failure_text.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The inline "¿Es deducible?" answer of the Cobalto expense form and

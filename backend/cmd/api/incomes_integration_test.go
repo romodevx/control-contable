@@ -15,16 +15,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	taxpayers "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	incomes "github.com/romodevx/cuentla/backend/internal/incomes/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/access"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	taxpayers "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 // The incomes use cases (M3-04, M3-05) over the real store, the real

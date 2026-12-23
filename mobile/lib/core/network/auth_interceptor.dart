@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
 
 /// The auth endpoints' common prefix. A 401 from any of them is the answer

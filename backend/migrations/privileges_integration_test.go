@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
 )
 
 // queryStrings returns the first column of every row of query (with args bound).

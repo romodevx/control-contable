@@ -1,5 +1,5 @@
-name: control_contable
-description: "Control Contable: tax estimates for Mexican taxpayers (Flutter client)."
+name: cuentla
+description: "Cuentla: tax estimates for Mexican taxpayers (Flutter client)."
 publish_to: 'none'
 version: 0.1.0+1
 

@@ -1,26 +1,25 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_create.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime_create.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
-import 'package:control_contable/features/taxpayers/application/regime_wizard.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/chosen_activity.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart'
-    as periods;
-import 'package:control_contable/features/taxpayers/domain/regime_compatibility.dart';
-import 'package:control_contable/features/taxpayers/domain/rfc.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_create.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime_create.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/api/generated/models/warning_code.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:cuentla/features/taxpayers/application/regime_wizard.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/features/taxpayers/domain/chosen_activity.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart' as periods;
+import 'package:cuentla/features/taxpayers/domain/regime_compatibility.dart';
+import 'package:cuentla/features/taxpayers/domain/rfc.dart';
 import 'package:flutter/foundation.dart';
 
-export 'package:control_contable/features/taxpayers/application/onboarding_failures.dart'
+export 'package:cuentla/features/taxpayers/application/onboarding_failures.dart'
     show OnboardingNotice, RfcRejection;
 
 /// `Warning.code` of a check-digit mismatch (D-RFC).

@@ -1,7 +1,7 @@
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/core/theme/app_theme.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/app/app.dart';
+import 'package:cuentla/core/theme/app_theme.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

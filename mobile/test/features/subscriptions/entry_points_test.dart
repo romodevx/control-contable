@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/subscription_state.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
-import 'package:control_contable/features/subscriptions/presentation/billing_issue_banner.dart';
+import 'package:cuentla/api/generated/models/subscription_state.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/features/auth/auth_routes.dart';
+import 'package:cuentla/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:cuentla/features/subscriptions/presentation/billing_issue_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

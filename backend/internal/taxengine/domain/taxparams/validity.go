@@ -3,7 +3,7 @@ package taxparams
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 // Validity is the inclusive range of days an entry is in force, as calendar

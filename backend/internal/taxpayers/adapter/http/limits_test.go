@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	taxpayershttp "github.com/romodevx/control-contable/backend/internal/taxpayers/adapter/http"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	taxpayershttp "github.com/romodevx/cuentla/backend/internal/taxpayers/adapter/http"
 )
 
 // MODULE-taxpayers S-10 (PR #59 gate condition 3): every mutation of the

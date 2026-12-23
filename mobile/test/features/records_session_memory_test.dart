@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/supplier_kind.dart';
-import 'package:control_contable/api/generated/models/supplier_regime.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/expenses/application/expense_records.dart';
-import 'package:control_contable/features/incomes/application/income_records.dart';
+import 'package:cuentla/api/generated/models/expense_create.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/supplier_kind.dart';
+import 'package:cuentla/api/generated/models/supplier_regime.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/expenses/application/expense_records.dart';
+import 'package:cuentla/features/incomes/application/income_records.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

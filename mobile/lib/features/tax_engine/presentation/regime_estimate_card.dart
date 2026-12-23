@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/cpa_topic.dart';
-import 'package:control_contable/api/generated/models/regime_estimate.dart';
-import 'package:control_contable/api/generated/models/regime_estimate_status.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/domain/estimate_periods.dart';
-import 'package:control_contable/features/tax_engine/presentation/missing_inputs_block.dart';
-import 'package:control_contable/features/tax_engine/presentation/regime_amounts.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/cpa_topic.dart';
+import 'package:cuentla/api/generated/models/regime_estimate.dart';
+import 'package:cuentla/api/generated/models/regime_estimate_status.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/tax_engine/domain/estimate_periods.dart';
+import 'package:cuentla/features/tax_engine/presentation/missing_inputs_block.dart';
+import 'package:cuentla/features/tax_engine/presentation/regime_amounts.dart';
+import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

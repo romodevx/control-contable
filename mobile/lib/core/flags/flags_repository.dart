@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/clients/platform_client.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
+import 'package:cuentla/api/generated/clients/platform_client.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Source of the modules the server has enabled for this client.

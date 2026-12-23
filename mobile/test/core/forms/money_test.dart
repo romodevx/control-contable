@@ -1,4 +1,4 @@
-import 'package:control_contable/core/forms/money.dart';
+import 'package:cuentla/core/forms/money.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/annual_missing_input.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/application/annual_input_location.dart';
-import 'package:control_contable/features/annual/presentation/annual_link_row.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_missing_input.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/annual/application/annual_input_location.dart';
+import 'package:cuentla/features/annual/presentation/annual_link_row.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// What an `incomplete` section is missing ("Falta:"), each input a row

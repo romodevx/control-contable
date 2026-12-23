@@ -1,5 +1,5 @@
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
 
 /// Amounts a form prefills (an IVA from its rate, a withholding from its
 /// rate) while the user has not written their own: a value the user typed

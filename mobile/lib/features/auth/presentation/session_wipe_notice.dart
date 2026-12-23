@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/form_notice.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

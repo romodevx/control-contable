@@ -9,15 +9,15 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/taxpayer_create.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime_create.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/api/generated/models/taxpayer_create.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime_create.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/taxpayers/application/client_id.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

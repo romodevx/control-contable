@@ -15,12 +15,12 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/store"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

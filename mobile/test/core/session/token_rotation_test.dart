@@ -1,6 +1,6 @@
-import 'package:control_contable/core/network/api_dio.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/network/api_dio.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,11 +1,11 @@
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/home/presentation/cobalto/annual_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/cobalto_shell.dart';
-import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/movements_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings_tab.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:cuentla/features/home/presentation/cobalto/annual_tab.dart';
+import 'package:cuentla/features/home/presentation/cobalto/cobalto_shell.dart';
+import 'package:cuentla/features/home/presentation/cobalto/inicio_tab.dart';
+import 'package:cuentla/features/home/presentation/cobalto/movements_tab.dart';
+import 'package:cuentla/features/home/presentation/cobalto/settings_tab.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Routes owned by the home feature.

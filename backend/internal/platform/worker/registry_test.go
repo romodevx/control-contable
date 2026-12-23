@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/worker"
+	"github.com/romodevx/cuentla/backend/internal/platform/worker"
 )
 
 // stubJob is a Job with fixed metadata and a no-op Run.

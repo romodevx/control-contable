@@ -1,8 +1,8 @@
 package domain
 
 import (
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
 )
 
 // agapesPMRegime is régimen 622, Actividades Agrícolas, Ganaderas,

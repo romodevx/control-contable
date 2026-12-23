@@ -7,7 +7,7 @@ import (
 	"slices"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // FirstFiscalYear is the first fiscal year with published tax parameters:

@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/reminders/presentation/system_settings_opener.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/form_notice.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/reminders/presentation/system_settings_opener.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

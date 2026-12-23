@@ -1,5 +1,5 @@
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/widgets/cobalto/section_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

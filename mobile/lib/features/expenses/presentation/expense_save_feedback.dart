@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/records/record_save_toast.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/features/expenses/presentation/expense_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/core/access/paywall_sheet.dart';
+import 'package:cuentla/core/records/record_save_toast.dart';
+import 'package:cuentla/core/records/stacked_undo.dart';
+import 'package:cuentla/features/expenses/presentation/expense_copy.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Opens the paywall over the form (its data stays): the expenses trial

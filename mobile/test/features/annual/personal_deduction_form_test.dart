@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/deduction_beneficiary.dart';
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/deduction_payment_method.dart';
-import 'package:control_contable/api/generated/models/donee_type.dart';
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/tuition_level.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
+import 'package:cuentla/api/generated/models/deduction_beneficiary.dart';
+import 'package:cuentla/api/generated/models/deduction_category.dart';
+import 'package:cuentla/api/generated/models/deduction_payment_method.dart';
+import 'package:cuentla/api/generated/models/donee_type.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/api/generated/models/tuition_level.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

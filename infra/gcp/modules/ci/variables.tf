@@ -70,7 +70,7 @@ variable "create_registry" {
 variable "registry_repository_id" {
   description = "Artifact Registry repository id."
   type        = string
-  default     = "control-contable"
+  default     = "cuentla"
 }
 
 variable "registry_keep_versions" {

@@ -3,7 +3,7 @@ package remindershttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // The module's per-user budgets (MODULE-reminders §2.7, ADR-0005).

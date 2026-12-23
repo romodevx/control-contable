@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/filed_payment_month.dart';
-import 'package:control_contable/api/generated/models/filed_payment_source.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/features/annual/application/filed_payments_form_model.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/filed_payment_month.dart';
+import 'package:cuentla/api/generated/models/filed_payment_source.dart';
+import 'package:cuentla/core/forms/typed_fields.dart';
+import 'package:cuentla/features/annual/application/filed_payments_form_model.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// One month's inline row: its amount field, labelled by the month, with

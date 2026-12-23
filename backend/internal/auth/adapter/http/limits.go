@@ -3,7 +3,7 @@ package authhttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // ClientLimits are the per-client limits of MODULE-auth §5 by operationId,

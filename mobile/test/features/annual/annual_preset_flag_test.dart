@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/annual/presentation/annual_inputs_block.dart';
-import 'package:control_contable/features/annual/presentation/annual_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/annual/presentation/annual_inputs_block.dart';
+import 'package:cuentla/features/annual/presentation/annual_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

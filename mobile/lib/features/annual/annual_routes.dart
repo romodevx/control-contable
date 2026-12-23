@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/router/not_found_screen.dart';
-import 'package:control_contable/features/annual/presentation/annual_breakdown_screen.dart';
-import 'package:control_contable/features/annual/presentation/annual_facts_screen.dart';
-import 'package:control_contable/features/annual/presentation/annual_screen.dart';
-import 'package:control_contable/features/annual/presentation/filed_payments_screen.dart';
-import 'package:control_contable/features/annual/presentation/personal_deduction_form_page.dart';
-import 'package:control_contable/features/annual/presentation/personal_deductions_screen.dart';
-import 'package:control_contable/features/annual/presentation/salary_statements_screen.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/core/router/not_found_screen.dart';
+import 'package:cuentla/features/annual/presentation/annual_breakdown_screen.dart';
+import 'package:cuentla/features/annual/presentation/annual_facts_screen.dart';
+import 'package:cuentla/features/annual/presentation/annual_screen.dart';
+import 'package:cuentla/features/annual/presentation/filed_payments_screen.dart';
+import 'package:cuentla/features/annual/presentation/personal_deduction_form_page.dart';
+import 'package:cuentla/features/annual/presentation/personal_deductions_screen.dart';
+import 'package:cuentla/features/annual/presentation/salary_statements_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 

@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/core/fiscal/iva_math.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/core/fiscal/iva_math.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

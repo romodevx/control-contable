@@ -9,7 +9,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 // Send is one recorded call: the notification and the devices addressed, in

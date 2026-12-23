@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/api/generated/models/trend_point.dart';
-import 'package:control_contable/api/generated/models/trend_tax_iva_outcome.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:cuentla/api/generated/models/trend_point.dart';
+import 'package:cuentla/api/generated/models/trend_tax_iva_outcome.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

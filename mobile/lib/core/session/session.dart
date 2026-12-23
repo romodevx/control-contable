@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/clients/auth_client.dart';
-import 'package:control_contable/api/generated/models/refresh_request.dart';
-import 'package:control_contable/api/generated/models/token_pair.dart';
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/core/network/api_dio.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
+import 'package:cuentla/api/generated/clients/auth_client.dart';
+import 'package:cuentla/api/generated/models/refresh_request.dart';
+import 'package:cuentla/api/generated/models/token_pair.dart';
+import 'package:cuentla/core/diagnostics/error_reporter.dart';
+import 'package:cuentla/core/network/api_dio.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

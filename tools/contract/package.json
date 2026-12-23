@@ -1,5 +1,5 @@
 {
-  "name": "control-contable-contract-tools",
+  "name": "cuentla-contract-tools",
   "private": true,
   "description": "Pinned OpenAPI contract tooling. Run through `make contract-lint` from the repo root.",
   "type": "module",

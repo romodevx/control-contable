@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/core/time/countdown.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/time/countdown.dart';
+import 'package:cuentla/features/auth/presentation/auth_copy.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 

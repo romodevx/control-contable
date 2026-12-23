@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // WithholdingInput is what DeriveWithholdings needs to know about one

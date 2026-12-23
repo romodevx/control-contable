@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/history_change_reason.dart';
-import 'package:control_contable/api/generated/models/history_month.dart';
-import 'package:control_contable/api/generated/models/history_tax.dart';
-import 'package:control_contable/api/generated/models/history_tax_iva_outcome.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/tax_engine/domain/money_format.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/history_change_reason.dart';
+import 'package:cuentla/api/generated/models/history_month.dart';
+import 'package:cuentla/api/generated/models/history_tax.dart';
+import 'package:cuentla/api/generated/models/history_tax_iva_outcome.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/features/tax_engine/domain/money_format.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 

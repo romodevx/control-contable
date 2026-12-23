@@ -1,5 +1,5 @@
-import 'package:control_contable/core/widgets/captioned_picker.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/widgets/captioned_picker.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The fiscal-year picker: only years with published parameters (2026 ..

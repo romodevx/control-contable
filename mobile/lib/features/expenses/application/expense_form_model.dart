@@ -1,31 +1,31 @@
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/deductible_source.dart';
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_category.dart';
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/fiscal/housing_rent_rate.dart';
-import 'package:control_contable/core/fiscal/iva_math.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/flexible_date.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/money_suggestions.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/core/forms/yes_no.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/expenses/application/expense_supplier_facts.dart';
-import 'package:control_contable/features/expenses/domain/expense_preview_query.dart';
-import 'package:control_contable/features/expenses/domain/expense_rules.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_request.dart';
+import 'package:cuentla/api/generated/models/deductible_source.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/api/generated/models/expense_category.dart';
+import 'package:cuentla/api/generated/models/expense_category_list.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/core/fiscal/housing_rent_rate.dart';
+import 'package:cuentla/core/fiscal/iva_math.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/flexible_date.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/forms/money_suggestions.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/core/forms/yes_no.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/features/expenses/application/expense_supplier_facts.dart';
+import 'package:cuentla/features/expenses/domain/expense_preview_query.dart';
+import 'package:cuentla/features/expenses/domain/expense_rules.dart';
 import 'package:flutter/foundation.dart';
 
-export 'package:control_contable/core/forms/yes_no.dart' show no, yes;
+export 'package:cuentla/core/forms/yes_no.dart' show no, yes;
 
 /// A folio fiscal: 8-4-4-4-12 hexadecimal digits (contract `CfdiUuid`).
 final RegExp _cfdiUuid = RegExp(

@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/expenses/presentation/cobalto/expense_detail_screen.dart';
-import 'package:control_contable/features/expenses/presentation/expense_edit_screen.dart';
-import 'package:control_contable/features/home/home_routes.dart';
-import 'package:control_contable/features/movements/presentation/movements_screen.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/widgets/cobalto/hero_card.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/expenses/expenses_routes.dart';
+import 'package:cuentla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
+import 'package:cuentla/features/expenses/presentation/expense_edit_screen.dart';
+import 'package:cuentla/features/home/home_routes.dart';
+import 'package:cuentla/features/movements/presentation/movements_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

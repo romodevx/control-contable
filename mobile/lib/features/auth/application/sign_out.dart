@@ -1,7 +1,7 @@
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/core/session/sign_out_steps.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
+import 'package:cuentla/core/diagnostics/error_reporter.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/core/session/sign_out_steps.dart';
+import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Signs out (US-A2c): asks the server to revoke the refresh token's

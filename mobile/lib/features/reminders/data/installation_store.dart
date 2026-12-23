@@ -1,5 +1,5 @@
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/reminders/domain/uuid_v7.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/reminders/domain/uuid_v7.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

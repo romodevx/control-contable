@@ -1,5 +1,5 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/feature_module.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

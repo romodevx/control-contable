@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
+import 'package:cuentla/api/generated/api_client.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

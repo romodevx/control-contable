@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/economic_activity_page.dart';
-import 'package:control_contable/api/generated/models/economic_activity_suggestion.dart';
-import 'package:control_contable/api/generated/models/economic_activity_suggestion_request.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/api_client.dart';
+import 'package:cuentla/api/generated/models/economic_activity_page.dart';
+import 'package:cuentla/api/generated/models/economic_activity_suggestion.dart';
+import 'package:cuentla/api/generated/models/economic_activity_suggestion_request.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The SAT economic-activity catalog and the AI suggestions of the giro

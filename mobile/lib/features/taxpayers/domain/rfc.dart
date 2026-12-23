@@ -1,4 +1,4 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
 
 /// Length of a persona física RFC (4 letters, date, homoclave, digit).
 const int _fisicaLength = 13;

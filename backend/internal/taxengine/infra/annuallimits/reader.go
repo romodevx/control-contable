@@ -4,8 +4,8 @@
 package annuallimits
 
 import (
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
 )
 
 // Reader implements annual.LimitsReader over a parameter catalog.

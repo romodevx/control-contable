@@ -1,5 +1,5 @@
-import 'package:control_contable/core/session/forget_toasts_on_sign_out.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:cuentla/core/session/forget_toasts_on_sign_out.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -7,7 +7,7 @@ import '../helpers/pump_app.dart';
 
 void main() {
   testWidgets('the app boots into the placeholder home', (tester) async {
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
 
     expect(find.byType(MaterialApp), findsOneWidget);
     expect(find.byType(HomeScreen), findsOneWidget);
@@ -21,7 +21,7 @@ void main() {
   testWidgets('the root messenger forgets its toasts on sign-out', (
     tester,
   ) async {
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
 
     final guard = find.byType(ForgetToastsOnSignOut);
     expect(guard, findsOneWidget);

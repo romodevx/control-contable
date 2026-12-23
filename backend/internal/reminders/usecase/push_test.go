@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 // A push token is a device credential: no printing path may show it.
@@ -71,7 +71,7 @@ func TestDisabledPushSender(t *testing.T) {
 
 func TestValidatePush(t *testing.T) {
 	valid := usecase.PushNotification{
-		Title: "Hoy vence", Body: "Revisa", DeepLink: "controlcontable://estimate?period=2026-04",
+		Title: "Hoy vence", Body: "Revisa", DeepLink: "cuentla://estimate?period=2026-04",
 		CollapseID: strings.Repeat("a", usecase.MaxCollapseIDBytes),
 	}
 	one := []usecase.PushTarget{{DeviceID: uuid.New(), Token: usecase.NewPushToken("t")}}

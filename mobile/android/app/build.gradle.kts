@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "mx.romodevx.control_contable"
+    namespace = "mx.cuentla.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "mx.romodevx.control_contable"
+        applicationId = "mx.cuentla.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -39,17 +39,17 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Control Contable Dev")
+            resValue("string", "app_name", "Cuentla Dev")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            resValue("string", "app_name", "Control Contable Staging")
+            resValue("string", "app_name", "Cuentla Staging")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "Control Contable")
+            resValue("string", "app_name", "Cuentla")
         }
     }
 

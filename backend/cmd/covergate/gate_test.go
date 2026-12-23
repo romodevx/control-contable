@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-const modPrefix = "github.com/romodevx/control-contable/backend/"
+const modPrefix = "github.com/romodevx/cuentla/backend/"
 
 var defaultExclude = regexp.MustCompile(`/adapter/http/gen/|/cmd/`)
 

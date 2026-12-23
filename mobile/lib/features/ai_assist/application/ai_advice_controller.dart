@@ -1,10 +1,10 @@
 import 'dart:math';
 
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/features/ai_assist/application/ai_error.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/api/generated/models/ai_quota.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_request.dart';
+import 'package:cuentla/features/ai_assist/application/ai_error.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 

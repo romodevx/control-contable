@@ -1,19 +1,19 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/tax_input_def.dart';
-import 'package:control_contable/api/generated/models/tax_input_def_kind.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/domain/decimal_rate.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/option_fields.dart';
-import 'package:control_contable/features/taxpayers/presentation/step_header.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/tax_input_def.dart';
+import 'package:cuentla/api/generated/models/tax_input_def_kind.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/core/forms/app_form.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_notice.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:cuentla/features/taxpayers/domain/decimal_rate.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:cuentla/features/taxpayers/presentation/option_fields.dart';
+import 'package:cuentla/features/taxpayers/presentation/step_header.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Optional step 5 (`module_tax_engine` on, OQ-3): the per-fiscal-year

@@ -1,4 +1,4 @@
-import 'package:control_contable/core/links/url_opener.dart';
+import 'package:cuentla/core/links/url_opener.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -10,7 +10,7 @@ class AppLocalizationsEs extends AppLocalizations {
   AppLocalizationsEs([String locale = 'es']) : super(locale);
 
   @override
-  String get appTitle => 'Control Contable';
+  String get appTitle => 'Cuentla';
 
   @override
   String get navHome => 'Inicio';
@@ -341,7 +341,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goodbyeBody =>
-      'Eliminamos tu cuenta y todos sus datos. Gracias por usar Control Contable.';
+      'Eliminamos tu cuenta y todos sus datos. Gracias por usar Cuentla.';
 
   @override
   String get goodbyeToLogin => 'Ir a iniciar sesión';
@@ -3118,7 +3118,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get remindersDenied =>
-      'Las notificaciones están bloqueadas para Control Contable. Permítalas en los ajustes del sistema para recibir recordatorios.';
+      'Las notificaciones están bloqueadas para Cuentla. Permítalas en los ajustes del sistema para recibir recordatorios.';
 
   @override
   String get remindersOpenSystemSettings => 'Abrir ajustes del sistema';

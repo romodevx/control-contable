@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/router/boot_splash_screen.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/router/not_found_screen.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/home/home_routes.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_repository.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/router/boot_splash_screen.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/core/router/not_found_screen.dart';
+import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:cuentla/features/home/home_routes.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +25,7 @@ GoRouter _routerOf(WidgetTester tester) {
 
 void main() {
   testWidgets('the initial location is the home route', (tester) async {
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
 
     final router = _routerOf(tester);
     expect(router.routerDelegate.currentConfiguration.uri.path, AppRoutes.home);
@@ -33,7 +33,7 @@ void main() {
   });
 
   testWidgets('an unknown location shows the not-found screen', (tester) async {
-    await pumpControlContableApp(tester);
+    await pumpCuentlaApp(tester);
 
     _routerOf(tester).go('/no-existe');
     await tester.pumpAndSettle();
@@ -59,7 +59,7 @@ void main() {
     );
 
     Future<void> visit(WidgetTester tester, Set<AppModule> enabled) async {
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         enabledModules: enabled,
         features: [incomesFeature],
@@ -102,7 +102,7 @@ void main() {
       WidgetTester tester,
     ) async {
       final pending = Completer<Set<AppModule>>();
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: _PendingFlagsRepository(pending.future),
         features: features,
@@ -158,7 +158,7 @@ void main() {
       testWidgets('the splash never leaves the app (desde="$from")', (
         tester,
       ) async {
-        await pumpControlContableApp(tester);
+        await pumpCuentlaApp(tester);
 
         final splash = Uri(
           path: AppRoutes.splash,
@@ -174,7 +174,7 @@ void main() {
     testWidgets('a direct visit to the splash also fails closed in time', (
       tester,
     ) async {
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: _PendingFlagsRepository(
           Completer<Set<AppModule>>().future,
@@ -226,7 +226,7 @@ void main() {
 
     Future<Completer<Set<AppModule>>> pumpPending(WidgetTester tester) async {
       final pending = Completer<Set<AppModule>>();
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: _PendingFlagsRepository(pending.future),
         features: features,
@@ -372,7 +372,7 @@ void main() {
       WidgetTester tester,
       Set<AppModule> afterResume,
     ) async {
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: _SequenceFlagsRepository([
           {AppModule.incomes},

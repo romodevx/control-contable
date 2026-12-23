@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/home/presentation/cobalto/capture_sheet.dart';
+import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:cuentla/features/home/presentation/cobalto/capture_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

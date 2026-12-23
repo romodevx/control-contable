@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
 
 /// The taxpayer every estimate fixture belongs to.
 const String fixtureTaxpayerId = '0192f0c4-7b1e-7c3a-9d2e-6f1a2b3c4d5e';

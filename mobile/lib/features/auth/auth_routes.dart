@@ -1,10 +1,10 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/auth/presentation/goodbye_screen.dart';
-import 'package:control_contable/features/auth/presentation/login_screen.dart';
-import 'package:control_contable/features/auth/presentation/profile_screen.dart';
-import 'package:control_contable/features/auth/presentation/register_screen.dart';
-import 'package:control_contable/features/auth/presentation/verify_email_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/auth/presentation/goodbye_screen.dart';
+import 'package:cuentla/features/auth/presentation/login_screen.dart';
+import 'package:cuentla/features/auth/presentation/profile_screen.dart';
+import 'package:cuentla/features/auth/presentation/register_screen.dart';
+import 'package:cuentla/features/auth/presentation/verify_email_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Locations owned by `module_auth`.

@@ -1,9 +1,9 @@
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/application/prior_payment_suggestion.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/forms/typed_field_controllers.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/tax_engine/application/prior_payment_suggestion.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

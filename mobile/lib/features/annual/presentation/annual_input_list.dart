@@ -1,7 +1,7 @@
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

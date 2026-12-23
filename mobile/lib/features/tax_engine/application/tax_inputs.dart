@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/tax_inputs.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/api/generated/models/tax_inputs.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

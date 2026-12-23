@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 // TestNotFound_uncleanPathsDoNotRevealDisabledRoutes pins that ServeMux's

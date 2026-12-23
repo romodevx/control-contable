@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/cpa_topic.dart';
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/features/tax_engine/presentation/regime_estimate_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/cpa_topic.dart';
+import 'package:cuentla/app/app.dart';
+import 'package:cuentla/features/tax_engine/presentation/regime_estimate_card.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/api/generated/models/ai_quota.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The user's AI allowance and access level (`GET /v1/me/ai-quota`), read

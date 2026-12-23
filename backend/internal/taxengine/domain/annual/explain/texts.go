@@ -5,8 +5,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
 )
 
 // The es-MX v1 catalog of the annual estimate (MODULE-annual §2.8, §2.10):

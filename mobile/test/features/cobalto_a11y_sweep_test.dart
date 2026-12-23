@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/home/home_routes.dart';
-import 'package:control_contable/features/incomes/incomes_routes.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
+import 'package:cuentla/api/generated/models/document_draft_direction.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/auth/auth_routes.dart';
+import 'package:cuentla/features/expenses/expenses_routes.dart';
+import 'package:cuentla/features/home/home_routes.dart';
+import 'package:cuentla/features/incomes/incomes_routes.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/cobalto_a11y.dart';

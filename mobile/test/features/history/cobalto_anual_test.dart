@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/history/presentation/history_states.dart';
-import 'package:control_contable/features/home/home_routes.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/api/generated/models/history_year.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/history/presentation/history_states.dart';
+import 'package:cuentla/features/home/home_routes.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';

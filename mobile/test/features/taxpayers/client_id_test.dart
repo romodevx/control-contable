@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
+import 'package:cuentla/features/taxpayers/application/client_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

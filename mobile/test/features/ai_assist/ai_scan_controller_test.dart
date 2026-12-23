@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/ai_consent_state.dart';
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
-import 'package:control_contable/api/generated/models/ai_quota_state.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/api/generated/models/document_draft_fields.dart';
-import 'package:control_contable/api/generated/models/document_draft_source.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/api/generated/models/access_level.dart';
+import 'package:cuentla/api/generated/models/ai_consent_state.dart';
+import 'package:cuentla/api/generated/models/ai_quota.dart';
+import 'package:cuentla/api/generated/models/ai_quota_counter.dart';
+import 'package:cuentla/api/generated/models/ai_quota_state.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice.dart';
+import 'package:cuentla/api/generated/models/deductibility_advice_request.dart';
+import 'package:cuentla/api/generated/models/document_draft.dart';
+import 'package:cuentla/api/generated/models/document_draft_direction.dart';
+import 'package:cuentla/api/generated/models/document_draft_fields.dart';
+import 'package:cuentla/api/generated/models/document_draft_source.dart';
+import 'package:cuentla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

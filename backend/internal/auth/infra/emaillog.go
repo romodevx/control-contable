@@ -4,8 +4,8 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 // LogSender is the EmailSender until a provider is chosen (M1-06, OB2). In

@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
 )
 
 // Disclaimer is one notice of an annual estimate: its code, its fixed

@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/history/domain/history_viewed.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/history/domain/history_viewed.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

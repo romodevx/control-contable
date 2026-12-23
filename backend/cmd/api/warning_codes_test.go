@@ -5,11 +5,11 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	expenses "github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	expensesuc "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	taxpayers "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	expenses "github.com/romodevx/cuentla/backend/internal/expenses/domain"
+	expensesuc "github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	incomes "github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	taxpayers "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 // Every warning code a module can send must be in the contract's WarningCode enum (the single

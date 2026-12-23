@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
+	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
 )
 
 // The module keys the reminder job checks on every run (MODULE-reminders §3).

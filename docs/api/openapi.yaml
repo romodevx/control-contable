@@ -1,6 +1,6 @@
 openapi: 3.1.0
 info:
-  title: Control Contable API
+  title: Cuentla API
   version: 0.22.1
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |

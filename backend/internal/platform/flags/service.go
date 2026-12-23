@@ -16,7 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
 )
 
 // DefaultTTL bounds how long a toggle made by cmd/flags (another process) takes

@@ -4,7 +4,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Side is which side of a record the taxpayer is on: the emisor of an

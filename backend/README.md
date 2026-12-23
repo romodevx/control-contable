@@ -1,4 +1,4 @@
-# Control Contable — backend
+# Cuentla — backend
 
 Go modular monolith (Clean Architecture). Stack and layout: [ADR-0001](../docs/adr/0001-stack.md);
 components: [C4](../docs/architecture/c4.md).

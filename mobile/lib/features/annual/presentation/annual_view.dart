@@ -1,16 +1,16 @@
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/disclaimer.dart';
-import 'package:control_contable/api/generated/models/disclaimer_code.dart';
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/annual/presentation/annual_headline_card.dart';
-import 'package:control_contable/features/annual/presentation/annual_inputs_block.dart';
-import 'package:control_contable/features/annual/presentation/annual_section_card.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_states.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_estimate.dart';
+import 'package:cuentla/api/generated/models/disclaimer.dart';
+import 'package:cuentla/api/generated/models/disclaimer_code.dart';
+import 'package:cuentla/api/generated/models/disclaimer_severity.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/annual/presentation/annual_headline_card.dart';
+import 'package:cuentla/features/annual/presentation/annual_inputs_block.dart';
+import 'package:cuentla/features/annual/presentation/annual_section_card.dart';
+import 'package:cuentla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:cuentla/features/tax_engine/presentation/estimate_states.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// A loaded annual estimate, in the reading order of MODULE-annual §7: the

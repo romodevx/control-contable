@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/annual/presentation/annual_breakdown_screen.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/annual/presentation/annual_breakdown_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

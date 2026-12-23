@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/expense_category.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/fiscal/regimes_held.dart';
-import 'package:control_contable/features/expenses/application/expense_categories.dart';
+import 'package:cuentla/api/generated/models/expense_category.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/core/fiscal/regimes_held.dart';
+import 'package:cuentla/features/expenses/application/expense_categories.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Expense category names by code for [taxpayer]'s [period], read from the

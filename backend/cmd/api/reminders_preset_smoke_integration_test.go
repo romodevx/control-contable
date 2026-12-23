@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
 )
 
 // Fixture presets of the reminders smoke. demo_full is the only seeded

@@ -1,4 +1,4 @@
-import 'package:control_contable/features/auth/application/resend_cooldown.dart';
+import 'package:cuentla/features/auth/application/resend_cooldown.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'auth_fakes.dart';

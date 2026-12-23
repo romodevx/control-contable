@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/widgets/cobalto/form_card.dart';
+import 'package:cuentla/core/widgets/cobalto/page_header.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/ai_assist/presentation/ai_scan_action.dart';
+import 'package:cuentla/features/expenses/expenses_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

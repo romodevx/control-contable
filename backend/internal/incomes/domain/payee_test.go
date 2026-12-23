@@ -1,8 +1,8 @@
 package domain_test
 
 import (
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 )
 
 func payee(person fiscal.PersonType, regime fiscal.RegimeCode, basis domain.IncomeBasis) domain.Payee {

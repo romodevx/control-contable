@@ -16,13 +16,13 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/eval"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/anthropicai"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/eval"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/infra/anthropicai"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/infra/upload"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 const (

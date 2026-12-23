@@ -8,14 +8,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/profiles"
-	expdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	expenses "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	incdomain "github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	tpdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	taxpayers "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/cmd/internal/profiles"
+	expdomain "github.com/romodevx/cuentla/backend/internal/expenses/domain"
+	expenses "github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	incdomain "github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	incomes "github.com/romodevx/cuentla/backend/internal/incomes/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	tpdomain "github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	taxpayers "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 func period(t *testing.T, raw string) tpdomain.Period {

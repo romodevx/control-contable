@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/tax_inputs.dart';
+import 'package:cuentla/api/generated/models/tax_inputs.dart';
 
 /// A `TaxInputDef` JSON.
 Map<String, Object?> defJson(

@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/breakdown.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/tax_inputs.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/breakdown.dart';
+import 'package:cuentla/api/generated/models/tax_input_value.dart';
+import 'package:cuentla/api/generated/models/tax_inputs.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -173,7 +173,7 @@ class EstimateHarness {
   }) async {
     if (reply != null) repository.fallback = reply;
     taxpayers.taxpayers.add(taxpayer(regimes: [heldRegime('612')]));
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       brightness: brightness,
       enabledModules: {

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
 )
 
 // M7-1.1 (PLAN-subscriptions §4, ADR-0019, threat model M7).

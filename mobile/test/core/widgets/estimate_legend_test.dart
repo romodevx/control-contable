@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

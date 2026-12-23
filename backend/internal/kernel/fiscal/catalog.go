@@ -3,7 +3,7 @@ package fiscal
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // RateCatalog is the port for the tax engine's dated rate parameters

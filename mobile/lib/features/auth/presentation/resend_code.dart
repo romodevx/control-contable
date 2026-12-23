@@ -1,6 +1,6 @@
-import 'package:control_contable/features/auth/application/resend_cooldown.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/features/auth/application/resend_cooldown.dart';
+import 'package:cuentla/features/auth/presentation/auth_copy.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// "Enviar otro código", offered only once [cooldown] is over; until then

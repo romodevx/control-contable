@@ -1,5 +1,5 @@
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/activity_catalog_search.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/taxpayers/application/activity_catalog_search.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'activity_fakes.dart';

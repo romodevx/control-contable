@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/history/history_routes.dart';
-import 'package:control_contable/features/history/presentation/history_screen.dart';
+import 'package:cuentla/core/fiscal/tax_data_revision.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/features/history/history_routes.dart';
+import 'package:cuentla/features/history/presentation/history_screen.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

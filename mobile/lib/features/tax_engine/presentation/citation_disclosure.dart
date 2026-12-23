@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/citation.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/tax_engine/domain/legal_citation.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/citation.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/tax_engine/domain/legal_citation.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -6,7 +6,7 @@
 | Spec | [MODULE-withholdings.md](../project-specs/MODULE-withholdings.md); legal research: [withholdings matrix](../research/withholdings-matrix-2026.md) (WM: rule ids `ISR-n` / `IVA-n`, goldens `WH-nn`, ambiguities `An`) |
 | Design | [ADR-0008](../adr/0008-withholdings-are-derived.md) (Accepted, with Amendments 1 and 2), [ADR-0007](../adr/0007-fiscal-shared-kernel.md) (shared kernel), [ADR-0002 engine version log](../adr/0002-tax-engine.md#engine-version-log) (1.1.0) |
 | Contract | [`docs/api/openapi.yaml`](../api/openapi.yaml) **0.12.0**: tags `Incomes` and `Expenses`, schemas `Withholding` and `WithholdingPreview` (break 0.8.0 → 0.9.0 by WH-02, cleanup 0.12.0 by WH-11 / WH-12) |
-| Gates | [WH-13 QA](../../.gstack/qa-reports/qa-report-withholdings-2026-10-14.md) pass after one fix; [WH-14 tech lead](../reviews/WH-14-tech-lead-gate.md) **PASS**; WH-15 security **PASS** with one Low fix ([PR #154](https://github.com/romodevx/control-contable/pull/154)) |
+| Gates | [WH-13 QA](../../.gstack/qa-reports/qa-report-withholdings-2026-10-14.md) pass after one fix; [WH-14 tech lead](../reviews/WH-14-tech-lead-gate.md) **PASS**; WH-15 security **PASS** with one Low fix ([PR #154](https://github.com/romodevx/cuentla/pull/154)) |
 | Operations | [Withholdings backfill runbook](../runbooks/withholdings-backfill.md), next to the [yearly parameter update](../runbooks/tax-params-update.md#7-engineversion-and-withholdingtableversion) |
 | Code | `backend/internal/kernel/fiscal/` (`derive.go`, `derive_enums.go`, `explain.go`: the only decision table), `backend/internal/incomes/`, `backend/internal/expenses/`, `backend/internal/taxengine/domain/iva.go`, `backend/cmd/backfill-withholdings/`, migrations `20261016130000_withholdings_expand.sql` .. `20261018100000_withholdings_backfill_worker.sql`, `mobile/lib/features/incomes/`, `mobile/lib/features/expenses/` |
 
@@ -107,7 +107,7 @@ derivation. Contract 0.12.0 serves them; no deploy waits for the backfill
   that the server has not derived yet. A read never derives (reads stay pure and the table
   version auditable), and the estimate keeps using the stored amounts until the record is
   derived. A row with a table version but no derived detail reads the same way on both tables
-  (WH-15 fix, [#154](https://github.com/romodevx/control-contable/pull/154)). On an expense, a
+  (WH-15 fix, [#154](https://github.com/romodevx/cuentla/pull/154)). On an expense, a
   corrupt derivation (an unknown withholder) is a `500`; the income copy serves it as `""`
   ([PLAN WH follow-ups](../project-specs/PLAN-control-contable.md#wh-follow-ups) TL FU2).
 - **Facts are filled on load.** A legacy income's missing facts come from its old
@@ -260,7 +260,7 @@ expense side), `422` for `regime_not_active`, `rate_not_valid_on_date`, `iva_amo
 |---|---|---|
 | WH-13 QA ([report](../../.gstack/qa-reports/qa-report-withholdings-2026-10-14.md)) | Pass after one fix | Device walk on the Android emulator against its own stack: US-W1, US-W4, US-W6 entered through the screens equal the goldens to the centavo; 15 / 15 WM goldens through the API (now `TestWithholdingsQA_goldensThroughTheAPI`); flags OFF (18 probes, all `404`); backfill dry run on a copy writes nothing, apply then a second dry run reports 0. F1 fixed: the estimate card labelled the creditable IVA "pagado" |
 | WH-14 tech lead ([review](../reviews/WH-14-tech-lead-gate.md)) | **PASS** | One decision table (`fiscal/derive.go`); the database holds only the vocabulary and the app only decides which question to show; no clock, random or float in the kernel. QA O2 (legacy expense E3 empty) fixed test-first |
-| WH-15 security ([PR #154](https://github.com/romodevx/control-contable/pull/154)) | **PASS**, one Low fix | A half-derived expense row read as derived and answered `500`; now `withholding: null`, as incomes. Checked: preview validation and shared budget, `cc_worker` backfill role and `withholding_backfill_users()` (ids only), column-scoped grants, report and logs without PII, flags OFF ⇒ `404` |
+| WH-15 security ([PR #154](https://github.com/romodevx/cuentla/pull/154)) | **PASS**, one Low fix | A half-derived expense row read as derived and answered `500`; now `withholding: null`, as incomes. Checked: preview validation and shared budget, `cc_worker` backfill role and `withholding_backfill_users()` (ids only), column-scoped grants, report and logs without PII, flags OFF ⇒ `404` |
 
 ## Decisions
 

@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/features/expenses/application/expense_records.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/api/generated/models/expense_create.dart';
+import 'package:cuentla/core/records/record_save.dart';
+import 'package:cuentla/features/expenses/application/expense_records.dart';
 
 /// How a save of the expense form ended.
 typedef ExpenseSaveOutcome = RecordSaveOutcome<Expense>;

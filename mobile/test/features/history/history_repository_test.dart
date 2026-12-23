@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/history_viewed_parameter_set.dart';
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/history/data/history_repository.dart';
+import 'package:cuentla/api/generated/api_client.dart';
+import 'package:cuentla/api/generated/models/history_viewed_parameter_set.dart';
+import 'package:cuentla/api/generated/models/history_viewed_request.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/history/data/history_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

@@ -17,9 +17,9 @@ import (
 	"github.com/anthropics/anthropic-sdk-go/v2/option"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 const draftJSON = `{"issued_on":{"value":"2026-01-02","confidence":0.9},"issuer_rfc":{"value":"AAA010101AAA","confidence":0.8},"issuer_name":{"value":"Emisor","confidence":0.8},"receiver_rfc":{"value":"BBB010101BBB","confidence":0.9},"receiver_name":{"value":"Receptor","confidence":0.8},"cfdi_uuid":{"value":"00000000-0000-0000-0000-000000000001","confidence":0.9},"payment_method":{"value":"PUE","confidence":0.7},"subtotal_cents":{"value":10000,"confidence":0.9},"iva_cents":{"value":1600,"confidence":0.9},"isr_withheld_cents":{"value":-1,"confidence":0},"iva_withheld_cents":{"value":-1,"confidence":0},"total_cents":{"value":11600,"confidence":0.9},"suggested_category_code":{"value":"servicios_profesionales","confidence":0.6}}`

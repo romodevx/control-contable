@@ -1,7 +1,7 @@
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Whether a write needs a plan (OQ-8, MODULE-taxpayers §2.10).

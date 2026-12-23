@@ -1,15 +1,15 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_picker.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_step.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_screen.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/features/taxpayers/application/client_id.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_picker.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_step.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

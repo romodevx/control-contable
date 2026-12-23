@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+import "github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
 
 // Payee is the taxpayer receiving the income, as the taxpayers module
 // reports it (person type, regime and its catalog basis, 625 options).

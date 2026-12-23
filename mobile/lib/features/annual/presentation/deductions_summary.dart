@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/annual_breakdown_line.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line_operation.dart';
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown_line.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown_line_operation.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/api/generated/models/annual_section_kind.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/annual/application/annual_estimate.dart';
+import 'package:cuentla/features/annual/presentation/annual_input_card.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

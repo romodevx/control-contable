@@ -5,17 +5,17 @@ import (
 	"log/slog"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/sealing"
-	authdomain "github.com/romodevx/control-contable/backend/internal/auth/domain"
-	authinfra "github.com/romodevx/control-contable/backend/internal/auth/infra"
-	keyinfra "github.com/romodevx/control-contable/backend/internal/keyrotation/infra"
-	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/pushtoken"
-	remusecase "github.com/romodevx/control-contable/backend/internal/reminders/usecase"
-	tpinfra "github.com/romodevx/control-contable/backend/internal/taxpayers/infra"
-	tpusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/cmd/internal/sealing"
+	authdomain "github.com/romodevx/cuentla/backend/internal/auth/domain"
+	authinfra "github.com/romodevx/cuentla/backend/internal/auth/infra"
+	keyinfra "github.com/romodevx/cuentla/backend/internal/keyrotation/infra"
+	keyrotation "github.com/romodevx/cuentla/backend/internal/keyrotation/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/pushtoken"
+	remusecase "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	tpinfra "github.com/romodevx/cuentla/backend/internal/taxpayers/infra"
+	tpusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 // newKeyResealJob wires the key re-seal job (ADR-0012) over the columns

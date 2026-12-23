@@ -1,4 +1,4 @@
-import 'package:control_contable/features/movements/domain/movement_merge.dart';
+import 'package:cuentla/features/movements/domain/movement_merge.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A synthetic movement: its key is all the merge reads.

@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/annual_breakdown.dart';
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/features/annual/data/annual_repository.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/api/generated/models/annual_estimate.dart';
+import 'package:cuentla/features/annual/data/annual_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

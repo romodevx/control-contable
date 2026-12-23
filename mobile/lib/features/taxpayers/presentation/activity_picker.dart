@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/taxpayers/application/activity_catalog_search.dart';
-import 'package:control_contable/features/taxpayers/application/activity_timer.dart';
-import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/economic_activity.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/taxpayers/application/activity_catalog_search.dart';
+import 'package:cuentla/features/taxpayers/application/activity_timer.dart';
+import 'package:cuentla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_copy.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

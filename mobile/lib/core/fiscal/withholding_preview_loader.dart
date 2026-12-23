@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/models/withholding_preview.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter/foundation.dart';
 
 /// How long the facts must stay still before the preview is asked: one

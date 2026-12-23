@@ -1,5 +1,5 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/features/subscriptions/domain/plan_pricing.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/features/subscriptions/domain/plan_pricing.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 PlanOffer _offer(PlanPeriod period, int pesos, {String currency = 'MXN'}) =>

@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+import "github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
 
 // regimeExplanationPrefix starts the label key of a regime's plain-language
 // explanation, the catalog's regimes.explanation (text: M5-19).

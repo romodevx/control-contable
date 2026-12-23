@@ -21,7 +21,7 @@ class LogErrorReporter implements ErrorReporter {
   /// The reporter.
   const new();
 
-  static const String _logName = 'control_contable.errors';
+  static const String _logName = 'cuentla.errors';
 
   @override
   void report(String operation, Object error) =>

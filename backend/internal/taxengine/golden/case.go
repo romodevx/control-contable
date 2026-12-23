@@ -4,8 +4,8 @@ import (
 	"slices"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
 )
 
 // Case is one golden: a strategy input and what the strategy must return.

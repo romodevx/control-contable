@@ -1,4 +1,4 @@
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Keeps the store SDK on the signed-in user (ADR-0019 D12): configured

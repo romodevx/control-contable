@@ -1,17 +1,17 @@
-import 'package:control_contable/api/generated/models/deduction_beneficiary.dart';
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/donee_type.dart';
-import 'package:control_contable/api/generated/models/tuition_level.dart';
-import 'package:control_contable/core/forms/app_checkbox_field.dart';
-import 'package:control_contable/core/forms/app_choice_fields.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_disclosure.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/annual/application/personal_deduction_form_model.dart';
-import 'package:control_contable/features/annual/domain/deduction_rules.dart';
-import 'package:control_contable/features/annual/presentation/deduction_labels.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/deduction_beneficiary.dart';
+import 'package:cuentla/api/generated/models/deduction_category.dart';
+import 'package:cuentla/api/generated/models/donee_type.dart';
+import 'package:cuentla/api/generated/models/tuition_level.dart';
+import 'package:cuentla/core/forms/app_checkbox_field.dart';
+import 'package:cuentla/core/forms/app_choice_fields.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/form_disclosure.dart';
+import 'package:cuentla/core/forms/typed_fields.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/annual/application/personal_deduction_form_model.dart';
+import 'package:cuentla/features/annual/domain/deduction_rules.dart';
+import 'package:cuentla/features/annual/presentation/deduction_labels.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The fields of [model] that its category asks for, in reading order:

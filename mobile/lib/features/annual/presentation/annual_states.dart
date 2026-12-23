@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 const String _parametersUnavailable = 'parameters_unavailable';

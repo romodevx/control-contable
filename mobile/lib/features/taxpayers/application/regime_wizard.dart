@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
 import 'package:flutter/foundation.dart';
 
 /// What a regime wizard ends in.

@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/annual_inputs_update.dart';
-import 'package:control_contable/api/generated/models/filed_payments.dart';
-import 'package:control_contable/api/generated/models/filed_payments_update.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/personal_deduction.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_create.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_list.dart';
-import 'package:control_contable/api/generated/models/salary_statement.dart';
-import 'package:control_contable/api/generated/models/salary_statement_create.dart';
-import 'package:control_contable/api/generated/models/salary_statement_list.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
-import 'package:control_contable/features/annual/data/annual_repository.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/annual_inputs.dart';
+import 'package:cuentla/api/generated/models/annual_inputs_update.dart';
+import 'package:cuentla/api/generated/models/filed_payments.dart';
+import 'package:cuentla/api/generated/models/filed_payments_update.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/api/generated/models/personal_deduction.dart';
+import 'package:cuentla/api/generated/models/personal_deduction_create.dart';
+import 'package:cuentla/api/generated/models/personal_deduction_list.dart';
+import 'package:cuentla/api/generated/models/salary_statement.dart';
+import 'package:cuentla/api/generated/models/salary_statement_create.dart';
+import 'package:cuentla/api/generated/models/salary_statement_list.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/annual/data/annual_inputs_repository.dart';
+import 'package:cuentla/features/annual/data/annual_repository.dart';
+import 'package:cuentla/features/taxpayers/application/client_id.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -258,7 +258,7 @@ class AnnualInputsHarness {
     taxpayers.taxpayers.add(
       taxpayer(personType: personType, regimes: [heldRegime('612')]),
     );
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       enabledModules: {
         AppModule.taxpayers,

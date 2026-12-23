@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"sort"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Bracket is the row of a tariff an amount falls in.

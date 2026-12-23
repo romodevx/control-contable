@@ -1,4 +1,4 @@
-import 'package:control_contable/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
 import 'package:flutter/widgets.dart';
 
 /// The forms open on one page, so the page can ask before it is left with

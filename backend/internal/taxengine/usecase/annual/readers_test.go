@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	adomain "github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
 )
 
 func TestYearInputsOf(t *testing.T) {

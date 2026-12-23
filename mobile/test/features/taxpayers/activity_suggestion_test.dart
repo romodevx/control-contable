@@ -1,4 +1,4 @@
-import 'package:control_contable/features/taxpayers/application/activity_suggestion.dart';
+import 'package:cuentla/features/taxpayers/application/activity_suggestion.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'activity_fakes.dart';

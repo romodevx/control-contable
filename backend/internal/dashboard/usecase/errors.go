@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/dashboard/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/cuentla/backend/internal/dashboard/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
 )
 
 var (

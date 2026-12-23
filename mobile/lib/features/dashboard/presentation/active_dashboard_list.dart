@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/dashboard/application/dashboard.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_states.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
+import 'package:cuentla/api/generated/models/dashboard.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/dashboard/application/dashboard.dart';
+import 'package:cuentla/features/dashboard/presentation/dashboard_states.dart';
+import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

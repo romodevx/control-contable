@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/form_leave_guard.dart';
-import 'package:control_contable/core/forms/unsaved_changes.dart';
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
-import 'package:control_contable/features/auth/presentation/profile_form.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/forms/form_leave_guard.dart';
+import 'package:cuentla/core/forms/unsaved_changes.dart';
+import 'package:cuentla/core/router/back_navigation.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/cobalto/page_header.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/auth/application/profile.dart';
+import 'package:cuentla/features/auth/presentation/profile_form.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

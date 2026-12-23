@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/device_platform.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/reminders/application/push_device.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/data/installation_store.dart';
-import 'package:control_contable/features/reminders/data/reminders_repository.dart';
-import 'package:control_contable/features/reminders/presentation/system_settings_opener.dart';
-import 'package:control_contable/features/reminders/reminders_routes.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/device_platform.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/auth/data/auth_repository.dart';
+import 'package:cuentla/features/reminders/application/push_device.dart';
+import 'package:cuentla/features/reminders/application/push_messaging.dart';
+import 'package:cuentla/features/reminders/data/installation_store.dart';
+import 'package:cuentla/features/reminders/data/reminders_repository.dart';
+import 'package:cuentla/features/reminders/presentation/system_settings_opener.dart';
+import 'package:cuentla/features/reminders/reminders_routes.dart';
+import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -79,7 +79,7 @@ class RemindersHarness {
     if (signedIn) tokens.token = 'refresh-stored';
     // One taxpayer, so Home never opens the onboarding over the test.
     taxpayers.taxpayers.add(taxpayer(regimes: [heldRegime('612')]));
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       brightness: brightness,
       enabledModules: modules,

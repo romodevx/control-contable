@@ -1,9 +1,9 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/domain/chosen_activity.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:cuentla/features/taxpayers/domain/chosen_activity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'taxpayers_fakes.dart';

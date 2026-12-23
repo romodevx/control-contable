@@ -19,25 +19,25 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/adapter/http/health"
-	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
-	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
-	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	subscriptionshttp "github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/adapter/http/webhookauth"
+	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/adapter/http/health"
+	"github.com/romodevx/cuentla/backend/adapter/http/middleware"
+	aiassisthttp "github.com/romodevx/cuentla/backend/internal/aiassist/adapter/http"
+	aiassistusecase "github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/cuentla/backend/internal/platform/access"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	subscriptionshttp "github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http/webhookauth"
 )
 
 var _ gen.StrictServerInterface = api{}
@@ -489,7 +489,7 @@ func TestServe_drainsInFlightRequestsOnShutdown(t *testing.T) {
 func unreachableDatabase(t *testing.T) health.Pinger {
 	t.Helper()
 	pool, err := openDatabase(config.Config{DatabaseURL: config.NewSecret(
-		"postgres://cc_app:pw@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1")})
+		"postgres://cc_app:pw@127.0.0.1:1/cuentla?sslmode=disable&connect_timeout=1")})
 	require.NoError(t, err, "opening the pool must not need the database")
 	t.Cleanup(func() { assert.NoError(t, pool.Close()) })
 	return pgdb.NewPinger(pool)
@@ -519,7 +519,7 @@ func TestRun_reportsMalformedDatabaseURL(t *testing.T) {
 func TestRun_refusesToStartWhenTheRuntimeRoleCannotBeVerified(t *testing.T) {
 	env := withReminderKeys(withTaxpayersKeys(withAuthKeys(map[string]string{ //nolint:gosec // G101: fake password of a test fixture; the port is closed.
 		"APP_ENV": "staging", "TRUSTED_PROXY_HOPS": "0",
-		"DATABASE_URL": "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL": "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/cuentla?sslmode=verify-full&connect_timeout=1",
 	})))
 	err := run(context.Background(), func(k string) (string, bool) { v, ok := env[k]; return v, ok }, io.Discard)
 

@@ -191,7 +191,7 @@ func TestBackendModuleRespectsDependencyRule(t *testing.T) {
 	root := filepath.Join("..", "..")
 	modulePath, err := ReadModulePath(filepath.Join(root, "go.mod"))
 	require.NoError(t, err)
-	require.Equal(t, "github.com/romodevx/control-contable/backend", modulePath)
+	require.Equal(t, "github.com/romodevx/cuentla/backend", modulePath)
 
 	violations, err := Check(root, modulePath)
 	require.NoError(t, err)

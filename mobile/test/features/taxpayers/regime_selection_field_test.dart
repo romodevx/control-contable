@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/features/taxpayers/presentation/regime_selection_field.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/features/taxpayers/presentation/regime_selection_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'taxpayers_fakes.dart';

@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/incomes/presentation/income_labels.dart';
-import 'package:control_contable/features/movements/domain/movement_merge.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/features/incomes/presentation/income_labels.dart';
+import 'package:cuentla/features/movements/domain/movement_merge.dart';
 
 /// One record of the Movimientos list, with the key the merged order reads.
 sealed class MovementEntry {

@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/clients/expenses_client.dart';
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/expense_page.dart';
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/network/dio_provider.dart';
-import 'package:control_contable/features/expenses/domain/expense_preview_query.dart';
+import 'package:cuentla/api/generated/clients/expenses_client.dart';
+import 'package:cuentla/api/generated/models/expense.dart';
+import 'package:cuentla/api/generated/models/expense_category_list.dart';
+import 'package:cuentla/api/generated/models/expense_create.dart';
+import 'package:cuentla/api/generated/models/expense_page.dart';
+import 'package:cuentla/api/generated/models/withholding_preview.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/network/dio_provider.dart';
+import 'package:cuentla/features/expenses/domain/expense_preview_query.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

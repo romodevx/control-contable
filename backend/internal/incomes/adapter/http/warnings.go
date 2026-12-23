@@ -1,8 +1,8 @@
 package incomeshttp
 
 import (
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
 )
 
 // warningMessages are the es-MX texts of each warning code

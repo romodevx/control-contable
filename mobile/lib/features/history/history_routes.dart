@@ -1,6 +1,6 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/history/presentation/history_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/features/history/presentation/history_screen.dart';
 import 'package:go_router/go_router.dart';
 
 /// Locations owned by `module_history`. History is of the active taxpayer,

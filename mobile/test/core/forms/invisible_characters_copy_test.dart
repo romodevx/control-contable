@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/features/expenses/presentation/expense_copy.dart';
-import 'package:control_contable/features/incomes/presentation/income_form_copy.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/server_field_errors.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:cuentla/features/auth/presentation/auth_copy.dart';
+import 'package:cuentla/features/expenses/presentation/expense_copy.dart';
+import 'package:cuentla/features/incomes/presentation/income_form_copy.dart';
+import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Contract 0.15.0: every user-text field answers `400 validation_failed`

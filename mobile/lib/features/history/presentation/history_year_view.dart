@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/disclaimer.dart';
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/history_month.dart';
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/history/presentation/history_month_opener.dart';
-import 'package:control_contable/features/history/presentation/history_month_tile.dart';
-import 'package:control_contable/features/history/presentation/history_states.dart';
-import 'package:control_contable/features/history/presentation/history_year_totals.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
+import 'package:cuentla/api/generated/models/disclaimer.dart';
+import 'package:cuentla/api/generated/models/disclaimer_severity.dart';
+import 'package:cuentla/api/generated/models/history_month.dart';
+import 'package:cuentla/api/generated/models/history_year.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/estimate_legend.dart';
+import 'package:cuentla/features/history/presentation/history_month_opener.dart';
+import 'package:cuentla/features/history/presentation/history_month_tile.dart';
+import 'package:cuentla/features/history/presentation/history_states.dart';
+import 'package:cuentla/features/history/presentation/history_year_totals.dart';
+import 'package:cuentla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
 
 /// A loaded fiscal year, in reading order (MODULE-history §6): the strong

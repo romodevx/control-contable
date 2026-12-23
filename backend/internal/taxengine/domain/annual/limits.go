@@ -3,7 +3,7 @@ package annual
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Limits are the legal limits of the personal deductions of one fiscal year

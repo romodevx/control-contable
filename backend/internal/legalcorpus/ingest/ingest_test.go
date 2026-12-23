@@ -17,7 +17,7 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
 )
 
 // CheckGolden verifies a checked-in test fixture. The opt-in rewrite path is test-only.

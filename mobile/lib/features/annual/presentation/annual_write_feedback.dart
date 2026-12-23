@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/core/access/paywall_sheet.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_controller.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
+import 'package:cuentla/core/forms/server_field_errors.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/records/record_save.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

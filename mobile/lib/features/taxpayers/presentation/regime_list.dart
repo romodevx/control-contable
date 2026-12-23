@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/treatment.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/regime_selection_field.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/treatment.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:cuentla/features/taxpayers/presentation/regime_selection_field.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The support levels, in the order they are listed. A level this build

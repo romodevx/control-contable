@@ -10,16 +10,16 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	aiassistdomain "github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	aiassistusecase "github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	expensesusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	taxpayersusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	aiassistdomain "github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	aiassistusecase "github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	expensesusecase "github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	legaldomain "github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	taxpayersusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 func TestNewAIQuotaModuleRequiresModelPrices(t *testing.T) {

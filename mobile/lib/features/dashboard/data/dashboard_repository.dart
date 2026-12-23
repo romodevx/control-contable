@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/clients/dashboard_client.dart';
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/clients/dashboard_client.dart';
+import 'package:cuentla/api/generated/models/dashboard.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The dashboard read of M6 (`GET /v1/taxpayers/{id}/dashboard`). Throws an

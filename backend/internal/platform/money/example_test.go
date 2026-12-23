@@ -3,7 +3,7 @@ package money_test
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Example_pf612ISR reproduces research worked example PF-612-ISR-01: the

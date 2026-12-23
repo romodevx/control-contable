@@ -1,7 +1,7 @@
 import 'dart:developer' as developer;
 
-import 'package:control_contable/api/generated/models/period_totals.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/models/period_totals.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/api/generated/models/income_update.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/reminder_settings.dart';
-import 'package:control_contable/api/generated/models/verify_email_request.dart';
+import 'package:cuentla/api/generated/models/counterparty_kind.dart';
+import 'package:cuentla/api/generated/models/income_create.dart';
+import 'package:cuentla/api/generated/models/income_update.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/reminder_settings.dart';
+import 'package:cuentla/api/generated/models/verify_email_request.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/synthetic_password.dart';

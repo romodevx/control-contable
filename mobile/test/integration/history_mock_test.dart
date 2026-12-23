@@ -7,12 +7,12 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/history_viewed_parameter_set.dart';
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/history/data/history_repository.dart';
+import 'package:cuentla/api/generated/models/history_viewed_parameter_set.dart';
+import 'package:cuentla/api/generated/models/history_viewed_request.dart';
+import 'package:cuentla/core/config/app_config.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/history/data/history_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 

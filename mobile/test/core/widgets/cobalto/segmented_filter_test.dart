@@ -1,4 +1,4 @@
-import 'package:control_contable/core/widgets/cobalto/segmented_filter.dart';
+import 'package:cuentla/core/widgets/cobalto/segmented_filter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

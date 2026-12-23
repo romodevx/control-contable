@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
 )
 
 // Catalog implements usecase.RegimeCatalog over the global regimes and

@@ -6,7 +6,7 @@ locals {
   env         = "staging"
   name_prefix = "cc-staging"
   labels = {
-    app         = "control-contable"
+    app         = "cuentla"
     environment = local.env
     managed-by  = "terraform"
   }

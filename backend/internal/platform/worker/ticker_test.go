@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/worker"
+	"github.com/romodevx/cuentla/backend/internal/platform/worker"
 )
 
 func TestSystemTicker_ticksUntilStopped(t *testing.T) {

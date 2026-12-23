@@ -1,5 +1,5 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/features/auth/auth_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';

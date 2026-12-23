@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/golden"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/cuentla/backend/internal/taxengine/golden"
 )
 
 // Estimator is the consumer-side view of the annual engine: which sections

@@ -4,12 +4,12 @@ import (
 	"fmt"
 	"time"
 
-	subscriptionscore "github.com/romodevx/control-contable/backend/cmd/internal/subscriptions"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagsgorm"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
+	subscriptionscore "github.com/romodevx/cuentla/backend/cmd/internal/subscriptions"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags"
+	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagsgorm"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/store"
+	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
 )
 
 const (

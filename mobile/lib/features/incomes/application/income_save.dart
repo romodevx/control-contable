@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/features/incomes/application/income_records.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/api/generated/models/income_create.dart';
+import 'package:cuentla/core/records/record_save.dart';
+import 'package:cuentla/features/incomes/application/income_records.dart';
 
 /// How a save of the income form ended.
 typedef IncomeSaveOutcome = RecordSaveOutcome<Income>;

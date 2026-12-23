@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_economic_activity.dart';
-import 'package:control_contable/api/generated/models/taxpayer_economic_activity_source.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_picker.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
+import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/api/generated/models/taxpayer_economic_activity.dart';
+import 'package:cuentla/api/generated/models/taxpayer_economic_activity_source.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/taxpayers/presentation/activity_picker.dart';
+import 'package:cuentla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
+import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

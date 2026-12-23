@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
-import 'package:control_contable/features/taxpayers/domain/regime_compatibility.dart';
+import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
+import 'package:cuentla/features/taxpayers/domain/regime_compatibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'taxpayers_fakes.dart';

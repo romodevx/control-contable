@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/document_acceptance.dart';
-import 'package:control_contable/api/generated/models/legal_document.dart';
-import 'package:control_contable/api/generated/models/legal_document_kind.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
+import 'package:cuentla/api/generated/models/document_acceptance.dart';
+import 'package:cuentla/api/generated/models/legal_document.dart';
+import 'package:cuentla/api/generated/models/legal_document_kind.dart';
+import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

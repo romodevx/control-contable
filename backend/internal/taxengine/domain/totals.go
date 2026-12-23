@@ -3,7 +3,7 @@ package domain
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Totals are the taxpayer-level figures of one month (contract

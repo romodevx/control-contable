@@ -1,19 +1,19 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/annual_breakdown.dart';
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
-import 'package:control_contable/features/annual/data/annual_repository.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:cuentla/api/generated/models/annual_breakdown.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/api/generated/models/annual_estimate.dart';
+import 'package:cuentla/api/generated/models/person_type.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/links/url_opener.dart';
+import 'package:cuentla/core/router/app_router.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/features/annual/data/annual_inputs_repository.dart';
+import 'package:cuentla/features/annual/data/annual_repository.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -131,7 +131,7 @@ class AnnualHarness {
     taxpayers.taxpayers.add(
       taxpayer(personType: personType, regimes: [heldRegime('612')]),
     );
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       brightness: brightness,
       enabledModules: {

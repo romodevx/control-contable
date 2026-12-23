@@ -1,4 +1,4 @@
-import 'package:control_contable/core/session/refresh_token_store.dart';
+import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 

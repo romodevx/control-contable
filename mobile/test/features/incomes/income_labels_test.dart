@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/features/incomes/presentation/income_labels.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
+import 'package:cuentla/api/generated/models/counterparty_kind.dart';
+import 'package:cuentla/features/incomes/presentation/income_labels.dart';
+import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'incomes_fakes.dart';

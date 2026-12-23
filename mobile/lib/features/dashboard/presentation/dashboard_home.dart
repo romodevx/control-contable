@@ -1,19 +1,19 @@
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/dashboard/presentation/access_banner.dart';
-import 'package:control_contable/features/dashboard/presentation/active_dashboard_list.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_hero.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_states.dart';
-import 'package:control_contable/features/dashboard/presentation/month_card.dart';
-import 'package:control_contable/features/dashboard/presentation/quick_actions.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_section.dart';
-import 'package:control_contable/features/taxpayers/presentation/no_regime_prompt.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_launcher.dart';
+import 'package:cuentla/api/generated/models/access_level.dart';
+import 'package:cuentla/api/generated/models/dashboard.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flag_gate.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:cuentla/features/dashboard/presentation/access_banner.dart';
+import 'package:cuentla/features/dashboard/presentation/active_dashboard_list.dart';
+import 'package:cuentla/features/dashboard/presentation/dashboard_hero.dart';
+import 'package:cuentla/features/dashboard/presentation/dashboard_states.dart';
+import 'package:cuentla/features/dashboard/presentation/month_card.dart';
+import 'package:cuentla/features/dashboard/presentation/quick_actions.dart';
+import 'package:cuentla/features/dashboard/presentation/trend_section.dart';
+import 'package:cuentla/features/taxpayers/presentation/no_regime_prompt.dart';
+import 'package:cuentla/features/taxpayers/presentation/onboarding_launcher.dart';
 import 'package:flutter/material.dart';
 
 /// Home for the active taxpayer (M6): pull to refresh over the dashboard

@@ -1,4 +1,4 @@
-import 'package:control_contable/features/reminders/domain/push_token.dart';
+import 'package:cuentla/features/reminders/domain/push_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The push provider as the reminders slice needs it (port). The Firebase

@@ -1,7 +1,7 @@
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/flexible_date.dart';
-import 'package:control_contable/core/forms/money.dart';
+import 'package:cuentla/core/forms/field_controller.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/flexible_date.dart';
+import 'package:cuentla/core/forms/money.dart';
 
 /// A peso amount field; its value is read as [centavos].
 class MoneyFieldController extends AppFieldController {

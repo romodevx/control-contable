@@ -1,5 +1,5 @@
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/purchases_identity.dart';
+import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
+import 'package:cuentla/core/purchases/purchases_identity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

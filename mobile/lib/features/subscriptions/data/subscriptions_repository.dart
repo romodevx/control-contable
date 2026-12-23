@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/clients/subscriptions_client.dart';
-import 'package:control_contable/api/generated/models/subscription_status.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
+import 'package:cuentla/api/generated/clients/subscriptions_client.dart';
+import 'package:cuentla/api/generated/models/subscription_status.dart';
+import 'package:cuentla/core/network/api_client_provider.dart';
+import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The caller's subscription on our server (`module_subscriptions`). Every

@@ -3,7 +3,7 @@ package taxpayershttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
 )
 
 // writeBudget is the per-user write budget of MODULE-taxpayers S-10: one

@@ -3,7 +3,7 @@ package fiscal
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // Share is a legal fraction Num/Den of a base, for the IVA withholdings a

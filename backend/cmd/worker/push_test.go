@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/fcm"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/fcm/fcmtest"
-	reminders "github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/fcm"
+	"github.com/romodevx/cuentla/backend/internal/reminders/infra/fcm/fcmtest"
+	reminders "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 const testFCMProject = "cc-worker-test"
@@ -49,7 +49,7 @@ func TestRun_refusesToStartWithUnusablePushCredentials(t *testing.T) {
 	marker := uuid.NewString()
 	env := map[string]string{
 		"APP_ENV":              "dev",
-		"DATABASE_URL":         "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL":         "postgres://cc_worker@127.0.0.1:1/cuentla?sslmode=disable&connect_timeout=1",
 		"FCM_PROJECT_ID":       testFCMProject,
 		"FCM_CREDENTIALS_JSON": `{"type":"service_account","private_key":"` + marker + `"}`,
 		"AUTH_OUTBOX_KEY":      randomHex(t),

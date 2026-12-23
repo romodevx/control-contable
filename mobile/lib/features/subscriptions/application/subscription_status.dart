@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/subscription_status.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:cuentla/api/generated/models/subscription_status.dart';
+import 'package:cuentla/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The caller's access and store plan (`GET /v1/subscription`), read while

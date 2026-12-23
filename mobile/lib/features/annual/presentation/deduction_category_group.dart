@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/deduction_category_total.dart';
-import 'package:control_contable/api/generated/models/personal_deduction.dart';
-import 'package:control_contable/core/forms/flexible_date.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/domain/deduction_rules.dart';
-import 'package:control_contable/features/annual/presentation/deduction_labels.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/deduction_category.dart';
+import 'package:cuentla/api/generated/models/deduction_category_total.dart';
+import 'package:cuentla/api/generated/models/personal_deduction.dart';
+import 'package:cuentla/core/forms/flexible_date.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/records/record_month.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/annual/domain/deduction_rules.dart';
+import 'package:cuentla/features/annual/presentation/deduction_labels.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// One category of the year's deductions: its name, what is registered,

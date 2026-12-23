@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity_suggestion.dart';
-import 'package:control_contable/features/ai_assist/application/ai_error.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/taxpayers/application/activity_timer.dart';
-import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
+import 'package:cuentla/api/generated/models/economic_activity_suggestion.dart';
+import 'package:cuentla/features/ai_assist/application/ai_error.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/features/taxpayers/application/activity_timer.dart';
+import 'package:cuentla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 

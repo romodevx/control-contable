@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:cuentla/api/generated/models/annual_section_kind.dart';
+import 'package:cuentla/features/annual/annual_routes.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 

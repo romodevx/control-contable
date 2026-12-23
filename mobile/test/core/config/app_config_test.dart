@@ -1,4 +1,4 @@
-import 'package:control_contable/core/config/app_config.dart';
+import 'package:cuentla/core/config/app_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -1,9 +1,9 @@
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/annual/application/annual_input_data.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_list.dart';
-import 'package:control_contable/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
-import 'package:control_contable/features/annual/presentation/filed_payments_form.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/features/annual/application/annual_input_data.dart';
+import 'package:cuentla/features/annual/presentation/annual_input_list.dart';
+import 'package:cuentla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
+import 'package:cuentla/features/annual/presentation/filed_payments_form.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

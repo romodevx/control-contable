@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/router/boot_splash_screen.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/router/not_found_screen.dart';
-import 'package:control_contable/core/router/router_flags.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/home/home_routes.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/flags/flags_provider.dart';
+import 'package:cuentla/core/router/boot_splash_screen.dart';
+import 'package:cuentla/core/router/feature_module.dart';
+import 'package:cuentla/core/router/not_found_screen.dart';
+import 'package:cuentla/core/router/router_flags.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/home/home_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';

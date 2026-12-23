@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/income_basis.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:cuentla/api/generated/models/income_basis.dart';
+import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
 
-export 'package:control_contable/api/generated/models/income_basis.dart'
+export 'package:cuentla/api/generated/models/income_basis.dart'
     show IncomeBasis;
 
 /// Which date books an income of the held regime [code] (MODULE-incomes

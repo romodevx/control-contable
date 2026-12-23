@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
+import 'package:cuentla/api/generated/models/document_draft_direction.dart';
+import 'package:cuentla/core/widgets/cobalto/form_card.dart';
+import 'package:cuentla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:cuentla/features/ai_assist/presentation/ai_advice_action.dart';
+import 'package:cuentla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:cuentla/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
+import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

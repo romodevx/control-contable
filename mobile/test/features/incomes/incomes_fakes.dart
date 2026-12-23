@@ -1,22 +1,22 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/api/generated/models/income_defaults.dart';
-import 'package:control_contable/api/generated/models/income_last_used.dart';
-import 'package:control_contable/api/generated/models/income_page.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/api/generated/models/operation_kind.dart';
-import 'package:control_contable/api/generated/models/period_totals.dart';
-import 'package:control_contable/api/generated/models/platform_activity.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/withholding.dart';
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
-import 'package:control_contable/features/incomes/domain/income_basis.dart';
-import 'package:control_contable/features/incomes/domain/income_preview_query.dart';
+import 'package:cuentla/api/generated/models/counterparty_kind.dart';
+import 'package:cuentla/api/generated/models/income.dart';
+import 'package:cuentla/api/generated/models/income_create.dart';
+import 'package:cuentla/api/generated/models/income_defaults.dart';
+import 'package:cuentla/api/generated/models/income_last_used.dart';
+import 'package:cuentla/api/generated/models/income_page.dart';
+import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:cuentla/api/generated/models/operation_kind.dart';
+import 'package:cuentla/api/generated/models/period_totals.dart';
+import 'package:cuentla/api/generated/models/platform_activity.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/api/generated/models/withholding.dart';
+import 'package:cuentla/api/generated/models/withholding_preview.dart';
+import 'package:cuentla/features/incomes/data/incomes_repository.dart';
+import 'package:cuentla/features/incomes/domain/income_basis.dart';
+import 'package:cuentla/features/incomes/domain/income_preview_query.dart';
 
 import '../../helpers/withholding_fixtures.dart';
 

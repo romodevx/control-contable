@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/cuentla/backend/internal/platform/config"
 )
 
 // Fixtures with no secret-like entropy: a 39-byte bearer, and user hashes (32

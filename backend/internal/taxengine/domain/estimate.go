@@ -3,7 +3,7 @@ package domain
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/cuentla/backend/internal/platform/money"
 )
 
 // TaxResult is one tax figure, rounded once, at the end, to the centavo,

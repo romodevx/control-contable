@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:cuentla/api/generated/models/taxpayer.dart';
+import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// The active taxpayer among [taxpayers] (MODULE-taxpayers §2.9): the one

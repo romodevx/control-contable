@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/features/taxpayers/domain/regime_compatibility.dart';
+import 'package:cuentla/api/generated/models/regime.dart';
+import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/form_field_model.dart';
+import 'package:cuentla/features/taxpayers/domain/regime_compatibility.dart';
 import 'package:flutter/foundation.dart';
 
 /// The regimes chosen in step 3, in selection order, under the form

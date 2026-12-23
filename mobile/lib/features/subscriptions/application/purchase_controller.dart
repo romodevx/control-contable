@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/subscription_status.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/purchases/purchases_identity.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
-import 'package:control_contable/features/subscriptions/application/subscription_status.dart';
-import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:cuentla/api/generated/models/access_level.dart';
+import 'package:cuentla/api/generated/models/subscription_status.dart';
+import 'package:cuentla/core/access/read_only_access.dart';
+import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:cuentla/core/purchases/purchases_identity.dart';
+import 'package:cuentla/core/session/session.dart';
+import 'package:cuentla/features/auth/application/profile.dart';
+import 'package:cuentla/features/subscriptions/application/subscription_status.dart';
+import 'package:cuentla/features/subscriptions/data/pending_purchase_store.dart';
+import 'package:cuentla/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

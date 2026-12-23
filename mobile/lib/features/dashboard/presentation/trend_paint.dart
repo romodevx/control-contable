@@ -1,7 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
+import 'package:cuentla/core/theme/app_colors.dart';
+import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
 import 'package:flutter/material.dart';
 
 /// Surface gap between stacked segments and between paired bars (dataviz

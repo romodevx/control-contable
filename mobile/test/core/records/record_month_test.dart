@@ -1,4 +1,4 @@
-import 'package:control_contable/core/records/record_month.dart';
+import 'package:cuentla/core/records/record_month.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

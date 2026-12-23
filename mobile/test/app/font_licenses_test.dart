@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:control_contable/app/font_licenses.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/app/font_licenses.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:yaml/yaml.dart';

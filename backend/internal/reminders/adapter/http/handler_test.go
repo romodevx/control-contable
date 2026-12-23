@@ -12,12 +12,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	remindershttp "github.com/romodevx/control-contable/backend/internal/reminders/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/cuentla/backend/internal/platform/principal"
+	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	remindershttp "github.com/romodevx/cuentla/backend/internal/reminders/adapter/http"
+	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
 )
 
 const callerID = "0199d4a2-0000-7000-8000-00000000c4aa"

@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/tax_engine/application/tax_inputs.dart';
-import 'package:control_contable/features/tax_engine/presentation/tax_inputs_feedback.dart';
-import 'package:control_contable/features/tax_engine/presentation/tax_inputs_form_page.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/time/clock.dart';
+import 'package:cuentla/core/widgets/cobalto/page_header.dart';
+import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:cuentla/core/widgets/load_status.dart';
+import 'package:cuentla/features/tax_engine/application/tax_inputs.dart';
+import 'package:cuentla/features/tax_engine/presentation/tax_inputs_feedback.dart';
+import 'package:cuentla/features/tax_engine/presentation/tax_inputs_form_page.dart';
+import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

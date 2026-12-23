@@ -5,8 +5,8 @@ import (
 	"context"
 	"sync"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
 )
 
 // Reader is a configurable in-memory DocumentReader.

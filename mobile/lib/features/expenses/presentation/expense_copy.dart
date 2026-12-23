@@ -1,18 +1,18 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/api/generated/models/supplier_kind.dart';
-import 'package:control_contable/api/generated/models/supplier_regime.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/core/fiscal/withholding_labels.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
-import 'package:control_contable/features/expenses/domain/expense_rules.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/field_error.dart' as api;
+import 'package:cuentla/api/generated/models/payment_method.dart';
+import 'package:cuentla/api/generated/models/supplier_kind.dart';
+import 'package:cuentla/api/generated/models/supplier_regime.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/api/generated/models/warning_code.dart';
+import 'package:cuentla/core/fiscal/withholding_labels.dart';
+import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:cuentla/core/forms/field_error.dart';
+import 'package:cuentla/core/forms/money.dart';
+import 'package:cuentla/core/forms/server_field_errors.dart';
+import 'package:cuentla/core/records/record_save.dart';
+import 'package:cuentla/features/expenses/application/expense_form_model.dart';
+import 'package:cuentla/features/expenses/domain/expense_rules.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 
 /// The `details[].code` a field can show as "required".
 const String _required = 'required';

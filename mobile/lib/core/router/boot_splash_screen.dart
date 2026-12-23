@@ -1,4 +1,4 @@
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// Shown while a location inside a module waits for the first flags answer

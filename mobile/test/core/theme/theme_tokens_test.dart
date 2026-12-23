@@ -1,14 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/boot_splash_screen.dart';
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
+import 'package:cuentla/core/flags/app_module.dart';
+import 'package:cuentla/core/router/boot_splash_screen.dart';
+import 'package:cuentla/core/theme/app_colors.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/core/theme/design_direction.dart';
+import 'package:cuentla/core/theme/directions/cobalto.dart';
+import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
+import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -81,7 +81,7 @@ Map<String, (Color, Color)> _cobaltoNonTextPairs(AppColors c) => {
 void main() {
   group('direction A · Confianza sobria resolves through the theme', () {
     testWidgets('light', (tester) async {
-      await pumpControlContableApp(tester);
+      await pumpCuentlaApp(tester);
       final theme = _themeOfHome(tester);
       final tokens = theme.extension<AppTokens>()!;
 
@@ -97,7 +97,7 @@ void main() {
     });
 
     testWidgets('dark', (tester) async {
-      await pumpControlContableApp(tester, brightness: Brightness.dark);
+      await pumpCuentlaApp(tester, brightness: Brightness.dark);
       final theme = _themeOfHome(tester);
       final tokens = theme.extension<AppTokens>()!;
 
@@ -109,7 +109,7 @@ void main() {
     });
 
     testWidgets('widgets read tokens through context.tokens', (tester) async {
-      await pumpControlContableApp(tester, brightness: Brightness.dark);
+      await pumpCuentlaApp(tester, brightness: Brightness.dark);
       final context = tester.element(find.byType(HomeScreen));
 
       expect(context.tokens, same(Theme.of(context).extension<AppTokens>()));
@@ -129,7 +129,7 @@ void main() {
       dark: confianzaSobria.dark,
     );
 
-    await pumpControlContableApp(
+    await pumpCuentlaApp(
       tester,
       overrides: [designDirectionProvider.overrideWithValue(swapped)],
     );
@@ -174,7 +174,7 @@ void main() {
       tester,
       variant,
     ) async {
-      await pumpControlContableApp(tester, enabledModules: variant.enabled);
+      await pumpCuentlaApp(tester, enabledModules: variant.enabled);
       final want = variant.isOn ? cobalto : confianzaSobria;
 
       expect(_themeOfHome(tester).extension<AppTokens>(), same(want.light));
@@ -184,7 +184,7 @@ void main() {
       tester,
       variant,
     ) async {
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         brightness: Brightness.dark,
         enabledModules: variant.enabled,
@@ -199,10 +199,7 @@ void main() {
     testWidgets('Cobalto maps onto Material like any direction', (
       tester,
     ) async {
-      await pumpControlContableApp(
-        tester,
-        enabledModules: {AppModule.redesignCobalto},
-      );
+      await pumpCuentlaApp(tester, enabledModules: {AppModule.redesignCobalto});
       final theme = _themeOfHome(tester);
       final c = cobalto.light.colors;
 
@@ -215,7 +212,7 @@ void main() {
     testWidgets('the theme waits for the flags: no screen is ever drawn in '
         'the old direction before the new one', (tester) async {
       final answer = Completer<Set<AppModule>>();
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: _CompleterFlagsRepository(answer),
         settle: false,
@@ -233,7 +230,7 @@ void main() {
     testWidgets('pending flags keep the default direction (fail-closed)', (
       tester,
     ) async {
-      await pumpControlContableApp(
+      await pumpCuentlaApp(
         tester,
         flagsRepository: FakeFlagsRepository.never(),
         settle: false,
@@ -329,7 +326,7 @@ void main() {
     tester,
   ) async {
     for (final brightness in Brightness.values) {
-      await pumpControlContableApp(tester, brightness: brightness);
+      await pumpCuentlaApp(tester, brightness: brightness);
       final scheme = _themeOfHome(tester).colorScheme;
 
       expect(

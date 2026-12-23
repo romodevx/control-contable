@@ -1,5 +1,5 @@
-import 'package:control_contable/core/session/forget_toasts_on_sign_out.dart';
-import 'package:control_contable/core/session/session.dart';
+import 'package:cuentla/core/session/forget_toasts_on_sign_out.dart';
+import 'package:cuentla/core/session/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

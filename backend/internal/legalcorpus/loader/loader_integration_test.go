@@ -14,16 +14,16 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgresprobe"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/probe"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
-	legalsources "github.com/romodevx/control-contable/backend/internal/legalcorpus/sources"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/adapter/postgres"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/cuentla/backend/internal/legalcorpus/refs"
+	legalsources "github.com/romodevx/cuentla/backend/internal/legalcorpus/sources"
+	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/cuentla/backend/migrations"
 )
 
 func TestMain(m *testing.M) { os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up))) }

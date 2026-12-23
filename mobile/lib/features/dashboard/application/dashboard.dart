@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
+import 'package:cuentla/api/generated/models/dashboard.dart';
+import 'package:cuentla/core/fiscal/tax_data_revision.dart';
+import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 

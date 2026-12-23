@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
+import 'package:cuentla/api/generated/models/expense_category_list.dart';
+import 'package:cuentla/core/network/api_failure.dart';
+import 'package:cuentla/features/expenses/application/expense_form_model.dart';
 import 'package:flutter/foundation.dart';
 
 /// What the catalog depends on (`listExpenseCategories` query).

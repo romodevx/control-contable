@@ -1,8 +1,8 @@
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/error_response.dart';
-import 'package:control_contable/api/generated/models/field_error.dart';
+import 'package:cuentla/api/generated/models/error_code.dart';
+import 'package:cuentla/api/generated/models/error_response.dart';
+import 'package:cuentla/api/generated/models/field_error.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 

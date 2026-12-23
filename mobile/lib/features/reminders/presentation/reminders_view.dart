@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/reminder_settings.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/core/widgets/cobalto/switch_row.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/application/reminder_settings.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
-import 'package:control_contable/features/reminders/presentation/push_denied_notice.dart';
-import 'package:control_contable/features/reminders/presentation/reminder_details_form.dart';
-import 'package:control_contable/features/reminders/presentation/upcoming_due_dates_section.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/reminder_settings.dart';
+import 'package:cuentla/core/forms/form_notice.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/widgets/cobalto/section_card.dart';
+import 'package:cuentla/core/widgets/cobalto/switch_row.dart';
+import 'package:cuentla/features/reminders/application/push_messaging.dart';
+import 'package:cuentla/features/reminders/application/reminder_settings.dart';
+import 'package:cuentla/features/reminders/domain/push_token.dart';
+import 'package:cuentla/features/reminders/presentation/push_denied_notice.dart';
+import 'package:cuentla/features/reminders/presentation/reminder_details_form.dart';
+import 'package:cuentla/features/reminders/presentation/upcoming_due_dates_section.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

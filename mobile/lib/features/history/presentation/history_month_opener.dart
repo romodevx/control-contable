@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/features/history/presentation/history_month_labels.dart';
+import 'package:cuentla/api/generated/models/history_year.dart';
+import 'package:cuentla/features/history/presentation/history_month_labels.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';

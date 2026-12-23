@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/salary_statement.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/core/forms/app_checkbox_field.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_disclosure.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/features/annual/application/salary_statement_form_model.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:cuentla/api/generated/models/salary_statement.dart';
+import 'package:cuentla/api/generated/models/warning.dart';
+import 'package:cuentla/api/generated/models/warning_code.dart';
+import 'package:cuentla/core/forms/app_checkbox_field.dart';
+import 'package:cuentla/core/forms/app_text_field.dart';
+import 'package:cuentla/core/forms/form_disclosure.dart';
+import 'package:cuentla/core/forms/typed_fields.dart';
+import 'package:cuentla/features/annual/application/salary_statement_form_model.dart';
+import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 
 /// The constancia fields in the order of its list: the employer's alias,

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/cuentla/backend/adapter/http/gen"
 )
 
 // These tests pin the ADR-0001 note that P0-15 relies on: where a flag gate can

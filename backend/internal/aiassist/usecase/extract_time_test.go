@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
+	"github.com/romodevx/cuentla/backend/internal/platform/clock"
 )
 
 func TestTodayUsesMexicoCityCalendarDateAcrossMidnight(t *testing.T) {

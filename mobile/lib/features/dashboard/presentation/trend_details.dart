@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/api/generated/models/trend_point.dart';
-import 'package:control_contable/api/generated/models/trend_tax_iva_outcome.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_labels.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
+import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:cuentla/api/generated/models/trend_point.dart';
+import 'package:cuentla/api/generated/models/trend_tax_iva_outcome.dart';
+import 'package:cuentla/core/theme/app_spacing.dart';
+import 'package:cuentla/core/theme/app_tokens.dart';
+import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:cuentla/features/dashboard/presentation/trend_labels.dart';
+import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
+import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
 import 'package:flutter/material.dart';
 
 /// One month's figures as text: its name, its status and one row per
