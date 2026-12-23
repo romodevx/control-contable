@@ -35,6 +35,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The app's logo is the Kontla K (LK-1): the Cobalto login shows the K mark (read out as
+  "Kontla") instead of the written name, and the boot splash shows the K unfolding face by face and
+  folding away in a loop (still under reduced motion). Drawn from the logo geometry; no asset or
+  dependency.
 - Kontla brand system v1.0 (AB-1): `docs/design/BRAND.md` records the owner's brand identity and
   design system (2026-12-23) as the source of truth. The Cobalto direction takes its tokens with no
   widget, logic or behavior change: light and dark palettes (§05, §06), the mobile type scale (hero
