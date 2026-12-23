@@ -152,7 +152,7 @@ All changes are additive (expand only). Migrations run locally freely. Shared or
 databases need owner approval.
 
 **Global reference tables.** They hold no user data, so they have no RLS. The app role has
-SELECT only, and a separate `cc_corpus_loader` role writes. A test asserts that the app role
+SELECT only, and a separate `kt_corpus_loader` role writes. A test asserts that the app role
 cannot write.
 
 | Table | Content |

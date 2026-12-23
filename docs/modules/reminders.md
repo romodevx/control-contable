@@ -129,7 +129,7 @@ deleted in the record transaction; the user's other devices still get the remind
 - **Push tokens** are sealed at rest (AES-256-GCM under `PUSH_TOKEN_ENC_KEY`, AAD bound to the
   installation and the user) with an HMAC blind index (`PUSH_TOKEN_INDEX_PEPPER`) for the claim.
   They are never returned by the API, never logged (redacted under every print path on both
-  sides) and never granted to `cc_app` as columns.
+  sides) and never granted to `kt_app` as columns.
 - **Shared phone (token claim).** A token identifies the install, not the person. When user B
   registers an installation id or token that user A holds, `claim_push_token` moves the row to B
   atomically and answers B exactly as for any new device: no oracle.
@@ -263,7 +263,7 @@ These are coordinator defaults until the owner says otherwise.
 | OQ-R6 | Devices per user | 10, least recently seen evicted |
 | OQ-R7 | Push tokens at rest | Encrypted (RFC envelope) + HMAC index |
 | OQ-R8 | Presets | `demo_full` only |
-| M9-14 | `claim_push_token` owned by the shared `cc_auth_definer` | Accepted; split into a dedicated `cc_device_definer` when a second definer touches `devices` or a `cc_auth_definer` function uses dynamic SQL |
+| M9-14 | `claim_push_token` owned by the shared `kt_auth_definer` | Accepted; split into a dedicated `kt_device_definer` when a second definer touches `devices` or a `kt_auth_definer` function uses dynamic SQL |
 
 ## Known limits and follow-ups
 

@@ -26,14 +26,14 @@ import (
 // window (2026-07..2027-06) spans two fiscal years and the read reaches
 // back to January 2026 (YTD regimes). About five times the PRD's 10,000
 // records a year. It records every statement one getDashboard issues (a
-// pgx tracer on the cc_app pool), prints EXPLAIN (ANALYZE, BUFFERS) of each
-// as cc_app under RLS, pins the statement count, then measures getDashboard
+// pgx tracer on the kt_app pool), prints EXPLAIN (ANALYZE, BUFFERS) of each
+// as kt_app under RLS, pins the statement count, then measures getDashboard
 // end to end through the router (authentication, flag gate, per-user read
 // budget, use case, JSON): p95 < 1 s.
 //
 // It seeds 100k rows, so it runs only on demand:
 //
-//	CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_dashboardReadPath -v ./cmd/api/
+//	KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_dashboardReadPath -v ./cmd/api/
 const (
 	dashPerfSequential = 300
 	dashPerfConcurrent = 200
@@ -57,8 +57,8 @@ const (
 var dashPerfToday = time.Date(2027, time.June, 20, 12, 0, 0, 0, clock.Location())
 
 func TestPerf_dashboardReadPath(t *testing.T) {
-	if os.Getenv("CC_PERF") == "" {
-		t.Skip("set CC_PERF=1 to seed 100k records and measure the dashboard read path")
+	if os.Getenv("KT_PERF") == "" {
+		t.Skip("set KT_PERF=1 to seed 100k records and measure the dashboard read path")
 	}
 	rec := &statementRecorder{}
 	env := newContractEnv(t, pingOK{}, withTaxEngineDay(dashPerfToday), func(w *contractWiring) { w.wrapApp = traced(rec) })

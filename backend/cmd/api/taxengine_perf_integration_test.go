@@ -28,14 +28,14 @@ import (
 // whose taxpayer holds three regimes (612, 606, 625) and has 50,000 incomes
 // and 50,000 expenses in fiscal year 2026, about five times the PRD's
 // 10,000 records a year. It records every statement the estimate issues
-// (a pgx tracer on the cc_app pool), prints EXPLAIN (ANALYZE, BUFFERS) of
-// each as cc_app under RLS, then measures getTaxpayerEstimate and
+// (a pgx tracer on the kt_app pool), prints EXPLAIN (ANALYZE, BUFFERS) of
+// each as kt_app under RLS, then measures getTaxpayerEstimate and
 // getEstimateBreakdown end to end through the router (authentication, flag
 // gate, per-user read budget, use case, JSON): p95 < 300 ms.
 //
 // It seeds 100k rows, so it runs only on demand:
 //
-//	CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_estimateReadPath -v ./cmd/api/
+//	KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_estimateReadPath -v ./cmd/api/
 const (
 	perfIncomes  = 50_000
 	perfExpenses = 50_000
@@ -155,8 +155,8 @@ func readPathStatement(sqlText string) bool {
 }
 
 func TestPerf_estimateReadPath(t *testing.T) {
-	if os.Getenv("CC_PERF") == "" {
-		t.Skip("set CC_PERF=1 to seed 100k records and measure the estimate read path")
+	if os.Getenv("KT_PERF") == "" {
+		t.Skip("set KT_PERF=1 to seed 100k records and measure the estimate read path")
 	}
 	rec := &statementRecorder{}
 	env := newContractEnv(t, pingOK{}, withTaxEngineDay(perfToday), func(w *contractWiring) { w.wrapApp = traced(rec) })

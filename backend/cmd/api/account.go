@@ -16,7 +16,7 @@ import (
 // newAccountHandler wires the account use cases (M1-09): the profile,
 // account deletion (its password attempts limited per account, so a stolen
 // access token is no password oracle; in its transaction, purger erases the
-// account's subscription data) and the legal documents, over the cc_app unit
+// account's subscription data) and the legal documents, over the kt_app unit
 // of work.
 func newAccountHandler(txm *pgdb.TxManager, keys authCrypto, limits *ratelimitpg.Store, purger usecase.AccountDataPurger, logger *slog.Logger) *authhttp.AccountHandler {
 	accounts := infra.NewAccountStore(keys.emails)

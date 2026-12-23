@@ -128,26 +128,26 @@ ALTER TABLE expenses FORCE ROW LEVEL SECURITY;
 -- expenses; a write can never hand a row to another user (WITH CHECK). No DELETE policy
 -- or grant: DELETE on the API is a soft delete (UPDATE deleted_at); rows go away only with
 -- their taxpayer or user (cascade) or through the purge job (M9-08).
-CREATE POLICY expenses_select_own ON expenses FOR SELECT TO cc_app
+CREATE POLICY expenses_select_own ON expenses FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY expenses_insert_own ON expenses FOR INSERT TO cc_app
+CREATE POLICY expenses_insert_own ON expenses FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY expenses_update_own ON expenses FOR UPDATE TO cc_app
+CREATE POLICY expenses_update_own ON expenses FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- INSERT names the id (idempotency) and never a deleted row; UPDATE covers the edit
 -- (regime, category, amounts, payment, CFDI, override, withholdings, date), the soft delete
 -- and the restore. Never id, user_id, taxpayer_id or the audit columns: an expense never
--- moves to another user or taxpayer. cc_webhook and cc_worker get nothing.
-GRANT SELECT ON expenses TO cc_app;
+-- moves to another user or taxpayer. kt_webhook and kt_worker get nothing.
+GRANT SELECT ON expenses TO kt_app;
 GRANT INSERT (id, user_id, taxpayer_id, regime_code, category_code, description, amount_cents, iva_rate,
               iva_cents, payment_method, has_cfdi, cfdi_uuid, deductible, deductible_overridden,
               isr_withheld_cents, iva_withheld_cents, paid_on)
-  ON expenses TO cc_app;
+  ON expenses TO kt_app;
 GRANT UPDATE (regime_code, category_code, description, amount_cents, iva_rate, iva_cents, payment_method,
               has_cfdi, cfdi_uuid, deductible, deductible_overridden, isr_withheld_cents, iva_withheld_cents,
               paid_on, deleted_at)
-  ON expenses TO cc_app;
+  ON expenses TO kt_app;
 
 -- +goose Down
 DROP TABLE expenses;

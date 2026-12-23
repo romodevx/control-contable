@@ -36,7 +36,7 @@ func devClient(t *testing.T, fake *rcfake.Fake) *rcv2.Client {
 func payingCustomer(id string) rcfake.Customer {
 	ends := time.Now().Add(30 * 24 * time.Hour)
 	return rcfake.Customer{ID: id, Subscriptions: []rcfake.FakeSubscription{{
-		ID: "sub-" + id[:8], OriginalCustomerID: id, ProductID: "cc_pro_monthly", EntitlementLookupKey: "pro",
+		ID: "sub-" + id[:8], OriginalCustomerID: id, ProductID: "kt_pro_monthly", EntitlementLookupKey: "pro",
 		Store: "app_store", Environment: "production", Status: "active", GivesAccess: true, EndsAt: &ends, WillRenew: true,
 	}}}
 }

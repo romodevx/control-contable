@@ -15,13 +15,13 @@
 --                                  or act as a resend for a live one (pending untouched);
 --       email_verification_resend  resendVerification: new code for a live sign-up only;
 --     both share the cooldown and answer 'unchanged' when they did nothing;
---   * revokes cc_app's EXECUTE on email_verification_upsert, so not even a compromised API
+--   * revokes kt_app's EXECUTE on email_verification_upsert, so not even a compromised API
 --     pool can overwrite a live pending sign-up (defense in depth for D7). The function
---     stays, owned by cc_auth_definer, for the M1-03 tests that use it as a fixture;
+--     stays, owned by kt_auth_definer, for the M1-03 tests that use it as a fixture;
 --   * makes users.name nullable: the contract's RegisterRequest.name is optional and
 --     User.name is `[string, null]`, so an account may have no name. A present name is
 --     still non-blank.
--- Same definer posture as M1-03: owned by cc_auth_definer, search_path pinned, every
+-- Same definer posture as M1-03: owned by kt_auth_definer, search_path pinned, every
 -- reference schema-qualified, row scope bound to the argument's email hash.
 
 -- +goose Up
@@ -36,10 +36,10 @@ ALTER TABLE email_verifications
 COMMENT ON COLUMN email_verifications.code_sent_at IS
   'When the current code was issued: the 60 s resend cooldown (shared by register and resend).';
 -- INSERT leaves it to its default; restarts set it to now().
-GRANT UPDATE (code_sent_at) ON email_verifications TO cc_auth_definer;
+GRANT UPDATE (code_sent_at) ON email_verifications TO kt_auth_definer;
 
 -- auth_check_code_args: the argument checks start and resend share with M1-03's upsert.
--- SECURITY INVOKER, executable by cc_auth_definer only.
+-- SECURITY INVOKER, executable by kt_auth_definer only.
 -- +goose StatementBegin
 CREATE FUNCTION auth_check_code_args(p_code_hash bytea, p_expires_at timestamptz) RETURNS void
   LANGUAGE plpgsql
@@ -56,9 +56,9 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_check_code_args(bytea, timestamptz) IS
-  'Validates a 32-byte code HMAC and an expiry within the next hour. Executable by cc_auth_definer only.';
+  'Validates a 32-byte code HMAC and an expiry within the next hour. Executable by kt_auth_definer only.';
 REVOKE ALL ON FUNCTION auth_check_code_args(bytea, timestamptz) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION auth_check_code_args(bytea, timestamptz) TO cc_auth_definer;
+GRANT EXECUTE ON FUNCTION auth_check_code_args(bytea, timestamptz) TO kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
 -- email_verification_start: register. Returns
@@ -128,7 +128,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION email_verification_start(bytea, bytea, jsonb, timestamptz) IS
-  'Register: started|resent|unchanged. Never replaces a live pending payload (D7); refuses a password hash in it (D8); 60 s cooldown. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Register: started|resent|unchanged. Never replaces a live pending payload (D7); refuses a password hash in it (D8); 60 s cooldown. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- email_verification_resend: resendVerification. 'resent' (new code and expiry, attempts
@@ -169,7 +169,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION email_verification_resend(bytea, bytea, timestamptz) IS
-  'Resend: resent|unchanged. Live pending sign-ups only, payload kept, 60 s cooldown. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Resend: resent|unchanged. Live pending sign-ups only, payload kept, 60 s cooldown. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 REVOKE ALL ON FUNCTION
   email_verification_start(bytea, bytea, jsonb, timestamptz),
@@ -178,30 +178,30 @@ REVOKE ALL ON FUNCTION
 GRANT EXECUTE ON FUNCTION
   email_verification_start(bytea, bytea, jsonb, timestamptz),
   email_verification_resend(bytea, bytea, timestamptz)
-  TO cc_app;
+  TO kt_app;
 
 -- D7 defense in depth: the API can no longer replace a pending payload at all. Only the
--- function's owner may revoke its grant; cc_owner acts as it (SET, not INHERIT).
-SET LOCAL ROLE cc_auth_definer;
-REVOKE EXECUTE ON FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) FROM cc_app;
+-- function's owner may revoke its grant; kt_owner acts as it (SET, not INHERIT).
+SET LOCAL ROLE kt_auth_definer;
+REVOKE EXECUTE ON FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) FROM kt_app;
 RESET ROLE;
 
 -- Hand the functions to the definer role (CREATE on the schema lent for the transfer).
-GRANT CREATE ON SCHEMA public TO cc_auth_definer;
-ALTER FUNCTION auth_check_code_args(bytea, timestamptz) OWNER TO cc_auth_definer;
-ALTER FUNCTION email_verification_start(bytea, bytea, jsonb, timestamptz) OWNER TO cc_auth_definer;
-ALTER FUNCTION email_verification_resend(bytea, bytea, timestamptz) OWNER TO cc_auth_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_auth_definer;
+GRANT CREATE ON SCHEMA public TO kt_auth_definer;
+ALTER FUNCTION auth_check_code_args(bytea, timestamptz) OWNER TO kt_auth_definer;
+ALTER FUNCTION email_verification_start(bytea, bytea, jsonb, timestamptz) OWNER TO kt_auth_definer;
+ALTER FUNCTION email_verification_resend(bytea, bytea, timestamptz) OWNER TO kt_auth_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_auth_definer;
 
 -- +goose Down
 -- Restoring the grant needs the function's owner, as does dropping the new functions.
-SET LOCAL ROLE cc_auth_definer;
-GRANT EXECUTE ON FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) TO cc_app;
+SET LOCAL ROLE kt_auth_definer;
+GRANT EXECUTE ON FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) TO kt_app;
 DROP FUNCTION email_verification_resend(bytea, bytea, timestamptz);
 DROP FUNCTION email_verification_start(bytea, bytea, jsonb, timestamptz);
 DROP FUNCTION auth_check_code_args(bytea, timestamptz);
 RESET ROLE;
-REVOKE UPDATE (code_sent_at) ON email_verifications FROM cc_auth_definer;
+REVOKE UPDATE (code_sent_at) ON email_verifications FROM kt_auth_definer;
 ALTER TABLE email_verifications DROP COLUMN code_sent_at;
 -- Fails while a user has no name: set one first (no data is discarded silently).
 ALTER TABLE users DROP CONSTRAINT users_name_present;

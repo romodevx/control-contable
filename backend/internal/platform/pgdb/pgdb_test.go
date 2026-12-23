@@ -14,7 +14,7 @@ import (
 
 // unreachableDSN points at a closed loopback port: connecting is refused at once,
 // so these unit tests prove what happens before (or instead of) a round trip.
-const unreachableDSN = "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1" //nolint:gosec // G101: fake password of a test fixture; the port is closed.
+const unreachableDSN = "postgres://kt_app:s3cr3t-pw@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1" //nolint:gosec // G101: fake password of a test fixture; the port is closed.
 
 const userA = "00000000-0000-4000-8000-00000000000a"
 
@@ -109,7 +109,7 @@ func TestOpen(t *testing.T) {
 		assert.Equal(t, 2, db.Stats().MaxOpenConnections)
 	})
 	t.Run("malformed dsn never echoes the password", func(t *testing.T) {
-		_, err := pgdb.Open("postgres://cc_app:s3cr3t-pw@127.0.0.1:notaport/db")
+		_, err := pgdb.Open("postgres://kt_app:s3cr3t-pw@127.0.0.1:notaport/db")
 		require.Error(t, err)
 		assert.NotContains(t, err.Error(), "s3cr3t-pw")
 	})

@@ -13,7 +13,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
-// The catalog listing (listRegimes) over the seeded M2-02 catalog, as cc_app.
+// The catalog listing (listRegimes) over the seeded M2-02 catalog, as kt_app.
 func TestCatalogList_OverTheSeededCatalog(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)

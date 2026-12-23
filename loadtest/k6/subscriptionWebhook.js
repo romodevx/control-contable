@@ -46,7 +46,7 @@ export function setup() {
     const res = http.post(
       `${fakeURL}/_fake/purchase`,
       JSON.stringify({
-        customer_id: user.id, product_id: 'cc_pro_monthly', entitlement_lookup_key: 'pro',
+        customer_id: user.id, product_id: 'kt_pro_monthly', entitlement_lookup_key: 'pro',
         store: 'app_store', environment: 'sandbox', ends_at: endsAt,
       }),
       { headers: { 'Content-Type': 'application/json' } },
@@ -75,7 +75,7 @@ export default function (data) {
       aliases: [user.id],
       environment: 'SANDBOX',
       event_timestamp_ms: Date.now(),
-      product_id: 'cc_pro_monthly',
+      product_id: 'kt_pro_monthly',
     },
   });
   const timestamp = Math.floor(Date.now() / 1000);

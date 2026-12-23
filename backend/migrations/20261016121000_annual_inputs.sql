@@ -18,7 +18,7 @@
 --         regime_not_active rule);
 --       annual_inputs -> taxpayers (user_id, id): any person type (the spec does not limit
 --         it; its fields only matter to the PF section);
---   * user_id, taxpayer_id and the key columns are immutable: cc_app has no UPDATE grant on
+--   * user_id, taxpayer_id and the key columns are immutable: kt_app has no UPDATE grant on
 --     them.
 -- Deletion: account deletion (US-A4) cascades through each table's own users FK (the
 -- users-FK guard sees them directly), taxpayer deletion through the composite FKs
@@ -140,23 +140,23 @@ ALTER TABLE personal_deductions FORCE ROW LEVEL SECURITY;
 -- Intent: a user lists, records, edits, soft-deletes and restores only the deductions of
 -- their own taxpayers; a write can never hand a row to another user (WITH CHECK). No
 -- DELETE policy or grant: DELETE on the API is a soft delete (UPDATE deleted_at).
-CREATE POLICY personal_deductions_select_own ON personal_deductions FOR SELECT TO cc_app
+CREATE POLICY personal_deductions_select_own ON personal_deductions FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY personal_deductions_insert_own ON personal_deductions FOR INSERT TO cc_app
+CREATE POLICY personal_deductions_insert_own ON personal_deductions FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY personal_deductions_update_own ON personal_deductions FOR UPDATE TO cc_app
+CREATE POLICY personal_deductions_update_own ON personal_deductions FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- INSERT names the id (idempotency) and never a deleted row; UPDATE covers the edit, the
 -- soft delete and the restore. Never id, user_id, taxpayer_id, person_type, the generated
--- fiscal_year or the audit columns. cc_webhook and cc_worker get nothing.
-GRANT SELECT ON personal_deductions TO cc_app;
+-- fiscal_year or the audit columns. kt_webhook and kt_worker get nothing.
+GRANT SELECT ON personal_deductions TO kt_app;
 GRANT INSERT (id, user_id, taxpayer_id, category, amount_cents, paid_on, payment_method, beneficiary, donee_type,
               student_label, tuition_level, scholarship_cents, cfdi_uuid)
-  ON personal_deductions TO cc_app;
+  ON personal_deductions TO kt_app;
 GRANT UPDATE (category, amount_cents, paid_on, payment_method, beneficiary, donee_type, student_label,
               tuition_level, scholarship_cents, cfdi_uuid, deleted_at)
-  ON personal_deductions TO cc_app;
+  ON personal_deductions TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- salary_statements: one row per employer constancia (regime 605 income) of a persona
@@ -209,24 +209,24 @@ ALTER TABLE salary_statements ENABLE ROW LEVEL SECURITY;
 ALTER TABLE salary_statements FORCE ROW LEVEL SECURITY;
 -- Intent: a user lists, records, edits and deletes only the constancias of their own
 -- taxpayers; a write can never hand a row to another user (WITH CHECK).
-CREATE POLICY salary_statements_select_own ON salary_statements FOR SELECT TO cc_app
+CREATE POLICY salary_statements_select_own ON salary_statements FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY salary_statements_insert_own ON salary_statements FOR INSERT TO cc_app
+CREATE POLICY salary_statements_insert_own ON salary_statements FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY salary_statements_update_own ON salary_statements FOR UPDATE TO cc_app
+CREATE POLICY salary_statements_update_own ON salary_statements FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY salary_statements_delete_own ON salary_statements FOR DELETE TO cc_app
+CREATE POLICY salary_statements_delete_own ON salary_statements FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
--- The fiscal year is fixed at creation (the list is per year). cc_webhook and cc_worker
+-- The fiscal year is fixed at creation (the list is per year). kt_webhook and kt_worker
 -- get nothing.
-GRANT SELECT, DELETE ON salary_statements TO cc_app;
+GRANT SELECT, DELETE ON salary_statements TO kt_app;
 GRANT INSERT (id, user_id, taxpayer_id, fiscal_year, employer_label, accumulable_cents, exempt_cents,
               isr_withheld_cents, simultaneous, left_before_year_end, payer_not_withholding)
-  ON salary_statements TO cc_app;
+  ON salary_statements TO kt_app;
 GRANT UPDATE (employer_label, accumulable_cents, exempt_cents, isr_withheld_cents, simultaneous,
               left_before_year_end, payer_not_withholding)
-  ON salary_statements TO cc_app;
+  ON salary_statements TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- annual_filed_payments: the provisional ISR payment the user actually filed, per regime
@@ -269,21 +269,21 @@ ALTER TABLE annual_filed_payments FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads, confirms, changes and clears only the filed payments of their own
 -- taxpayers; a write can never hand a row to another user (WITH CHECK). DELETE is the
 -- replace of PUT.
-CREATE POLICY annual_filed_payments_select_own ON annual_filed_payments FOR SELECT TO cc_app
+CREATE POLICY annual_filed_payments_select_own ON annual_filed_payments FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY annual_filed_payments_insert_own ON annual_filed_payments FOR INSERT TO cc_app
+CREATE POLICY annual_filed_payments_insert_own ON annual_filed_payments FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY annual_filed_payments_update_own ON annual_filed_payments FOR UPDATE TO cc_app
+CREATE POLICY annual_filed_payments_update_own ON annual_filed_payments FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY annual_filed_payments_delete_own ON annual_filed_payments FOR DELETE TO cc_app
+CREATE POLICY annual_filed_payments_delete_own ON annual_filed_payments FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
--- The key columns never change; only the amount does (upsert). cc_webhook and cc_worker
+-- The key columns never change; only the amount does (upsert). kt_webhook and kt_worker
 -- get nothing.
-GRANT SELECT, DELETE ON annual_filed_payments TO cc_app;
+GRANT SELECT, DELETE ON annual_filed_payments TO kt_app;
 GRANT INSERT (user_id, taxpayer_id, regime_code, fiscal_year, month, amount_cents)
-  ON annual_filed_payments TO cc_app;
-GRANT UPDATE (amount_cents) ON annual_filed_payments TO cc_app;
+  ON annual_filed_payments TO kt_app;
+GRANT UPDATE (amount_cents) ON annual_filed_payments TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- annual_inputs: one row per taxpayer and fiscal year of the per-year facts no record
@@ -328,20 +328,20 @@ ALTER TABLE annual_inputs FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads and saves only the annual facts of their own taxpayers; a write
 -- can never hand a row to another user (WITH CHECK). No DELETE: PUT overwrites the row,
 -- and rows leave with their taxpayer or user (cascade).
-CREATE POLICY annual_inputs_select_own ON annual_inputs FOR SELECT TO cc_app
+CREATE POLICY annual_inputs_select_own ON annual_inputs FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY annual_inputs_insert_own ON annual_inputs FOR INSERT TO cc_app
+CREATE POLICY annual_inputs_insert_own ON annual_inputs FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY annual_inputs_update_own ON annual_inputs FOR UPDATE TO cc_app
+CREATE POLICY annual_inputs_update_own ON annual_inputs FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
--- cc_webhook and cc_worker get nothing.
-GRANT SELECT ON annual_inputs TO cc_app;
+-- kt_webhook and kt_worker get nothing.
+GRANT SELECT ON annual_inputs TO kt_app;
 GRANT INSERT (user_id, taxpayer_id, fiscal_year, prior_year_accumulable_income_cents, other_exempt_income_cents,
               told_employer_will_file)
-  ON annual_inputs TO cc_app;
+  ON annual_inputs TO kt_app;
 GRANT UPDATE (prior_year_accumulable_income_cents, other_exempt_income_cents, told_employer_will_file)
-  ON annual_inputs TO cc_app;
+  ON annual_inputs TO kt_app;
 
 -- +goose Down
 DROP TABLE annual_inputs;

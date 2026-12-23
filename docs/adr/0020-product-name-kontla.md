@@ -93,3 +93,16 @@ placeholder URLs, which the real legal URLs replace before launch); the `cc_`/`C
 technical prefixes of database roles, environment variables and cloud resources; and the
 historical records. After launch, a label or token claim changes only with a new version and
 a migration plan.
+
+## Amendment 2 (2026-12-23, before launch)
+
+The owner extended the rename to everything still kept above, since nothing is deployed:
+
+- Migrations are edited in place: the legal-document seed URLs use `kontla.invalid` and the
+  purge migration links `PLAN-kontla.md`. A local database created before this change must be
+  recreated (`make db-reset`); shared environments do not exist yet.
+- The technical prefix is `kt`: database roles `kt_*` (`kt_owner`, `kt_app`, `kt_webhook`,
+  `kt_worker` and the definer/admin roles), environment variables `KT_*` in
+  `infra/local/.env`, store product IDs `kt_pro_weekly|monthly|yearly`, and the Terraform
+  `name_prefix` `kt-<env>` for cloud resources and secrets.
+- Historical records (past reviews, QA reports and CHANGELOG entries) keep the old names.

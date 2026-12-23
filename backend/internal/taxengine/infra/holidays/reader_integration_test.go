@@ -44,7 +44,7 @@ func day(t *testing.T, raw string) fiscal.Date {
 	return d
 }
 
-// The M9-03 seed, read as cc_app: 2026 and 2027 covered, their days move a
+// The M9-03 seed, read as kt_app: 2026 and 2027 covered, their days move a
 // due date, and the kernel's rule over it gives research §A.4.1's dates.
 func TestReader_readsTheSeed(t *testing.T) {
 	set := read(t, pgtest.NewDatabase(t))

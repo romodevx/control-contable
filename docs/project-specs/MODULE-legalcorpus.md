@@ -26,9 +26,9 @@ scope.
 - The version prefix is its four-digit fiscal year. A version moves only one step at a time:
   `draft → approved → active → retired`; CPA approval is required before it becomes active
   and is recorded as `approved_at` plus an `approved_by` CPA reference. Approval and activation
-  run as `cc_owner` (an owner-approved deploy step); `cc_legal_loader` has no UPDATE on
+  run as `kt_owner` (an owner-approved deploy step); `kt_legal_loader` has no UPDATE on
   `corpus_versions`, so a load can never approve itself. Readers must filter on
-  `status = 'active'` (cc_app can read draft rows). Retired versions
+  `status = 'active'` (kt_app can read draft rows). Retired versions
   remain available for audit. Only an empty draft may be deleted.
 - Documents and passages may be inserted, updated or deleted only while their version is
   `draft`. The database enforces this for every writer, including the loader. Version identity
@@ -48,7 +48,7 @@ scope.
   time. There is no passage foreign key because passage IDs vary by release. Draft loading only
   replaces that draft's refs; approval checks its stored confidence and resolves every stored
   key in the same transaction. An explicit low-confidence approval override is recorded in
-  `corpus_versions.approval_note`. `cc_app` reads refs, and only drafts accept loader writes.
+  `corpus_versions.approval_note`. `kt_app` reads refs, and only drafts accept loader writes.
 - Article-level rule keys (exactly one colon, for example `LISR:25`) resolve when the selected
   version contains either that exact passage or a child passage whose key starts with
   `LISR:25:` (for example `LISR:25:I`). Fraction-level and deeper keys resolve only by exact
@@ -118,8 +118,8 @@ only downgrade to `incierto`.
 Corpus tables (`corpus_versions`, `corpus_documents`, `corpus_passages`, and
 `rule_legal_refs`) and the economic-activity catalog contain public reference data and have
 no `user_id`. They follow the repository's catalog-table convention: ENABLE + FORCE RLS,
-explicit SELECT policies for `cc_app`, and write policies only for `cc_legal_loader` (with a
-migration-only `cc_owner` policy because FORCE also applies to the owner). `cc_app` is
+explicit SELECT policies for `kt_app`, and write policies only for `kt_legal_loader` (with a
+migration-only `kt_owner` policy because FORCE also applies to the owner). `kt_app` is
 SELECT-only; the NOLOGIN loader can write corpus tables and has no grants on user tables.
 Taxpayer activity stays in `taxpayers` under its existing
 ENABLE + FORCE RLS and ownership checks. The raw free-text answer to “¿A qué te dedicas?” is
@@ -151,7 +151,7 @@ cover visible behavior. The following test IDs are required before each story is
 
 | Story | Unit / loader | PostgreSQL integration | Contract / UI / evaluation |
 |---|---|---|---|
-| LG-1 | `LG1-SPLIT`: reviewed golden passage keys and hashes; `LG1-LOAD`: idempotence and document/passage hash rejection; lifecycle and stable-key unit tests | `LG1-DB`: Spanish FTS, active-version uniqueness, curated-key resolution; `LG1-GRANTS`: cc_app SELECT-only grants and loader-role writes | `LG1-PERF`: retrieval p95 protocol below; no external fetch in ordinary CI |
+| LG-1 | `LG1-SPLIT`: reviewed golden passage keys and hashes; `LG1-LOAD`: idempotence and document/passage hash rejection; lifecycle and stable-key unit tests | `LG1-DB`: Spanish FTS, active-version uniqueness, curated-key resolution; `LG1-GRANTS`: kt_app SELECT-only grants and loader-role writes | `LG1-PERF`: retrieval p95 protocol below; no external fetch in ordinary CI |
 | LG-2 | `LG2-ACTIVITY`: catalog code validation, server-derived source, trim+NFC/invisible-character validation | `LG2-RLS`: taxpayer activity is isolated by owner; `LG2-CATALOG`: catalog reads and suggestion ledger storage assertions | `LG2-CONTRACT`: actual GET catalog route returns 404 with module_activity OFF; POST suggestions returns 404 with module_activity OFF and with module_aiassist OFF; flag ON contract tests; onboarding/picker UI with flags and consent combinations |
 | LG-3 | `LG3-CITATION`: candidate membership, version resolution, hash, official URL, and monotonic downgrade (never upgrade) | `LG3-DB`: citation resolution against selected corpus version and taxpayer ownership isolation | `LG3-CONTRACT`: advice schema, rendered citations from DB, no-basis fallback, legalgrounding ON/OFF route behavior; advice sheet UI |
 | LG-4 | `LG4-EVAL`: deterministic metric calculation and injection result validation | `LG4-LOG`: captured logs/traces contain no giro, expense description, label, or passage text; quota and idempotency persistence checks | `LG4-LIVE`: CPA-labeled model eval, injection suite, and k6 against the fake provider; live-provider eval is tagged `anthropic_live` and never runs in CI |
@@ -172,7 +172,7 @@ subdomains only when explicitly listed by the loader allow-list; redirects are c
 
 ### Access matrix (LG-1.1/LG-2.2)
 
-| Data | `cc_app` | `cc_legal_loader` | Isolation assertion |
+| Data | `kt_app` | `kt_legal_loader` | Isolation assertion |
 |---|---|---|---|
 | corpus versions, legal documents, passages, rule refs, SAT activity catalog | SELECT only; no INSERT/UPDATE/DELETE | INSERT/UPDATE/DELETE for reviewed loads, with version draft-write triggers | Integration grants test asserts each privilege explicitly and proves loader draft writes succeed while approved/active refs reject writes |
 | taxpayer activity selection and suggestion metadata | Own taxpayer rows only; no cross-owner read/write | No access required | With FORCE RLS, user A cannot SELECT/UPDATE/DELETE user B's selection or suggestion metadata; app role is not table owner and lacks BYPASSRLS |

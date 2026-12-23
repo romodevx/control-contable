@@ -17,7 +17,7 @@ envs/
   staging/   scales to zero; owns the image registry; deploys from dev
   prod/      larger sizing; pulls staging's images; deploys from main with approval
 db/
-  bootstrap-roles.sql   one-time cc_* role bootstrap on Cloud SQL
+  bootstrap-roles.sql   one-time kt_* role bootstrap on Cloud SQL
 ```
 
 Rules: provider pinned (`~> 8.12`, lock file committed for linux/darwin); no secret values,

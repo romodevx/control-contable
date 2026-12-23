@@ -63,7 +63,7 @@ const (
 	ModeSweep CandidateMode = "sweep"
 )
 
-// Candidates lists users through the cc_worker definers (cc_webhook cannot list users;
+// Candidates lists users through the kt_worker definers (kt_webhook cannot list users;
 // ADR-0019 D4), inside a System unit of work on the worker's pool. Every list is
 // derived from the database alone (stalest last_full_read_at first), so a restarted
 // worker resumes where the last one stopped and a failed read stays at the head.
@@ -85,7 +85,7 @@ type FlagReader interface {
 type ReconcileDeps struct {
 	Ingestor   *Ingestor
 	Syncer     *Syncer
-	System     tx.SystemManager // cc_worker, for Candidates
+	System     tx.SystemManager // kt_worker, for Candidates
 	Candidates Candidates
 	Flags      FlagReader
 	Hasher     UserHasher
@@ -387,7 +387,7 @@ type Purger interface {
 
 // PurgeDeps are the purge job's ports.
 type PurgeDeps struct {
-	System tx.SystemManager // cc_worker
+	System tx.SystemManager // kt_worker
 	Purger Purger
 	Logger *slog.Logger
 }

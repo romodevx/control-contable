@@ -196,13 +196,13 @@ func TestTheAppRoleCannotToggleFlags(t *testing.T) {
 
 	_, err := store.SetEnabled(t.Context(), "module_auth", true)
 
-	assert.Error(t, err, "cc_app has SELECT only on feature_flags")
+	assert.Error(t, err, "kt_app has SELECT only on feature_flags")
 	_, err = store.Presets(t.Context())
 	assert.Error(t, err, "presets are owner-only")
 }
 
 // The service over the real adapter: ON/OFF follows the table, and a role that
-// cannot read the flags (cc_webhook) sees every module OFF.
+// cannot read the flags (kt_webhook) sees every module OFF.
 func TestServiceOverPostgres(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	store := flagsgorm.NewStore(open(t, db.Connect(t, pgtest.RoleOwner)))

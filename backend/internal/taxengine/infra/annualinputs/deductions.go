@@ -110,7 +110,7 @@ func (c deductionColumns) updates() map[string]any {
 	}
 }
 
-// newDeductionRow is exactly the columns cc_app may INSERT: fiscal_year is
+// newDeductionRow is exactly the columns kt_app may INSERT: fiscal_year is
 // generated, person_type defaults to fisica. (Flat, not embedding
 // deductionColumns: GORM skips an unexported embedded struct.)
 type newDeductionRow struct {

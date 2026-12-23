@@ -22,7 +22,7 @@ func TestLoadSubscriptions(t *testing.T) {
 	base := map[string]string{
 		"REVENUECAT_PROJECT_ID":             "project-123",
 		"REVENUECAT_ACCEPTED_ENVIRONMENTS":  "SANDBOX,PRODUCTION",
-		"REVENUECAT_PRODUCT_PERIODS":        "cc_pro_weekly=weekly,cc_pro_monthly=monthly,cc_pro_yearly=yearly",
+		"REVENUECAT_PRODUCT_PERIODS":        "kt_pro_weekly=weekly,kt_pro_monthly=monthly,kt_pro_yearly=yearly",
 		"REVENUECAT_ENTITLEMENT_ID":         "pro",
 		"REVENUECAT_SANDBOX_ALLOWED_USERS":  hashA + "," + hashB,
 		"REVENUECAT_API_KEY":                "api-key-fixture",
@@ -56,18 +56,18 @@ func TestLoadSubscriptions(t *testing.T) {
 				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				SigningSecret: config.NewSecret("signing-secret-fixture"), ProjectID: "project-123",
 				AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
-				ProductPeriods:       map[string]string{"cc_pro_weekly": "weekly", "cc_pro_monthly": "monthly", "cc_pro_yearly": "yearly"},
+				ProductPeriods:       map[string]string{"kt_pro_weekly": "weekly", "kt_pro_monthly": "monthly", "kt_pro_yearly": "yearly"},
 				EntitlementID:        "pro", SandboxAllowedUsers: []string{hashA, hashB},
 			},
 		},
 		{
 			// Carry (M7-2 review): the fake replaces RevenueCat, not the database. The
-			// cc_webhook pool must open in the dev stack, and a dev-only fake base URL
+			// kt_webhook pool must open in the dev stack, and a dev-only fake base URL
 			// is read in fake mode only.
 			name: "fake mode in dev loads the webhook database and needs no live secret",
 			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
 				"REVENUECAT_PROJECT_ID":      "project-dev",
-				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=monthly",
 				"REVENUECAT_ENTITLEMENT_ID":  "pro",
 				"REVENUECAT_FAKE_BASE_URL":   "http://127.0.0.1:8099",
 			}),
@@ -75,7 +75,7 @@ func TestLoadSubscriptions(t *testing.T) {
 			want: config.Subscriptions{
 				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
-				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"}, EntitlementID: "pro",
 				FakeBaseURL: "http://127.0.0.1:8099",
 			},
 		},
@@ -83,14 +83,14 @@ func TestLoadSubscriptions(t *testing.T) {
 			name: "fake mode defaults the fake base URL",
 			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
 				"REVENUECAT_PROJECT_ID":      "project-dev",
-				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=monthly",
 				"REVENUECAT_ENTITLEMENT_ID":  "pro",
 			}),
 			secrets: secretValues(map[string]string{"SUBSCRIPTIONS_DATABASE_URL": dbURL}),
 			want: config.Subscriptions{
 				Enabled: true, Mode: "fake", DatabaseURL: config.NewSecret(dbURL),
 				ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
-				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"}, EntitlementID: "pro",
 				FakeBaseURL: "http://127.0.0.1:8081",
 			},
 		},
@@ -98,7 +98,7 @@ func TestLoadSubscriptions(t *testing.T) {
 			name: "fake mode still needs the webhook database",
 			env: mergeEnv(map[string]string{"APP_ENV": "dev", "REVENUECAT_MODE": "fake"}, map[string]string{
 				"REVENUECAT_PROJECT_ID":      "project-dev",
-				"REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=monthly",
 				"REVENUECAT_ENTITLEMENT_ID":  "pro",
 			}),
 			secrets: missingSubscriptionSecrets(),
@@ -115,7 +115,7 @@ func TestLoadSubscriptions(t *testing.T) {
 				APIKey: config.NewSecret("api-key-fixture"), WebhookAuth: config.NewSecret(webhookAuthFixture),
 				SigningSecret: config.NewSecret("signing-secret-fixture"), ProjectID: "project-123",
 				AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
-				ProductPeriods:       map[string]string{"cc_pro_weekly": "weekly", "cc_pro_monthly": "monthly", "cc_pro_yearly": "yearly"},
+				ProductPeriods:       map[string]string{"kt_pro_weekly": "weekly", "kt_pro_monthly": "monthly", "kt_pro_yearly": "yearly"},
 				EntitlementID:        "pro", SandboxAllowedUsers: []string{hashA, hashB},
 			},
 		},
@@ -161,13 +161,13 @@ func TestLoadSubscriptions(t *testing.T) {
 		},
 		{
 			name:    "invalid product period is rejected",
-			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=daily"}),
+			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=daily"}),
 			secrets: fullSubscriptionSecrets(),
 			wantErr: "REVENUECAT_PRODUCT_PERIODS",
 		},
 		{
 			name:    "duplicate product id is rejected",
-			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly,cc_pro_monthly=yearly"}),
+			env:     mergeEnv(base, map[string]string{"APP_ENV": "production", "REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=monthly,kt_pro_monthly=yearly"}),
 			secrets: fullSubscriptionSecrets(),
 			wantErr: "REVENUECAT_PRODUCT_PERIODS",
 		},
@@ -240,7 +240,7 @@ func TestLoadSubscriptions(t *testing.T) {
 		{
 			name: "dev accepts a short webhook bearer",
 			env: map[string]string{
-				"APP_ENV": "dev", "REVENUECAT_PROJECT_ID": "project-dev", "REVENUECAT_PRODUCT_PERIODS": "cc_pro_monthly=monthly",
+				"APP_ENV": "dev", "REVENUECAT_PROJECT_ID": "project-dev", "REVENUECAT_PRODUCT_PERIODS": "kt_pro_monthly=monthly",
 				"REVENUECAT_ENTITLEMENT_ID": "pro",
 			},
 			secrets: secretValues(map[string]string{
@@ -249,7 +249,7 @@ func TestLoadSubscriptions(t *testing.T) {
 			want: config.Subscriptions{
 				Enabled: true, Mode: "live", DatabaseURL: config.NewSecret(dbURL), APIKey: config.NewSecret("api-key-fixture"),
 				WebhookAuth: config.NewSecret("dev-bearer"), ProjectID: "project-dev", AcceptedEnvironments: []string{"SANDBOX"},
-				ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"}, EntitlementID: "pro",
+				ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"}, EntitlementID: "pro",
 			},
 		},
 		{
@@ -277,7 +277,7 @@ func TestLoadWorkerSubscriptionsDoesNotRequireWebhookSecrets(t *testing.T) {
 	env := mergeEnv(map[string]string{"APP_ENV": "staging"}, map[string]string{
 		"REVENUECAT_PROJECT_ID":            "project-123",
 		"REVENUECAT_ACCEPTED_ENVIRONMENTS": "SANDBOX",
-		"REVENUECAT_PRODUCT_PERIODS":       "cc_pro_monthly=monthly",
+		"REVENUECAT_PRODUCT_PERIODS":       "kt_pro_monthly=monthly",
 		"REVENUECAT_ENTITLEMENT_ID":        "pro",
 	})
 	secrets := secretValues(map[string]string{

@@ -34,7 +34,7 @@ void main() {
 
       await _tap(tester, 'Suscribirme');
 
-      expect(harness.store.calls, contains('purchase:cc_pro_yearly'));
+      expect(harness.store.calls, contains('purchase:kt_pro_yearly'));
       expect(harness.server.syncKeys, hasLength(1));
       expect(find.text('¡Listo! Tu plan está activo.'), findsOneWidget);
       expect(harness.location, isNot(SubscriptionsRoutes.plans));
@@ -176,7 +176,7 @@ void main() {
       expect(harness.server.syncKeys.toSet(), hasLength(1));
       expect(find.text('¡Listo! Tu plan está activo.'), findsOneWidget);
       expect(harness.store.calls.where((c) => c.startsWith('purchase')), [
-        'purchase:cc_pro_yearly',
+        'purchase:kt_pro_yearly',
       ]);
     });
 

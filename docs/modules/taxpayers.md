@@ -209,7 +209,7 @@ encryption key, default 1). The API refuses to start when either is missing outs
 when any two of `RFC_ENC_KEY`, `RFC_INDEX_PEPPER` and `AUTH_EMAIL_PEPPER` (or any other
 `AUTH_*` key) are equal, in every environment. In dev a missing key becomes an ephemeral one,
 logged as a warning: duplicate-RFC detection then resets on restart. `make -C backend init-env`
-generates both locally (`CC_RFC_ENC_KEY`, `CC_RFC_INDEX_PEPPER` in `infra/local/.env`).
+generates both locally (`KT_RFC_ENC_KEY`, `KT_RFC_INDEX_PEPPER` in `infra/local/.env`).
 
 **Neither key may be rotated yet.** Nothing re-seals stored RFCs until the M9 re-seal job
 ships; see [runbook §2](../runbooks/taxpayers.md#2-do-not-rotate-rfc_enc_key-until-the-m9-re-seal-job-exists).

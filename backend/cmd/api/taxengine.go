@@ -55,7 +55,7 @@ type taxEngineModule struct {
 }
 
 // newTaxEngineModule wires the tax-inputs use cases (M5-21) and the estimate
-// (M5-22) over the shared cc_app unit of work. The access policy shares the
+// (M5-22) over the shared kt_app unit of work. The access policy shares the
 // use cases' TxManager: it runs nested in their transaction, and a nested
 // call through another manager is refused (tx.ErrForeignTransaction).
 func newTaxEngineModule(w taxEngineWiring) (taxEngineModule, error) {

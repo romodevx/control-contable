@@ -10,7 +10,7 @@
 -- are NTP-synced and the windows are minutes, so skew is immaterial.
 --
 -- Not user-scoped (keys are client addresses and email HMACs, many with no account), so
--- there is no user policy: ENABLE + FORCE with permissive cc_app policies, and grants
+-- there is no user policy: ENABLE + FORCE with permissive kt_app policies, and grants
 -- narrowed to what take and reset need. No DELETE for any runtime role: buckets whose
 -- tat has passed are full again (the same state as a missing row) and the worker purges
 -- them in M9 (there is deliberately no index on tat: it would make every take a non-HOT
@@ -31,11 +31,11 @@ COMMENT ON TABLE rate_limit_buckets IS
 
 ALTER TABLE rate_limit_buckets ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rate_limit_buckets FORCE ROW LEVEL SECURITY;
-CREATE POLICY rate_limit_buckets_app_select ON rate_limit_buckets FOR SELECT TO cc_app USING (true);
-CREATE POLICY rate_limit_buckets_app_insert ON rate_limit_buckets FOR INSERT TO cc_app WITH CHECK (true);
-CREATE POLICY rate_limit_buckets_app_update ON rate_limit_buckets FOR UPDATE TO cc_app USING (true) WITH CHECK (true);
-GRANT SELECT, INSERT ON rate_limit_buckets TO cc_app;
-GRANT UPDATE (tat) ON rate_limit_buckets TO cc_app;
+CREATE POLICY rate_limit_buckets_app_select ON rate_limit_buckets FOR SELECT TO kt_app USING (true);
+CREATE POLICY rate_limit_buckets_app_insert ON rate_limit_buckets FOR INSERT TO kt_app WITH CHECK (true);
+CREATE POLICY rate_limit_buckets_app_update ON rate_limit_buckets FOR UPDATE TO kt_app USING (true) WITH CHECK (true);
+GRANT SELECT, INSERT ON rate_limit_buckets TO kt_app;
+GRANT UPDATE (tat) ON rate_limit_buckets TO kt_app;
 
 -- rate_limit_take spends one event of (p_scope, p_key)'s bucket at p_now: a burst of
 -- p_burst, refilled one event per p_interval. It returns 0 when the event is admitted,
@@ -96,8 +96,8 @@ COMMENT ON FUNCTION rate_limit_reset(text, bytea) IS 'Fills a rate-limit bucket 
 
 REVOKE ALL ON FUNCTION rate_limit_take(text, bytea, timestamptz, interval, integer) FROM PUBLIC;
 REVOKE ALL ON FUNCTION rate_limit_reset(text, bytea) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION rate_limit_take(text, bytea, timestamptz, interval, integer) TO cc_app;
-GRANT EXECUTE ON FUNCTION rate_limit_reset(text, bytea) TO cc_app;
+GRANT EXECUTE ON FUNCTION rate_limit_take(text, bytea, timestamptz, interval, integer) TO kt_app;
+GRANT EXECUTE ON FUNCTION rate_limit_reset(text, bytea) TO kt_app;
 
 -- +goose Down
 DROP FUNCTION rate_limit_reset(text, bytea);

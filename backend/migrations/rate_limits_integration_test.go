@@ -165,7 +165,7 @@ func TestRateLimitTake_rejectsMalformedArguments(t *testing.T) {
 	}
 }
 
-// cc_app reaches the buckets only to take and reset; it cannot delete or
+// kt_app reaches the buckets only to take and reset; it cannot delete or
 // rewrite them, and the other runtime roles cannot touch them at all.
 // Expired rows are removed by the worker (M9), not by the API.
 func TestRateLimitBuckets_privileges(t *testing.T) {
@@ -173,7 +173,7 @@ func TestRateLimitBuckets_privileges(t *testing.T) {
 	app := db.Connect(t, pgtest.RoleApp)
 	require.Zero(t, take(t, app, testScope, blindIndex("ana@x"), bucketEpoch))
 
-	t.Run("cc_app cannot delete or rekey a bucket", func(t *testing.T) {
+	t.Run("kt_app cannot delete or rekey a bucket", func(t *testing.T) {
 		for _, stmt := range []string{
 			"DELETE FROM rate_limit_buckets",
 			"UPDATE rate_limit_buckets SET scope = 'other'",
@@ -184,7 +184,7 @@ func TestRateLimitBuckets_privileges(t *testing.T) {
 		}
 	})
 
-	// cc_webhook and cc_worker may spend only their RevenueCat budget scopes
+	// kt_webhook and kt_worker may spend only their RevenueCat budget scopes
 	// (20261220000300_revenuecat_budget_roles, ADR-0019 D8): auth buckets stay
 	// invisible and unspendable, and neither role can delete, rekey or reset.
 	for _, role := range []pgtest.Role{pgtest.RoleWebhook, pgtest.RoleWorker} {

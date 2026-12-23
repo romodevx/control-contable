@@ -33,7 +33,7 @@ const (
 	resetSQL = "SELECT rate_limit_reset($1, $2)"
 )
 
-// Store creates the buckets of each policy over one pool (cc_app).
+// Store creates the buckets of each policy over one pool (kt_app).
 type Store struct {
 	pool *sql.DB
 	key  []byte

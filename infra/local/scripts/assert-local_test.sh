@@ -10,7 +10,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
 env_file="$work/.env"
-printf 'CC_DB_HOST=127.0.0.1\n' >"$env_file"
+printf 'KT_DB_HOST=127.0.0.1\n' >"$env_file"
 
 failures=0
 

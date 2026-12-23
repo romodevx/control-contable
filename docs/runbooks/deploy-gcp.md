@@ -19,20 +19,20 @@ variables.
 
 ## 0. Topology
 
-| Piece | staging (`cc-staging-*`) | prod (`cc-prod-*`) |
+| Piece | staging (`kt-staging-*`) | prod (`kt-prod-*`) |
 |---|---|---|
 | Project | `<staging-project-id>` | `<prod-project-id>` (separate project: separate IAM, billing view, blast radius) |
 | API | Cloud Run service, 1 vCPU / 1 GiB, `GOMEMLIMIT=870MiB`, 0–2 instances | same size, 1–6 instances (1 warm: no cold start in the p95 budget) |
 | Worker | Cloud Run **worker pool** (the binary serves no HTTP), 1 instance, 1 vCPU / 512 MiB | same |
-| Migrations | Cloud Run job `migrate up`, as `cc_owner`, run by CD before every deploy | same |
+| Migrations | Cloud Run job `migrate up`, as `kt_owner`, run by CD before every deploy | same |
 | Database | Cloud SQL PG 18 Enterprise `db-f1-micro`, ZONAL, private IP, 7 backups, 7-day PITR | `db-custom-1-3840`, ZONAL (REGIONAL = owner decision), 30 backups, 7-day PITR |
 | Images | Artifact Registry `kontla` (immutable tags = git SHA, cleanup policy) | pulls the **same** images from the staging registry; prod never builds |
 | CI identity | WIF provider: this repo + GitHub environment `staging` + `refs/heads/dev` | this repo + environment `production` + `refs/heads/main` |
 
 Each workload has its own service account and reads only its own secrets: the API
-(`cc_app`) and worker (`cc_worker`) each have a `DATABASE_URL`; API and worker also receive
-the optional `SUBSCRIPTIONS_DATABASE_URL` as `cc_webhook`; migrate has
-`MIGRATE_DATABASE_URL` (`cc_owner`). Backups, PITR logs and secret replicas stay in
+(`kt_app`) and worker (`kt_worker`) each have a `DATABASE_URL`; API and worker also receive
+the optional `SUBSCRIPTIONS_DATABASE_URL` as `kt_webhook`; migrate has
+`MIGRATE_DATABASE_URL` (`kt_owner`). Backups, PITR logs and secret replicas stay in
 `northamerica-south1`. Module flags stay in the database (seeded OFF by the migrations);
 nothing here turns one on.
 
@@ -64,7 +64,7 @@ Budget alerts (cost guard), one per project, e.g. 50/90/100% of a monthly amount
 
 ```sh
 gcloud billing budgets create --billing-account=<billing-account-id> \
-  --display-name="cc-staging" --budget-amount=<amount>USD \
+  --display-name="kt-staging" --budget-amount=<amount>USD \
   --filter-projects=projects/<staging-project-id> \
   --threshold-rule=percent=0.5 --threshold-rule=percent=0.9 --threshold-rule=percent=1.0
 ```
@@ -114,7 +114,7 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
 `infra/gcp/db/bootstrap-roles.sql`, the Cloud SQL twin of the local `roles.sql`):
 
 1. Set the Cloud SQL `postgres` password (prompted, not echoed):
-   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`
+   `gcloud sql users set-password postgres --instance=kt-<env>-pg --prompt-for-password --project <project-id>`
 2. Temporarily give the instance a public IP for the Auth Proxy (still no authorized
    networks: only IAM-checked proxy connections): set `db_bootstrap_public_ip = true`, plan,
    apply.
@@ -129,35 +129,35 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    set +o history 2>/dev/null || true           # bash; in zsh start the shell with HISTFILE=/dev/null
    for r in OWNER APP WEBHOOK WORKER; do
      pw=$(openssl rand -hex 24)
-     export "CC_${r}_PASSWORD=$pw"
-     export "CC_${r}_VERIFIER=$(printf '%s' "$pw" | (cd backend && go run ./cmd/scram-verifier))"
+     export "KT_${r}_PASSWORD=$pw"
+     export "KT_${r}_VERIFIER=$(printf '%s' "$pw" | (cd backend && go run ./cmd/scram-verifier))"
    done
    unset pw
    read -rs PGPASSWORD && export PGPASSWORD      # the postgres password from step 1
    # macOS/Windows (Docker Desktop) reach the proxy at host.docker.internal. On Linux that
    # name does not exist and the proxy listens on 127.0.0.1 only: add `--network host`
    # to `docker run` and use `host=127.0.0.1` in the connection string instead.
-   docker run --rm -i -e PGPASSWORD -e CC_OWNER_VERIFIER -e CC_APP_VERIFIER \
-     -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
+   docker run --rm -i -e PGPASSWORD -e KT_OWNER_VERIFIER -e KT_APP_VERIFIER \
+     -e KT_WEBHOOK_VERIFIER -e KT_WORKER_VERIFIER \
      -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
      psql "host=host.docker.internal port=5432 user=postgres dbname=kontla sslmode=disable" \
        --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=kontla -f /sql/bootstrap-roles.sql
 
    # verify-ca against the instance's server CA, which Terraform mounts in every workload
    # at $(terraform output -raw db_ca_path). The binaries refuse anything weaker outside dev (F3).
-   IP=<db_private_ip>; P=<project-id>; E=cc-<env>; CA=/secrets/db-ca/server-ca.pem
+   IP=<db_private_ip>; P=<project-id>; E=kt-<env>; CA=/secrets/db-ca/server-ca.pem
    dsn() { printf 'postgres://%s:%s@%s:5432/kontla?sslmode=verify-ca&sslrootcert=%s' "$1" "$2" "$IP" "$CA"; }
-   dsn cc_app    "$CC_APP_PASSWORD"    | gcloud secrets versions add "$E-api-database-url"     --data-file=- --project "$P"
-   dsn cc_worker "$CC_WORKER_PASSWORD" | gcloud secrets versions add "$E-worker-database-url"  --data-file=- --project "$P"
-   dsn cc_owner  "$CC_OWNER_PASSWORD"  | gcloud secrets versions add "$E-migrate-database-url" --data-file=- --project "$P"
-   unset CC_OWNER_PASSWORD CC_APP_PASSWORD CC_WEBHOOK_PASSWORD CC_WORKER_PASSWORD \
-     CC_OWNER_VERIFIER CC_APP_VERIFIER CC_WEBHOOK_VERIFIER CC_WORKER_VERIFIER PGPASSWORD
+   dsn kt_app    "$KT_APP_PASSWORD"    | gcloud secrets versions add "$E-api-database-url"     --data-file=- --project "$P"
+   dsn kt_worker "$KT_WORKER_PASSWORD" | gcloud secrets versions add "$E-worker-database-url"  --data-file=- --project "$P"
+   dsn kt_owner  "$KT_OWNER_PASSWORD"  | gcloud secrets versions add "$E-migrate-database-url" --data-file=- --project "$P"
+   unset KT_OWNER_PASSWORD KT_APP_PASSWORD KT_WEBHOOK_PASSWORD KT_WORKER_PASSWORD \
+     KT_OWNER_VERIFIER KT_APP_VERIFIER KT_WEBHOOK_VERIFIER KT_WORKER_VERIFIER PGPASSWORD
    ```
 
-   The script refuses to run unless all four variables hold SCRAM verifiers. `cc_webhook`
+   The script refuses to run unless all four variables hold SCRAM verifiers. `kt_webhook`
    is the separate subscriptions pool role. Configure its optional DSN when the subscriptions
    module's deployment wiring is enabled; never give it to other workloads.
-5. Check each runtime role from the same proxy (log in as `cc_app`, then `cc_worker`, with
+5. Check each runtime role from the same proxy (log in as `kt_app`, then `kt_worker`, with
    the password read from its secret, and run `infra/local/postgres/bootstrap/check-runtime-role.sql`).
    On Cloud SQL `template1` may belong to `cloudsqladmin`. Its `REVOKE` then only warns, and
    the check may report "can CONNECT to a maintenance database" for `template1`: accept that
@@ -166,16 +166,16 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
 6. Stop the proxy, set `db_bootstrap_public_ip = false`, plan, apply. From now on the
    database has a private IP only.
 7. Retire the `postgres` password (REL-09 F8). `postgres` keeps ADMIN on the roles it
-   created (PostgreSQL 16+), so it could re-grant itself `cc_owner` or reset its password.
+   created (PostgreSQL 16+), so it could re-grant itself `kt_owner` or reset its password.
    That makes it a **break-glass identity**, not a working account. Reset its password to a
    value nobody records: run
-   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`
+   `gcloud sql users set-password postgres --instance=kt-<env>-pg --prompt-for-password --project <project-id>`
    and paste the output of `openssl rand -base64 48` into the prompt without saving it.
    Keep `cloudsql.users.update` (Cloud SQL Admin) with the owner only. Terraform's alert
    "Cloud SQL user created, changed or deleted" fires on every use of it (§8).
 
-**Every shared database (staging, then production) needs `cc_legal_loader` before the LG
-migrations, and `cc_comp_admin` plus `cc_audit_definer` before the subscription migrations.**
+**Every shared database (staging, then production) needs `kt_legal_loader` before the LG
+migrations, and `kt_comp_admin` plus `kt_audit_definer` before the subscription migrations.**
 Migrations `20261219180100_legal_corpus.sql` and `20261220000100_subscriptions_data.sql` raise
 if their required roles are missing, so the
 migrate job of the release that carries the LG epic fails on a database without it. A database
@@ -189,34 +189,34 @@ and run this idempotent step:
 ```sql
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_legal_loader') THEN
-    CREATE ROLE cc_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'kt_legal_loader') THEN
+    CREATE ROLE kt_legal_loader NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_comp_admin') THEN
-    CREATE ROLE cc_comp_admin NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'kt_comp_admin') THEN
+    CREATE ROLE kt_comp_admin NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'cc_audit_definer') THEN
-    CREATE ROLE cc_audit_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname = 'kt_audit_definer') THEN
+    CREATE ROLE kt_audit_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
   END IF;
 END
 $$;
-GRANT cc_legal_loader TO cc_owner WITH INHERIT FALSE, SET TRUE;
-GRANT cc_comp_admin TO cc_owner WITH INHERIT FALSE, SET TRUE;
-GRANT cc_audit_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+GRANT kt_legal_loader TO kt_owner WITH INHERIT FALSE, SET TRUE;
+GRANT kt_comp_admin TO kt_owner WITH INHERIT FALSE, SET TRUE;
+GRANT kt_audit_definer TO kt_owner WITH INHERIT FALSE, SET TRUE;
 ```
 
 Run it before `migrate up`. The migration checks the role's least-privilege attributes and
 membership and will stop if an existing role does not have the expected posture.
-After the subscription migration, grant `cc_comp_admin` with `SET` only to each named Cloud SQL
+After the subscription migration, grant `kt_comp_admin` with `SET` only to each named Cloud SQL
 IAM operator login that needs the comp CLI; also grant that login `CONNECT` on the application
 database. Do not grant either privilege to an application service account.
-Locally, the `cc_comp_operator` login uses SET-only membership to enter `cc_comp_admin`.
+Locally, the `kt_comp_operator` login uses SET-only membership to enter `kt_comp_admin`.
 For each IAM database username, connect as the bootstrap administrator and run (substitute the
 exact Cloud SQL IAM database role name):
 
 ```sql
 GRANT CONNECT ON DATABASE kontla TO "operator@example.com";
-GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
+GRANT kt_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
 ```
 
 **3.3 Workloads, after the application keys (§4)**: once every id in
@@ -235,14 +235,14 @@ every other key (the binaries refuse duplicates) and **different per environment
 copy staging keys to prod). Write them without a trailing newline, straight from `openssl`:
 
 ```sh
-P=<project-id>; E=cc-<env>
+P=<project-id>; E=kt-<env>
 for s in auth-email-pepper auth-email-key auth-code-key auth-access-token-key auth-outbox-key \
          rfc-enc-key rfc-index-pepper push-token-enc-key push-token-index-pepper; do
   openssl rand -hex 32 | tr -d '\n' | gcloud secrets versions add "$E-$s" --data-file=- --project "$P"
 done
 ```
 
-| Secret (`cc-<env>-…`) | Env var | Read by |
+| Secret (`kt-<env>-…`) | Env var | Read by |
 |---|---|---|
 | `api-database-url` / `worker-database-url` / `migrate-database-url` | `DATABASE_URL` / `DATABASE_URL` / `MIGRATE_DATABASE_URL` | api / worker / migrate (§3.2) |
 | `auth-email-pepper`, `auth-code-key`, `auth-access-token-key`, `rfc-index-pepper` | same name, upper case | api |
@@ -256,11 +256,11 @@ Secret Manager Admin can still delete them. Escrow the sealing keys and peppers 
 and again after every rotation:
 
 ```sh
-P=<project-id>; E=cc-<env>
+P=<project-id>; E=kt-<env>
 for s in auth-email-pepper auth-email-key auth-code-key auth-access-token-key auth-outbox-key \
          rfc-enc-key rfc-index-pepper push-token-enc-key push-token-index-pepper; do
   printf '%s=%s\n' "$s" "$(gcloud secrets versions access latest --secret "$E-$s" --project "$P")"
-done | age -p > "cc-<env>-keys-$(date +%F).age"   # or gpg --symmetric; passphrase held by the owner
+done | age -p > "kt-<env>-keys-$(date +%F).age"   # or gpg --symmetric; passphrase held by the owner
 ```
 
 Copy the encrypted file to two offline media held by the owner (for example, a USB drive in a
@@ -275,7 +275,7 @@ keys (`*_PREVIOUS_KEY`) exist only during a rotation: follow
 The binaries read secrets as env vars resolved by Cloud Run at instance start, so a new
 version takes effect on the next deploy (or `gcloud run services update <svc> --region …`).
 
-Terraform values one secret itself: `cc-<env>-db-server-ca`. It holds the public server CA
+Terraform values one secret itself: `kt-<env>-db-server-ca`. It holds the public server CA
 of the instance, mounted at `/secrets/db-ca/server-ca.pem` in all three workloads for
 `sslmode=verify-ca`. After a Cloud SQL server CA rotation, run `terraform apply` and then
 redeploy, before the old CA expires.
@@ -334,7 +334,7 @@ Setting it to anything else stops every deploy at once.
 2. Watch the run: build → build-provenance attestations → digests resolved and attestations
    verified (`gh attestation verify`, signer `deploy.yml`, source `refs/heads/dev`, source
    commit = the deployed SHA) →
-   vulnerability scan gate (§6.1) → migrate job (`gcloud run jobs executions list --job cc-staging-migrate`)
+   vulnerability scan gate (§6.1) → migrate job (`gcloud run jobs executions list --job kt-staging-migrate`)
    → API revision with no traffic → `/healthz` smoke on its tag URL (`status: ok` requires
    the database) → 100% traffic → worker pool.
 3. Check: `curl -s <api_url>/healthz` → `{"database":"ok","status":"ok","version":"<sha>"}`;
@@ -352,7 +352,7 @@ Setting it to anything else stops every deploy at once.
    outside the workflow, or a build whose attestation step failed in a run that is not
    re-run) is refused: see §6.2.
 5. Once per environment, after the first migrate job that creates `deployment_marker`
-   (migration `20261220001100`): connect as `cc_owner` (the `migrate-database-url` secret)
+   (migration `20261220001100`): connect as `kt_owner` (the `migrate-database-url` secret)
    and write the environment row, or `cmd/comp` refuses that database:
 
    ```sql
@@ -426,8 +426,8 @@ yet. That now fails the build (no matching attestation) instead of being atteste
 The run summary of every deploy prints the exact rollback command and the revision that
 was serving before it.
 
-- **API** (seconds, no rebuild): `gcloud run services update-traffic cc-<env>-api --region northamerica-south1 --project <project-id> --to-revisions <previous-revision>=100`.
-  List revisions with `gcloud run revisions list --service cc-<env>-api --region northamerica-south1`.
+- **API** (seconds, no rebuild): `gcloud run services update-traffic kt-<env>-api --region northamerica-south1 --project <project-id> --to-revisions <previous-revision>=100`.
+  List revisions with `gcloud run revisions list --service kt-<env>-api --region northamerica-south1`.
   A revision that fails its start-up probe or the `/healthz` smoke never gets traffic.
 - **Older production release**: every promoted image keeps its `prod-<sha>` tag. Dispatch
   `deploy` from `main` with `image_tag=<that sha>`. It re-verifies the attestation and
@@ -436,33 +436,33 @@ was serving before it.
   `ai_idempotency_keys` row of kind `activity` before narrowing the kind constraints. That
   loses the activity-suggestion metering history and frees that day's billed-call caps by
   the deleted calls. Prefer rolling the API back (above) and leaving the schema expanded.
-- **Worker**: `gcloud run worker-pools update-instance-split cc-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
-  or redeploy the previous image: `gcloud run worker-pools deploy cc-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
+- **Worker**: `gcloud run worker-pools update-instance-split kt-<env>-worker --region northamerica-south1 --to-revisions <previous-revision>=100`,
+  or redeploy the previous image: `gcloud run worker-pools deploy kt-<env>-worker --image <registry>/worker:<previous-sha> --region northamerica-south1`.
 - **Schema**: migrations are expand/contract, so the previous revision runs on the new
   schema; do not run `migrate down` in a shared environment without the owner and db-sr.
   In production the binary refuses `down` unless the execution sets
   `MIGRATE_ALLOW_DOWN=break-glass` (REL-09 F7):
-  `gcloud run jobs execute cc-prod-migrate --region northamerica-south1 --args down --update-env-vars MIGRATE_ALLOW_DOWN=break-glass --wait`,
-  only after a fresh on-demand backup (`gcloud sql backups create --instance cc-prod-pg`).
+  `gcloud run jobs execute kt-prod-migrate --region northamerica-south1 --args down --update-env-vars MIGRATE_ALLOW_DOWN=break-glass --wait`,
+  only after a fresh on-demand backup (`gcloud sql backups create --instance kt-prod-pg`).
   Data loss or corruption: restore with PITR to a new instance
-  (`gcloud sql instances clone cc-<env>-pg <new-name> --point-in-time <RFC3339>`), verify,
+  (`gcloud sql instances clone kt-<env>-pg <new-name> --point-in-time <RFC3339>`), verify,
   then repoint the DSN secrets (REL-03 restore-drill runbook).
 - **Stop all deploys**: `gh variable set DEPLOY_ENABLED --body false`.
 
 ## 8. Break-glass: database superuser access (REL-09 F8)
 
-Use it only for an incident that `cc_owner`, through a migration, cannot fix. The owner runs
+Use it only for an incident that `kt_owner`, through a migration, cannot fix. The owner runs
 it and records it in the incident log.
 
 1. Announce it. The alert "Cloud SQL user created, changed or deleted" will fire; that is
    expected.
 2. Set a temporary `postgres` password (prompted):
-   `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`.
+   `gcloud sql users set-password postgres --instance=kt-<env>-pg --prompt-for-password --project <project-id>`.
 3. Connect through the Auth Proxy as in §3.2 (temporary public IP plus `cloud-sql-proxy`).
    `postgres` has no CONNECT on `kontla`. Connect to the `postgres` database and
-   `GRANT cc_owner TO postgres WITH INHERIT FALSE, SET TRUE`, then `\c kontla`
-   and `SET ROLE cc_owner` for the fix. Keep every statement in the incident log.
-4. Undo: `REVOKE cc_owner FROM postgres`, turn off the public IP, and retire the `postgres`
+   `GRANT kt_owner TO postgres WITH INHERIT FALSE, SET TRUE`, then `\c kontla`
+   and `SET ROLE kt_owner` for the fix. Keep every statement in the incident log.
+4. Undo: `REVOKE kt_owner FROM postgres`, turn off the public IP, and retire the `postgres`
    password again (§3.2 step 7).
 5. Rotate any role password the session could have read or changed (new verifier with
    `ALTER ROLE ... PASSWORD '<verifier>'`, new DSN version, redeploy).
@@ -539,8 +539,8 @@ writing: check that line names the database you meant. `load -dry-run`, `diff`, 
 `verify-refs` are read-only and need no flag. `rulerefs` only reads the catalog and writes the
 local seed file.
 
-The command uses `DATABASE_URL_OWNER` for the `cc_owner` deploy connection and then runs one
-transaction with `SET LOCAL ROLE cc_legal_loader`. To review the diff against the currently
+The command uses `DATABASE_URL_OWNER` for the `kt_owner` deploy connection and then runs one
+transaction with `SET LOCAL ROLE kt_legal_loader`. To review the diff against the currently
 active corpus first, use `-dry-run`; it reports added, removed and changed stable passage keys
 and a canonical digest over the documents, passages and refs. Record that digest in the CPA
 sign-off. A shared-environment load is an owner-approved deploy step.
@@ -625,7 +625,7 @@ Example format only; these are synthetic values, not SAT content:
 
 The reader rejects unknown JSON fields, invalid codes, duplicate rows, unlisted URL hosts,
 unknown groups and malformed category codes. PostgreSQL enforces that each hint's category exists.
-The loader runs in one transaction as `cc_legal_loader`; an identical version reload is a no-op,
+The loader runs in one transaction as `kt_legal_loader`; an identical version reload is a no-op,
 and changed content for an existing version is rejected.
 
 Review the diff against the active version, then load the dataset:
@@ -675,7 +675,7 @@ staging first, owner's yes on every environment change:
 1. Anthropic Console: per-environment workspace and key, monthly **spend limit** set, Zero
    Data Retention requested if available.
 2. Add the key version from stdin (`read -rs` + `printf | gcloud secrets versions add
-   cc-<env>-anthropic-api-key --data-file=-`), never on the command line.
+   kt-<env>-anthropic-api-key --data-file=-`), never on the command line.
 3. `ai_enabled = true` (+ `ai_settings` overrides) in `terraform.tfvars`; for production,
    include a low `ai_settings.global_daily_cost_cap_micro_usd` (for example `2000000`, $2/day)
    in this same apply, before the deploy. Plan shows only the API env/secret and four alert

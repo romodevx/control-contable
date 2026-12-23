@@ -20,7 +20,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
-const testProject = "cc-test-project"
+const testProject = "kt-test-project"
 
 // fcmReply is what the fake FCM v1 server answers for one token.
 type fcmReply struct {

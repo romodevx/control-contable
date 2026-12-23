@@ -72,9 +72,9 @@ func (i *inbox) lastCode(t *testing.T, email string) string {
 	return codes[len(codes)-1]
 }
 
-// stack is the auth use cases over a real database as cc_app, wired as cmd/api
+// stack is the auth use cases over a real database as kt_app, wired as cmd/api
 // wires them (only the email sender and the argon2 cost differ), plus the
-// worker's email delivery as cc_worker.
+// worker's email delivery as kt_worker.
 type stack struct {
 	db                 *pgtest.Database
 	app, owner, worker *sql.DB
@@ -162,7 +162,7 @@ func newStack(t *testing.T) *stack {
 	return s
 }
 
-// newDeliveryJob is the worker's delivery job over pool (cc_worker), sending to sender.
+// newDeliveryJob is the worker's delivery job over pool (kt_worker), sending to sender.
 func (s *stack) newDeliveryJob(t *testing.T, pool *sql.DB, sender usecase.EmailSender, logger *slog.Logger) *usecase.EmailDeliveryJob {
 	t.Helper()
 	units, err := pgdb.NewTxManager(pool)
@@ -180,14 +180,14 @@ func newUserID() (domain.UserID, error) {
 	return domain.UserID(id), err
 }
 
-// ownerExec runs a fixture statement as cc_owner (it owns the service tables).
+// ownerExec runs a fixture statement as kt_owner (it owns the service tables).
 func (s *stack) ownerExec(t *testing.T, query string) {
 	t.Helper()
 	_, err := s.owner.ExecContext(t.Context(), query)
 	require.NoError(t, err)
 }
 
-// asUser runs fn in a transaction under userID's RLS context, as cc_app.
+// asUser runs fn in a transaction under userID's RLS context, as kt_app.
 func (s *stack) asUser(t *testing.T, userID string, fn func(*sql.Tx) error) {
 	t.Helper()
 	require.NoError(t, pgtest.AsUser(t.Context(), s.app, userID, fn))

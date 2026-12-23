@@ -25,7 +25,7 @@ import (
 const (
 	remindersVersion = 20261021101000
 
-	authDefinerRole = "cc_auth_definer"
+	authDefinerRole = "kt_auth_definer"
 
 	// deviceCap is the fair-use cap of §2.3: the 11th device evicts the least recently seen.
 	deviceCap = 10
@@ -111,7 +111,7 @@ func devicesOf(t *testing.T, db *sql.DB, user string) []string {
 	return idsOf(t, db, devicesTable.Name, user)
 }
 
-// dueUsers calls due_reminder_users as cc_worker (no user context).
+// dueUsers calls due_reminder_users as kt_worker (no user context).
 func dueUsers(t *testing.T, worker *sql.DB, now string, dueToday bool, after any, limit int) []string {
 	t.Helper()
 	rows, err := worker.QueryContext(t.Context(), dueUsersSQL, now, dueToday, after, limit)
@@ -136,18 +136,18 @@ FROM pg_proc p WHERE p.oid = $1::regprocedure`, fn).Scan(&definer, &fnOwner, &co
 	return definer, fnOwner, config
 }
 
-// executors lists the cc_* roles (but the function's owner) that may EXECUTE fn.
+// executors lists the kt_* roles (but the function's owner) that may EXECUTE fn.
 func executors(t *testing.T, owner *sql.DB, fn, fnOwner string) []string {
 	t.Helper()
 	return queryStrings(t, owner, `
 SELECT r.rolname FROM pg_roles r
-WHERE r.rolname LIKE 'cc\_%' AND r.rolname <> $2
+WHERE r.rolname LIKE 'kt\_%' AND r.rolname <> $2
   AND has_function_privilege(r.oid, $1::regprocedure, 'EXECUTE') ORDER BY 1`, fn, fnOwner)
 }
 
 // The three tables are user data: ENABLE + FORCE RLS, and each runtime role that
-// writes one is confined to its own rows (cc_app: devices through the claim, settings;
-// cc_worker: the log).
+// writes one is confined to its own rows (kt_app: devices through the claim, settings;
+// kt_worker: the log).
 func TestReminderTables_RLSIsolation(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -261,8 +261,8 @@ func TestReminderFunctions_DefinerOwnedPinnedAndNarrow(t *testing.T) {
 	cases := []struct {
 		fn, owner, executor string
 	}{
-		{claimFn, authDefinerRole, "cc_app"},
-		{dueFn, workerDefinerRole, "cc_worker"},
+		{claimFn, authDefinerRole, "kt_app"},
+		{dueFn, workerDefinerRole, "kt_worker"},
 	}
 	for _, c := range cases {
 		t.Run(c.fn, func(t *testing.T) {
@@ -659,7 +659,7 @@ func TestDueReminderUsers_RejectsBadArguments(t *testing.T) {
 
 // The selection's scans use indexes: the partial settings index of each branch, the
 // devices and taxpayers user indexes and the log's dedupe key. Planned as the definer
-// role (cc_owner is denied every row by FORCE RLS).
+// role (kt_owner is denied every row by FORCE RLS).
 func TestDueReminderUsers_ScansUseIndexes(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	const exists = `

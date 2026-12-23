@@ -15,6 +15,6 @@ const setLocal = "set local app.current_user_id = 'x'"
 
 const reset = `RESET ROLE`
 
-const role = "SET ROLE cc_owner"
+const role = "SET ROLE kt_owner"
 
 const chained = "SELECT 1; set search_path to evil"

@@ -512,7 +512,7 @@ func TestRegimeCatalog_NoOtherRuntimeRoleReadsIt(t *testing.T) {
 	}
 }
 
-// P0-10 pattern: ENABLE (not FORCE) with one SELECT policy for cc_app and no write
+// P0-10 pattern: ENABLE (not FORCE) with one SELECT policy for kt_app and no write
 // policy, so a write granted by mistake is still refused or matches no row.
 func TestRegimeCatalog_RowSecurityDeniesUngrantedWrites(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -523,10 +523,10 @@ func TestRegimeCatalog_RowSecurityDeniesUngrantedWrites(t *testing.T) {
 			"SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = to_regclass($1)", table).
 			Scan(&enabled, &forced))
 		assert.True(t, enabled, "%s: RLS enabled", table)
-		assert.False(t, forced, "%s: not forced, so cc_owner keeps writing through migrations", table)
+		assert.False(t, forced, "%s: not forced, so kt_owner keeps writing through migrations", table)
 	}
 	_, err := owner.ExecContext(t.Context(),
-		"GRANT INSERT, UPDATE, DELETE ON regimes, regime_compatibility TO cc_app")
+		"GRANT INSERT, UPDATE, DELETE ON regimes, regime_compatibility TO kt_app")
 	require.NoError(t, err)
 	app := db.Connect(t, pgtest.RoleApp)
 

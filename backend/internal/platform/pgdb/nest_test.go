@@ -21,7 +21,7 @@ const (
 // the same rules against PostgreSQL.
 func inUnitOfWork(t *testing.T, owner *TxManager, userID string, readOnly bool) (context.Context, *gorm.DB) {
 	t.Helper()
-	pool, err := Open("postgres://cc_app@127.0.0.1:1/kontla?sslmode=disable")
+	pool, err := Open("postgres://kt_app@127.0.0.1:1/kontla?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, pool.Close()) })
 	db, err := openGorm(pool)

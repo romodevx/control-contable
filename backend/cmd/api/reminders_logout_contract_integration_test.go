@@ -16,7 +16,7 @@ import (
 )
 
 // Contract tests of logout's device_id (0.14.0, M9 security gate F1)
-// through the real composition root over Postgres as cc_app: the push
+// through the real composition root over Postgres as kt_app: the push
 // device goes with the session in one transaction, only the caller's, and
 // with module_reminders ON or OFF.
 //

@@ -37,8 +37,8 @@ type Policy struct {
 // SyncDeps are the Syncer's ports.
 type SyncDeps struct {
 	Source    CustomerSource
-	Units     tx.Manager       // cc_webhook, one ReadWrite per user
-	System    tx.SystemManager // cc_webhook, the Directory's definers
+	Units     tx.Manager       // kt_webhook, one ReadWrite per user
+	System    tx.SystemManager // kt_webhook, the Directory's definers
 	Directory Directory
 	State     StateStore
 	Hasher    UserHasher

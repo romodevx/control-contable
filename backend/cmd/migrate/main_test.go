@@ -62,9 +62,9 @@ func TestRun_RequiresAppEnv(t *testing.T) {
 }
 
 // verifiedURL passes the TLS guard and fails fast if a test ever reaches the network.
-const verifiedURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
+const verifiedURL = "postgres://kt_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
 
-// REL-09 F7: `down` can run a contract-step rollback as cc_owner, so production
+// REL-09 F7: `down` can run a contract-step rollback as kt_owner, so production
 // refuses it before touching the database unless MIGRATE_ALLOW_DOWN=break-glass.
 func TestRun_DownInProductionNeedsBreakGlass(t *testing.T) {
 	tests := []struct {
@@ -102,7 +102,7 @@ func TestRun_DownInProductionNeedsBreakGlass(t *testing.T) {
 // REL-09 F3: outside dev the owner connection must verify the server certificate.
 func TestRun_RefusesUnverifiedTLSOutsideDev(t *testing.T) {
 	env := lookupFrom(map[string]string{
-		"APP_ENV": "production", envDatabaseURL: "postgres://cc_owner@unreachable.invalid/db?sslmode=require",
+		"APP_ENV": "production", envDatabaseURL: "postgres://kt_owner@unreachable.invalid/db?sslmode=require",
 	})
 
 	err := run(t.Context(), []string{"up"}, env, &bytes.Buffer{})

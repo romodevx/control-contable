@@ -489,7 +489,7 @@ func TestServe_drainsInFlightRequestsOnShutdown(t *testing.T) {
 func unreachableDatabase(t *testing.T) health.Pinger {
 	t.Helper()
 	pool, err := openDatabase(config.Config{DatabaseURL: config.NewSecret(
-		"postgres://cc_app:pw@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1")})
+		"postgres://kt_app:pw@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1")})
 	require.NoError(t, err, "opening the pool must not need the database")
 	t.Cleanup(func() { assert.NoError(t, pool.Close()) })
 	return pgdb.NewPinger(pool)
@@ -519,7 +519,7 @@ func TestRun_reportsMalformedDatabaseURL(t *testing.T) {
 func TestRun_refusesToStartWhenTheRuntimeRoleCannotBeVerified(t *testing.T) {
 	env := withReminderKeys(withTaxpayersKeys(withAuthKeys(map[string]string{ //nolint:gosec // G101: fake password of a test fixture; the port is closed.
 		"APP_ENV": "staging", "TRUSTED_PROXY_HOPS": "0",
-		"DATABASE_URL": "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL": "postgres://kt_app:s3cr3t-pw@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
 	})))
 	err := run(context.Background(), func(k string) (string, bool) { v, ok := env[k]; return v, ok }, io.Discard)
 

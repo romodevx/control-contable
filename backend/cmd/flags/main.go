@@ -1,5 +1,5 @@
 // Command flags is the owner's module feature-flag admin CLI (P0-20; backs
-// the /flags skill). It connects as cc_owner, the only role allowed to write
+// the /flags skill). It connects as kt_owner, the only role allowed to write
 // feature_flags, through the owner URL in DATABASE_URL_OWNER. APP_ENV is
 // required; outside dev the URL must verify the server certificate (sslmode
 // verify-ca or verify-full) or the CLI refuses before connecting:

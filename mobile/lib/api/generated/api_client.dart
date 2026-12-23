@@ -17,7 +17,7 @@ import 'clients/history_client.dart';
 import 'clients/annual_client.dart';
 import 'clients/reminders_client.dart';
 
-/// Kontla API `v0.23.0`.
+/// Kontla API `v0.24.0`.
 ///
 /// Monthly IVA and provisional ISR estimates for Mexican taxpayers.
 ///
@@ -51,7 +51,7 @@ class ApiClient {
   final Dio _dio;
   final String? _baseUrl;
 
-  static String get version => '0.23.0';
+  static String get version => '0.24.0';
 
   PlatformClient? _platform;
   AuthClient? _auth;

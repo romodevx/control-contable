@@ -27,17 +27,17 @@ comp list
 
 | | |
 |---|---|
-| Login | The operator's **own** database login in `COMP_DATABASE_URL`: a Cloud SQL IAM database user through the Cloud SQL Auth Proxy with IAM authentication in shared environments (grants: [deploy-gcp.md](deploy-gcp.md)); `cc_comp_operator` locally. Never a runtime or owner login: the command refuses a superuser, BYPASSRLS or owner login |
-| Role | Every statement runs after `SET LOCAL ROLE cc_comp_admin`, whose policy admits only the named user's `comp` row |
+| Login | The operator's **own** database login in `COMP_DATABASE_URL`: a Cloud SQL IAM database user through the Cloud SQL Auth Proxy with IAM authentication in shared environments (grants: [deploy-gcp.md](deploy-gcp.md)); `kt_comp_operator` locally. Never a runtime or owner login: the command refuses a superuser, BYPASSRLS or owner login |
+| Role | Every statement runs after `SET LOCAL ROLE kt_comp_admin`, whose policy admits only the named user's `comp` row |
 | Operator | The audit row records PostgreSQL's `session_user`, never `$USER` or a flag |
-| Environment | The **database's** `deployment_marker` row (migration `20261220001100`), read as `cc_comp_admin` after connecting; the operator's `APP_ENV` plays no part. Only `cc_owner` writes it and only `cc_comp_admin` reads it, so no session can override it. See "Environment marker" below |
+| Environment | The **database's** `deployment_marker` row (migration `20261220001100`), read as `kt_comp_admin` after connecting; the operator's `APP_ENV` plays no part. Only `kt_owner` writes it and only `kt_comp_admin` reads it, so no session can override it. See "Environment marker" below |
 
 Rules the command enforces:
 
 - **Dry run by default.** `grant` and `revoke` print the effect and write nothing until `-apply`.
   A dry run still connects, to read the environment and check the confirmations.
 - **Marker required.** A database without a `deployment_marker` row is refused, unless it is the
-  compose stack (the `cc_comp_operator` login on a loopback host), which counts as `local`.
+  compose stack (the `kt_comp_operator` login on a loopback host), which counts as `local`.
 - **Typed confirmation.** Writing anywhere but `local`, or `dev` on the compose stack, needs
   `-confirm=<the database's environment>` typed exactly (`-confirm=production`; a shared dev
   database through the Auth Proxy needs `-confirm=dev`). A `-confirm` that does not match the
@@ -67,7 +67,7 @@ the command to bring it under audit.
 
 Each shared database must carry its environment before anyone runs `comp` there. Once per
 environment, after the migrations (they create the table and read nothing environment-specific),
-connected as `cc_owner` the way the migration job connects:
+connected as `kt_owner` the way the migration job connects:
 
 ```sql
 INSERT INTO deployment_marker (environment) VALUES ('<dev|staging|production>')
@@ -80,7 +80,7 @@ needs no row (it counts as `local`); `'local'` may be set there too.
 Local example (the compose stack's operator login):
 
 ```bash
-cd backend && COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/kontla?sslmode=disable' \
+cd backend && COMP_DATABASE_URL='postgres://kt_comp_operator@localhost:5432/kontla?sslmode=disable' \
   go run ./cmd/comp grant -user <uuid> -until 2027-01-31 -reason "App Review demo"
 ```
 
@@ -89,7 +89,7 @@ cd backend && COMP_DATABASE_URL='postgres://cc_comp_operator@localhost:5432/kont
 Shared databases (staging, production) are reached only with **your own** Cloud SQL IAM database
 user through the Cloud SQL Auth Proxy, never a runtime or owner login. Prerequisites, once per
 operator: the login exists as an IAM database user, has `CONNECT` on the application database and
-`cc_comp_admin` with `SET` only ([deploy-gcp.md, roles](deploy-gcp.md)); the database's
+`kt_comp_admin` with `SET` only ([deploy-gcp.md, roles](deploy-gcp.md)); the database's
 `deployment_marker` row exists (above).
 
 ```bash
@@ -117,7 +117,7 @@ version plus a new Cloud Run revision; **no code change, no downtime**. Rehearse
 | Webhook bearer (`REVENUECAT_WEBHOOK_AUTH`) | 1. Copy the current value into `REVENUECAT_WEBHOOK_AUTH_PREVIOUS`, add the new value as the secret's latest version and deploy the API revision (both are accepted): the exact commands are under [Bearer rotation commands](#bearer-rotation-commands). 2. In RevenueCat, change the integration's Authorization header to the new value. 3. After 24 h with `webhook_auth_failed` quiet, remove `…_PREVIOUS` (same section) | None |
 | Signing secret (`REVENUECAT_WEBHOOK_SIGNING_SECRET`) | RevenueCat invalidates the old secret when you rotate it, so there is a short window. 1. Rotate in RevenueCat and copy the new value. 2. Add it as a Secret Manager version. 3. Deploy the API revision (minutes) | Deliveries in the window answer `401` and are retried by RevenueCat for about 80 minutes; the worker, the daily sweep and the app's sync cover anything later. `webhook_auth_failed` fires: expected, note it in the change |
 | RevenueCat v2 API key (`REVENUECAT_API_KEY`) | 1. Create the new key in RevenueCat with `customer_information:customers:read` and `customer_information:subscriptions:read` only. 2. Add the Secret Manager version. 3. Deploy the **API and the worker**. 4. Revoke the old key in RevenueCat | None while both keys are valid |
-| `SUBSCRIPTIONS_DATABASE_URL` (`cc_webhook` password) | Follow [key-rotation.md](key-rotation.md) for role passwords: set the new verifier, add the version, deploy API and worker | A pool reconnect |
+| `SUBSCRIPTIONS_DATABASE_URL` (`kt_webhook` password) | Follow [key-rotation.md](key-rotation.md) for role passwords: set the new verifier, add the version, deploy API and worker | A pool reconnect |
 | `PUSH_TOKEN_INDEX_PEPPER` | Changes every keyed user hash (logs, the sandbox allowlist). Recompute `REVENUECAT_SANDBOX_ALLOWED_USERS` in the same change ([key-rotation.md](key-rotation.md)) | Log correlation across the rotation; App Review's sandbox access fails closed until the allowlist matches |
 
 ### Bearer rotation commands

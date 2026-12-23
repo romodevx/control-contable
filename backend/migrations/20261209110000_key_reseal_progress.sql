@@ -9,15 +9,15 @@ CREATE TABLE key_reseal_progress (
     'users.email_encrypted', 'taxpayers.rfc_encrypted', 'devices.token_ciphertext'
   ))
 );
-ALTER TABLE key_reseal_progress OWNER TO cc_owner;
-REVOKE ALL ON key_reseal_progress FROM PUBLIC, cc_app, cc_worker;
-GRANT USAGE ON SCHEMA public TO cc_reseal_definer;
-GRANT SELECT, INSERT, UPDATE ON key_reseal_progress TO cc_reseal_definer;
+ALTER TABLE key_reseal_progress OWNER TO kt_owner;
+REVOKE ALL ON key_reseal_progress FROM PUBLIC, kt_app, kt_worker;
+GRANT USAGE ON SCHEMA public TO kt_reseal_definer;
+GRANT SELECT, INSERT, UPDATE ON key_reseal_progress TO kt_reseal_definer;
 ALTER TABLE key_reseal_progress ENABLE ROW LEVEL SECURITY;
 ALTER TABLE key_reseal_progress FORCE ROW LEVEL SECURITY;
 -- The cursor rows hold user/taxpayer/device ids: only the re-seal definer functions reach them.
 CREATE POLICY key_reseal_progress_definer ON key_reseal_progress
-  FOR ALL TO cc_reseal_definer USING (true) WITH CHECK (true);
+  FOR ALL TO kt_reseal_definer USING (true) WITH CHECK (true);
 
 -- +goose StatementBegin
 CREATE FUNCTION key_reseal_cursor(p_target text) RETURNS text
@@ -54,19 +54,19 @@ $$;
 -- +goose StatementEnd
 
 REVOKE ALL ON FUNCTION key_reseal_cursor(text), key_reseal_save_cursor(text, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION key_reseal_cursor(text), key_reseal_save_cursor(text, text) TO cc_worker;
-GRANT CREATE ON SCHEMA public TO cc_reseal_definer;
-ALTER FUNCTION key_reseal_cursor(text) OWNER TO cc_reseal_definer;
-ALTER FUNCTION key_reseal_save_cursor(text, text) OWNER TO cc_reseal_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_reseal_definer;
+GRANT EXECUTE ON FUNCTION key_reseal_cursor(text), key_reseal_save_cursor(text, text) TO kt_worker;
+GRANT CREATE ON SCHEMA public TO kt_reseal_definer;
+ALTER FUNCTION key_reseal_cursor(text) OWNER TO kt_reseal_definer;
+ALTER FUNCTION key_reseal_save_cursor(text, text) OWNER TO kt_reseal_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_reseal_definer;
 
 -- +goose Down
--- The functions belong to cc_reseal_definer; cc_owner (member WITH SET, NOINHERIT) drops them as it.
-SET LOCAL ROLE cc_reseal_definer;
+-- The functions belong to kt_reseal_definer; kt_owner (member WITH SET, NOINHERIT) drops them as it.
+SET LOCAL ROLE kt_reseal_definer;
 DROP FUNCTION key_reseal_cursor(text);
 DROP FUNCTION key_reseal_save_cursor(text, text);
 RESET ROLE;
 DROP POLICY key_reseal_progress_definer ON key_reseal_progress;
-REVOKE SELECT, INSERT, UPDATE ON key_reseal_progress FROM cc_reseal_definer;
-REVOKE ALL ON key_reseal_progress FROM PUBLIC, cc_app, cc_worker;
+REVOKE SELECT, INSERT, UPDATE ON key_reseal_progress FROM kt_reseal_definer;
+REVOKE ALL ON key_reseal_progress FROM PUBLIC, kt_app, kt_worker;
 DROP TABLE key_reseal_progress;

@@ -45,7 +45,7 @@ func TestRun_refusesAnUnparsableDatabaseURL(t *testing.T) {
 func TestRun_outsideDevRefusesToStartWithAnUnverifiedRole(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":                 "staging",
-		"DATABASE_URL":            "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL":            "postgres://kt_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
 		"PUSH_TOKEN_ENC_KEY":      randomHex(t),
 		"PUSH_TOKEN_INDEX_PEPPER": randomHex(t),
 		"AUTH_OUTBOX_KEY":         randomHex(t),
@@ -61,7 +61,7 @@ func TestRun_outsideDevRefusesToStartWithAnUnverifiedRole(t *testing.T) {
 func TestRun_inDevStartsAndStopsWithoutADatabase(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":         "dev",
-		"DATABASE_URL":    "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL":    "postgres://kt_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
 		"AUTH_OUTBOX_KEY": randomHex(t),
 	}
 	ctx, cancel := context.WithCancel(t.Context())
@@ -80,7 +80,7 @@ func TestRun_inDevStartsAndStopsWithoutADatabase(t *testing.T) {
 // needs no database), with the fixture outbox key and the given reminder keys.
 func testWiring(t *testing.T, keys config.Reminders) jobWiring {
 	t.Helper()
-	pool, err := pgdb.Open("postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable")
+	pool, err := pgdb.Open("postgres://kt_worker@127.0.0.1:1/kontla?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = pool.Close() })
 	return jobWiring{
@@ -112,7 +112,7 @@ func TestNewRegistry_registersTheReminders(t *testing.T) {
 
 // The subscriptions purge runs whatever the module's configuration (retention is
 // owed for rows already stored); the reconcile job only once module_subscriptions is
-// configured with its cc_webhook pool (ADR-0019 D2/D4).
+// configured with its kt_webhook pool (ADR-0019 D2/D4).
 func TestNewRegistry_registersTheSubscriptionJobsWhenConfigured(t *testing.T) {
 	w := testWiring(t, testReminderKeys(t))
 	w.subscriptions = config.Subscriptions{
@@ -151,7 +151,7 @@ func TestNewJobs_pairsEachJobWithItsTimeout(t *testing.T) {
 func TestRun_requiresTheOutboxKey(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":      "dev",
-		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL": "postgres://kt_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
 	}
 
 	err := run(t.Context(), lookupFrom(env), &bytes.Buffer{})
@@ -164,7 +164,7 @@ func TestRun_requiresTheOutboxKey(t *testing.T) {
 func TestRun_outsideDevRequiresThePushTokenKeys(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":      "staging",
-		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL": "postgres://kt_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
 	}
 
 	err := run(t.Context(), lookupFrom(env), &bytes.Buffer{})

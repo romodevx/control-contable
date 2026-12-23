@@ -26,7 +26,7 @@ const (
 		VALUES ($1, 'RENEWAL', 'SANDBOX', 'x', now(), $2::jsonb, decode(repeat('ab', 32), 'hex'))`
 )
 
-// cc_webhook learns which of a pulled customer's ids are our users (ADR-0019 D2 multi-user
+// kt_webhook learns which of a pulled customer's ids are our users (ADR-0019 D2 multi-user
 // rule) without any read grant on users; no other runtime role may call it.
 func TestSubscriptionsIngestion_ExistingUsersDefiner(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -75,7 +75,7 @@ func TestSubscriptionsIngestion_SweepStats(t *testing.T) {
 	webhook := db.Connect(t, pgtest.RoleWebhook)
 	worker := db.Connect(t, pgtest.RoleWorker)
 	const active = `INSERT INTO subscriptions (user_id, state, product_id, store, environment, expires_at, rc_state_at, last_full_read_at)
-		VALUES ($1::uuid, 'active', 'cc_monthly', 'app_store', 'production', now() + interval '20 days', now(), $2::timestamptz)`
+		VALUES ($1::uuid, 'active', 'kt_monthly', 'app_store', 'production', now() + interval '20 days', now(), $2::timestamptz)`
 	reads := map[string]string{userA: "2026-12-18T10:00:00Z", userB: "2026-12-19T10:00:00Z"}
 	for id, at := range reads {
 		require.NoError(t, pgtest.AsUser(t.Context(), webhook, id, func(tx *sql.Tx) error {
@@ -123,7 +123,7 @@ func TestSubscriptionsIngestion_ProSubscriptionIDIsTrimmed(t *testing.T) {
 	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA)
 	webhook := db.Connect(t, pgtest.RoleWebhook)
 	const padded = `INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id)
-		VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'cc_monthly', ' GPA.padded ')`
+		VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'kt_monthly', ' GPA.padded ')`
 	_, err := execAsUser(t, webhook, userA, padded, userA)
 	requireSQLState(t, err, sqlstateCheckViolation)
 }

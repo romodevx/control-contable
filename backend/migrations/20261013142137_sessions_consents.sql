@@ -23,8 +23,8 @@
 --     The FK is added by whichever of the two lands second (see the PR).
 --   * No IP address or user agent on consents, no device label on tokens: the data model
 --     does not ask for them, and LFPDPPP minimization says not to keep what is not used.
---   * No cc_worker access: the data model grants it nothing here. Expired tokens are
---     deleted by cc_app under each user's context (DELETE policy below).
+--   * No kt_worker access: the data model grants it nothing here. Expired tokens are
+--     deleted by kt_app under each user's context (DELETE policy below).
 
 -- +goose Up
 
@@ -122,23 +122,23 @@ ALTER TABLE refresh_tokens ENABLE ROW LEVEL SECURITY;
 ALTER TABLE refresh_tokens FORCE ROW LEVEL SECURITY;
 -- Intent: the API issues, looks up, rotates, revokes and deletes only the context user's
 -- tokens. The context comes from the user id embedded in the token itself (see header).
-CREATE POLICY refresh_tokens_select_own ON refresh_tokens FOR SELECT TO cc_app
+CREATE POLICY refresh_tokens_select_own ON refresh_tokens FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY refresh_tokens_insert_own ON refresh_tokens FOR INSERT TO cc_app
+CREATE POLICY refresh_tokens_insert_own ON refresh_tokens FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY refresh_tokens_update_own ON refresh_tokens FOR UPDATE TO cc_app
+CREATE POLICY refresh_tokens_update_own ON refresh_tokens FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- Logout may delete instead of revoke, and expired tokens are cleaned up per user.
-CREATE POLICY refresh_tokens_delete_own ON refresh_tokens FOR DELETE TO cc_app
+CREATE POLICY refresh_tokens_delete_own ON refresh_tokens FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
 -- Tokens are born live (no rotated_at / revoked_at on INSERT). Identity, hash and expiry
--- are immutable; only the rotation and revocation columns change. cc_webhook and
--- cc_worker get nothing.
-GRANT SELECT, DELETE ON refresh_tokens TO cc_app;
+-- are immutable; only the rotation and revocation columns change. kt_webhook and
+-- kt_worker get nothing.
+GRANT SELECT, DELETE ON refresh_tokens TO kt_app;
 GRANT INSERT (id, user_id, family_id, token_hash, rotated_from, expires_at, absolute_expires_at)
-  ON refresh_tokens TO cc_app;
-GRANT UPDATE (rotated_at, revoked_at, revoke_reason) ON refresh_tokens TO cc_app;
+  ON refresh_tokens TO kt_app;
+GRANT UPDATE (rotated_at, revoked_at, revoke_reason) ON refresh_tokens TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- consents: which version of each legal document a user accepted, and when (LFPDPPP).
@@ -171,12 +171,12 @@ ALTER TABLE consents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE consents FORCE ROW LEVEL SECURITY;
 -- Intent: a user records and reads only their own consents. No UPDATE or DELETE policy
 -- or grant: the record is evidence and goes away only with its user (cascade).
-CREATE POLICY consents_select_own ON consents FOR SELECT TO cc_app
+CREATE POLICY consents_select_own ON consents FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY consents_insert_own ON consents FOR INSERT TO cc_app
+CREATE POLICY consents_insert_own ON consents FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT ON consents TO cc_app;
-GRANT INSERT (user_id, document_kind, document_version, accepted_at) ON consents TO cc_app;
+GRANT SELECT ON consents TO kt_app;
+GRANT INSERT (user_id, document_kind, document_version, accepted_at) ON consents TO kt_app;
 
 -- +goose Down
 DROP TABLE consents;

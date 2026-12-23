@@ -19,9 +19,9 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// Code review M7-3 MAJOR 4 / security L2: the API and the worker open the cc_webhook
+// Code review M7-3 MAJOR 4 / security L2: the API and the worker open the kt_webhook
 // pool through this one opener, so every statement on it (the per-user advisory lock
-// wait included) is bounded at 2 s, and only cc_webhook is accepted.
+// wait included) is bounded at 2 s, and only kt_webhook is accepted.
 func TestOpenPool_boundsEveryStatementAndChecksTheRole(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	cfg := config.Subscriptions{Enabled: true, DatabaseURL: config.NewSecret(db.URL(t, pgtest.RoleWebhook))}

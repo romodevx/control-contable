@@ -333,7 +333,7 @@ are es-MX safe text (localized by the client) and never carry amounts, descripti
 
 | # | Requirement | Test |
 |---|---|---|
-| S-1 | `incomes`: ENABLE + FORCE RLS in its first migration; owner policies for SELECT/INSERT/UPDATE/DELETE (`user_id = app_user_id()`); `cc_app` not owner, NOBYPASSRLS | `pgtest.AssertIsolation` (A cannot read/write B), catalog sweep |
+| S-1 | `incomes`: ENABLE + FORCE RLS in its first migration; owner policies for SELECT/INSERT/UPDATE/DELETE (`user_id = app_user_id()`); `kt_app` not owner, NOBYPASSRLS | `pgtest.AssertIsolation` (A cannot read/write B), catalog sweep |
 | S-2 | Composite FK `(taxpayer_id, regime_code, user_id) → taxpayer_regimes`; `ON DELETE CASCADE` from the taxpayer; DB CHECKs: `amount_cents > 0`, amounts ≥ 0, `iva_withheld_cents ≤ iva_cents`, `isr_withheld_cents ≤ amount_cents`, `iva_rate` enum, `collected_on IS NOT NULL OR invoiced_on IS NOT NULL`, `char_length(description) ≤ 200` | Cross-user composite-FK rejection; CHECK tests |
 | S-3 | `user_id` from the session and `taxpayer_id` from the path only (no mass assignment); `id` immutable; `additionalProperties: false` on create/update | Contract tests |
 | S-4 | Trial slot reserved atomically in the create transaction (`ReserveRecord`); restore never reserves (no double count) | Concurrency test (US-I5); restore-at-5/5 test |

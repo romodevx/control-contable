@@ -41,7 +41,7 @@ export function setup() {
     const res = http.post(
       `${fakeURL}/_fake/purchase`,
       JSON.stringify({
-        customer_id: user.id, product_id: 'cc_pro_monthly', entitlement_lookup_key: 'pro',
+        customer_id: user.id, product_id: 'kt_pro_monthly', entitlement_lookup_key: 'pro',
         store: 'app_store', environment: 'sandbox', ends_at: endsAt,
       }),
       { headers: { 'Content-Type': 'application/json' } },

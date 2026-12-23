@@ -21,8 +21,8 @@ import (
 	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
-// The AccessPolicy against the real identity migration, as cc_app under RLS
-// (P0-16). Pro rows are written as cc_webhook and comp rows as cc_owner, the
+// The AccessPolicy against the real identity migration, as kt_app under RLS
+// (P0-16). Pro rows are written as kt_webhook and comp rows as kt_owner, the
 // only roles their policies let write them.
 
 const (
@@ -33,7 +33,7 @@ const (
 	racers = 24
 )
 
-// registerSQL is sign-up as cc_app does it under the new user's context: the user,
+// registerSQL is sign-up as kt_app does it under the new user's context: the user,
 // its zeroed counters and its trial (starts now(), ends 7 days later).
 var registerSQL = []string{
 	`WITH v(id) AS (SELECT $1::uuid)
@@ -48,12 +48,12 @@ var registerSQL = []string{
 
 const (
 	insertProSQL = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) " +
-		"VALUES ($1, 'pro', 'revenuecat', now() - interval '1 day', now() + interval '30 days', 'cc_pro_monthly', 'GPA.' || $1::uuid::text)"
+		"VALUES ($1, 'pro', 'revenuecat', now() - interval '1 day', now() + interval '30 days', 'kt_pro_monthly', 'GPA.' || $1::uuid::text)"
 	// insertCompSQL grants comp as an operator does: the audit trigger needs a comp_cli
 	// source and a reason, set here in a CTE so the fixture stays one statement.
 	insertCompSQL = "WITH audit AS (SELECT set_config('app.audit_source', 'comp_cli', true), set_config('app.audit_reason', 'test fixture', true)) " +
 		"INSERT INTO entitlements (user_id, kind, source, starts_at) SELECT $1, 'comp', 'admin', now() - interval '1 day' FROM audit"
-	// setUsageSQL is a test shortcut to an arbitrary counter (as cc_app, own row).
+	// setUsageSQL is a test shortcut to an arbitrary counter (as kt_app, own row).
 	setUsageSQL = "UPDATE user_usage SET incomes_created = $2, expenses_created = $3 WHERE user_id = $1"
 )
 

@@ -9,8 +9,8 @@ import (
 	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
-// reminderDatabases is a fresh migrated database as cc_app (fixtures),
-// cc_worker (the job) and cc_owner (the flags).
+// reminderDatabases is a fresh migrated database as kt_app (fixtures),
+// kt_worker (the job) and kt_owner (the flags).
 func reminderDatabases(t *testing.T) (app, worker, owner *sql.DB) {
 	t.Helper()
 	db := pgtest.NewDatabase(t)

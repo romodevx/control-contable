@@ -39,6 +39,10 @@ All notable changes to this project are documented here. The format follows
   (ADR-0020 amendment): HMAC/derivation labels `kontla/…`, bearer challenge
   `Bearer realm="kontla"` (OpenAPI const), access-token issuer/audience `kontla`/`kontla-api`,
   and `PLAN-kontla.md`. Local sessions sign in again; local rate-limit buckets restart.
+- Technical prefix `kt` before launch (KP, ADR-0020 Amendment 2): database roles `kt_*`,
+  environment variables `KT_*`, store product IDs `kt_pro_*` (contract 0.24.0, examples only),
+  Terraform `name_prefix` `kt-<env>`, and `kontla.invalid` seed URLs in the migrations, edited in
+  place. Rename the keys in `infra/local/.env` and recreate the local database (`make db-reset`).
 - Kontla logo from the brand kit's route 01 Pliegue (LK; masters in `docs/design/kit/01-Pliegue/`):
   the Cobalto login shows the K mark (read out as "Kontla") instead of the written name, in the
   kit's white version on dark themes; the boot splash shows the K unfolding face by face and

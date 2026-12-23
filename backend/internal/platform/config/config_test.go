@@ -225,14 +225,14 @@ func TestLoad_errors(t *testing.T) {
 	}
 }
 
-// SUBSCRIPTIONS_DATABASE_URL (the cc_webhook pool) has one source,
+// SUBSCRIPTIONS_DATABASE_URL (the kt_webhook pool) has one source,
 // Config.Subscriptions.DatabaseURL: absent while the module is unconfigured, and
 // held to verified TLS outside dev once it is configured.
 func TestLoad_subscriptionsDatabaseURL(t *testing.T) {
 	subscriptionsEnv := map[string]string{
 		"REVENUECAT_PROJECT_ID":            "project-123",
 		"REVENUECAT_ACCEPTED_ENVIRONMENTS": "SANDBOX,PRODUCTION",
-		"REVENUECAT_PRODUCT_PERIODS":       "cc_pro_monthly=monthly",
+		"REVENUECAT_PRODUCT_PERIODS":       "kt_pro_monthly=monthly",
 		"REVENUECAT_ENTITLEMENT_ID":        "pro",
 	}
 	subscriptionsSecrets := func(subscriptionsDSN string) secretValues {
@@ -267,7 +267,7 @@ func TestLoad_subscriptionsDatabaseURL(t *testing.T) {
 	t.Run("verified TLS required in production", func(t *testing.T) {
 		_, err := config.Load(context.Background(),
 			lookupFrom(mergeEnv(subscriptionsEnv, map[string]string{"APP_ENV": "production", "TRUSTED_PROXY_HOPS": "0"})),
-			subscriptionsSecrets("postgres://cc_webhook@db.invalid/db?sslmode=require"))
+			subscriptionsSecrets("postgres://kt_webhook@db.invalid/db?sslmode=require"))
 
 		require.ErrorIs(t, err, config.ErrUnverifiedDatabaseTLS)
 		assert.ErrorContains(t, err, "SUBSCRIPTIONS_DATABASE_URL")

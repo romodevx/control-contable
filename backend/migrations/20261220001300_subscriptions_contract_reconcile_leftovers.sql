@@ -18,8 +18,8 @@
 
 SET LOCAL lock_timeout = '5s';
 
--- Only the owner may drop a function; cc_owner does not inherit the definer.
-SET LOCAL ROLE cc_worker_definer;
+-- Only the owner may drop a function; kt_owner does not inherit the definer.
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION subscription_reconcile_users(text,interval,uuid,integer);
 RESET ROLE;
 
@@ -73,10 +73,10 @@ END
 $$;
 -- +goose StatementEnd
 
--- As in 0100: EXECUTE granted while cc_owner owns the function, then handed to the
+-- As in 0100: EXECUTE granted while kt_owner owns the function, then handed to the
 -- NOLOGIN definer (which needs CREATE on the schema for the ALTER OWNER only).
 REVOKE ALL ON FUNCTION subscription_reconcile_users(text,interval,uuid,integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION subscription_reconcile_users(text,interval,uuid,integer) TO cc_worker;
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION subscription_reconcile_users(text,interval,uuid,integer) OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT EXECUTE ON FUNCTION subscription_reconcile_users(text,interval,uuid,integer) TO kt_worker;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION subscription_reconcile_users(text,interval,uuid,integer) OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;

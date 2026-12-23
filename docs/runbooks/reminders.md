@@ -20,10 +20,10 @@ in a file.
 
 | Piece | Needs | Without it |
 |---|---|---|
-| API (`cmd/api`, `cc_app`) | `PUSH_TOKEN_ENC_KEY`, `PUSH_TOKEN_INDEX_PEPPER` (seal the token on `registerDevice`); the holidays tables (read once at boot) | Outside dev it refuses to start |
-| Worker (`cmd/worker`, `cc_worker`) | The **same** two push token keys (it opens what the API sealed); `FCM_PROJECT_ID`; FCM credentials (`FCM_CREDENTIALS_JSON` or the runtime's service account) | Keys missing outside dev: refuses to start. No `FCM_PROJECT_ID`: starts, logs `push disabled`, and the reminder job **skips every run without claiming** (nothing is consumed). Unusable credentials: refuses to start |
+| API (`cmd/api`, `kt_app`) | `PUSH_TOKEN_ENC_KEY`, `PUSH_TOKEN_INDEX_PEPPER` (seal the token on `registerDevice`); the holidays tables (read once at boot) | Outside dev it refuses to start |
+| Worker (`cmd/worker`, `kt_worker`) | The **same** two push token keys (it opens what the API sealed); `FCM_PROJECT_ID`; FCM credentials (`FCM_CREDENTIALS_JSON` or the runtime's service account) | Keys missing outside dev: refuses to start. No `FCM_PROJECT_ID`: starts, logs `push disabled`, and the reminder job **skips every run without claiming** (nothing is consumed). Unusable credentials: refuses to start |
 | App (release build per flavor) | `google-services.json` (Android), `GoogleService-Info.plist` (iOS), the Push Notifications capability and the APNs key in Firebase (iOS) | Boots normally; the reminders screen says "Notificaciones no disponibles en esta versión de la app." and registers nothing |
-| Database | `cc_auth_definer` (owns `claim_push_token`) and `cc_worker_definer` (owns `due_reminder_users` and the purge functions) **before** `migrate up` | The M9 migrations refuse to run, with a hint |
+| Database | `kt_auth_definer` (owns `claim_push_token`) and `kt_worker_definer` (owns `due_reminder_users` and the purge functions) **before** `migrate up` | The M9 migrations refuse to run, with a hint |
 
 ## 2. Firebase project (OB9, once per environment)
 
@@ -84,8 +84,8 @@ file was placed by hand and removed afterwards.
 
 **Definer roles.** Both are bootstrap roles created once per environment before `migrate up`:
 follow [records-purge §2](records-purge.md#2-once-per-environment-the-definer-roles) (it creates
-`cc_auth_definer` and `cc_worker_definer` and checks their posture). Then `migrate up` as
-`cc_owner` applies `20261021100000_holidays`, `20261021101000_reminders`,
+`kt_auth_definer` and `kt_worker_definer` and checks their posture). Then `migrate up` as
+`kt_owner` applies `20261021100000_holidays`, `20261021101000_reminders`,
 `20261022100000_reminders_job_reads` and `20261022101000_notification_log_purge`.
 
 **Push token keys.** Generate each one straight into a new secret, never printed or written to a
@@ -173,13 +173,13 @@ the flag verifies each one and records it in the deploy PR.
 
 **Deploy order**, then the flag:
 
-1. Bootstrap roles (once), then `migrate up` as `cc_owner`.
+1. Bootstrap roles (once), then `migrate up` as `kt_owner`.
 2. Deploy the **API** with the push token keys. Check `GET /healthz`.
 3. Deploy the **worker** with the same keys, `FCM_PROJECT_ID` and its credentials. Its startup log
    must say `push enabled` (with `service_account_key` false when it uses its own service account)
    and must **not** say `push disabled` or `reminders disabled`.
 4. Publish the app builds (§4).
-5. Enable the flag with the environment's flag tooling (`cmd/flags` as `cc_owner`, credentials
+5. Enable the flag with the environment's flag tooling (`cmd/flags` as `kt_owner`, credentials
    from the secret manager):
    `make -C backend flags ARGS="enable module_reminders"`. `GET /v1/flags` lists it within 5 s;
    the worker reads it on its next run.

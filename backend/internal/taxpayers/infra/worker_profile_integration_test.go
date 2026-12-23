@@ -52,7 +52,7 @@ func TestProfileStore_ReadsProfileAsWorkerButFullStoreIsDenied(t *testing.T) {
 		_, findErr := infra.NewStore().Find(ctx, created.Taxpayer.ID, usecase.LockNone)
 		return findErr
 	})
-	require.Error(t, err, "full taxpayer columns are not granted to cc_worker")
+	require.Error(t, err, "full taxpayer columns are not granted to kt_worker")
 }
 
 func TestStore_DescriptionSurvivesCatalogRetirement(t *testing.T) {

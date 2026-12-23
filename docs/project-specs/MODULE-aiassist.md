@@ -282,7 +282,7 @@ provider endpoint.
   draft response server-side; persist only the key, status and ledger id.
 - **Idempotency retention (AI-2.2c):** purge `ai_idempotency_keys` older than 24 h in the
   retention worker with `purge_ai_idempotency_keys(batch_size)`, a function executable only by
-  `cc_worker` and bounded to 5000 rows per call.
+  `kt_worker` and bounded to 5000 rows per call.
   Its transaction is separate from records/auth/notification retention so
   an AI cleanup failure is logged at ERROR and marks the job failed without rolling back or
   blocking the legal purge.
@@ -389,10 +389,10 @@ quota count, advisory lock and insertion are defined in
 ### 8.3 `ai_daily_spend`
 
 Global rollup keyed by the `America/Mexico_City` calendar date, with only `cost_micro_usd`
-and `updated_at`; it contains no user data, but keeps ENABLE + FORCE RLS like every table (cc_app may only SELECT; only the owner-run trigger writes). A
-`SECURITY DEFINER` trigger owned by `cc_owner` adds each positive `ai_usage` insert. The
+and `updated_at`; it contains no user data, but keeps ENABLE + FORCE RLS like every table (kt_app may only SELECT; only the owner-run trigger writes). A
+`SECURITY DEFINER` trigger owned by `kt_owner` adds each positive `ai_usage` insert. The
 trigger skips zero-cost rows. Account deletion can cascade-delete `ai_usage`, but does not
-reverse this rollup because the provider spend already occurred. `cc_app` has SELECT only.
+reverse this rollup because the provider spend already occurred. `kt_app` has SELECT only.
 Inspect the latest seven days with:
 
 ```sql
@@ -454,7 +454,7 @@ others are reported with `"gating": false`.
 - All three report p95 latency (advice and activity ≤ 5 s, giro ≤ 4 s) and mean cost
   (≤ $0.0006). These §8 budgets are per full request, so at classifier level they are
   informational.
-- `legal-retrieval` needs only `DATABASE_URL` (the `cc_app` role) and no model; `-dry-run` is
+- `legal-retrieval` needs only `DATABASE_URL` (the `kt_app` role) and no model; `-dry-run` is
   rejected. For each case, it reads the active corpus for the case's `fiscal_year` in a
   read-only transaction. A case without `fiscal_year` uses `-fiscal-year`, or the current year
   when that flag is not set. It runs the PostgreSQL FTS search and reports micro-averaged

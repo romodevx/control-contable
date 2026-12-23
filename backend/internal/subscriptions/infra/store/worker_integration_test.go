@@ -26,7 +26,7 @@ func (e env) workerUnits(t *testing.T) *pgdb.TxManager {
 
 // The worker lists users only through its definers (the orderings are pinned in
 // candidates_integration_test.go), and the reconcile job writes
-// through cc_webhook (ADR-0019 D4).
+// through kt_webhook (ADR-0019 D4).
 func TestWorker_SweepStats(t *testing.T) {
 	e := newEnv(t)
 	soon := time.Now().Add(time.Hour)
@@ -92,7 +92,7 @@ func TestWorker_PurgeHonoursTheRetention(t *testing.T) {
 	assert.Equal(t, []string{"evt-new"}, left)
 }
 
-// ageEvent moves an inbox row's received_at back by age, as cc_owner (FORCE RLS on
+// ageEvent moves an inbox row's received_at back by age, as kt_owner (FORCE RLS on
 // the inbox has no owner policy, so the fixture lifts it in one transaction).
 func ageEvent(t *testing.T, owner *sql.DB, id string, age time.Duration) {
 	t.Helper()

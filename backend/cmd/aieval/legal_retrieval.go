@@ -126,7 +126,7 @@ func hitsAtK(expected, actual []string, k int) (found, wanted int) {
 func runLegalRetrieval(ctx context.Context, opts runOptions, out io.Writer, now func() time.Time, open corpusOpener) error {
 	dsn := strings.TrimSpace(os.Getenv("DATABASE_URL"))
 	if dsn == "" {
-		return errors.New("DATABASE_URL is required for -mode legal-retrieval (the cc_app runtime role is enough)")
+		return errors.New("DATABASE_URL is required for -mode legal-retrieval (the kt_app runtime role is enough)")
 	}
 	cases, label, err := decodeLegalSet[retrievalCase](opts.legalDir, retrievalSetFile)
 	if err != nil {

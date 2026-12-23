@@ -6,7 +6,7 @@
 //
 // Dry run by default: it prints, per table, how many records would change
 // and their ids (never an amount, a description or a user id) and writes
-// nothing. -apply writes. It logs in as cc_worker (DATABASE_URL, the
+// nothing. -apply writes. It logs in as kt_worker (DATABASE_URL, the
 // worker's secret), never as the owner, and refuses a role that bypasses
 // RLS. Each user is processed in a transaction of their own with
 // app.current_user_id set, so RLS scopes every read and write; the first

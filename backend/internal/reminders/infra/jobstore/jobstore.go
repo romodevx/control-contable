@@ -1,5 +1,5 @@
 // Package jobstore is the reminder job's GORM adapter (M9-06) of the
-// reminders tables (migration 20261021101000, M9-02), as cc_worker. It holds
+// reminders tables (migration 20261021101000, M9-02), as kt_worker. It holds
 // no pool: every method runs on the unit of work in ctx. DueReminders runs
 // on the System unit of work (the due_reminder_users definer function, the
 // job's only cross-user read); every other method runs on a per-user unit of

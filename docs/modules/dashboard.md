@@ -259,7 +259,7 @@ the router (authentication, flag gate, budget, use case, JSON) on a local Docker
   PR #114's description still counts 9 (one tax-inputs statement per year); the merged code reads
   both years in one statement, and `TestContract_dashboardStatementCount` pins 8 in the regular integration suite for a 6- and a
   12-month window. Why 8 and not the spec's 6 is in [MODULE-dashboard §2.4](../project-specs/MODULE-dashboard.md#24-one-aggregate-pass-performance).
-- EXPLAIN ANALYZE as `cc_app` under RLS: income aggregate 24.9 ms, expense aggregate 11.3 ms;
+- EXPLAIN ANALYZE as `kt_app` under RLS: income aggregate 24.9 ms, expense aggregate 11.3 ms;
   everything else is an index scan under 0.1 ms. `BenchmarkEstimateRange` (10 months, 3 regimes):
   1.1 ms/op.
 - The security gate's own probe of a built binary (M6-08, 100k rows, one cold first call of
@@ -268,7 +268,7 @@ the router (authentication, flag gate, budget, use case, JSON) on a local Docker
 
 ```sh
 cd backend
-CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_dashboardReadPath -v ./cmd/api/   # needs Docker; seeds 100k rows
+KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_dashboardReadPath -v ./cmd/api/   # needs Docker; seeds 100k rows
 go test -tags=integration -count=1 -run TestContract_dashboardStatementCount ./cmd/api/
 ```
 

@@ -6,7 +6,7 @@
 -- Same least-privilege shape as M9-08 (docs/runbooks/records-purge.md):
 --   * the cutoff is one definition (purge_notification_log_cutoff), computed by the database
 --     clock, shared by the policies and the function;
---   * cc_worker_definer's new policies on notification_log are FOR SELECT and FOR DELETE and
+--   * kt_worker_definer's new policies on notification_log are FOR SELECT and FOR DELETE and
 --     match only rows past the cutoff; it gets SELECT (id, created_at) and DELETE. Its
 --     due_reminder_users SELECT policy (M9-02) is unchanged; the DELETE policy alone bounds
 --     what the function can remove;
@@ -30,17 +30,17 @@ AS $$ SELECT now() - interval '13 months' $$;
 COMMENT ON FUNCTION purge_notification_log_cutoff() IS
   'M9-06: notification_log rows created before this instant (13 months ago) are purged.';
 REVOKE ALL ON FUNCTION purge_notification_log_cutoff() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_notification_log_cutoff() TO cc_worker_definer;
+GRANT EXECUTE ON FUNCTION purge_notification_log_cutoff() TO kt_worker_definer;
 
--- Intent: cc_worker_definer sees and deletes only log rows past the cutoff, of every user.
-CREATE POLICY notification_log_purge_select ON notification_log FOR SELECT TO cc_worker_definer
+-- Intent: kt_worker_definer sees and deletes only log rows past the cutoff, of every user.
+CREATE POLICY notification_log_purge_select ON notification_log FOR SELECT TO kt_worker_definer
   USING (created_at < (SELECT purge_notification_log_cutoff()));
-CREATE POLICY notification_log_purge_delete ON notification_log FOR DELETE TO cc_worker_definer
+CREATE POLICY notification_log_purge_delete ON notification_log FOR DELETE TO kt_worker_definer
   USING (created_at < (SELECT purge_notification_log_cutoff()));
-GRANT SELECT (id, created_at), DELETE ON notification_log TO cc_worker_definer;
+GRANT SELECT (id, created_at), DELETE ON notification_log TO kt_worker_definer;
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_soft_deleted(p_batch_size integer)
   RETURNS TABLE (target text, purged integer)
@@ -125,14 +125,14 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION purge_soft_deleted(integer) IS
-  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06); returns counts. Definer: cc_worker_definer; EXECUTE: cc_worker.';
+  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06); returns counts. Definer: kt_worker_definer; EXECUTE: kt_worker.';
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_soft_deleted(p_batch_size integer)
   RETURNS TABLE (target text, purged integer)
@@ -207,12 +207,12 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION purge_soft_deleted(integer) IS
-  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d); returns counts. Definer: cc_worker_definer; EXECUTE: cc_worker.';
+  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d); returns counts. Definer: kt_worker_definer; EXECUTE: kt_worker.';
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- Only this migration's reach: the due_reminder_users read (M9-02) names other columns.
-REVOKE SELECT (id, created_at), DELETE ON notification_log FROM cc_worker_definer;
+REVOKE SELECT (id, created_at), DELETE ON notification_log FROM kt_worker_definer;
 DROP POLICY notification_log_purge_delete ON notification_log;
 DROP POLICY notification_log_purge_select ON notification_log;
 DROP FUNCTION purge_notification_log_cutoff();

@@ -17,7 +17,7 @@ import (
 )
 
 // Contract tests of getTaxCalendar (M9-04) through the real composition
-// root over Postgres as cc_app, on the M9-03 holidays seed (2026, 2027),
+// root over Postgres as kt_app, on the M9-03 holidays seed (2026, 2027),
 // with module_reminders ON and OFF and its prerequisite module_taxpayers
 // OFF.
 

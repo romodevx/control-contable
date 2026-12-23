@@ -16,8 +16,8 @@ import (
 )
 
 // FOLLOW-UPS row 134 (FU2 security gate, LOW latent). The devices_claim_* policies are
-// TO cc_auth_definer and widen on app.device_claim_id / app.device_claim_hmac, settings
-// any session can set before calling a cc_auth_definer function. claim_push_token
+// TO kt_auth_definer and widen on app.device_claim_id / app.device_claim_hmac, settings
+// any session can set before calling a kt_auth_definer function. claim_push_token
 // overwrites both before it reads and filters its DELETE on its own arguments, and it is
 // the only function running as a claim-policy role that references devices. These tests
 // pin both facts; a dedicated definer role (the FU2-2 pattern) is the follow-up that

@@ -8,23 +8,23 @@
 -- All three tables are user data: ENABLE + FORCE ROW LEVEL SECURITY, policies per
 -- operation keyed on (SELECT app_user_id()), user_id -> users ON DELETE CASCADE (account
 -- deletion, US-R8). What each runtime role may do (nothing else is granted):
---   devices            cc_app    SELECT (no token columns), DELETE own (unregisterDevice).
+--   devices            kt_app    SELECT (no token columns), DELETE own (unregisterDevice).
 --                                 No INSERT/UPDATE: registration goes through
 --                                 claim_push_token, which can move a row between users.
---                      cc_worker SELECT own (the token ciphertext, to send), DELETE own
+--                      kt_worker SELECT own (the token ciphertext, to send), DELETE own
 --                                 (FCM UNREGISTERED cleanup).
---   reminder_settings  cc_app    SELECT, INSERT, UPDATE own (GET / PUT upsert). No DELETE:
+--   reminder_settings  kt_app    SELECT, INSERT, UPDATE own (GET / PUT upsert). No DELETE:
 --                                 the row goes with the account.
---                      cc_worker SELECT own.
---   notification_log   cc_worker SELECT, INSERT, UPDATE own (claim, re-claim, record). No
+--                      kt_worker SELECT own.
+--   notification_log   kt_worker SELECT, INSERT, UPDATE own (claim, re-claim, record). No
 --                                 DELETE (retention is the platform purge's job).
---                      cc_app    nothing.
+--                      kt_app    nothing.
 --
 -- Push token at rest (§2.3, OQ-R7), the same application envelope as the RFC:
 --   * token_ciphertext AES-256-GCM framed by crypto.Keyring: key_id (2 bytes) || nonce (12)
 --                      || ciphertext || tag (16); token_key_id repeats the prefix (CHECK).
 --   * token_hmac       keyed HMAC-SHA256 of the token (32 bytes), UNIQUE: the claim lookup.
---   Never logged, never returned (cc_app has no SELECT on either column).
+--   Never logged, never returned (kt_app has no SELECT on either column).
 --
 -- Exactly once (§2.4): UNIQUE (user_id, period, kind, channel) on notification_log decides
 -- which worker sends during a leader split brain, not the scheduler. A row leaves
@@ -32,13 +32,13 @@
 --
 -- Definer functions (data-model "Database roles": the only ways across users), each owned
 -- by a NOLOGIN, NOBYPASSRLS bootstrap role, search_path pinned, every name qualified:
---   * claim_push_token  owner cc_auth_definer (the API-side definer role), EXECUTE cc_app.
+--   * claim_push_token  owner kt_auth_definer (the API-side definer role), EXECUTE kt_app.
 --     Moves an installation id or a token held by any other row to the caller. Its
 --     policies on devices reach the caller's own rows (app_user_id()) plus, while the call
 --     runs, the rows matching the id or HMAC it binds to app.device_claim_id /
 --     app.device_claim_hmac (transaction-local, cleared before it returns). It returns
 --     only whether the caller's row was created, never anything about a previous owner.
---   * due_reminder_users  owner cc_worker_definer, EXECUTE cc_worker. Returns (user_id,
+--   * due_reminder_users  owner kt_worker_definer, EXECUTE kt_worker. Returns (user_id,
 --     period, kind) only. Its SELECT-only policies see enabled settings, any device's
 --     user_id, live taxpayers' user_id and the log's dedupe columns.
 --
@@ -54,7 +54,7 @@ DO $$
 DECLARE
   role_name text;
 BEGIN
-  FOREACH role_name IN ARRAY ARRAY['cc_auth_definer', 'cc_worker_definer'] LOOP
+  FOREACH role_name IN ARRAY ARRAY['kt_auth_definer', 'kt_worker_definer'] LOOP
     IF NOT EXISTS (
       SELECT 1 FROM pg_catalog.pg_roles
       WHERE rolname = role_name AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
@@ -64,10 +64,10 @@ BEGIN
     END IF;
     IF NOT EXISTS (
       SELECT 1 FROM pg_catalog.pg_auth_members
-      WHERE roleid = role_name::regrole AND member = 'cc_owner'::regrole
+      WHERE roleid = role_name::regrole AND member = 'kt_owner'::regrole
         AND set_option AND NOT inherit_option
     ) THEN
-      RAISE EXCEPTION 'cc_owner must be a member of % WITH INHERIT FALSE, SET TRUE', role_name
+      RAISE EXCEPTION 'kt_owner must be a member of % WITH INHERIT FALSE, SET TRUE', role_name
         USING HINT = 'See infra/local/postgres/bootstrap/roles.sql.';
     END IF;
   END LOOP;
@@ -123,17 +123,17 @@ ALTER TABLE devices FORCE ROW LEVEL SECURITY;
 -- Intent: the API lists and unregisters (404 for a foreign or unknown id) only the
 -- caller's devices; the worker reads its user's tokens to send and deletes one FCM
 -- reports UNREGISTERED. Neither inserts nor updates: claim_push_token does.
-CREATE POLICY devices_select_own ON devices FOR SELECT TO cc_app
+CREATE POLICY devices_select_own ON devices FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY devices_delete_own ON devices FOR DELETE TO cc_app
+CREATE POLICY devices_delete_own ON devices FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
 GRANT SELECT (id, user_id, platform, app_version, created_at, last_seen_at, updated_at), DELETE
-  ON devices TO cc_app;
-CREATE POLICY devices_select_worker ON devices FOR SELECT TO cc_worker
+  ON devices TO kt_app;
+CREATE POLICY devices_select_worker ON devices FOR SELECT TO kt_worker
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY devices_delete_worker ON devices FOR DELETE TO cc_worker
+CREATE POLICY devices_delete_worker ON devices FOR DELETE TO kt_worker
   USING (user_id = (SELECT app_user_id()));
-GRANT SELECT, DELETE ON devices TO cc_worker;
+GRANT SELECT, DELETE ON devices TO kt_worker;
 
 -- ---------------------------------------------------------------------------------------
 -- reminder_settings: one row per user once saved; GET answers the defaults until then (no
@@ -174,19 +174,19 @@ ALTER TABLE reminder_settings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE reminder_settings FORCE ROW LEVEL SECURITY;
 -- Intent: the API reads and saves (INSERT ... ON CONFLICT DO UPDATE) only the caller's
 -- settings and can never hand them to another user; the worker reads its user's.
-CREATE POLICY reminder_settings_select_own ON reminder_settings FOR SELECT TO cc_app
+CREATE POLICY reminder_settings_select_own ON reminder_settings FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY reminder_settings_insert_own ON reminder_settings FOR INSERT TO cc_app
+CREATE POLICY reminder_settings_insert_own ON reminder_settings FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY reminder_settings_update_own ON reminder_settings FOR UPDATE TO cc_app
+CREATE POLICY reminder_settings_update_own ON reminder_settings FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 GRANT SELECT, INSERT (user_id, enabled, early_day, on_due_date, send_time, show_amounts),
   UPDATE (enabled, early_day, on_due_date, send_time, show_amounts)
-  ON reminder_settings TO cc_app;
-CREATE POLICY reminder_settings_select_worker ON reminder_settings FOR SELECT TO cc_worker
+  ON reminder_settings TO kt_app;
+CREATE POLICY reminder_settings_select_worker ON reminder_settings FOR SELECT TO kt_worker
   USING (user_id = (SELECT app_user_id()));
-GRANT SELECT ON reminder_settings TO cc_worker;
+GRANT SELECT ON reminder_settings TO kt_worker;
 
 -- ---------------------------------------------------------------------------------------
 -- notification_log: one row per (user, period, kind, channel) ever attempted (§2.4).
@@ -264,23 +264,23 @@ ALTER TABLE notification_log FORCE ROW LEVEL SECURITY;
 -- Intent: the worker, inside one user's transaction, claims (INSERT ... ON CONFLICT DO
 -- NOTHING, which needs the SELECT policy), re-claims and records that user's reminders
 -- only, and can never write a row for another user. The key columns are not updatable.
-CREATE POLICY notification_log_select_worker ON notification_log FOR SELECT TO cc_worker
+CREATE POLICY notification_log_select_worker ON notification_log FOR SELECT TO kt_worker
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY notification_log_insert_worker ON notification_log FOR INSERT TO cc_worker
+CREATE POLICY notification_log_insert_worker ON notification_log FOR INSERT TO kt_worker
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY notification_log_update_worker ON notification_log FOR UPDATE TO cc_worker
+CREATE POLICY notification_log_update_worker ON notification_log FOR UPDATE TO kt_worker
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 GRANT SELECT,
   INSERT (user_id, period, kind, channel, status, attempts, claimed_at, sent_at, devices_ok, devices_failed, error_class),
   UPDATE (status, attempts, claimed_at, sent_at, devices_ok, devices_failed, error_class)
-  ON notification_log TO cc_worker;
+  ON notification_log TO kt_worker;
 
 -- ---------------------------------------------------------------------------------------
 -- claim_push_token: registerDevice's single write (§2.3).
 -- ---------------------------------------------------------------------------------------
 -- Claim scope helpers: what the running claim bound (NULL when unset or cleared, so the
--- scoped policies below match nothing). SECURITY INVOKER, executable by cc_auth_definer only.
+-- scoped policies below match nothing). SECURITY INVOKER, executable by kt_auth_definer only.
 -- +goose StatementBegin
 CREATE FUNCTION device_claim_id() RETURNS uuid
   LANGUAGE sql STABLE PARALLEL SAFE
@@ -300,28 +300,28 @@ COMMENT ON FUNCTION device_claim_hmac() IS
   'Token HMAC bound by the running claim_push_token; NULL outside one. Policy key.';
 
 REVOKE ALL ON FUNCTION device_claim_id(), device_claim_hmac() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION device_claim_id(), device_claim_hmac(), app_user_id() TO cc_auth_definer;
+GRANT EXECUTE ON FUNCTION device_claim_id(), device_claim_hmac(), app_user_id() TO kt_auth_definer;
 
--- Intent: while claim_push_token runs (as cc_auth_definer) it sees and deletes the rows
+-- Intent: while claim_push_token runs (as kt_auth_definer) it sees and deletes the rows
 -- holding the installation id or token it bound (any user: the claim's purpose), and
 -- inserts / refreshes only the caller's own row. Outside a claim the bound values are
 -- NULL and only the caller's own rows match; no runtime role is a member of the role.
-CREATE POLICY devices_claim_select ON devices FOR SELECT TO cc_auth_definer
+CREATE POLICY devices_claim_select ON devices FOR SELECT TO kt_auth_definer
   USING (user_id = (SELECT app_user_id()) OR id = (SELECT device_claim_id())
          OR token_hmac = (SELECT device_claim_hmac()));
-CREATE POLICY devices_claim_delete ON devices FOR DELETE TO cc_auth_definer
+CREATE POLICY devices_claim_delete ON devices FOR DELETE TO kt_auth_definer
   USING (user_id = (SELECT app_user_id()) OR id = (SELECT device_claim_id())
          OR token_hmac = (SELECT device_claim_hmac()));
-CREATE POLICY devices_claim_insert ON devices FOR INSERT TO cc_auth_definer
+CREATE POLICY devices_claim_insert ON devices FOR INSERT TO kt_auth_definer
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY devices_claim_update ON devices FOR UPDATE TO cc_auth_definer
+CREATE POLICY devices_claim_update ON devices FOR UPDATE TO kt_auth_definer
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 GRANT SELECT (id, user_id, token_hmac, last_seen_at),
   INSERT (id, user_id, platform, token_ciphertext, token_key_id, token_hmac, app_version),
   UPDATE (platform, token_ciphertext, token_key_id, token_hmac, app_version, last_seen_at),
   DELETE
-  ON devices TO cc_auth_definer;
+  ON devices TO kt_auth_definer;
 
 -- claim_push_token(...) registers installation p_installation_id for the caller and returns
 -- true when the caller's row was created (201: new, or claimed from another row) and false
@@ -394,23 +394,23 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) IS
-  'M9-02: registers an installation for app_user_id(), moving the id or token from any other row; true = created. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'M9-02: registers an installation for app_user_id(), moving the id or token from any other row; true = created. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- due_reminder_users: who gets a reminder now (§2.4 steps 2 and 5).
 -- ---------------------------------------------------------------------------------------
--- Intent of every policy below: cc_worker_definer reads, across users, only what the
+-- Intent of every policy below: kt_worker_definer reads, across users, only what the
 -- selection needs (column grants: no token, no name, no RFC). No other role is named.
-CREATE POLICY reminder_settings_due_reminders ON reminder_settings FOR SELECT TO cc_worker_definer
+CREATE POLICY reminder_settings_due_reminders ON reminder_settings FOR SELECT TO kt_worker_definer
   USING (enabled);
-GRANT SELECT (user_id, enabled, early_day, on_due_date, send_time) ON reminder_settings TO cc_worker_definer;
-CREATE POLICY devices_due_reminders ON devices FOR SELECT TO cc_worker_definer USING (true);
-GRANT SELECT (user_id) ON devices TO cc_worker_definer;
-CREATE POLICY taxpayers_due_reminders ON taxpayers FOR SELECT TO cc_worker_definer
+GRANT SELECT (user_id, enabled, early_day, on_due_date, send_time) ON reminder_settings TO kt_worker_definer;
+CREATE POLICY devices_due_reminders ON devices FOR SELECT TO kt_worker_definer USING (true);
+GRANT SELECT (user_id) ON devices TO kt_worker_definer;
+CREATE POLICY taxpayers_due_reminders ON taxpayers FOR SELECT TO kt_worker_definer
   USING (archived_at IS NULL);
-GRANT SELECT (user_id, archived_at) ON taxpayers TO cc_worker_definer;
-CREATE POLICY notification_log_due_reminders ON notification_log FOR SELECT TO cc_worker_definer USING (true);
-GRANT SELECT (user_id, period, kind, channel, status, attempts, claimed_at) ON notification_log TO cc_worker_definer;
+GRANT SELECT (user_id, archived_at) ON taxpayers TO kt_worker_definer;
+CREATE POLICY notification_log_due_reminders ON notification_log FOR SELECT TO kt_worker_definer USING (true);
+GRANT SELECT (user_id, period, kind, channel, status, attempts, claimed_at) ON notification_log TO kt_worker_definer;
 
 -- due_reminder_users(p_now, p_due_today, p_after, p_limit) returns up to p_limit
 -- (user_id, period, kind) rows, ordered by user_id after p_after (keyset batches), of the
@@ -486,36 +486,36 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) IS
-  'M9-02: (user_id, period, kind) whose reminder of today is due by p_now and not yet claimed (or whose lease expired); keyset by user_id. Definer: cc_worker_definer; EXECUTE: cc_worker.';
+  'M9-02: (user_id, period, kind) whose reminder of today is due by p_now and not yet claimed (or whose lease expired); keyset by user_id. Definer: kt_worker_definer; EXECUTE: kt_worker.';
 
--- Grants first: once a definer role owns a function, cc_owner (not inheriting) may not
+-- Grants first: once a definer role owns a function, kt_owner (not inheriting) may not
 -- grant on it. ALTER OWNER needs the new owner to hold CREATE on the schema: lent for the
 -- transfer only.
 REVOKE ALL ON FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) TO cc_app;
+GRANT EXECUTE ON FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) TO kt_app;
 REVOKE ALL ON FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) TO cc_worker;
+GRANT EXECUTE ON FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) TO kt_worker;
 
-GRANT CREATE ON SCHEMA public TO cc_auth_definer;
-ALTER FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) OWNER TO cc_auth_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_auth_definer;
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_auth_definer;
+ALTER FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text) OWNER TO kt_auth_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_auth_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer) OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
--- Only their owners drop the functions: cc_owner sets the role, inheriting nothing.
-SET LOCAL ROLE cc_worker_definer;
+-- Only their owners drop the functions: kt_owner sets the role, inheriting nothing.
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION due_reminder_users(timestamptz, boolean, uuid, integer);
 RESET ROLE;
-SET LOCAL ROLE cc_auth_definer;
+SET LOCAL ROLE kt_auth_definer;
 DROP FUNCTION claim_push_token(uuid, uuid, text, bytea, smallint, bytea, text);
 RESET ROLE;
 
-REVOKE ALL ON taxpayers FROM cc_worker_definer;
+REVOKE ALL ON taxpayers FROM kt_worker_definer;
 DROP POLICY taxpayers_due_reminders ON taxpayers;
-REVOKE EXECUTE ON FUNCTION app_user_id() FROM cc_auth_definer;
+REVOKE EXECUTE ON FUNCTION app_user_id() FROM kt_auth_definer;
 
 DROP TABLE notification_log;
 DROP FUNCTION notification_log_forbid_final_change();

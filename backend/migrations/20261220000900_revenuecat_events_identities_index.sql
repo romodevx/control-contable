@@ -36,13 +36,13 @@ $$;
 COMMENT ON FUNCTION revenuecat_event_identities(text, jsonb) IS
   'Every identity an inbox row names, lower-cased; indexed for the account-deletion purge.';
 REVOKE ALL ON FUNCTION revenuecat_event_identities(text, jsonb) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION revenuecat_event_identities(text, jsonb) TO cc_worker_definer, cc_webhook, cc_worker;
+GRANT EXECUTE ON FUNCTION revenuecat_event_identities(text, jsonb) TO kt_worker_definer, kt_webhook, kt_worker;
 
 CREATE INDEX revenuecat_events_identities_idx ON revenuecat_events
   USING gin (revenuecat_event_identities(app_user_id, projection));
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_revenuecat_events_for_user(p_user_id uuid, p_user_hash text) RETURNS integer
   LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -114,14 +114,14 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_revenuecat_events_for_user(p_user_id uuid, p_user_hash text) RETURNS integer
   LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -194,7 +194,7 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 DROP INDEX revenuecat_events_identities_idx;
 DROP FUNCTION revenuecat_event_identities(text, jsonb);

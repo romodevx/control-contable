@@ -2,7 +2,7 @@
 -- reconcile job's candidate lists come from the database alone, stalest first, so a
 -- restarted worker loses no progress and a failed read stays at the head.
 --
---   subscription_reconcile_candidates(mode, horizon, since, limit)   cc_worker
+--   subscription_reconcile_candidates(mode, horizon, since, limit)   kt_worker
 --     sweep        active rows holding pro, by last_full_read_at NULLS FIRST, user_id:
 --                  ceil(active/288) per 5-minute run re-reads every holder within 24 h
 --                  (each read moves the user to the back).
@@ -20,7 +20,7 @@
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT SELECT (will_renew) ON subscriptions TO cc_worker_definer;
+GRANT SELECT (will_renew) ON subscriptions TO kt_worker_definer;
 
 -- The sweep's order (B2). The table is new and unreleased, so a plain CREATE INDEX
 -- inside the migration's transaction takes its lock on an empty table only.
@@ -72,18 +72,18 @@ $$;
 -- +goose StatementEnd
 
 REVOKE ALL ON FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer) TO cc_worker;
+GRANT EXECUTE ON FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer) TO kt_worker;
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer) OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer) OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-SET LOCAL ROLE cc_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION subscription_reconcile_candidates(text, interval, timestamptz, integer);
 RESET ROLE;
 DROP INDEX subscriptions_stalest_active_idx;
-REVOKE SELECT (will_renew) ON subscriptions FROM cc_worker_definer;
+REVOKE SELECT (will_renew) ON subscriptions FROM kt_worker_definer;

@@ -47,7 +47,7 @@ type mirrorRow struct {
 }
 
 // seed stores each user's row through a real sync (so grants and CHECKs hold), then
-// sets the read and expiry instants the test needs, as cc_webhook.
+// sets the read and expiry instants the test needs, as kt_webhook.
 func (e env) seed(t *testing.T, rows map[domain.UserID]mirrorRow) {
 	t.Helper()
 	s := e.syncer(t, source{read: func(_ context.Context, user domain.UserID) (domain.Snapshot, error) {
@@ -249,7 +249,7 @@ func TestCandidates_QueriesAreIndexBacked(t *testing.T) {
 			defer func() { _ = tx.Rollback() }()
 			// As the definer that runs these statements: its RLS policies, not the
 			// owner's deny-all, shape the plan.
-			_, err = tx.ExecContext(t.Context(), `SET LOCAL enable_seqscan = off; SET LOCAL ROLE cc_worker_definer`)
+			_, err = tx.ExecContext(t.Context(), `SET LOCAL enable_seqscan = off; SET LOCAL ROLE kt_worker_definer`)
 			require.NoError(t, err)
 			rows, err := tx.QueryContext(t.Context(), "EXPLAIN "+tc.query)
 			require.NoError(t, err)

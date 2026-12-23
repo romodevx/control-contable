@@ -61,13 +61,13 @@ func isTxManagerCall(n ast.Node) bool {
 	return ok && pkg.Name == "pgdb"
 }
 
-// The composition root opens ONE cc_app unit of work and hands it to every
+// The composition root opens ONE kt_app unit of work and hands it to every
 // module: a port that joins its caller's transaction (CheckRegime, the
 // access policy, the estimate's profile read) works only through the same
 // manager (tx.ErrForeignTransaction otherwise), so a module building its own
 // would fail at the first nested call instead of at wiring. The only other
-// manager is module_subscriptions' own over the cc_webhook pool (ADR-0019 D4): a
-// different role whose units never nest in a cc_app one.
+// manager is module_subscriptions' own over the kt_webhook pool (ADR-0019 D4): a
+// different role whose units never nest in a kt_app one.
 func TestCompositionRoot_opensOneAppUnitOfWork(t *testing.T) {
 	assert.Equal(t, []txManagerCall{
 		{file: "main.go", function: "run"},

@@ -127,7 +127,7 @@ func TestHolidays_ReadOnlyCatalogForAppAndWorker(t *testing.T) {
 			}
 		})
 	}
-	t.Run("cc_webhook reads nothing", func(t *testing.T) {
+	t.Run("kt_webhook reads nothing", func(t *testing.T) {
 		_, err := db.Connect(t, pgtest.RoleWebhook).ExecContext(t.Context(), "SELECT 1 FROM holidays")
 		requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	})

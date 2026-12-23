@@ -263,7 +263,7 @@ Full text in [MODULE-auth §9](../project-specs/MODULE-auth.md#9-decisions-decid
 
 | # | Decision | Effect |
 |---|---|---|
-| D1 | Credential lookup under FORCE RLS without BYPASSRLS | Definer functions owned by the NOLOGIN role `cc_auth_definer`, each narrowed by policy to the one email hash it is handling |
+| D1 | Credential lookup under FORCE RLS without BYPASSRLS | Definer functions owned by the NOLOGIN role `kt_auth_definer`, each narrowed by policy to the one email hash it is handling |
 | D2 | `POST /v1/auth/verify-email/resend` | Rate-limited, always the generic `202` |
 | D3 | Duplicate register | The existing owner gets a "someone tried to sign up with your email" notice (at most hourly); the response stays `202` |
 | D4 | Deletion needs the current password | `DELETE /v1/me` body `{password}` |

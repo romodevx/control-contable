@@ -9,7 +9,7 @@ variable "region" {
 }
 
 variable "name_prefix" {
-  description = "Prefix of every resource name, e.g. cc-staging."
+  description = "Prefix of every resource name, e.g. kt-staging."
   type        = string
 }
 
@@ -260,7 +260,7 @@ variable "ai_enabled" {
 }
 
 variable "subscriptions_enabled" {
-  description = "Wire RevenueCat and the cc_webhook database secret into API and worker. False until every secret has a version and the M7 launch gates permit it."
+  description = "Wire RevenueCat and the kt_webhook database secret into API and worker. False until every secret has a version and the M7 launch gates permit it."
   type        = bool
   default     = false
 }

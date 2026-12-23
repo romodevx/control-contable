@@ -26,7 +26,7 @@ const syncKeyWindow = 24 * time.Hour
 var ErrSyncUnavailable = errors.New("subscriptions: revenuecat is unavailable for sync")
 
 // MirrorReader reads the caller's own subscriptions row inside the caller's unit of
-// work (cc_app: RLS admits the own row only).
+// work (kt_app: RLS admits the own row only).
 type MirrorReader interface {
 	Mirror(ctx context.Context, user domain.UserID) (Mirror, bool, error)
 }
@@ -60,7 +60,7 @@ type Status struct {
 	SyncedAt *time.Time
 }
 
-// StatusReader is getSubscription (M7-4.1): one cc_app read-only unit of work over
+// StatusReader is getSubscription (M7-4.1): one kt_app read-only unit of work over
 // the caller's mirror row and the access policy.
 type StatusReader struct {
 	units   tx.Manager
@@ -68,11 +68,11 @@ type StatusReader struct {
 	access  AccessViewer
 }
 
-// NewStatusReader checks the ports. units must be the shared cc_app manager, so the
+// NewStatusReader checks the ports. units must be the shared kt_app manager, so the
 // access policy joins the same transaction.
 func NewStatusReader(units tx.Manager, mirrors MirrorReader, viewer AccessViewer) (*StatusReader, error) {
 	if units == nil || mirrors == nil || viewer == nil {
-		return nil, errors.New("subscriptions: the status reader needs the cc_app units, the mirror and the access view")
+		return nil, errors.New("subscriptions: the status reader needs the kt_app units, the mirror and the access view")
 	}
 	return &StatusReader{units: units, mirrors: mirrors, access: viewer}, nil
 }
@@ -123,7 +123,7 @@ type UserSyncer interface {
 
 // SyncKeys stores the SHA-256 of the caller's last sync Idempotency-Key on the
 // caller's mirror row (subscriptions.last_sync_key_hash / last_synced_at), inside the
-// caller's cc_webhook unit of work. The raw key is never stored.
+// caller's kt_webhook unit of work. The raw key is never stored.
 type SyncKeys interface {
 	LastSyncKey(ctx context.Context, user domain.UserID) (hash [32]byte, at time.Time, found bool, err error)
 	// RecordSyncKey stores the key on the caller's mirror row, creating a none row at
@@ -134,7 +134,7 @@ type SyncKeys interface {
 // SubscriptionSyncDeps are SubscriptionSync's ports.
 type SubscriptionSyncDeps struct {
 	Syncer UserSyncer
-	Units  tx.Manager // cc_webhook, the caller's ReadOnly / ReadWrite
+	Units  tx.Manager // kt_webhook, the caller's ReadOnly / ReadWrite
 	Keys   SyncKeys
 	Status *StatusReader
 	Hasher UserHasher
@@ -165,7 +165,7 @@ const sharedPullTimeout = 30 * time.Second
 // NewSubscriptionSync checks the ports.
 func NewSubscriptionSync(d SubscriptionSyncDeps) (*SubscriptionSync, error) {
 	if d.Syncer == nil || d.Units == nil || d.Keys == nil || d.Status == nil || d.Hasher == nil || d.Now == nil {
-		return nil, errors.New("subscriptions: sync needs the syncer, the cc_webhook units, the key store, the status reader, a hasher and a clock")
+		return nil, errors.New("subscriptions: sync needs the syncer, the kt_webhook units, the key store, the status reader, a hasher and a clock")
 	}
 	if d.Logger == nil {
 		d.Logger = slog.New(slog.DiscardHandler)

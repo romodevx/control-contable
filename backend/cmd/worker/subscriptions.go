@@ -21,7 +21,7 @@ const (
 	subscriptionsPurgeTimeout = 10 * time.Minute
 )
 
-// newSubscriptionsPurgeJob wires revenuecat_events_purge over the cc_worker definers.
+// newSubscriptionsPurgeJob wires revenuecat_events_purge over the kt_worker definers.
 func newSubscriptionsPurgeJob(units *pgdb.TxManager, w jobWiring) (scheduledJob, error) {
 	job, err := usecase.NewPurgeJob(usecase.PurgeDeps{System: units, Purger: store.NewWorker(), Logger: w.logger})
 	if err != nil {
@@ -31,8 +31,8 @@ func newSubscriptionsPurgeJob(units *pgdb.TxManager, w jobWiring) (scheduledJob,
 }
 
 // newSubscriptionsReconcileJob wires subscriptions_reconcile (ADR-0019 D2/D4): user ids
-// come from the cc_worker definers on units, every write goes through the cc_webhook
-// pool, and RevenueCat reads spend the shared budget through cc_worker's grants.
+// come from the kt_worker definers on units, every write goes through the kt_webhook
+// pool, and RevenueCat reads spend the shared budget through kt_worker's grants.
 func newSubscriptionsReconcileJob(units *pgdb.TxManager, w jobWiring) (scheduledJob, error) {
 	webhookUnits, err := pgdb.NewTxManager(w.subscriptionPool)
 	if err != nil {

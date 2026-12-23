@@ -27,7 +27,7 @@ const (
 func emailAAD(userID domain.UserID) []byte { return []byte("users.email_encrypted:" + userID.String()) }
 
 // userRow is the users columns sign-up writes. CreatedAt is read back only
-// (the database stamps it; cc_app has no INSERT grant on it).
+// (the database stamps it; kt_app has no INSERT grant on it).
 type userRow struct {
 	ID              string `gorm:"column:id;primaryKey"`
 	EmailHash       []byte

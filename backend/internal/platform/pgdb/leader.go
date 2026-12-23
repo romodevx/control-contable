@@ -10,7 +10,7 @@ import (
 )
 
 // WorkerLeaderLockKey is the session advisory lock cmd/worker instances
-// compete for: the ASCII bytes of "cc_worke" as a big-endian int64. Only the
+// compete for: the ASCII bytes of "kt_worke" as a big-endian int64. Only the
 // worker takes it.
 const WorkerLeaderLockKey int64 = 0x63635f776f726b65
 
@@ -45,7 +45,7 @@ type AdvisoryLeader struct {
 	conn *sql.Conn // non-nil exactly while leading
 }
 
-// NewAdvisoryLeader competes for key on pool (logged in as cc_worker).
+// NewAdvisoryLeader competes for key on pool (logged in as kt_worker).
 func NewAdvisoryLeader(pool *sql.DB, key int64) (*AdvisoryLeader, error) {
 	if pool == nil {
 		return nil, errors.New("pgdb: nil pool")

@@ -33,7 +33,7 @@ const (
 	userB = domain.UserID("0199d4a2-0000-7000-8000-000000073a0b")
 )
 
-// registerSQL is sign-up as cc_app under the new user's context; every stored value
+// registerSQL is sign-up as kt_app under the new user's context; every stored value
 // derives from the id (no literal looks like a secret).
 const registerSQL = `
 WITH v(id, digest) AS (SELECT $1::uuid, sha256(convert_to($1::text, 'UTF8')))
@@ -87,7 +87,7 @@ func (e env) syncer(t *testing.T, src usecase.CustomerSource) *usecase.Syncer {
 		Source: src, Units: e.units, System: e.units, Directory: store.NewDirectory(), State: store.NewState(),
 		Hasher: hasher{},
 		Policy: usecase.Policy{
-			EntitlementKey: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},
+			EntitlementKey: "pro", ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"},
 			AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 		},
 	})
@@ -97,7 +97,7 @@ func (e env) syncer(t *testing.T, src usecase.CustomerSource) *usecase.Syncer {
 
 func active(id string, ends time.Time) domain.Subscription {
 	return domain.Subscription{
-		ID: id, ProductID: "cc_pro_monthly", EntitlementKeys: []string{"pro"}, Store: "app_store",
+		ID: id, ProductID: "kt_pro_monthly", EntitlementKeys: []string{"pro"}, Store: "app_store",
 		Environment: "production", State: domain.StateActive, GivesAccess: true, WillRenew: true, ExpiresAt: &ends,
 	}
 }
@@ -113,7 +113,7 @@ type stored struct {
 	subID   string
 }
 
-// read returns the user's mirror and pro row as cc_webhook sees them.
+// read returns the user's mirror and pro row as kt_webhook sees them.
 func (e env) read(t *testing.T, user domain.UserID) stored {
 	t.Helper()
 	var s stored
@@ -134,14 +134,14 @@ func (e env) read(t *testing.T, user domain.UserID) stored {
 	return s
 }
 
-// audit returns the user's entitlement audit as "action/source", read as cc_comp_admin.
+// audit returns the user's entitlement audit as "action/source", read as kt_comp_admin.
 func (e env) audit(t *testing.T, user domain.UserID) []string {
 	t.Helper()
 	owner := e.db.Connect(t, pgtest.RoleOwner)
 	tx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE kt_comp_admin`)
 	require.NoError(t, err)
 	rows, err := tx.QueryContext(t.Context(), `SELECT action || '/' || source FROM entitlement_audit WHERE user_id = $1 ORDER BY at, id`, string(user))
 	require.NoError(t, err)

@@ -12,7 +12,7 @@ name: deploy
 # Order on every deploy: build + push + build-provenance attestation (staging only) ->
 # resolve the tag to digests and verify each attestation (signed by this workflow, from
 # dev) -> vulnerability scan gate (no CRITICAL; evidence kept 90 days) -> migrate job
-# (cc_owner) -> API revision with no traffic -> smoke /healthz on it -> shift 100% ->
+# (kt_owner) -> API revision with no traffic -> smoke /healthz on it -> shift 100% ->
 # worker pool. Everything deploys BY DIGEST (REL-09 F6). Production then
 # tags the images prod-<sha>, which the registry never cleans up (F10).
 # Migrations are expand/contract, so the running revision keeps working after them.
@@ -434,7 +434,7 @@ jobs:
             echo "gcloud run services update-traffic $API_SERVICE --region $REGION --project $PROJECT --to-revisions ${prev:-<revision>}=100"
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Run migrations (cc_owner)
+      - name: Run migrations (kt_owner)
         env:
           IMAGE: ${{ steps.images.outputs.migrate }}
         run: |

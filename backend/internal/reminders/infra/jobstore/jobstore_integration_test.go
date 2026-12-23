@@ -29,7 +29,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/reminders/usecase/pushtest"
 )
 
-// The reminder job's store over the real migrations, as cc_worker under
+// The reminder job's store over the real migrations, as kt_worker under
 // RLS, and the whole job end to end with a fake push sender. Fixture ids are
 // this suite's own.
 const (
@@ -80,7 +80,7 @@ VALUES ($1, true, 14, true, '10:00', false)`
 
 type env struct {
 	app, worker *sql.DB
-	units       *pgdb.TxManager // cc_worker
+	units       *pgdb.TxManager // kt_worker
 	vault       *pushtoken.Vault
 	tokens      map[string]string
 	store       jobstore.Store

@@ -20,7 +20,7 @@ import (
 
 // Contract tests of registerDevice, unregisterDevice, getReminderSettings
 // and putReminderSettings (M9-05) through the real composition root over
-// Postgres as cc_app (claim_push_token, RLS), with module_reminders ON and
+// Postgres as kt_app (claim_push_token, RLS), with module_reminders ON and
 // OFF and its prerequisite module_taxpayers OFF.
 
 const (

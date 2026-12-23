@@ -198,7 +198,7 @@ func TestFlagTables_RowSecurityDeniesUngrantedWrites(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
 	_, err := owner.ExecContext(t.Context(),
-		"GRANT INSERT, UPDATE, DELETE ON feature_flags TO cc_app; GRANT SELECT ON flag_presets TO cc_app")
+		"GRANT INSERT, UPDATE, DELETE ON feature_flags TO kt_app; GRANT SELECT ON flag_presets TO kt_app")
 	require.NoError(t, err)
 	app := db.Connect(t, pgtest.RoleApp)
 

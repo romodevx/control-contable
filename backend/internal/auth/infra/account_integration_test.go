@@ -79,7 +79,7 @@ func (e accountEnv) owned(t *testing.T, userID domain.UserID) map[string]int {
 }
 
 // inTrialRegistry reports whether email's hash is in trial_registry (read as
-// cc_owner: the table is ENABLE, not FORCE, and service-only).
+// kt_owner: the table is ENABLE, not FORCE, and service-only).
 func (e accountEnv) inTrialRegistry(t *testing.T, email string) bool {
 	t.Helper()
 	hash, err := e.index.Hash(email)
@@ -245,8 +245,8 @@ func TestLegalDocumentStore_currentDocuments(t *testing.T) {
 	require.NoError(t, err)
 	// A newer terms version already in effect and one not yet in effect.
 	s.ownerExec(t, `INSERT INTO legal_documents (kind, version, url, effective_at) VALUES
-  ('terms', 'v2', 'https://control-contable.invalid/legal/terminos-v2', now() - interval '1 minute'),
-  ('terms', 'v3', 'https://control-contable.invalid/legal/terminos-v3', now() + interval '1 day')`)
+  ('terms', 'v2', 'https://kontla.invalid/legal/terminos-v2', now() - interval '1 minute'),
+  ('terms', 'v3', 'https://kontla.invalid/legal/terminos-v3', now() + interval '1 day')`)
 
 	var docs []usecase.LegalDocument
 	require.NoError(t, txm.System(t.Context(), func(ctx context.Context) error {
@@ -260,9 +260,9 @@ func TestLegalDocumentStore_currentDocuments(t *testing.T) {
 		byKind[d.Kind] = d
 	}
 	assert.Equal(t, "v2", byKind[domain.DocumentTerms].Version, "the latest in effect, not the future one")
-	assert.Equal(t, "https://control-contable.invalid/legal/terminos-v2", byKind[domain.DocumentTerms].URL)
+	assert.Equal(t, "https://kontla.invalid/legal/terminos-v2", byKind[domain.DocumentTerms].URL)
 	assert.Equal(t, "v1", byKind[domain.DocumentPrivacyIntegral].Version)
-	assert.Equal(t, "https://control-contable.invalid/legal/aviso-de-privacidad-integral", byKind[domain.DocumentPrivacyIntegral].URL)
+	assert.Equal(t, "https://kontla.invalid/legal/aviso-de-privacidad-integral", byKind[domain.DocumentPrivacyIntegral].URL)
 	assert.False(t, byKind[domain.DocumentPrivacySimplified].PublishedAt.IsZero())
 	kinds := []domain.DocumentKind{docs[0].Kind, docs[1].Kind, docs[2].Kind}
 	assert.IsIncreasing(t, kinds, "stable order by kind")

@@ -27,15 +27,15 @@ ALTER TABLE taxpayers
   );
 
 GRANT INSERT (economic_activity_catalog_version, economic_activity_code, economic_activity_label,
-              economic_activity_source, economic_activity_confirmed_at) ON taxpayers TO cc_app;
+              economic_activity_source, economic_activity_confirmed_at) ON taxpayers TO kt_app;
 GRANT UPDATE (economic_activity_catalog_version, economic_activity_code, economic_activity_label,
-              economic_activity_source, economic_activity_confirmed_at) ON taxpayers TO cc_app;
+              economic_activity_source, economic_activity_confirmed_at) ON taxpayers TO kt_app;
 
 -- +goose Down
 REVOKE INSERT (economic_activity_catalog_version, economic_activity_code, economic_activity_label,
-               economic_activity_source, economic_activity_confirmed_at) ON taxpayers FROM cc_app;
+               economic_activity_source, economic_activity_confirmed_at) ON taxpayers FROM kt_app;
 REVOKE UPDATE (economic_activity_catalog_version, economic_activity_code, economic_activity_label,
-               economic_activity_source, economic_activity_confirmed_at) ON taxpayers FROM cc_app;
+               economic_activity_source, economic_activity_confirmed_at) ON taxpayers FROM kt_app;
 ALTER TABLE taxpayers
   DROP CONSTRAINT taxpayers_economic_activity_all_or_none,
   DROP CONSTRAINT taxpayers_economic_activity_source_valid,

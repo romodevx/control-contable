@@ -33,7 +33,7 @@ SubscriptionPlan storePlan({
   SubscriptionState state = SubscriptionState.active,
   String? managementUrl,
 }) => SubscriptionPlan(
-  productId: 'cc_pro_yearly',
+  productId: 'kt_pro_yearly',
   period: SubscriptionPeriod.yearly,
   store: store,
   state: state,

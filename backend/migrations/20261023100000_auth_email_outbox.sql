@@ -14,11 +14,11 @@
 -- purge (M9-08, purge_soft_deleted) deletes them too.
 --
 -- Access, same definer posture as the auth service (M1-03):
---   * ENABLE + FORCE ROW LEVEL SECURITY; the only policies are cc_auth_definer's (it owns
---     the four functions below) and cc_worker_definer's purge policies (expired rows
+--   * ENABLE + FORCE ROW LEVEL SECURITY; the only policies are kt_auth_definer's (it owns
+--     the four functions below) and kt_worker_definer's purge policies (expired rows
 --     only). No runtime role has a table privilege.
---   * cc_app: EXECUTE auth_email_outbox_enqueue only (insert one row, nothing else).
---   * cc_worker: EXECUTE auth_email_outbox_claim / _finish / _retry only.
+--   * kt_app: EXECUTE auth_email_outbox_enqueue only (insert one row, nothing else).
+--   * kt_worker: EXECUTE auth_email_outbox_claim / _finish / _retry only.
 --
 -- Worker split brain (two instances briefly leading, internal/platform/worker): a claim
 -- picks due rows with FOR UPDATE SKIP LOCKED, so concurrent claims never wait on or
@@ -60,21 +60,21 @@ COMMENT ON COLUMN auth_email_outbox.claim_token IS
 CREATE INDEX auth_email_outbox_next_attempt_idx ON auth_email_outbox (next_attempt_at);
 CREATE INDEX auth_email_outbox_expires_at_idx ON auth_email_outbox (expires_at);
 
--- Intent: service-only. Nobody reads or writes rows directly; cc_auth_definer acts for
+-- Intent: service-only. Nobody reads or writes rows directly; kt_auth_definer acts for
 -- the API (insert) and the worker (claim, finish, retry) inside the functions below.
 ALTER TABLE auth_email_outbox ENABLE ROW LEVEL SECURITY;
 ALTER TABLE auth_email_outbox FORCE ROW LEVEL SECURITY;
-CREATE POLICY auth_email_outbox_definer_insert ON auth_email_outbox FOR INSERT TO cc_auth_definer
+CREATE POLICY auth_email_outbox_definer_insert ON auth_email_outbox FOR INSERT TO kt_auth_definer
   WITH CHECK (true);
-CREATE POLICY auth_email_outbox_definer_select ON auth_email_outbox FOR SELECT TO cc_auth_definer
+CREATE POLICY auth_email_outbox_definer_select ON auth_email_outbox FOR SELECT TO kt_auth_definer
   USING (true);
-CREATE POLICY auth_email_outbox_definer_update ON auth_email_outbox FOR UPDATE TO cc_auth_definer
+CREATE POLICY auth_email_outbox_definer_update ON auth_email_outbox FOR UPDATE TO kt_auth_definer
   USING (true) WITH CHECK (true);
-CREATE POLICY auth_email_outbox_definer_delete ON auth_email_outbox FOR DELETE TO cc_auth_definer
+CREATE POLICY auth_email_outbox_definer_delete ON auth_email_outbox FOR DELETE TO kt_auth_definer
   USING (true);
-GRANT SELECT, DELETE ON auth_email_outbox TO cc_auth_definer;
-GRANT INSERT (id, payload, expires_at) ON auth_email_outbox TO cc_auth_definer;
-GRANT UPDATE (attempts, next_attempt_at, claim_token) ON auth_email_outbox TO cc_auth_definer;
+GRANT SELECT, DELETE ON auth_email_outbox TO kt_auth_definer;
+GRANT INSERT (id, payload, expires_at) ON auth_email_outbox TO kt_auth_definer;
+GRANT UPDATE (attempts, next_attempt_at, claim_token) ON auth_email_outbox TO kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
 -- auth_email_outbox_enqueue: the API's only write. p_id is drawn by the API, which seals
@@ -102,7 +102,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_email_outbox_enqueue(uuid, bytea, timestamptz) IS
-  'Queues one sealed auth email, deliverable until p_expires_at (within the hour). Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Queues one sealed auth email, deliverable until p_expires_at (within the hour). Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- auth_email_outbox_claim: deletes expired rows, then leases up to p_limit due rows
@@ -154,7 +154,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_email_outbox_claim(integer, integer) IS
-  'Deletes expired rows, then leases up to p_limit due rows (SKIP LOCKED, max 5 attempts) under a fresh claim token. Definer: cc_auth_definer; EXECUTE: cc_worker.';
+  'Deletes expired rows, then leases up to p_limit due rows (SKIP LOCKED, max 5 attempts) under a fresh claim token. Definer: kt_auth_definer; EXECUTE: kt_worker.';
 
 -- +goose StatementBegin
 CREATE FUNCTION auth_email_outbox_finish(p_id uuid, p_claim_token uuid) RETURNS boolean
@@ -169,7 +169,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_email_outbox_finish(uuid, uuid) IS
-  'Deletes a row its claim holder delivered (or gave up on); false when the claim is no longer held. Definer: cc_auth_definer; EXECUTE: cc_worker.';
+  'Deletes a row its claim holder delivered (or gave up on); false when the claim is no longer held. Definer: kt_auth_definer; EXECUTE: kt_worker.';
 
 -- +goose StatementBegin
 CREATE FUNCTION auth_email_outbox_retry(p_id uuid, p_claim_token uuid, p_delay_seconds integer)
@@ -192,32 +192,32 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_email_outbox_retry(uuid, uuid, integer) IS
-  'Releases a held row for another attempt after p_delay_seconds; false when the claim is no longer held. Definer: cc_auth_definer; EXECUTE: cc_worker.';
+  'Releases a held row for another attempt after p_delay_seconds; false when the claim is no longer held. Definer: kt_auth_definer; EXECUTE: kt_worker.';
 
--- Grants before the ownership transfer (cc_owner can no longer grant afterwards).
+-- Grants before the ownership transfer (kt_owner can no longer grant afterwards).
 REVOKE ALL ON FUNCTION
   auth_email_outbox_enqueue(uuid, bytea, timestamptz),
   auth_email_outbox_claim(integer, integer),
   auth_email_outbox_finish(uuid, uuid),
   auth_email_outbox_retry(uuid, uuid, integer)
   FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION auth_email_outbox_enqueue(uuid, bytea, timestamptz) TO cc_app;
+GRANT EXECUTE ON FUNCTION auth_email_outbox_enqueue(uuid, bytea, timestamptz) TO kt_app;
 GRANT EXECUTE ON FUNCTION
   auth_email_outbox_claim(integer, integer),
   auth_email_outbox_finish(uuid, uuid),
   auth_email_outbox_retry(uuid, uuid, integer)
-  TO cc_worker;
+  TO kt_worker;
 
-GRANT CREATE ON SCHEMA public TO cc_auth_definer;
-ALTER FUNCTION auth_email_outbox_enqueue(uuid, bytea, timestamptz) OWNER TO cc_auth_definer;
-ALTER FUNCTION auth_email_outbox_claim(integer, integer) OWNER TO cc_auth_definer;
-ALTER FUNCTION auth_email_outbox_finish(uuid, uuid) OWNER TO cc_auth_definer;
-ALTER FUNCTION auth_email_outbox_retry(uuid, uuid, integer) OWNER TO cc_auth_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_auth_definer;
+GRANT CREATE ON SCHEMA public TO kt_auth_definer;
+ALTER FUNCTION auth_email_outbox_enqueue(uuid, bytea, timestamptz) OWNER TO kt_auth_definer;
+ALTER FUNCTION auth_email_outbox_claim(integer, integer) OWNER TO kt_auth_definer;
+ALTER FUNCTION auth_email_outbox_finish(uuid, uuid) OWNER TO kt_auth_definer;
+ALTER FUNCTION auth_email_outbox_retry(uuid, uuid, integer) OWNER TO kt_auth_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
 -- Platform purge (M9-08): expired outbox rows go too, whatever their state. Intent:
--- cc_worker_definer sees and deletes only rows past their expiry.
+-- kt_worker_definer sees and deletes only rows past their expiry.
 -- ---------------------------------------------------------------------------------------
 -- +goose StatementBegin
 CREATE FUNCTION purge_auth_email_outbox_cutoff() RETURNS timestamptz
@@ -228,16 +228,16 @@ AS $$ SELECT now() $$;
 COMMENT ON FUNCTION purge_auth_email_outbox_cutoff() IS
   'Outbox rows that expired before this instant (now: an expired email is never sent) are purged.';
 REVOKE ALL ON FUNCTION purge_auth_email_outbox_cutoff() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_auth_email_outbox_cutoff() TO cc_worker_definer;
+GRANT EXECUTE ON FUNCTION purge_auth_email_outbox_cutoff() TO kt_worker_definer;
 
-CREATE POLICY auth_email_outbox_purge_select ON auth_email_outbox FOR SELECT TO cc_worker_definer
+CREATE POLICY auth_email_outbox_purge_select ON auth_email_outbox FOR SELECT TO kt_worker_definer
   USING (expires_at < (SELECT purge_auth_email_outbox_cutoff()));
-CREATE POLICY auth_email_outbox_purge_delete ON auth_email_outbox FOR DELETE TO cc_worker_definer
+CREATE POLICY auth_email_outbox_purge_delete ON auth_email_outbox FOR DELETE TO kt_worker_definer
   USING (expires_at < (SELECT purge_auth_email_outbox_cutoff()));
-GRANT SELECT (id, expires_at), DELETE ON auth_email_outbox TO cc_worker_definer;
+GRANT SELECT (id, expires_at), DELETE ON auth_email_outbox TO kt_worker_definer;
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_soft_deleted(p_batch_size integer)
   RETURNS TABLE (target text, purged integer)
@@ -332,15 +332,15 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION purge_soft_deleted(integer) IS
-  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06; expired auth_email_outbox rows); returns counts. Definer: cc_worker_definer; EXECUTE: cc_worker.';
+  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06; expired auth_email_outbox rows); returns counts. Definer: kt_worker_definer; EXECUTE: kt_worker.';
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 -- purge_soft_deleted as 20261022101000_notification_log_purge left it.
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION purge_soft_deleted(p_batch_size integer)
   RETURNS TABLE (target text, purged integer)
@@ -425,17 +425,17 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION purge_soft_deleted(integer) IS
-  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06); returns counts. Definer: cc_worker_definer; EXECUTE: cc_worker.';
+  'M9-08: deletes up to p_batch_size rows per target past its cutoff (records 30 d after soft delete; dead auth state after 1 d; notification_log after 13 months, M9-06); returns counts. Definer: kt_worker_definer; EXECUTE: kt_worker.';
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
-REVOKE SELECT (id, expires_at), DELETE ON auth_email_outbox FROM cc_worker_definer;
+REVOKE SELECT (id, expires_at), DELETE ON auth_email_outbox FROM kt_worker_definer;
 DROP POLICY auth_email_outbox_purge_delete ON auth_email_outbox;
 DROP POLICY auth_email_outbox_purge_select ON auth_email_outbox;
 DROP FUNCTION purge_auth_email_outbox_cutoff();
 
--- The functions belong to cc_auth_definer: only it may drop them.
-SET LOCAL ROLE cc_auth_definer;
+-- The functions belong to kt_auth_definer: only it may drop them.
+SET LOCAL ROLE kt_auth_definer;
 DROP FUNCTION auth_email_outbox_retry(uuid, uuid, integer);
 DROP FUNCTION auth_email_outbox_finish(uuid, uuid);
 DROP FUNCTION auth_email_outbox_claim(integer, integer);

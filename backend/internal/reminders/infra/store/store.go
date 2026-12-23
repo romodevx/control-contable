@@ -1,9 +1,9 @@
 // Package store is the reminders module's GORM adapter of the devices and
 // reminder_settings tables (migration 20261021101000, M9-02). It holds no
-// pool: every method runs on the unit of work in ctx (cc_app, the caller's
+// pool: every method runs on the unit of work in ctx (kt_app, the caller's
 // app.current_user_id set per transaction), so RLS scopes every statement
 // to the caller. Devices are written only through the claim_push_token
-// definer function; the token columns are never read (cc_app has no grant
+// definer function; the token columns are never read (kt_app has no grant
 // on them).
 package store
 

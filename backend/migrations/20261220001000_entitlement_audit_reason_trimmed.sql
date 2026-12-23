@@ -7,8 +7,8 @@
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_audit_definer;
-SET LOCAL ROLE cc_audit_definer;
+GRANT CREATE ON SCHEMA public TO kt_audit_definer;
+SET LOCAL ROLE kt_audit_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION entitlements_audit_write() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -61,14 +61,14 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_audit_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_audit_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_audit_definer;
-SET LOCAL ROLE cc_audit_definer;
+GRANT CREATE ON SCHEMA public TO kt_audit_definer;
+SET LOCAL ROLE kt_audit_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION entitlements_audit_write() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -121,4 +121,4 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_audit_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_audit_definer;

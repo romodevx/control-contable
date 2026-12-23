@@ -19,7 +19,7 @@ const (
 	// roleCheckTimeout bounds the login's privilege check.
 	roleCheckTimeout = 10 * time.Second
 	// compAdminRole is the NOLOGIN role every comp statement runs as.
-	compAdminRole = "cc_comp_admin"
+	compAdminRole = "kt_comp_admin"
 	// eventChanged is the comp log line (M7-4.5).
 	eventChanged = "comp_entitlement_changed"
 	// sqlStateForeignKey is a grant naming no user.
@@ -43,7 +43,7 @@ RETURNING (xmax = 0)`
 const revokeSQL = `DELETE FROM entitlements WHERE user_id = $1::uuid AND kind = 'comp'`
 
 // listSQL is every user's comp from the audit trail (the comp policy shows
-// cc_comp_admin one user's row only; the audit is readable whole): each user's last
+// kt_comp_admin one user's row only; the audit is readable whole): each user's last
 // comp entry unless it is a revocation, open-ended first, then by end; a dated comp
 // past its end is listed as expired. O(n log n) over the comp audit rows.
 const listSQL = `SELECT user_id::text, until, operator, at FROM (
@@ -57,7 +57,7 @@ var (
 	errNoUser = errors.New("no user with that id")
 )
 
-// targetSQL reads the database's environment marker row (cc_comp_admin is its only
+// targetSQL reads the database's environment marker row (kt_comp_admin is its only
 // reader) and the operator login.
 const targetSQL = `SELECT coalesce((SELECT environment FROM deployment_marker), ''), session_user::text`
 
@@ -81,7 +81,7 @@ func (c comper) dryRun(cmd command) error {
 	return err
 }
 
-// target reads the marker row as cc_comp_admin in a read-only transaction.
+// target reads the marker row as kt_comp_admin in a read-only transaction.
 func (c comper) target(ctx context.Context, loopback bool) (target, error) {
 	tgt := target{loopback: loopback}
 	tx, err := c.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})

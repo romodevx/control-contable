@@ -111,7 +111,7 @@ func TestTaxpayerTables_AppRoleIsolation(t *testing.T) {
 	})
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the cross-user writes on the columns it may write match no row.
 func TestTaxpayerTables_CrossUserWritesMatchNoRow(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -210,7 +210,7 @@ func TestTaxpayerRegimes_CompositeForeignKeysRefuseForgedReferences(t *testing.T
 	})
 }
 
-// person_type is immutable (MODULE-taxpayers §2.1): cc_app has no UPDATE grant on it,
+// person_type is immutable (MODULE-taxpayers §2.1): kt_app has no UPDATE grant on it,
 // and a trigger refuses the change for any role that might ever get one.
 func TestTaxpayers_IdentityColumnsAreImmutable(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -224,7 +224,7 @@ func TestTaxpayers_IdentityColumnsAreImmutable(t *testing.T) {
 		"UPDATE taxpayers SET id = uuidv7() WHERE id = $1",
 		"UPDATE taxpayers SET created_at = now() WHERE id = $1",
 	} {
-		t.Run("cc_app: "+query, func(t *testing.T) {
+		t.Run("kt_app: "+query, func(t *testing.T) {
 			_, err := execAsUser(t, app, userA, query, taxpayerA)
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
@@ -586,7 +586,7 @@ func TestTaxpayerTables_DeletionCascades(t *testing.T) {
 	})
 }
 
-// Least privilege (data-model.md "Database roles"): only cc_app reaches these tables,
+// Least privilege (data-model.md "Database roles"): only kt_app reaches these tables,
 // and only on the columns its use cases write.
 func TestTaxpayerTables_NoAccessBeyondTheGrants(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -608,7 +608,7 @@ func TestTaxpayerTables_NoAccessBeyondTheGrants(t *testing.T) {
 		{pgtest.RoleApp, "TRUNCATE taxpayers CASCADE"},
 		{pgtest.RoleWebhook, "SELECT 1 FROM taxpayers"},
 		{pgtest.RoleWebhook, "SELECT 1 FROM taxpayer_regimes"},
-		// cc_worker reads its own context's profile since WH-08 (20261018100000) and
+		// kt_worker reads its own context's profile since WH-08 (20261018100000) and
 		// re-seals its RFC since 20261024100000 (ADR-0012): the ciphertext and its key id
 		// only, never the hash, the mask or the profile.
 		{pgtest.RoleWorker, "SELECT rfc_hash FROM taxpayers"},
@@ -625,7 +625,7 @@ func TestTaxpayerTables_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app writes what the use cases need", func(t *testing.T) {
+	t.Run("kt_app writes what the use cases need", func(t *testing.T) {
 		for _, query := range []string{
 			"UPDATE taxpayers SET display_name = 'Ana (negocio)'",
 			"UPDATE taxpayers SET rfc_encrypted = rfc_encrypted, rfc_key_id = rfc_key_id, rfc_hash = rfc_hash, rfc_masked = rfc_masked, rfc_check_digit_valid = false",
@@ -735,7 +735,7 @@ WHERE id = $1`, taxpayerA)
 
 // OQ-5 with the (taxpayer_id, regime_code) primary key: re-adding an ended regime is an
 // upsert that reopens the same row (end_period cleared, original start_period kept, body
-// options applied). cc_app's grants must allow exactly that statement, and the
+// options applied). kt_app's grants must allow exactly that statement, and the
 // compatibility trigger still guards the reopened window. An active regime is left alone
 // (0 rows -> the use case answers 409 conflict).
 func TestTaxpayerRegimes_ReAddingAnEndedRegimeReopensItsRow(t *testing.T) {
@@ -800,7 +800,7 @@ FROM taxpayer_regimes WHERE taxpayer_id = $1 AND regime_code = '606'`, taxpayerA
 	})
 }
 
-// The integrity triggers are invoker functions with a pinned search_path, and cc_app has
+// The integrity triggers are invoker functions with a pinned search_path, and kt_app has
 // no way to switch them off or replace what they run.
 func TestTaxpayerTriggers_CannotBeBypassedByTheAppRole(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -830,7 +830,7 @@ func TestTaxpayerTriggers_CannotBeBypassedByTheAppRole(t *testing.T) {
 		"CREATE TABLE public.regime_compatibility_shadow (x int)",
 		"CREATE OR REPLACE FUNCTION public.taxpayer_regimes_check_compatible() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NEW; END'",
 	} {
-		t.Run("cc_app: "+stmt, func(t *testing.T) {
+		t.Run("kt_app: "+stmt, func(t *testing.T) {
 			_, err := execAsUser(t, app, userA, stmt)
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})

@@ -42,7 +42,7 @@ type expensesModule struct {
 }
 
 // newExpensesModule wires the expense use cases (M4-05, M4-06) over the
-// shared cc_app unit of work, the access policy (trial cap), the taxpayers
+// shared kt_app unit of work, the access policy (trial cap), the taxpayers
 // queries and the tax engine's RateCatalog over the embedded parameters.
 func newExpensesModule(w expensesWiring) (expensesModule, error) {
 	if w.tx == nil || w.taxpayers == nil || w.rates == nil {

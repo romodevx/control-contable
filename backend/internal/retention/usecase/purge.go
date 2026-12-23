@@ -5,7 +5,7 @@
 //
 // The rules (what goes, when, and who may delete it) live in the database:
 // the SECURITY DEFINER function purge_soft_deleted, owned by
-// cc_worker_definer, computes its own cutoffs and its policies match only
+// kt_worker_definer, computes its own cutoffs and its policies match only
 // rows past them. AI idempotency keys have a separate bounded purge function
 // and unit of work, so its failure cannot roll back records or auth deletion.
 // This job drives bounded passes (no user context) until a pass comes back

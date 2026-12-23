@@ -1,5 +1,5 @@
 // Package infra is History's persistence: the estimate_views table
-// (migration 20261014180000, MODULE-history §2.3) through GORM, as cc_app
+// (migration 20261014180000, MODULE-history §2.3) through GORM, as kt_app
 // under RLS. It holds no pool: every method runs on the unit of work in
 // ctx, whose transaction set app.current_user_id.
 package infra
@@ -32,7 +32,7 @@ const viewsQuery = `SELECT period, records_fingerprint, figures_fingerprint, eng
 FROM estimate_views WHERE taxpayer_id = ? AND period BETWEEN ? AND ?`
 
 // upsertSQL is the one write (§2.3): idempotent, the last view wins. The
-// key columns never change (cc_app has no UPDATE grant on them).
+// key columns never change (kt_app has no UPDATE grant on them).
 const upsertSQL = `INSERT INTO estimate_views (user_id, taxpayer_id, period, records_fingerprint, figures_fingerprint,
   engine_version, parameter_set, viewed_at)
 VALUES (?, ?, ?, ?, ?, ?, ?, ?)

@@ -16,7 +16,7 @@ const upsertMarkerSQL = `INSERT INTO deployment_marker (environment) VALUES ($1)
 ON CONFLICT (singleton) DO UPDATE SET environment = excluded.environment, set_at = now()`
 
 // TestDeploymentMarker: one row naming the environment (cmd/comp's target check,
-// security review M7-4 R3), written only by cc_owner and read only by cc_comp_admin.
+// security review M7-4 R3), written only by kt_owner and read only by kt_comp_admin.
 func TestDeploymentMarker(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
@@ -50,7 +50,7 @@ func TestDeploymentMarker(t *testing.T) {
 		requireSQLState(t, err, sqlstateCheckViolation)
 	})
 
-	t.Run("cc_comp_admin cannot write it", func(t *testing.T) {
+	t.Run("kt_comp_admin cannot write it", func(t *testing.T) {
 		for _, stmt := range []string{
 			`UPDATE deployment_marker SET environment = 'dev'`,
 			`DELETE FROM deployment_marker`,

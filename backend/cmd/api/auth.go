@@ -36,8 +36,8 @@ type authWiring struct {
 	keys config.Auth
 	// outbox seals the queued auth emails; the worker opens them with the same key.
 	outbox config.AuthOutbox
-	pool   *sql.DB         // cc_app, for the shared rate-limit store
-	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
+	pool   *sql.DB         // kt_app, for the shared rate-limit store
+	tx     *pgdb.TxManager // the shared kt_app unit of work (appTx)
 	logger *slog.Logger
 	now    func() time.Time
 	// argon2 overrides the password hashing cost (tests); zero means
@@ -63,7 +63,7 @@ type authModule struct {
 }
 
 // newAuthModule wires the auth use cases (M1-05, M1-07) over the shared
-// cc_app unit of work and the access-token authenticator.
+// kt_app unit of work and the access-token authenticator.
 func newAuthModule(w authWiring) (authModule, error) {
 	if w.tx == nil {
 		return authModule{}, fmt.Errorf("auth: %w", errNoAppTx)

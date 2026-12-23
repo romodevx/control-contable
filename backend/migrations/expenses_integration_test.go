@@ -95,7 +95,7 @@ func TestExpenses_AppRoleIsolation(t *testing.T) {
 	})
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the cross-user writes on the columns it may write match no row.
 func TestExpenses_CrossUserWritesMatchNoRow(t *testing.T) {
 	app := pgtest.NewDatabase(t).Connect(t, pgtest.RoleApp)
@@ -256,7 +256,7 @@ func TestExpenses_ClientIDIsTheKeyAndCFDIUUIDIsNotUnique(t *testing.T) {
 	assert.Equal(t, 7, version, "server-generated ids are uuidv7")
 }
 
-// Least privilege: cc_app reads, inserts, edits the mutable columns, soft-deletes and
+// Least privilege: kt_app reads, inserts, edits the mutable columns, soft-deletes and
 // restores (deleted_at); it never hard-deletes (rows leave by cascade or by the purge
 // job, M9-08) and never moves a row to another user, taxpayer or id.
 func TestExpenses_NoAccessBeyondTheGrants(t *testing.T) {
@@ -277,7 +277,7 @@ func TestExpenses_NoAccessBeyondTheGrants(t *testing.T) {
 		{pgtest.RoleApp, "DELETE FROM expenses"},
 		{pgtest.RoleApp, "TRUNCATE expenses"},
 		{pgtest.RoleWebhook, "SELECT 1 FROM expenses"},
-		// cc_worker reads its own context's rows since WH-08 (20261018100000) and
+		// kt_worker reads its own context's rows since WH-08 (20261018100000) and
 		// writes only the derived columns, never an amount, the verdict or a delete.
 		{pgtest.RoleWorker, "UPDATE expenses SET amount_cents = 1"},
 		{pgtest.RoleWorker, "UPDATE expenses SET deductible = false"},
@@ -290,12 +290,12 @@ func TestExpenses_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app may not insert a deleted row", func(t *testing.T) {
+	t.Run("kt_app may not insert a deleted row", func(t *testing.T) {
 		_, err := execAsUser(t, app, userA, insertExpenseSQL(withOverrides(validExpense(userA, taxpayerA),
 			expenseColumns{"deleted_at": "now()"})))
 		requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	})
-	t.Run("cc_app writes what the use cases need", func(t *testing.T) {
+	t.Run("kt_app writes what the use cases need", func(t *testing.T) {
 		for _, query := range []string{
 			`UPDATE expenses SET regime_code = '612', category_code = 'papeleria', description = 'Hojas',
 			        amount_cents = 100000, iva_rate = 'rate_16', iva_cents = 16000, payment_method = 'cash',
@@ -407,7 +407,7 @@ FROM generate_series(1, %d) AS g`, planExpensesPerUser)
 
 // The hot queries of M4 (list page, month totals, the M5 estimate aggregate, the
 // duplicate folio lookup) are served by the partial indexes at ~50k rows, under RLS as
-// cc_app (data-model.md "Each critical query gets EXPLAIN ANALYZE in its module PR").
+// kt_app (data-model.md "Each critical query gets EXPLAIN ANALYZE in its module PR").
 func TestExpenses_IndexesServeTheHotQueriesAt50kRows(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)

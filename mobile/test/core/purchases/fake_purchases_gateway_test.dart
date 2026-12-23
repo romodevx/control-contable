@@ -52,7 +52,7 @@ void main() {
       );
       expect(gateway.calls, [
         'configure:$_ana',
-        'purchase:cc_pro_yearly',
+        'purchase:kt_pro_yearly',
         'restore',
       ]);
     });

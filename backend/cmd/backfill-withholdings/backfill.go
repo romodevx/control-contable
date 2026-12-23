@@ -9,7 +9,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
-// userLister lists every user to visit (users.id only, cc_worker's grant).
+// userLister lists every user to visit (users.id only, kt_worker's grant).
 type userLister interface {
 	UserIDs(ctx context.Context) ([]string, error)
 }

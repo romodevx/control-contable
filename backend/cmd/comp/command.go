@@ -32,7 +32,7 @@ const (
 )
 
 // Database deployment markers (the deployment_marker row, written per database by
-// cc_owner): "local" is the compose stack, "dev" the shared dev database.
+// kt_owner): "local" is the compose stack, "dev" the shared dev database.
 const (
 	markerLocal = "local"
 	markerDev   = "dev"
@@ -40,7 +40,7 @@ const (
 
 // localOperator is the compose stack's operator login (roles.sql); shared
 // environments only have IAM operator logins.
-const localOperator = "cc_comp_operator"
+const localOperator = "kt_comp_operator"
 
 // command is one parsed invocation.
 type command struct {
@@ -57,7 +57,7 @@ type command struct {
 // target is the database the command runs against, as the database itself says:
 // its deployment_marker row, never the operator's APP_ENV (security review M7-4 R1,
 // R3: the Auth Proxy listens on loopback, so neither the DSN nor a laptop variable
-// tells a local database from production). Only cc_owner writes the row, so no
+// tells a local database from production). Only kt_owner writes the row, so no
 // session can override it.
 type target struct {
 	marker   string // deployment_marker.environment; "" when the row is missing
@@ -77,7 +77,7 @@ func (t target) environment() (string, error) {
 	if t.compose() {
 		return markerLocal, nil
 	}
-	return "", errors.New("the database has no deployment_marker row: refusing (cc_owner sets it; runbooks/subscriptions.md)")
+	return "", errors.New("the database has no deployment_marker row: refusing (kt_owner sets it; runbooks/subscriptions.md)")
 }
 
 // authorize applies the typed confirmations against the database's environment and

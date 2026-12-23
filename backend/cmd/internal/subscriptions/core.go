@@ -1,6 +1,6 @@
 // Package subscriptions wires module_subscriptions' write path the same way in the
 // API and the worker: the RevenueCat client for the configured mode over the shared
-// budget (ADR-0019 D8, security review M7-2 W2), the keyed user hash, the cc_webhook
+// budget (ADR-0019 D8, security review M7-2 W2), the keyed user hash, the kt_webhook
 // stores, SyncUser and the ingestion use case.
 package subscriptions
 
@@ -23,15 +23,15 @@ import (
 )
 
 const (
-	// StatementTimeout bounds every statement on the cc_webhook pool (ADR-0019 D3: a
+	// StatementTimeout bounds every statement on the kt_webhook pool (ADR-0019 D3: a
 	// locked per-user transaction never waits longer), in the API and the worker.
 	StatementTimeout = 2 * time.Second
 	// roleCheckTimeout bounds the boot-time role check.
 	roleCheckTimeout = 10 * time.Second
 )
 
-// OpenPool opens the cc_webhook pool with StatementTimeout and refuses any login
-// but cc_webhook (current_user and session_user). It returns nil, nil while the
+// OpenPool opens the kt_webhook pool with StatementTimeout and refuses any login
+// but kt_webhook (current_user and session_user). It returns nil, nil while the
 // module is not configured.
 func OpenPool(ctx context.Context, cfg config.Subscriptions) (*sql.DB, error) {
 	if !cfg.Enabled || cfg.DatabaseURL.IsZero() {
@@ -43,7 +43,7 @@ func OpenPool(ctx context.Context, cfg config.Subscriptions) (*sql.DB, error) {
 	}
 	checkCtx, cancel := context.WithTimeout(ctx, roleCheckTimeout)
 	defer cancel()
-	if err := pgdb.CheckRuntimeRoleAs(checkCtx, pool, "cc_webhook"); err != nil {
+	if err := pgdb.CheckRuntimeRoleAs(checkCtx, pool, "kt_webhook"); err != nil {
 		return nil, errors.Join(fmt.Errorf("refusing to start: subscriptions database role: %w", err), pool.Close())
 	}
 	return pool, nil
@@ -55,10 +55,10 @@ type Deps struct {
 	Cfg config.Subscriptions
 	// Pepper is PUSH_TOKEN_INDEX_PEPPER: it keys the user hash.
 	Pepper config.Secret
-	// BudgetPool spends the shared RevenueCat budget: cc_app in the API, cc_worker in
+	// BudgetPool spends the shared RevenueCat budget: kt_app in the API, kt_worker in
 	// the worker (each role's grants admit its own shares).
 	BudgetPool *sql.DB
-	// Units is the cc_webhook unit of work (ReadWrite per user, System for the
+	// Units is the kt_webhook unit of work (ReadWrite per user, System for the
 	// directory and the inbox).
 	Units  CombinedManager
 	Now    func() time.Time
@@ -81,7 +81,7 @@ type Core struct {
 // New wires the core.
 func New(d Deps) (Core, error) {
 	if d.BudgetPool == nil || d.Units == nil || d.Now == nil {
-		return Core{}, errors.New("subscriptions: the budget pool, the cc_webhook units and a clock are required")
+		return Core{}, errors.New("subscriptions: the budget pool, the kt_webhook units and a clock are required")
 	}
 	budgetStore, err := rcv2.NewBudgetStore(d.BudgetPool, d.Now)
 	if err != nil {

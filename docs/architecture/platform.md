@@ -98,7 +98,7 @@ Invariants (RLS context):
   or that spans users only through `SECURITY DEFINER` functions (sign-up, worker purges).
 - **Runtime roles are verified at boot.** `pgdb.CheckRuntimeRole` refuses (outside dev) a role
   that is SUPERUSER, BYPASSRLS, an owner or a member of such a role (`ErrPrivilegedRole`). The
-  database adds `statement_timeout` (15 s for `cc_app`/`cc_webhook`, 60 s for `cc_worker`).
+  database adds `statement_timeout` (15 s for `kt_app`/`kt_webhook`, 60 s for `kt_worker`).
 - `pgdb.Pinger` backs `GET /healthz` readiness with a bounded `SELECT 1`.
 - `pgdb.AdvisoryLeader` holds `pg_try_advisory_lock(WorkerLeaderLockKey)` on a reserved
   connection while it leads (see [worker](#worker)).
@@ -127,13 +127,13 @@ Invariants (gating):
   `REQUIRES` column and a `hidden` state; every seeded preset is prerequisite-closed. New
   dependencies are added to the map, never as a check inside a handler.
 - `GET /v1/flags` is UX only. Clients never enforce anything with it.
-- `flagsgorm.Reader` runs as `cc_app` (SELECT only). `flagsgorm.Store` runs as `cc_owner` for the
+- `flagsgorm.Reader` runs as `kt_app` (SELECT only). `flagsgorm.Store` runs as `kt_owner` for the
   CLI and applies a preset in one transaction. `Admin` validates keys and preset names.
 - `flagtest.OnOff(t, "module_x", suite)` runs a handler suite with the flag ON and OFF.
 
 ## access
 
-The AccessPolicy port (P0-16, PRD §7) and its GORM adapter `accessgorm`, which runs as `cc_app`
+The AccessPolicy port (P0-16, PRD §7) and its GORM adapter `accessgorm`, which runs as `kt_app`
 inside the caller's unit of work, so RLS hides other users' `entitlements` and `user_usage`.
 
 Rules:
@@ -215,7 +215,7 @@ The job runner behind `cmd/worker`:
 ## Test support
 
 - `pgtest`: one `postgres:18` container per test package (the same image digest and role
-  bootstrap as `infra/local`), a template database migrated once as `cc_owner`, and one cloned
+  bootstrap as `infra/local`), a template database migrated once as `kt_owner`, and one cloned
   database per test. `AsUser`/`WithoutUser` run under a user context or none.
   `AssertIsolation` runs the mandatory RLS checks on a table (ENABLE + FORCE, A cannot read,
   update or delete B's rows, cross-user insert rejected, unset context fails closed) and refuses

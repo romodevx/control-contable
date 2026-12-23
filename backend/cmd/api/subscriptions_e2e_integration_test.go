@@ -29,8 +29,8 @@ import (
 	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
-// M7-7.1: the subscription lifecycle end to end. The real API composition root (cc_app
-// and cc_webhook over Postgres), the worker's reconcile job wired as cmd/worker wires
+// M7-7.1: the subscription lifecycle end to end. The real API composition root (kt_app
+// and kt_webhook over Postgres), the worker's reconcile job wired as cmd/worker wires
 // it, and the dev RevenueCat fake behind httptest. RevenueCat's real API is never
 // called and every secret is generated at run time. The app side (Planes, purchase,
 // restore) is covered by the widget tests over the fake gateway; the store-sandbox
@@ -39,7 +39,7 @@ import (
 var e2eModules = []string{"module_auth", "module_subscriptions", "module_taxpayers", "module_incomes"}
 
 // e2eProduct is the monthly plan every scenario buys.
-const e2eProduct = "cc_pro_monthly"
+const e2eProduct = "kt_pro_monthly"
 
 type e2eUser struct {
 	id, token string
@@ -104,8 +104,8 @@ func (e *e2e) holdsPro(t *testing.T, u e2eUser) bool {
 }
 
 // reconcile runs the worker's subscriptions_reconcile job once, wired as cmd/worker
-// wires it: ids from the cc_worker definers, reads on the shared budget through
-// cc_worker, writes through cc_webhook. The flag service is fresh, so the run sees
+// wires it: ids from the kt_worker definers, reads on the shared budget through
+// kt_worker, writes through kt_webhook. The flag service is fresh, so the run sees
 // the flags as they are now.
 func (e *e2e) reconcile(t *testing.T) {
 	t.Helper()

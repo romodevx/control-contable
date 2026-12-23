@@ -16,7 +16,7 @@ import (
 )
 
 // The outbox definer functions (migration 20261023100000_auth_email_outbox).
-// cc_app may run enqueue only; cc_worker claim, finish and retry only.
+// kt_app may run enqueue only; kt_worker claim, finish and retry only.
 const (
 	enqueueEmailSQL = "SELECT auth_email_outbox_enqueue(?, ?, ?)"
 	claimEmailsSQL  = "SELECT id::text AS id, payload, attempts, claim_token::text AS claim_token FROM auth_email_outbox_claim(?, ?)"
@@ -51,8 +51,8 @@ type outboxJSON struct {
 	Code    string `json:"code"`
 }
 
-// Outbox implements usecase.EmailOutbox (the API, cc_app) and
-// usecase.EmailQueue (the worker, cc_worker) over the outbox definer
+// Outbox implements usecase.EmailOutbox (the API, kt_app) and
+// usecase.EmailQueue (the worker, kt_worker) over the outbox definer
 // functions, in the unit of work carried by ctx. Payloads are sealed with
 // the AUTH_OUTBOX_KEY keyring, which the API and the worker share.
 type Outbox struct {

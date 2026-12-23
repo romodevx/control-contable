@@ -17,10 +17,10 @@ SET LOCAL lock_timeout = '5s';
 CREATE INDEX subscriptions_attempt_holder_idx ON subscriptions (last_attempt_at NULLS FIRST, user_id)
   WHERE state IN ('active','grace_period');
 
--- Replacing keeps each function's owner (cc_worker_definer) and its grants; only the
+-- Replacing keeps each function's owner (kt_worker_definer) and its grants; only the
 -- owner may, and it needs CREATE on the schema: lent for these statements only.
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION subscription_reconcile_candidates(p_mode text, p_horizon interval, p_since timestamptz, p_limit integer)
   RETURNS uuid[] LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -75,14 +75,14 @@ AS $$
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION subscription_reconcile_candidates(p_mode text, p_horizon interval, p_since timestamptz, p_limit integer)
   RETURNS uuid[] LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -137,5 +137,5 @@ AS $$
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 DROP INDEX subscriptions_attempt_holder_idx;

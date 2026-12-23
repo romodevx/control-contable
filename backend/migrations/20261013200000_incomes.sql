@@ -12,11 +12,11 @@
 --     impossible even with forged ids (FK checks bypass RLS, so the FK, not the policy,
 --     proves the triple belongs together). Whether the regime is active on the income's
 --     dates is a period rule the use case checks (CheckRegime, §2.4);
---   * id, user_id and taxpayer_id are immutable: cc_app has no UPDATE grant on them.
+--   * id, user_id and taxpayer_id are immutable: kt_app has no UPDATE grant on them.
 -- Deletion: account deletion (US-A4) cascades through the users FK (the users-FK guard
 -- sees incomes directly); taxpayer deletion (MODULE-taxpayers §2.7) cascades
 -- taxpayers -> taxpayer_regimes -> incomes. Cascades bypass RLS and need no DELETE grant.
--- Delete from the API is soft (deleted_at, §2.7): cc_app has no DELETE grant or policy,
+-- Delete from the API is soft (deleted_at, §2.7): kt_app has no DELETE grant or policy,
 -- so a soft-deleted income can always be restored until the 30-day purge (M9-08, its own
 -- definer function and policy).
 
@@ -59,7 +59,7 @@ COMMENT ON COLUMN regimes.income_basis IS
 --                  which one is required follows the regime's basis (below).
 --   * booked_on    the ISR date that decides the list period (§2.2, §2.9): invoiced_on for
 --                  an accrual regime, collected_on for a cash one. DERIVED by the trigger
---                  incomes_derive_booked_on on every write; cc_app cannot write it. A cash
+--                  incomes_derive_booked_on on every write; kt_app cannot write it. A cash
 --                  income without collected_on therefore fails NOT NULL on booked_on: the
 --                  database backstop of the use case's 400 required.
 --   * cfdi_uuid    folio fiscal, normalized to upper case. Not unique: a duplicate is a
@@ -197,25 +197,25 @@ ALTER TABLE incomes FORCE ROW LEVEL SECURITY;
 -- Intent: a user lists, reads, records, edits, soft-deletes and restores only their own
 -- incomes; a write can never hand a row to another user (WITH CHECK). No DELETE policy:
 -- see the header.
-CREATE POLICY incomes_select_own ON incomes FOR SELECT TO cc_app
+CREATE POLICY incomes_select_own ON incomes FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY incomes_insert_own ON incomes FOR INSERT TO cc_app
+CREATE POLICY incomes_insert_own ON incomes FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY incomes_update_own ON incomes FOR UPDATE TO cc_app
+CREATE POLICY incomes_update_own ON incomes FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- INSERT names the client id (§2.3), never booked_on, deleted_at or the audit columns.
 -- UPDATE covers edit (moving to another regime included, §2.4), soft delete and restore;
--- never id, user_id, taxpayer_id (S-3), booked_on or the audit columns. cc_webhook and
--- cc_worker get nothing.
-GRANT SELECT ON incomes TO cc_app;
+-- never id, user_id, taxpayer_id (S-3), booked_on or the audit columns. kt_webhook and
+-- kt_worker get nothing.
+GRANT SELECT ON incomes TO kt_app;
 GRANT INSERT (id, user_id, taxpayer_id, regime_code, counterparty_type, amount_cents, iva_rate, iva_cents,
               isr_withheld_cents, iva_withheld_cents, invoiced_on, collected_on, platform_activity, cfdi_uuid,
               description)
-  ON incomes TO cc_app;
+  ON incomes TO kt_app;
 GRANT UPDATE (regime_code, counterparty_type, amount_cents, iva_rate, iva_cents, isr_withheld_cents,
               iva_withheld_cents, invoiced_on, collected_on, platform_activity, cfdi_uuid, description, deleted_at)
-  ON incomes TO cc_app;
+  ON incomes TO kt_app;
 
 -- +goose Down
 DROP TABLE incomes;

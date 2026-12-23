@@ -58,8 +58,8 @@ func (p roleProfile) violations() []string {
 	return found
 }
 
-// CheckRuntimeRole verifies that db is logged in as a plain runtime role (cc_app,
-// cc_webhook, cc_worker): RLS binds it. A privileged role is ErrPrivilegedRole;
+// CheckRuntimeRole verifies that db is logged in as a plain runtime role (kt_app,
+// kt_webhook, kt_worker): RLS binds it. A privileged role is ErrPrivilegedRole;
 // a role that cannot be verified (database unreachable) is an error too.
 func CheckRuntimeRole(ctx context.Context, db *sql.DB) error {
 	var p roleProfile

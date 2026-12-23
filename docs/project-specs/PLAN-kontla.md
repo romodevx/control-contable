@@ -71,7 +71,7 @@ Stages: contract tooling (P0-05) → data (P0-10, P0-11) → backend platform �
 | P0-01 | Owner approves PRD, MODULES, ADR-0001/0002, C4, data model and this plan; merge discovery docs to `dev` | tech-lead | — | 0.5 | — | `feature/project-discovery` | OB0 | [x] |
 | P0-02 | Context7 check of every pinned Go library API (oapi-codegen, goose, GORM, pgx, testcontainers-go, golang-jwt, libopenapi-validator, firebase/go); notes appended to ADR-0001 | backend-sr | P0-01 | 1.5 | — | `feature/p0-skeleton` | — | [x] |
 | P0-03 | Backend skeleton: `go.mod` (go 1.27, toolchain go1.27.4), Clean Architecture layout, Makefile, golangci-lint v2 config with depguard (Dependency Rule) and forbidigo (float/time.Now in domain) | backend-sr | P0-01 | 2 | — | `feature/p0-skeleton` | — | [x] |
-| P0-04 | Local stack: docker compose `postgres:18`, role bootstrap (cc_owner, cc_app NOBYPASSRLS, cc_webhook, cc_worker), `make db-up` / `make db-reset` | devops-sr | P0-03 | 2 | PG-P0-B | `feature/p0-local-stack` | — | [x] |
+| P0-04 | Local stack: docker compose `postgres:18`, role bootstrap (kt_owner, kt_app NOBYPASSRLS, kt_webhook, kt_worker), `make db-up` / `make db-reset` | devops-sr | P0-03 | 2 | PG-P0-B | `feature/p0-local-stack` | — | [x] |
 | P0-05 | Contract tooling: OpenAPI lint ruleset (x-module required, single error envelope, examples, security scheme) in CI; freeze platform paths (`/healthz`, `/v1/flags`, `Error`) | architect | P0-01 | 1.5 | — | `feature/p0-contract-lint` | — | [x] |
 | P0-06 | oapi-codegen v2 strict std-http generation into `adapter/http/gen`, drift check, generated operationID→flag map, contract test failing on any operation without `x-module` | backend-sr | P0-03, P0-05 | 3 | PG-P0-C | `feature/p0-codegen` | — | [x] |
 | P0-07 | `platform/errors`: error envelope, domain-error→HTTP mapping (TDD) | backend-sr | P0-03 | 2 | PG-P0-B | `feature/p0-platform-errors-config` | — | [x] |
@@ -87,7 +87,7 @@ Stages: contract tooling (P0-05) → data (P0-10, P0-11) → backend platform �
 | P0-17 | Composition root + middleware chain (request-id, recover, token-bucket rate limit, authn slot, flag gate, kin-openapi request validation), `/healthz` liveness/readiness | backend-sr | P0-06, P0-07, P0-08 | 3 | — | `feature/p0-http-server` | — | [x] |
 | P0-18 | Contract-test harness (libopenapi-validator) wired to integration tests; applied to `/healthz` and `/v1/flags` | qa-sr | P0-15, P0-17 | 2 | — | `feature/p0-contract-tests` | — | [x] |
 | P0-19 | Backend CI: gofmt, golangci-lint, unit, integration (testcontainers), contract, govulncheck, codegen drift, OpenAPI lint, coverage ≥ 80% gate | devops-sr | P0-06, P0-09 | 3 | — | `feature/p0-ci-backend` | — | [x] |
-| P0-20 | Flag admin CLI `cmd/flags` (list, enable, disable, apply-preset) running as cc_owner (backs the /flags skill) | backend-sr | P0-15 | 2 | — | `feature/p0-flags` | — | [x] |
+| P0-20 | Flag admin CLI `cmd/flags` (list, enable, disable, apply-preset) running as kt_owner (backs the /flags skill) | backend-sr | P0-15 | 2 | — | `feature/p0-flags` | — | [x] |
 | P0-21 | Context7 check of Dart libs + swagger_parser spike on `openapi.yaml` (oneOf/const); record go/fallback decision (openapi-generator + 3.0 overlay) | frontend-sr | P0-01, P0-05 | 4.5 | PG-P0-C | `feature/p0-dart-client-spike` | — | [x] |
 | P0-22 | Flutter scaffold `mobile/`: flavors dev/staging/prod, go_router, state management, dio, design tokens, es-MX l10n, analysis_options | frontend-sr | P0-21 | 4 | — | `feature/p0-mobile-scaffold` | OB4, OB6 | [x] |
 | P0-23 | Generated Dart client wiring + `make mobile-client` + drift check. ADR-0003 conditions: (a) `mobile/tool/normalize_openapi.dart` inlines path-level `parameters` into each operation, unit test first, and is the only input `make mobile-client` feeds swagger_parser; (b) CI guard `mobile/tool/check_generated_kinds.dart` runs inside `make mobile-client` and fails it when a generated Dart type's kind (enum/class/typedef) differs from its component schema or two schemas map to one Dart name; its test first feeds a fixture with an inline `oneOf` object holding a `period` enum and must fail on the `Period` collision; (c) file the path-parameter cast bug upstream (carapacik/swagger_parser) and link it in ADR-0003; drop (a) once a fixed release is pinned | frontend-sr | P0-22 | 2 | — | `feature/p0-mobile-client-flags` | — | [x] |
@@ -176,7 +176,7 @@ marked **pre-enable** must land before `module_auth` is ON in a shared environme
 | FU10 | archtest: denylist → allowlist (P0-29 FU5) | tech-lead | M2 |
 | FU11 | Measure secure-store restore latency on a low-end release build; decide Android `resetOnError` | frontend-sr + security | M1 hardening |
 | #40, G-2 | Async email (outbox): provider latency and failures never reach the response | backend-sr | M1-06 (pre-enable, P-1) |
-| #34 | Create `cc_auth_definer` in every shared environment before the M1 migrations | devops-sr | REL-09 (pre-enable, P-2) |
+| #34 | Create `kt_auth_definer` in every shared environment before the M1 migrations | devops-sr | REL-09 (pre-enable, P-2) |
 | #34, OB10 | Real legal documents replace the `.invalid` placeholders | owner + legal | Before enable (P-5) |
 | #40, OB10 | Consents are those of the first registrant, not re-affirmed at verify | backend-sr + legal | With OB10 |
 | #47 FU1, G-1 | `rate_limit_take` returns a wait ≤ 0 under a concurrent reset (`greatest(…, 1 µs)`) | db-sr | M9 |
@@ -305,7 +305,7 @@ PR numbers), [M3-M4 tech-lead gate](../reviews/M3-M4-tech-lead-gate.md) (FU*, QA
 | #83 FU | Remove the PK-collision retry loop once the advisory lock is proven alone | backend-sr | Next records touch |
 | #93 FU-2 | Inject the clock into `access.NewPolicy` in `newExpensesModule` | backend-sr | Next records touch |
 | #67 nit | `fiscal.MinRecordDate` is an exported mutable `var` | backend-sr | Next kernel touch |
-| #64 FU2 | Immutability trigger on `user_id` / `taxpayer_id` of records (grants already block `cc_app`) | db-sr | M9 hardening |
+| #64 FU2 | Immutability trigger on `user_id` / `taxpayer_id` of records (grants already block `kt_app`) | db-sr | M9 hardening |
 | #91 note 2 | New constraints on populated tables use `NOT VALID` + `VALIDATE` | db-sr | Standing rule |
 | #66 F5, F6 | `PeriodTotals` bound; es-MX vs English example messages | architect | Next contract re-freeze |
 | #85 FU | Form date labels keep the first regime's basis when a PM switches 601 ↔ 626 | frontend-sr | M3/M4 UX polish |
@@ -448,10 +448,10 @@ Backend can start right after P0 + M1-07, in parallel with M5/M6. With the flag 
 | ID | Task | Owner | Deps | Est (h) | Par | Branch | Blocked by | Done |
 |---|---|---|---|---|---|---|---|---|
 | M7-01 | Contract freeze: `/v1/subscription`, `/sync`, `/v1/webhooks/revenuecat` | architect | P0-05 | 1 | — | `feature/subscriptions-contract` | — | [ ] |
-| M7-02 | Migration `subscriptions` (RLS) + `revenuecat_events` (service-only) + cc_webhook grants + isolation tests | db-sr | P0-11 | 3 | PG-M79 | `feature/subscriptions-migration` | — | [ ] |
+| M7-02 | Migration `subscriptions` (RLS) + `revenuecat_events` (service-only) + kt_webhook grants + isolation tests | db-sr | P0-11 | 3 | PG-M79 | `feature/subscriptions-migration` | — | [ ] |
 | M7-03 | Subscription domain: state, out-of-order guard (rc_state_at), EntitlementWriter port (TDD) | backend-sr | P0-16 | 2.5 | PG-M79 | `feature/subscriptions-domain` | — | [ ] |
 | M7-04 | RevenueCat REST client (subscriber lookup) against a fake server; Context7 first | backend-sr | P0-08 | 3 | PG-M79 | `feature/subscriptions-rc-client` | OB8 (live check only) | [ ] |
-| M7-05 | Webhook handler: constant-time bearer, idempotent insert, TEST/env skip, TRANSFER, 503 when RC down, cc_webhook pool | backend-sr | M7-01, M7-02, M7-03, M7-04, P0-17 | 4.5 | — | `feature/subscriptions-webhook` | — | [ ] |
+| M7-05 | Webhook handler: constant-time bearer, idempotent insert, TEST/env skip, TRANSFER, 503 when RC down, kt_webhook pool | backend-sr | M7-01, M7-02, M7-03, M7-04, P0-17 | 4.5 | — | `feature/subscriptions-webhook` | — | [ ] |
 | M7-06 | `GET /v1/subscription` + `POST /v1/subscription/sync`, entitlement upsert, contract tests, flag ON/OFF | backend-sr | M7-05, M1-07 | 3 | — | `feature/subscriptions-sync` | — | [ ] |
 | M7-07 | Nightly reconcile job for unprocessed events (worker) | backend-sr | M7-05, P0-27 | 2 | — | `feature/subscriptions-sync` | — | [ ] |
 | M7-08 | Flutter: purchases_flutter init (appUserID), paywall from offerings, restore, post-purchase sync | frontend-sr | M7-01, M1-12 | 5 | — | `feature/subscriptions-mobile-paywall` | OB8 | [ ] |
@@ -525,7 +525,7 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 | M9-02 N1 | `due_reminder_users(p_now, p_due_today, p_after, p_limit)` returns `(user_id, period, kind)`: the worker passes `p_due_today` from the fiscal kernel (the CFF 12 rule stays out of SQL) and pages by `p_after` | backend-sr | M9-06 |
 | M9-02 N2 | A `pending` row whose day passed is never returned again; marking it `failed` / `error_class = expired` (§2.4 step 5) is the job's write, in that user's transaction | backend-sr | M9-06 |
 | M9-02 N3 | ~~`notification_log` 13-month retention: add it to `purge_soft_deleted` (cutoff-only definer policy + a `created_at` index then)~~ **Done** in M9-06 (migration `20261022101000`) | db-sr | Before `module_reminders` is enabled in a shared environment |
-| M9-02 N4 | `claim_push_token` is owned by `cc_auth_definer` (the API-side definer role) rather than a new bootstrap role; the security gate may ask for a dedicated one | security | M9-14 |
+| M9-02 N4 | `claim_push_token` is owned by `kt_auth_definer` (the API-side definer role) rather than a new bootstrap role; the security gate may ask for a dedicated one | security | M9-14 |
 | M9-05 N1 | Push tokens are sealed by `reminders/infra/pushtoken.Vault` (AES-256-GCM, AAD = installation id ‖ user id; `token_hmac` = unscoped HMAC so the claim matches across users) under their own secrets `PUSH_TOKEN_ENC_KEY` / `PUSH_TOKEN_INDEX_PEPPER` (`_KEY_ID` default 1; `config.LoadReminders`, distinct from every auth and RFC key, required outside dev). The worker must load the same config and open with `Vault.Open` | backend-sr | M9-06, M9-07 |
 | M9-05 N2 | No rotation path for `PUSH_TOKEN_ENC_KEY` yet (one keyring entry, like the RFC key): add a previous-key entry or rely on the app's re-registration before rotating; provision both secrets in the secret manager before the first shared deploy | devops-sr | Before `module_reminders` is enabled in a shared environment |
 | M9-05 N3 | `show_amounts` is stored as chosen whatever `module_tax_engine`'s state; `domain.Settings.AmountsShown(engineOn)` is the rule the job applies (§2.5); the app hides the toggle with the engine OFF | backend-sr + frontend-sr | M9-06, M9-10 |
@@ -533,7 +533,7 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 | M9-06 N2 | The reminder's deep link is always `kontla://estimate?period=YYYY-MM`; the app opens Home when `module_tax_engine` is OFF at tap time (§2.5), so the payload never depends on a flag read at send time | frontend-sr | M9-09 |
 | M9-06 N3 | The collapse id key is HMAC-SHA256(`PUSH_TOKEN_INDEX_PEPPER`, fixed label): no new secret; rotating the pepper changes collapse ids (one possible duplicate on the rotation day) | security | M9-14 |
 | M9-06 N4 | The worker now loads `PUSH_TOKEN_ENC_KEY` / `PUSH_TOKEN_INDEX_PEPPER` (required outside dev; in dev without them the reminder job is not registered). Its distinctness check covers the two push keys only (the worker loads no auth or RFC key; the API checks the rest) | devops-sr | Before `module_reminders` is enabled in a shared environment |
-| M9-06 N5 | cc_worker reads `taxpayer_tax_inputs` under the user's RLS (migration `20261022100000`) so the Estimator runs in the worker for the amounts; the estimate wiring moved to `cmd/internal/estimates` (shared by cmd/api and cmd/worker) | backend-sr | — |
+| M9-06 N5 | kt_worker reads `taxpayer_tax_inputs` under the user's RLS (migration `20261022100000`) so the Estimator runs in the worker for the amounts; the estimate wiring moved to `cmd/internal/estimates` (shared by cmd/api and cmd/worker) | backend-sr | — |
 
 #### M9 follow-ups
 
@@ -632,7 +632,7 @@ Full-app QA (REL-08) follows rules/qa-browser.md adapted to mobile: LOCAL DB wip
 | ID | Task | Owner | Deps | Est (h) | Par | Branch | Blocked by | Done |
 |---|---|---|---|---|---|---|---|---|
 | REL-01 | IaC staging + prod: Cloud Run (api, worker, migrate job), Cloud SQL PG 18 MX region, Secret Manager, role bootstrap | devops-sr | P0-19 | 8 | — | `release/infra-iac` | OB3 | [ ] |
-| REL-02 | CD: images, migration job as cc_owner, auto-deploy staging on merge to dev, prod behind manual approval | devops-sr | REL-01 | 4 | — | `release/cd-pipeline` | OB3 | [ ] |
+| REL-02 | CD: images, migration job as kt_owner, auto-deploy staging on merge to dev, prod behind manual approval | devops-sr | REL-01 | 4 | — | `release/cd-pipeline` | OB3 | [ ] |
 | REL-03 | Observability + DR: RED metrics, uptime checks, alerts, PITR, restore-drill runbook | devops-sr | REL-01 | 4 | — | `release/observability` | OB3 | [ ] |
 | REL-04 | Mobile release pipeline: signing, fastlane, TestFlight + Play internal track, symbols to crash reporting; IPA artifact gate (no symbols/dSYM/maps in `Runner.app`, iOS QA O6) | devops-sr | P0-25 | 5 | — | `release/mobile-pipeline` | OB6, OB7, OB9 | [ ] |
 | REL-05 | Preset E2E smokes: demo_core, demo_monetization, demo_full | qa-sr | M1-18, M2-15, M3-14, M4-15, M5-32, M6-09, M7-15, M8-10, M9-15 | 4 | — | `release/preset-smokes` | — | [ ] |

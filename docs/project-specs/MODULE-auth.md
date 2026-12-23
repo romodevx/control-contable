@@ -181,7 +181,7 @@ tune them. Code: `usecase.*Policy` (per account) and `authhttp.ClientLimits` (pe
    a hanging `tx.Manager` fake. Lands before the first DB-backed handler.
 2. **Replace `notBuilt`** (P0-29 FU2): explicit stub answering 404 like a hidden module; no
    nil `StrictServerInterface`, no reliance on `Recover`.
-3. **Credential lookup under FORCE RLS** (D1): `auth_lookup_credentials` owned by `cc_owner`
+3. **Credential lookup under FORCE RLS** (D1): `auth_lookup_credentials` owned by `kt_owner`
    sees no `users` rows under FORCE RLS. Fix: a **NOLOGIN definer role** owns the lookup
    functions and gets a **narrow RLS policy** granting SELECT on only the needed columns/rows
    (`id`, `password_hash`, by `email_hash`). **No BYPASSRLS role**, no unforced table.
@@ -192,7 +192,7 @@ tune them. Code: `usecase.*Policy` (per account) and `authhttp.ClientLimits` (pe
    `adapter/http` (D-2). Repositories never commit/rollback or run `SET` (D-3).
 6. `refresh_tokens`, `consents`: ENABLE + FORCE RLS, `pgtest.AssertIsolation` each.
 7. No PII/secrets in logs: email, code, password, tokens redacted; dev log adapter prints the
-   code only when `CC_ENV=local`.
+   code only when `KT_ENV=local`.
 8. Mobile: tokens only in **`flutter_secure_storage`**, never `shared_preferences`; no
    tokens in crash reports or analytics.
 9. Audit log events (no PII): register_started, account_created, login_failed, token_reuse,
