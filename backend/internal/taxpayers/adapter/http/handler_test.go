@@ -270,7 +270,7 @@ func TestHandler_withoutAPrincipalAnswers401WithTheChallenge(t *testing.T) {
 		rec := httptest.NewRecorder()
 		writeResponse(t, resp, rec)
 		assert.Equal(t, 401, rec.Code, "operation %d", i)
-		assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"), "operation %d", i)
+		assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"), "operation %d", i)
 	}
 	assert.Empty(t, tp.user)
 	assert.Empty(t, tp.operations)

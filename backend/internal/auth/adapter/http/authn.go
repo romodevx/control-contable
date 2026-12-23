@@ -20,7 +20,7 @@ const bearerScheme = "bearer"
 // authenticator writes (RFC 9110 §15.5.2, RFC 6750 §3). It is one fixed
 // challenge, without an error attribute, so it never says why the
 // credentials were refused (the contract's WWWAuthenticate header).
-const bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
+const bearerChallenge = `Bearer realm="kontla"` //nolint:gosec // G101: an auth challenge, not a credential
 
 // errNoBearer reports a request without exactly one well-formed
 // "Authorization: Bearer <token>" header.

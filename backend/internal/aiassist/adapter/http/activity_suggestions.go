@@ -39,7 +39,7 @@ func (h *ActivitySuggestionHandler) SuggestEconomicActivities(ctx context.Contex
 	if err != nil {
 		return gen.SuggestEconomicActivities401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
 			Body:    errorResponse(ctx, gen.ErrorCodeUnauthorized, "Authentication required."),
-			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	if h.suggestor == nil || request.Body == nil || request.Params.IdempotencyKey == "" {

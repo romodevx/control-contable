@@ -280,7 +280,7 @@ func TestHandler_everyOperationRequiresTheCaller(t *testing.T) {
 		body := encode(t, resp)
 		require.Contains(t, body, "Body", "%T", resp)
 		assert.Equal(t, "unauthorized", body["Body"].(map[string]any)["error"].(map[string]any)["code"], "%T", resp)
-		assert.Equal(t, `Bearer realm="control-contable"`, body["Headers"].(map[string]any)["WWWAuthenticate"], "%T", resp)
+		assert.Equal(t, `Bearer realm="kontla"`, body["Headers"].(map[string]any)["WWWAuthenticate"], "%T", resp)
 	}
 	assert.Empty(t, fake.userID, "no use case ran")
 }

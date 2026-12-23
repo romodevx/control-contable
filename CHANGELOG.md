@@ -35,6 +35,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The repository is `romodevx/kontla`, and the remaining technical names follow it before launch
+  (ADR-0020 amendment): HMAC/derivation labels `kontla/…`, bearer challenge
+  `Bearer realm="kontla"` (OpenAPI const), access-token issuer/audience `kontla`/`kontla-api`,
+  and `PLAN-kontla.md`. Local sessions sign in again; local rate-limit buckets restart.
 - Kontla logo from the brand kit's route 01 Pliegue (LK; masters in `docs/design/kit/01-Pliegue/`):
   the Cobalto login shows the K mark (read out as "Kontla") instead of the written name, in the
   kit's white version on dark themes; the boot splash shows the K unfolding face by face and

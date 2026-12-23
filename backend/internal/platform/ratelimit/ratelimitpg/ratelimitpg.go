@@ -24,7 +24,7 @@ import (
 
 // keyPurpose derives the bucket-key HMAC key from the server secret, so the
 // digests are unrelated to any other HMAC made with that secret.
-const keyPurpose = "control-contable/rate-limit-key/v1"
+const keyPurpose = "kontla/rate-limit-key/v1"
 
 const (
 	// takeSQL passes and returns durations as whole microseconds (the

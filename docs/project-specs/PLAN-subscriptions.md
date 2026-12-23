@@ -10,7 +10,7 @@ the light review, and those touching money, authn, RLS, migrations or crypto als
 epic PR to `dev`.
 Decision record: [ADR-0019](../adr/0019-subscriptions-revenuecat.md). Threat model:
 [threat-model-M7-subscriptions.md](../security/threat-model-M7-subscriptions.md).
-This plan **replaces** rows M7-01..M7-15 of [PLAN-control-contable.md](PLAN-control-contable.md)
+This plan **replaces** rows M7-01..M7-15 of [PLAN-kontla.md](PLAN-kontla.md)
 §M7 (mapping in §11); REL-05 and REL-07 keep depending on it.
 
 ## 1. Problem, scope, metrics
@@ -628,7 +628,7 @@ Findings of the runs (none is a defect; two change what the plan says about capa
 
 Everything else in this plan is decided (ADR-0019).
 
-## 11. Mapping from PLAN-control-contable §M7
+## 11. Mapping from PLAN-kontla §M7
 
 | Old | New |
 |---|---|

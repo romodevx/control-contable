@@ -258,7 +258,7 @@ func TestHandler_everyOperationRequiresTheCaller(t *testing.T) {
 			assert.Equal(t, "unauthorized", errBody["code"])
 			headers, ok := body["Headers"].(map[string]any)
 			require.True(t, ok)
-			assert.Equal(t, `Bearer realm="control-contable"`, headers["WWWAuthenticate"])
+			assert.Equal(t, `Bearer realm="kontla"`, headers["WWWAuthenticate"])
 			assert.False(t, fake.deleted)
 		})
 	}

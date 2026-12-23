@@ -349,7 +349,7 @@ make api-error-tables         # regenerate the error table on this page after a 
 
 ## Known limits
 
-The deferred items are in the [PLAN M6 follow-ups](../project-specs/PLAN-control-contable.md#m6-follow-ups),
+The deferred items are in the [PLAN M6 follow-ups](../project-specs/PLAN-kontla.md#m6-follow-ups),
 the [security gate §4](../reviews/M6-08-security-gate.md#4-consolidated-m6-follow-ups) and the
 [tech-lead gate](../reviews/M6-07-tech-lead-gate.md#follow-ups). The ones a user or an operator
 can notice:

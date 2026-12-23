@@ -427,7 +427,7 @@ make api-error-tables         # regenerate the error table on this page after a 
 
 The deferred items are listed in [M2-14 §4](../reviews/M2-14-security-gate.md#4-carried-m2-security-follow-ups),
 in [M2-13 follow-ups](../reviews/M2-13-tech-lead-gate.md#follow-ups-not-fixed-here) and in the
-[PLAN M2 follow-ups](../project-specs/PLAN-control-contable.md#m2-follow-ups). The ones a user
+[PLAN M2 follow-ups](../project-specs/PLAN-kontla.md#m2-follow-ups). The ones a user
 or an operator can notice:
 
 - The compatibility verdicts marked for CPA review only warn; some pairs the spec describes as
