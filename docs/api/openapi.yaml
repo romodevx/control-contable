@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kontla API
-  version: 0.22.1
+  version: 0.23.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -6041,7 +6041,7 @@ components:
       required: true
       schema: { type: string, const: no-store }
     WWWAuthenticate:
-      x-frozen: sha256:1fb572380b171f3d3847035780f005b1158e8a42950cfd242777120d95b7c79c
+      x-frozen: sha256:7bddb8434aeed5b16db8c43281c76087de2f7c253122683d67a3df6f213ab895
       description: >-
         The bearer challenge every `401` of a secured operation carries (RFC 9110 section
         15.5.2; RFC 6750 section 3). One fixed value with no `error` attribute, so it never
