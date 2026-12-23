@@ -13,6 +13,7 @@ import 'package:kontla/core/theme/app_tokens.dart';
 import 'package:kontla/core/time/clock.dart';
 import 'package:kontla/core/time/countdown.dart';
 import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/kontla_mark.dart';
 import 'package:kontla/features/auth/auth_routes.dart';
 import 'package:kontla/features/auth/data/auth_repository.dart';
 import 'package:kontla/features/auth/presentation/auth_copy.dart';
@@ -140,8 +141,11 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 }
 
-/// The Cobalto Login top: the app's name and tagline, then the form's
-/// heading.
+/// The login's K mark size (BRAND §15 "destacados" × 1.5).
+const double _brandMarkSize = 48;
+
+/// The Cobalto Login top: the K mark (read out as the app's name) and the
+/// tagline, then the form's heading.
 class _CobaltoBrand extends StatelessWidget {
   const new();
 
@@ -154,10 +158,7 @@ class _CobaltoBrand extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const SizedBox(height: AppSpacing.lg),
-        Text(
-          l10n.appTitle,
-          style: text.headlineMedium?.copyWith(color: colors.primary),
-        ),
+        KontlaMark(size: _brandMarkSize, semanticLabel: l10n.appTitle),
         const SizedBox(height: AppSpacing.xxs),
         Text(
           l10n.cobaltoLoginTagline,

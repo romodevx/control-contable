@@ -39,6 +39,12 @@ All notable changes to this project are documented here. The format follows
   (ADR-0020 amendment): HMAC/derivation labels `kontla/…`, bearer challenge
   `Bearer realm="kontla"` (OpenAPI const), access-token issuer/audience `kontla`/`kontla-api`,
   and `PLAN-kontla.md`. Local sessions sign in again; local rate-limit buckets restart.
+- Kontla logo from the brand kit's route 01 Pliegue (LK; masters in `docs/design/kit/01-Pliegue/`):
+  the Cobalto login shows the K mark (read out as "Kontla") instead of the written name, in the
+  kit's white version on dark themes; the boot splash shows the K unfolding face by face and
+  folding away in a loop (still under reduced motion); the iOS and Android launcher icons are the
+  kit's `Icono.svg`; the landing uses the kit's full logo (white on dark), its symbol as favicon
+  and a new share image. The app draws the kit geometry with `KontlaMark` (no new dependency).
 - Kontla brand system v1.0 (AB-1): `docs/design/BRAND.md` records the owner's brand identity and
   design system (2026-12-23) as the source of truth. The Cobalto direction takes its tokens with no
   widget, logic or behavior change: light and dark palettes (§05, §06), the mobile type scale (hero

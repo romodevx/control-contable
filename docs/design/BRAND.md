@@ -5,7 +5,7 @@ Kontla (owner, 2026-12-23). It is kept below in the owner's words (Spanish). The
 "Implementation map" at the end says where each part lives in the code.
 
 Related: ADR-0020 (name), `docs/design/DIRECTIONS.md` (directions), the logo in
-`landing/public/assets/kontla-logo.png`.
+`docs/design/kit/01-Pliegue/` (the owner's brand kit, route 01 "Pliegue").
 
 ---
 
@@ -374,5 +374,13 @@ Chart series deviations (§16 vs §20; detail in `cobalto.dart`): ISR `#9B3A9F` 
 chart tones, left open by the spec: IVA `#AABCFF`, ISR `#E070B0`, withholdings `#FFD081`, income
 `#66E2B3`, expense `#FF8F70`. Owner to confirm or pick other tones that pass the same floors.
 
+Logo (owner, 2026-12-23): the brand kit's route **01 Pliegue** is the logo; routes 02 and 03 are
+not used. `docs/design/kit/01-Pliegue/` keeps the files in use: `Kontla-color.svg` (full logo),
+`Kontla-blanco.svg` (on dark backgrounds), `Simbolo-color.svg` / `Simbolo-blanco.svg` (the K alone)
+and `Icono.svg` (white K on cobalt, the app icon). Keep their proportions; never redraw or
+recolour them. The landing serves them from `landing/public/assets/`; the app draws the same K
+geometry with `KontlaMark` (`mobile/lib/core/widgets/kontla_mark.dart`), whose paths and colours
+must match `Simbolo-color.svg`; on dark themes it draws the white version (`Simbolo-blanco.svg`).
+
 Not yet adopted (each needs an owner decision): Lucide icons (a new package; the app uses Material
-icons), the Kontlita character illustrations, and the app launcher icon from the logo.
+icons) and the Kontlita character illustrations.

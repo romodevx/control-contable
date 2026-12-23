@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:kontla/core/flags/app_module.dart';
 import 'package:kontla/core/flags/flags_repository.dart';
 import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/widgets/kontla_mark.dart';
 import 'package:kontla/features/auth/application/pending_sign_up.dart';
 import 'package:kontla/features/auth/auth_routes.dart';
 import 'package:kontla/features/auth/presentation/consents_section.dart';
@@ -72,7 +73,10 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
-      expect(find.text('Kontla'), findsOneWidget);
+      // The brand is the K mark (owner, 2026-12-23), read out as "Kontla".
+      expect(find.byType(KontlaMark), findsOneWidget);
+      expect(find.text('Kontla'), findsNothing);
+      expect(find.bySemanticsLabel('Kontla'), findsOneWidget);
       expect(find.text('Entra a tu cuenta'), findsOneWidget);
       expect(find.text('Tu información viaja cifrada'), findsOneWidget);
       expect(inputLabeled(_email), findsOneWidget);

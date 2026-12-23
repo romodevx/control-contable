@@ -64,6 +64,12 @@ if grep -oE '<img[^>]*>' "$INDEX" | grep -v 'alt=' >/dev/null; then
   fail "every <img> needs an alt attribute"
 fi
 
+# The brand kit's 01-Pliegue logo (owner, 2026-12-23): the full logo in color, its white
+# version for dark themes, and the kit symbol as the favicon.
+grep -q 'src="assets/kontla-color.svg"' "$INDEX" || fail "header must use the kit logo kontla-color.svg"
+grep -q 'src="assets/kontla-blanco.svg"' "$INDEX" || fail "dark themes must use the kit logo kontla-blanco.svg"
+cmp -s "$PUBLIC/assets/favicon.svg" "$ROOT/docs/design/kit/01-Pliegue/Simbolo-color.svg" || fail "favicon must be the kit's Pliegue symbol"
+
 # Firebase Hosting serves landing/public.
 grep -q '"public": "public"' "$ROOT/landing/firebase.json" 2>/dev/null || fail "landing/firebase.json must serve public/"
 
