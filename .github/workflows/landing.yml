@@ -1,5 +1,9 @@
 name: landing
 
+# Not a required check: the workflow-level paths filter would leave a required
+# check pending forever on PRs that skip landing/. To make it required, switch
+# to the changes + landing-ok pattern of backend.yml.
+
 on:
   pull_request:
     paths:

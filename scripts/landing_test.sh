@@ -19,14 +19,22 @@ og_image="$(grep -oE '<meta property="og:image" content="[^"]+"' "$INDEX" | sed 
 if [[ -z "$og_image" ]]; then
   fail "og:image missing"
 else
-  # Absolute URLs are set at deploy time; the file itself must ship under public/.
+  # Relative today; at deploy it becomes https://<domain>/assets/... . Either
+  # way the file itself must ship under public/: strip the scheme+host or the
+  # leading slash and look for it there.
   [[ -f "$PUBLIC/${og_image#https://*/}" ]] || [[ -f "$PUBLIC/${og_image#/}" ]] || fail "og:image file $og_image missing"
 fi
 grep -q 'class="skip-link"' "$INDEX" || fail "skip link missing"
 grep -q 'id="tema"[^>]*aria-pressed=' "$INDEX" || fail "theme toggle must expose aria-pressed"
 grep -q '<meta name="viewport"' "$INDEX" || fail "viewport meta missing"
 grep -q '<h1' "$INDEX" || fail "h1 missing"
-[[ "$(grep -c '<h1' "$INDEX")" -eq 1 ]] || fail "exactly one h1 expected"
+[[ "$(grep -o '<h1' "$INDEX" | wc -l | tr -d ' ')" -eq 1 ]] || fail "exactly one h1 expected"
+
+# Educational copy only: no refund or guarantee promises. The demo headline
+# asks "¿Eso es lo que me van a devolver?" as a question, so it is excluded.
+if grep -iE 'devol|garantiz|reembols' "$INDEX" | grep -v 'me van a devolver?' >/dev/null; then
+  fail "promise wording (devolver, garantizar, reembolsar) found"
+fi
 
 # Every in-page anchor link points at an existing id.
 while read -r anchor; do
