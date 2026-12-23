@@ -111,7 +111,7 @@ as a pasted raw user id). Outside `dev`, `REVENUECAT_WEBHOOK_AUTH` and `…_PREV
 least 32 bytes and differ from each other.
 
 **User hash and its pepper.** The hash in logs and in the allowlist is
-`HMAC(HMAC(PUSH_TOKEN_INDEX_PEPPER, "control-contable/subscriptions/user-hash/v1"), lower(user_id))`,
+`HMAC(HMAC(PUSH_TOKEN_INDEX_PEPPER, "kontla/subscriptions/user-hash/v1"), lower(user_id))`,
 first 32 hex characters (domain-separated from the push token index; a dedicated key is not
 required, security review M7-3). Consequences for operators:
 - **Rotating `PUSH_TOKEN_INDEX_PEPPER` changes every user hash.** The sandbox allowlist then

@@ -53,7 +53,7 @@ owner's explicit approval.
 
 ## Machine notes (owner's Mac)
 
-- Git remote uses the SSH alias `git@github.com-personal:romodevx/control-contable.git`
+- Git remote uses the SSH alias `git@github.com-personal:romodevx/kontla.git`
   (plain `github.com` has no key configured; the old `github.com-inteligente` key was removed).
 - Docker Desktop was not starting from the terminal. QA used a native Homebrew
   `postgresql@18` cluster per agent (own data dir and port); steps are in

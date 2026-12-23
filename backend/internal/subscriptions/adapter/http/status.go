@@ -16,7 +16,7 @@ import (
 
 const (
 	// bearerChallenge is the contract's fixed WWW-Authenticate value.
-	bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
+	bearerChallenge = `Bearer realm="kontla"` //nolint:gosec // G101: an auth challenge, not a credential
 	// msgAuthenticationRequired is the contract's Unauthorized message.
 	msgAuthenticationRequired = "Authentication required."
 	// msgSyncBudgetSpent is the 429 message, the same as the router limiter's.

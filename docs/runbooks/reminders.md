@@ -8,7 +8,7 @@ does for the user: [module page](../modules/reminders.md).
 |---|---|
 | Owner | devops-sr (Firebase, secrets, deploys), db-sr (holidays migration), mobile release (config files, APNs), owner (Firebase and Apple accounts: OB9, OB7) |
 | Blocked by | **OB9** Firebase project, **OB7** Apple Developer account (APNs key), **OB6** Xcode (iOS build and walk) |
-| Gate | M9-13 tech lead **PASS**, M9-14 security **PASS** (2026-10-15, [PR #170](https://github.com/romodevx/control-contable/pull/170), follow-ups [PR #172](https://github.com/romodevx/control-contable/pull/172)) |
+| Gate | M9-13 tech lead **PASS**, M9-14 security **PASS** (2026-10-15, [PR #170](https://github.com/romodevx/kontla/pull/170), follow-ups [PR #172](https://github.com/romodevx/kontla/pull/172)) |
 | Calendar | Holidays for year N+1: open the task in **early December** of year N, merge before **20 December** (the December period is due in January of N+1) |
 
 Never commit a Firebase config file, a service account key, an APNs `.p8` key or a push token

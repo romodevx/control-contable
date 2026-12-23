@@ -465,7 +465,7 @@ make -C backend golden        # the golden gate, verbose: every case, skip reaso
 
 ## Known limits
 
-The deferred items are in the [PLAN M5 follow-ups](../project-specs/PLAN-control-contable.md#m5-follow-ups),
+The deferred items are in the [PLAN M5 follow-ups](../project-specs/PLAN-kontla.md#m5-follow-ups),
 the [security gate §4](../reviews/M5-31-security-gate.md#4-carried-m5-follow-ups) and the
 [QA report §5](../reviews/M5-29-qa.md#5-issues). The ones a user or an operator can notice:
 

@@ -513,6 +513,6 @@ would only duplicate our own retry.
 - Negative: the signing-secret rotation has a short, retried failure window (D5).
 - Follow-ups: account-deletion → RC customer deletion (Should, M7-4.4); revisit the bearer check
   (keep HMAC) if RC deprecates the Authorization header; revisit the opaque RC id (D3); revisit D7 if Apple changes App Review.
-- Superseded wording: PLAN-control-contable rows M7-01..M7-15 are replaced by
+- Superseded wording: PLAN-kontla rows M7-01..M7-15 are replaced by
   PLAN-subscriptions; c4.md's sequence diagram (`GET /v1/subscribers`, v1 API) is updated to
   REST v2 by M7-7.4.

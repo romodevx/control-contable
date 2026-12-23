@@ -38,7 +38,7 @@ const remindersTimeout = 4 * time.Minute
 
 // collapseKeyLabel separates the collapse-id key from the token index that
 // shares its pepper (one secret, two derived purposes).
-const collapseKeyLabel = "control-contable reminders collapse id v1"
+const collapseKeyLabel = "kontla reminders collapse id v1"
 
 // hasReminderKeys reports whether the push token keys are set: always
 // outside dev (config.LoadReminders requires them), optional in dev.

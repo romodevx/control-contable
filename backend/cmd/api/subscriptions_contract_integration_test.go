@@ -293,7 +293,7 @@ func TestContract_receiveRevenueCatWebhook(t *testing.T) {
 			for name, req := range cases {
 				rec := env.c.ServeOp(t, contracttest.Op("receiveRevenueCatWebhook"), env.handler, req)
 				require.Equal(t, http.StatusUnauthorized, rec.Code, name)
-				assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"), name)
+				assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"), name)
 				var body gen.ErrorResponse
 				require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &body), name)
 				answer := string(body.Error.Code) + "|" + body.Error.Message

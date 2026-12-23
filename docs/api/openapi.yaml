@@ -6047,7 +6047,7 @@ components:
         15.5.2; RFC 6750 section 3). One fixed value with no `error` attribute, so it never
         says why the credentials were refused.
       required: true
-      schema: { type: string, const: 'Bearer realm="control-contable"' }
+      schema: { type: string, const: 'Bearer realm="kontla"' }
 
   responses:
     BadRequest:
