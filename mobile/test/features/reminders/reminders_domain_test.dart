@@ -73,6 +73,7 @@ void main() {
       ('kontla://estimate?period=2026-4', null),
       ('kontla://estimate', null),
       ('kontla://history?period=2026-04', null),
+      ('controlcontable://estimate?period=2026-04', null),
       ('https://estimate?period=2026-04', null),
       ('not a link', null),
     ]) {
