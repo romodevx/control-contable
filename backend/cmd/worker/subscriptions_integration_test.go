@@ -23,8 +23,8 @@ import (
 const subscriptionUser = "0199d4a2-0000-7000-8000-000000000d01"
 
 // The reconcile job as the worker wires it, over Postgres and the dev RevenueCat fake:
-// ids from the cc_worker definers, the read spending the shared budget through
-// cc_worker's grants, the write through cc_webhook. A pro grant whose webhook was
+// ids from the kt_worker definers, the read spending the shared budget through
+// kt_worker's grants, the write through kt_webhook. A pro grant whose webhook was
 // lost (RC says active; we hold nothing) is caught by the near-expiry or the sweep
 // read; here the user's trial is near its end, so the near-expiry step pulls them.
 func TestSubscriptionsReconcile_asWiredOverPostgres(t *testing.T) {
@@ -43,7 +43,7 @@ func TestSubscriptionsReconcile_asWiredOverPostgres(t *testing.T) {
 	t.Cleanup(server.Close)
 	ends := time.Now().Add(30 * 24 * time.Hour)
 	fake.SetCustomer(rcfake.Customer{ID: subscriptionUser, Aliases: []string{subscriptionUser}, Subscriptions: []rcfake.FakeSubscription{{
-		ID: "sub_d01", OriginalCustomerID: subscriptionUser, ProductID: "cc_pro_monthly", EntitlementLookupKey: "pro",
+		ID: "sub_d01", OriginalCustomerID: subscriptionUser, ProductID: "kt_pro_monthly", EntitlementLookupKey: "pro",
 		Store: "app_store", Environment: "sandbox", Status: "active", GivesAccess: true, EndsAt: &ends, WillRenew: true,
 	}}})
 
@@ -54,7 +54,7 @@ func TestSubscriptionsReconcile_asWiredOverPostgres(t *testing.T) {
 		pool: workerDB, subscriptionPool: webhook, logger: slog.New(slog.NewJSONHandler(&logs, nil)),
 		env: config.EnvDev, now: clock.NewSystem(), subscriptions: config.Subscriptions{
 			Enabled: true, Mode: "fake", FakeBaseURL: server.URL, ProjectID: rcfake.DefaultProjectID,
-			EntitlementID: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},
+			EntitlementID: "pro", ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"},
 			AcceptedEnvironments: []string{"SANDBOX"},
 		},
 	})

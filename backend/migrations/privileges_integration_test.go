@@ -54,7 +54,7 @@ WHERE n.nspname = 'public' AND a.grantee = 0`
 	assert.Empty(t, queryStrings(t, owner, query))
 }
 
-// Runtime roles never hold DDL rights: the runner, as cc_owner, is the only DDL path.
+// Runtime roles never hold DDL rights: the runner, as kt_owner, is the only DDL path.
 func TestSchemaPublic_RuntimeRolesCannotCreate(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	for _, role := range []pgtest.Role{pgtest.RoleApp, pgtest.RoleWebhook, pgtest.RoleWorker} {
@@ -72,9 +72,9 @@ var unforcedTables = map[string]string{
 	"feature_flags":               "global module flags (baseline)",
 	"flag_presets":                "global presets (baseline)",
 	"flag_preset_flags":           "global presets (baseline)",
-	"email_verifications":         "service-only; reached by cc_auth_definer through its own policy",
-	"trial_registry":              "service-only; reached by cc_auth_definer through its own policy",
-	"email_verification_failures": "service-only; reached by cc_auth_definer through its own policy",
+	"email_verifications":         "service-only; reached by kt_auth_definer through its own policy",
+	"trial_registry":              "service-only; reached by kt_auth_definer through its own policy",
+	"email_verification_failures": "service-only; reached by kt_auth_definer through its own policy",
 	"legal_documents":             "global legal document versions (M1-03)",
 	"regimes":                     "global SAT regime catalog (M2-02)",
 	"regime_compatibility":        "global regime compatibility matrix (M2-02)",

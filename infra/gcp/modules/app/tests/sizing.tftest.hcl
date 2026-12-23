@@ -6,7 +6,7 @@ mock_provider "google" {}
 variables {
   project_id        = "test-project"
   region            = "northamerica-south1"
-  name_prefix       = "cc-test"
+  name_prefix       = "kt-test"
   app_env           = "staging"
   create_workloads  = true
   network_name      = "net"

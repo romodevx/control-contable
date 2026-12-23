@@ -20,7 +20,7 @@ import (
 	taxpayers "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
-// newBackfiller wires both modules' backfills over one cc_worker unit of
+// newBackfiller wires both modules' backfills over one kt_worker unit of
 // work manager (pool), so the incomes and expenses of a user, and the
 // taxpayer reads they make, share that user's transaction. now is the
 // derivation's "today" (the domain refuses later dates).
@@ -55,7 +55,7 @@ func newBackfiller(pool *sql.DB, now clock.Clock) (*backfiller, error) {
 
 // userStore lists the users through the System unit of work (no user
 // context) and the SECURITY DEFINER withholding_backfill_users(): user ids
-// only. cc_worker itself reads no users row.
+// only. kt_worker itself reads no users row.
 type userStore struct {
 	system tx.SystemManager
 }

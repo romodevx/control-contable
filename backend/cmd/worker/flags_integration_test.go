@@ -27,7 +27,7 @@ const (
 )
 
 // M9-11, MODULE-reminders §3: the worker's production jobs as newJobs wires
-// them, run once each over Postgres as cc_worker on a day the seeded user's
+// them, run once each over Postgres as kt_worker on a day the seeded user's
 // reminder is due. The reminder job sends and logs only while
 // module_reminders is effectively ON (its prerequisite module_taxpayers
 // included); the platform purge is not behind any module flag and deletes
@@ -84,7 +84,7 @@ func setFlags(t *testing.T, owner *sql.DB, off []string) {
 	}
 }
 
-// seedExpiredLog writes, as cc_worker for reminderUser, a reminder log row
+// seedExpiredLog writes, as kt_worker for reminderUser, a reminder log row
 // of expiredPeriod and backdates it past the purge cutoff as the owner
 // (FORCE RLS lifted in that transaction only: the owner has no policy).
 func seedExpiredLog(t *testing.T, workerDB, owner *sql.DB) {
@@ -110,7 +110,7 @@ func seedExpiredLog(t *testing.T, workerDB, owner *sql.DB) {
 	require.NoError(t, pgtest.CheckRLSForced(t.Context(), owner, pgtest.Table{Name: "notification_log", OwnerColumn: "user_id"}))
 }
 
-// countLog counts reminderUser's log rows of period, as cc_worker.
+// countLog counts reminderUser's log rows of period, as kt_worker.
 func countLog(t *testing.T, workerDB *sql.DB, period string) int {
 	t.Helper()
 	tx, err := workerDB.BeginTx(t.Context(), nil)

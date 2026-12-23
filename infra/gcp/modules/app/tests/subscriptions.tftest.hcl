@@ -6,7 +6,7 @@ mock_provider "google" {}
 variables {
   project_id        = "test-project"
   region            = "northamerica-south1"
-  name_prefix       = "cc-test"
+  name_prefix       = "kt-test"
   app_env           = "staging"
   create_workloads  = true
   network_name      = "net"
@@ -46,7 +46,7 @@ run "webhook_secrets_are_api_only_and_bindings_are_per_secret" {
     subscriptions_settings = {
       project_id            = "rc-project"
       accepted_environments = ["SANDBOX"]
-      product_periods       = { cc_pro_monthly = "monthly", cc_pro_yearly = "yearly" }
+      product_periods       = { kt_pro_monthly = "monthly", kt_pro_yearly = "yearly" }
       sandbox_allowed_users = ["keyed-hash-a"]
     }
   }

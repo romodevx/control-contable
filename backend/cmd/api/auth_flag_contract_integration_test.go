@@ -161,7 +161,7 @@ func uniqueOps(probes []authProbe) []string {
 }
 
 // bucketRows is the state of every rate-limit bucket (scope, digest and
-// tat), read as cc_app: a snapshot, so a re-spent bucket shows too.
+// tat), read as kt_app: a snapshot, so a re-spent bucket shows too.
 func (e contractEnv) bucketRows(t *testing.T) []string {
 	t.Helper()
 	rows, err := e.app.QueryContext(t.Context(),

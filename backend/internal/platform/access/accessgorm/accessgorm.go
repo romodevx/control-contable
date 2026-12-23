@@ -1,5 +1,5 @@
 // Package accessgorm is the PostgreSQL adapter of the AccessPolicy ports
-// (GORM, ADR-0001). It runs as cc_app inside the caller's unit of work
+// (GORM, ADR-0001). It runs as kt_app inside the caller's unit of work
 // (pgdb.Conn), so the RLS policies on entitlements and user_usage see the
 // context user: another user's rows are invisible and untouchable.
 package accessgorm

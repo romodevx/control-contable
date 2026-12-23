@@ -235,7 +235,7 @@ func TestWithholdings_RowsWithoutTheFactsTakeNeutralDefaults(t *testing.T) {
 	assert.Zero(t, ruleIDs)
 }
 
-// The use cases write the facts and the derivation through cc_app (the cash_over_limit
+// The use cases write the facts and the derivation through kt_app (the cash_over_limit
 // pattern); RLS keeps another user's rows out of reach, on the new columns too.
 func TestWithholdings_AppWritesTheNewColumnsOnlyOnItsOwnRows(t *testing.T) {
 	app := seedIncomeOwners(t, pgtest.NewDatabase(t))
@@ -306,7 +306,7 @@ func TestWithholdings_CategoryDefaultOperationKind(t *testing.T) {
 		assert.Equal(t, []string{kind}, kinds, category)
 	}
 
-	t.Run("the catalog stays read-only for cc_app", func(t *testing.T) {
+	t.Run("the catalog stays read-only for kt_app", func(t *testing.T) {
 		_, err := app.ExecContext(t.Context(), "UPDATE category_regime_rules SET default_operation_kind = 'other'")
 		requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	})

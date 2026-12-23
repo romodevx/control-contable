@@ -12,7 +12,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
-// Worker implements usecase.Candidates and usecase.Purger over the cc_worker
+// Worker implements usecase.Candidates and usecase.Purger over the kt_worker
 // definers (subscription_reconcile_candidates, subscription_sweep_stats and the
 // purges) and the module flag row.
 type Worker struct{}
@@ -51,7 +51,7 @@ func (Worker) Users(ctx context.Context, mode usecase.CandidateMode, horizon tim
 }
 
 // EnabledSince implements usecase.Candidates: when flag was last changed while it is
-// ON (feature_flags.updated_at), read as cc_worker.
+// ON (feature_flags.updated_at), read as kt_worker.
 func (Worker) EnabledSince(ctx context.Context, flag string) (time.Time, bool, error) {
 	db, err := pgdb.Conn(ctx)
 	if err != nil {

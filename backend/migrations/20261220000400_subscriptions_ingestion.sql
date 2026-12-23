@@ -1,21 +1,21 @@
 -- M7-3 ingestion definers and inbox hardening (PLAN-subscriptions M7-3.2 / M7-3.4,
 -- ADR-0019 D2 / D3, security review M7-1 F5 / F6). Expand-only.
 --
---   subscription_existing_users(uuid[])  cc_webhook: which of a pulled customer's ids
+--   subscription_existing_users(uuid[])  kt_webhook: which of a pulled customer's ids
 --                                        (id + aliases) are our users, for the
---                                        multi-user rule; cc_webhook has no read on users.
---   subscription_pro_holder(text)        cc_webhook: the user holding pro for a RevenueCat
+--                                        multi-user rule; kt_webhook has no read on users.
+--   subscription_pro_holder(text)        kt_webhook: the user holding pro for a RevenueCat
 --                                        subscription id, re-pulled before a grant retry.
---   subscription_sweep_stats()           cc_worker: active pro count (sweep pacing) and the
+--   subscription_sweep_stats()           kt_worker: active pro count (sweep pacing) and the
 --                                        oldest last_full_read_at (sweep lag).
--- Each returns ids or counts only and is owned by the NOLOGIN cc_worker_definer.
+-- Each returns ids or counts only and is owned by the NOLOGIN kt_worker_definer.
 
 -- +goose Up
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT SELECT (rc_original_transaction_id) ON entitlements TO cc_worker_definer;
-GRANT SELECT (last_full_read_at) ON subscriptions TO cc_worker_definer;
+GRANT SELECT (rc_original_transaction_id) ON entitlements TO kt_worker_definer;
+GRANT SELECT (last_full_read_at) ON subscriptions TO kt_worker_definer;
 
 -- +goose StatementBegin
 CREATE FUNCTION subscription_existing_users(p_ids uuid[]) RETURNS uuid[]
@@ -58,14 +58,14 @@ REVOKE ALL ON FUNCTION
   subscription_pro_holder(text),
   subscription_sweep_stats()
   FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION subscription_existing_users(uuid[]), subscription_pro_holder(text) TO cc_webhook;
-GRANT EXECUTE ON FUNCTION subscription_sweep_stats() TO cc_worker;
+GRANT EXECUTE ON FUNCTION subscription_existing_users(uuid[]), subscription_pro_holder(text) TO kt_webhook;
+GRANT EXECUTE ON FUNCTION subscription_sweep_stats() TO kt_worker;
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION subscription_existing_users(uuid[]) OWNER TO cc_worker_definer;
-ALTER FUNCTION subscription_pro_holder(text) OWNER TO cc_worker_definer;
-ALTER FUNCTION subscription_sweep_stats() OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION subscription_existing_users(uuid[]) OWNER TO kt_worker_definer;
+ALTER FUNCTION subscription_pro_holder(text) OWNER TO kt_worker_definer;
+ALTER FUNCTION subscription_sweep_stats() OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- F5: the projection holds only the ADR-0019 D4 allowlist (the Go allowlist stays the
 -- primary control; this one stops a regression from persisting anything else).
@@ -88,10 +88,10 @@ ALTER TABLE entitlements ADD CONSTRAINT entitlements_pro_subscription_id_trimmed
 
 ALTER TABLE entitlements DROP CONSTRAINT entitlements_pro_subscription_id_trimmed;
 ALTER TABLE revenuecat_events DROP CONSTRAINT revenuecat_events_projection_allowlist;
-SET LOCAL ROLE cc_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION subscription_sweep_stats();
 DROP FUNCTION subscription_pro_holder(text);
 DROP FUNCTION subscription_existing_users(uuid[]);
 RESET ROLE;
-REVOKE SELECT (last_full_read_at) ON subscriptions FROM cc_worker_definer;
-REVOKE SELECT (rc_original_transaction_id) ON entitlements FROM cc_worker_definer;
+REVOKE SELECT (last_full_read_at) ON subscriptions FROM kt_worker_definer;
+REVOKE SELECT (rc_original_transaction_id) ON entitlements FROM kt_worker_definer;

@@ -67,7 +67,7 @@ type incomesModule struct {
 }
 
 // newIncomesModule wires the incomes use cases (M3-04, M3-05) and their
-// handler (M3-06) over the shared cc_app unit of work, the taxpayers
+// handler (M3-06) over the shared kt_app unit of work, the taxpayers
 // module, the access policy (trial cap) and the rate catalog.
 func newIncomesModule(w incomesWiring) (incomesModule, error) {
 	if w.tx == nil || w.taxpayers == nil || w.rates == nil {

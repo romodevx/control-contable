@@ -376,7 +376,7 @@ func TestExpenseCatalog_ReadOnlyForTheApp(t *testing.T) {
 
 func TestExpenseCatalog_NoOtherRuntimeRoleReadsIt(t *testing.T) {
 	db := pgtest.NewDatabase(t)
-	// cc_worker reads the catalog since WH-08 (20261018100000, the withholdings backfill).
+	// kt_worker reads the catalog since WH-08 (20261018100000, the withholdings backfill).
 	for _, role := range []pgtest.Role{pgtest.RoleWebhook} {
 		for _, table := range expenseCatalogTables {
 			t.Run(string(role)+"/"+table, func(t *testing.T) {
@@ -388,7 +388,7 @@ func TestExpenseCatalog_NoOtherRuntimeRoleReadsIt(t *testing.T) {
 }
 
 // Global read-only pattern (P0-10, M2-02): ENABLE (not FORCE), one SELECT policy for
-// cc_app, no write policy, so a write granted by mistake is still refused or matches no row.
+// kt_app, no write policy, so a write granted by mistake is still refused or matches no row.
 func TestExpenseCatalog_RowSecurityDeniesUngrantedWrites(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
@@ -398,10 +398,10 @@ func TestExpenseCatalog_RowSecurityDeniesUngrantedWrites(t *testing.T) {
 			"SELECT relrowsecurity, relforcerowsecurity FROM pg_class WHERE oid = to_regclass($1)", table).
 			Scan(&enabled, &forced))
 		assert.True(t, enabled, "%s: RLS enabled", table)
-		assert.False(t, forced, "%s: not forced, so cc_owner keeps writing through migrations", table)
+		assert.False(t, forced, "%s: not forced, so kt_owner keeps writing through migrations", table)
 	}
 	_, err := owner.ExecContext(t.Context(),
-		"GRANT INSERT, UPDATE, DELETE ON expense_categories, category_regime_rules TO cc_app")
+		"GRANT INSERT, UPDATE, DELETE ON expense_categories, category_regime_rules TO kt_app")
 	require.NoError(t, err)
 	app := db.Connect(t, pgtest.RoleApp)
 

@@ -20,7 +20,7 @@ import (
 )
 
 // Contract tests of the estimate and breakdown operations (M5-23) through
-// the real composition root over Postgres as cc_app, with module_tax_engine
+// the real composition root over Postgres as kt_app, with module_tax_engine
 // ON and OFF, and with its prerequisite module_taxpayers OFF. The estimate's
 // "today" is estToday (20 October 2026); the records are TX-NET-01's
 // (MODULE-tax-engine §3), entered as SQL rows under the user's RLS context

@@ -35,7 +35,7 @@ func TestMain(m *testing.M) {
 }
 
 // The expense use cases over the real stores, migrations, access policy,
-// taxpayers queries and tax parameters, as cc_app under RLS, wired the way
+// taxpayers queries and tax parameters, as kt_app under RLS, wired the way
 // cmd/api wires them (M4-07). Fixture ids are this suite's own; every
 // test gets its own cloned database.
 const (
@@ -52,7 +52,7 @@ const (
 // today is the use cases' frozen clock: 13 October 2026 in Mexico City.
 var today = time.Date(2026, time.October, 13, 12, 0, 0, 0, clock.Location())
 
-// registerSQL is sign-up as cc_app does it under the new user's context: the
+// registerSQL is sign-up as kt_app does it under the new user's context: the
 // user, its counters and a 7-day trial starting at the database's now().
 var registerSQL = []string{
 	`WITH v(id) AS (SELECT $1::uuid)

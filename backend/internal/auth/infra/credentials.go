@@ -18,7 +18,7 @@ const readCredentialsSQL = "SELECT id::text AS id, password_hash, status FROM au
 const statusActive = "active"
 
 // CredentialStore implements usecase.CredentialLookup over the SECURITY
-// DEFINER function auth_lookup_credentials, the only way cc_app reads another
+// DEFINER function auth_lookup_credentials, the only way kt_app reads another
 // user's credentials under FORCE RLS (D1). It runs in the unit of work in ctx.
 type CredentialStore struct{}
 

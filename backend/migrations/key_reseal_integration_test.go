@@ -13,7 +13,7 @@ import (
 )
 
 // Key re-seal migration (ADR-0012): the worker's cross-user list of the rows still
-// sealed with a retired key, the per-key row counts (readiness), cc_worker's per-user
+// sealed with a retired key, the per-key row counts (readiness), kt_worker's per-user
 // right to rewrite a sealed column, and the hash version columns of the blind indexes.
 
 const (
@@ -143,7 +143,7 @@ func TestKeyReseal_KeyUsageCountsRowsPerVersion(t *testing.T) {
 	}, got)
 }
 
-// cc_worker rewrites a sealed column only under the row owner's context, and only the
+// kt_worker rewrites a sealed column only under the row owner's context, and only the
 // ciphertext and its key id: never a hash, a name or another user's row.
 func TestKeyReseal_WorkerRewritesOnlyOwnSealedColumns(t *testing.T) {
 	f := seedResealFixture(t)
@@ -196,7 +196,7 @@ func TestKeyReseal_WorkerRewritesOnlyOwnSealedColumns(t *testing.T) {
 }
 
 // The re-seal reads the row FOR UPDATE under the owner's context; without a context
-// cc_worker still sees no users or taxpayers row.
+// kt_worker still sees no users or taxpayers row.
 func TestKeyReseal_WorkerLocksOwnRowsAndSeesNothingWithoutContext(t *testing.T) {
 	f := seedResealFixture(t)
 	require.NoError(t, pgtest.AsUser(t.Context(), f.worker, userA, func(tx *sql.Tx) error {

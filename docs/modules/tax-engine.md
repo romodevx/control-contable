@@ -381,14 +381,14 @@ Measured in PR #102 (M5-23) with one user, 3 regimes (612, 606, 625) and 50,000 
 
 The budget is **p95 < 300 ms**, and the test fails above it. One estimate runs 7 statements;
 the two aggregates dominate (incomes 21.3 ms, expenses 9.9 ms under EXPLAIN ANALYZE as
-`cc_app` with RLS; the rest are under 0.1 ms each). The pure engine (3 regimes, 10 months, the
+`kt_app` with RLS; the rest are under 0.1 ms each). The pure engine (3 regimes, 10 months, the
 real registry and parameters, no I/O) takes about **0.18 ms** per estimate against a 2 ms
 budget. Re-run on 2026-10-14 for these docs: p95 85.1 / 90.1 ms (estimate) and 83.7 / 88.9 ms
 (breakdown).
 
 ```sh
 cd backend
-CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_estimateReadPath -v ./cmd/api/   # needs Docker
+KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_estimateReadPath -v ./cmd/api/   # needs Docker
 go test -run '^$' -bench EstimateMonth -benchmem ./internal/taxengine/
 ```
 

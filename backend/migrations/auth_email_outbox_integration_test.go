@@ -21,9 +21,9 @@ import (
 // Auth email outbox (M1-06 carry-over): register and resendVerification enqueue their
 // emails in the request's own transaction and a worker job delivers them, so the
 // response time no longer says whether an email holds an account. The table is
-// service-only: cc_app reaches it only through auth_email_outbox_enqueue, cc_worker
+// service-only: kt_app reaches it only through auth_email_outbox_enqueue, kt_worker
 // only through claim / finish / retry, all SECURITY DEFINER functions owned by
-// cc_auth_definer; no runtime role reads or writes it directly.
+// kt_auth_definer; no runtime role reads or writes it directly.
 
 const (
 	authEmailOutboxVersion = 20261023100000
@@ -141,7 +141,7 @@ func TestAuthEmailOutbox_RLSEnabledAndForced(t *testing.T) {
 }
 
 // Service-only: no runtime role touches the table directly, and even its owner sees no
-// row under FORCE RLS (no owner policy). Only cc_auth_definer has policies.
+// row under FORCE RLS (no owner policy). Only kt_auth_definer has policies.
 func TestAuthEmailOutbox_NoDirectAccess(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -172,23 +172,23 @@ SELECT DISTINCT r::text FROM pg_policies, unnest(roles) AS r
 WHERE tablename = 'auth_email_outbox' ORDER BY 1`), "only the definers have policies")
 }
 
-// Each runtime role runs only its side: cc_app enqueues, cc_worker delivers.
+// Each runtime role runs only its side: kt_app enqueues, kt_worker delivers.
 func TestAuthEmailOutbox_FunctionGrants(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 
 	grantees := func(signature string) []string {
 		return queryStrings(t, owner, `
 SELECT r.rolname::text FROM pg_roles r
-WHERE r.rolname LIKE 'cc\_%' AND r.rolname NOT IN ('cc_owner', 'cc_auth_definer')
+WHERE r.rolname LIKE 'kt\_%' AND r.rolname NOT IN ('kt_owner', 'kt_auth_definer')
   AND has_function_privilege(r.oid, $1, 'EXECUTE') ORDER BY 1`, signature)
 	}
-	assert.Equal(t, []string{"cc_app"}, grantees("auth_email_outbox_enqueue(uuid, bytea, timestamptz)"))
+	assert.Equal(t, []string{"kt_app"}, grantees("auth_email_outbox_enqueue(uuid, bytea, timestamptz)"))
 	for _, fn := range []string{
 		"auth_email_outbox_claim(integer, integer)",
 		"auth_email_outbox_finish(uuid, uuid)",
 		"auth_email_outbox_retry(uuid, uuid, integer)",
 	} {
-		assert.Equal(t, []string{"cc_worker"}, grantees(fn), fn)
+		assert.Equal(t, []string{"kt_worker"}, grantees(fn), fn)
 	}
 	assert.Equal(t, []string{
 		"auth_email_outbox_claim " + authDefinerRole + " true",

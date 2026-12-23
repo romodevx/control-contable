@@ -21,7 +21,7 @@ import (
 )
 
 // Contract tests of the 7 module_expenses operations (M4-07) through the
-// real composition root over Postgres as cc_app, with the flag ON and OFF.
+// real composition root over Postgres as kt_app, with the flag ON and OFF.
 // module_auth and module_taxpayers stay ON: they are how the users sign up
 // and get a taxpayer.
 

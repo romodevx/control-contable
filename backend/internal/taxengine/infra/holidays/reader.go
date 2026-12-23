@@ -1,7 +1,7 @@
 // Package holidays is the tax engine's reader of the global holidays
 // tables (migration 20261021100000, M9-03): the seeded years and the days
 // that move a due date, as the fiscal kernel's HolidaySet. It holds no
-// pool: it runs on the unit of work in ctx (cc_app, SELECT only).
+// pool: it runs on the unit of work in ctx (kt_app, SELECT only).
 package holidays
 
 import (

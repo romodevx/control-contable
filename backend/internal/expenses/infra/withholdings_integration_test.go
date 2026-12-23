@@ -28,7 +28,7 @@ func feesUSW6(t *testing.T, n int) usecase.CreateInput {
 	return in
 }
 
-// The derivation is stored as cc_app under RLS, column by column, and read
+// The derivation is stored as kt_app under RLS, column by column, and read
 // back whole: rule ids, table version, detail and the creditable split.
 func TestCreate_USW6StoresTheDerivation(t *testing.T) {
 	e := newEnv(t)

@@ -11,7 +11,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
-// Inbox implements usecase.Inbox on revenuecat_events (cc_webhook, System unit of work).
+// Inbox implements usecase.Inbox on revenuecat_events (kt_webhook, System unit of work).
 type Inbox struct{}
 
 var _ usecase.Inbox = Inbox{}

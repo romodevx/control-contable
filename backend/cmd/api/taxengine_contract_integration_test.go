@@ -18,7 +18,7 @@ import (
 )
 
 // Contract tests of the tax-inputs operations (M5-21) through the real
-// composition root over Postgres as cc_app, with module_tax_engine ON and
+// composition root over Postgres as kt_app, with module_tax_engine ON and
 // OFF. module_auth and module_taxpayers stay ON: they are how the users sign
 // up and create their taxpayers (module_taxpayers OFF hiding these routes
 // is TestTaxEngineRoutes_needTheTaxpayersFlagToo and the platform sweep).

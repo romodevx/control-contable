@@ -7,7 +7,7 @@ mock_provider "google" {}
 variables {
   project_id        = "test-project"
   region            = "northamerica-south1"
-  name_prefix       = "cc-test"
+  name_prefix       = "kt-test"
   app_env           = "staging"
   create_workloads  = true
   network_name      = "net"
@@ -34,12 +34,12 @@ run "ai_disabled_by_default" {
   }
 
   assert {
-    condition     = google_secret_manager_secret.this["anthropic-api-key"].secret_id == "cc-test-anthropic-api-key"
+    condition     = google_secret_manager_secret.this["anthropic-api-key"].secret_id == "kt-test-anthropic-api-key"
     error_message = "The key secret container exists even with AI off."
   }
 
   assert {
-    condition     = !contains(output.secret_ids, "cc-test-anthropic-api-key")
+    condition     = !contains(output.secret_ids, "kt-test-anthropic-api-key")
     error_message = "The optional key must not gate create_workloads."
   }
 }
@@ -105,13 +105,13 @@ run "ai_enabled_defaults" {
     condition = alltrue([
       for event, policy in google_monitoring_alert_policy.ai_event :
       strcontains(policy.conditions[0].condition_matched_log[0].filter, "jsonPayload.event=\"${event}\"") &&
-      strcontains(policy.conditions[0].condition_matched_log[0].filter, "resource.labels.service_name=\"cc-test-api\"")
+      strcontains(policy.conditions[0].condition_matched_log[0].filter, "resource.labels.service_name=\"kt-test-api\"")
     ])
     error_message = "Each AI alert must match its event name on the API service."
   }
 
   assert {
-    condition     = contains(output.secret_ids, "cc-test-anthropic-api-key")
+    condition     = contains(output.secret_ids, "kt-test-anthropic-api-key")
     error_message = "Once referenced by the API, the key needs a version before create_workloads (Cloud Run refuses a secret with none)."
   }
 

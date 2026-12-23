@@ -16,10 +16,10 @@ import (
 )
 
 // Auth service migration (M1-03): legal_documents, trial_registry and the SECURITY
-// DEFINER functions owned by cc_auth_definer.
+// DEFINER functions owned by kt_auth_definer.
 
 const (
-	definerRole = "cc_auth_definer"
+	definerRole = "kt_auth_definer"
 
 	sqlstateInvalidParameterValue = "22023"
 	sqlstateRestrictViolation     = "23001"
@@ -43,14 +43,14 @@ const (
 
 // authFunctions are every auth definer function (M1-03 and M1-05), by signature, with
 // the roles that may execute them besides their owner. email_verification_upsert lost
-// cc_app's EXECUTE in M1-05 (D7): register and resend replaced it.
+// kt_app's EXECUTE in M1-05 (D7): register and resend replaced it.
 var authFunctions = map[string][]string{
-	"auth_lookup_credentials(bytea)":                                        {"cc_app"},
-	"email_verification_consume(bytea,bytea)":                               {"cc_app"},
+	"auth_lookup_credentials(bytea)":                                        {"kt_app"},
+	"email_verification_consume(bytea,bytea)":                               {"kt_app"},
 	"email_verification_upsert(bytea,bytea,jsonb,timestamp with time zone)": nil,
-	"email_verification_start(bytea,bytea,jsonb,timestamp with time zone)":  {"cc_app"},
-	"email_verification_resend(bytea,bytea,timestamp with time zone)":       {"cc_app"},
-	"trial_registry_check_and_insert(bytea)":                                {"cc_app"},
+	"email_verification_start(bytea,bytea,jsonb,timestamp with time zone)":  {"kt_app"},
+	"email_verification_resend(bytea,bytea,timestamp with time zone)":       {"kt_app"},
+	"trial_registry_check_and_insert(bytea)":                                {"kt_app"},
 }
 
 // blindIndex stands in for the app-side HMAC: any 32-byte digest fits the columns.
@@ -76,15 +76,15 @@ func consume(t *testing.T, app *sql.DB, emailHash, codeHash []byte) consumeResul
 	return r
 }
 
-// upsertVerification writes a pending sign-up through M1-03's upsert. Since M1-05 cc_app
-// may no longer call it (D7), the fixture runs it as its owner, cc_auth_definer, through
-// an owner connection (cc_owner may SET ROLE to it).
+// upsertVerification writes a pending sign-up through M1-03's upsert. Since M1-05 kt_app
+// may no longer call it (D7), the fixture runs it as its owner, kt_auth_definer, through
+// an owner connection (kt_owner may SET ROLE to it).
 func upsertVerification(t *testing.T, owner *sql.DB, emailHash, codeHash []byte, pending, ttl string) {
 	t.Helper()
 	require.NoError(t, asDefiner(t, owner, callUpsert, emailHash, codeHash, pending, ttl))
 }
 
-// asDefiner runs query as cc_auth_definer in its own committed transaction.
+// asDefiner runs query as kt_auth_definer in its own committed transaction.
 func asDefiner(t *testing.T, owner *sql.DB, query string, args ...any) error {
 	t.Helper()
 	tx, err := owner.BeginTx(t.Context(), nil)
@@ -108,7 +108,7 @@ func checkTrial(t *testing.T, app *sql.DB, emailHash []byte) bool {
 }
 
 // The definer role holds the cross-user reach, so it must be unable to log in, bypass
-// RLS or be reached by any runtime role; cc_owner may SET ROLE to it (the migration
+// RLS or be reached by any runtime role; kt_owner may SET ROLE to it (the migration
 // transfers ownership) but does not inherit its privileges or policies.
 func TestAuthDefinerRole_Posture(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
@@ -125,14 +125,14 @@ func TestAuthDefinerRole_Posture(t *testing.T) {
 
 	members := queryStrings(t, owner, `
 SELECT pg_get_userbyid(m.member) || ' inherit=' || m.inherit_option || ' set=' || m.set_option || ' admin=' || m.admin_option
-FROM pg_auth_members m WHERE m.roleid = 'cc_auth_definer'::regrole ORDER BY 1`)
-	assert.Equal(t, []string{"cc_owner inherit=false set=true admin=false"}, members)
+FROM pg_auth_members m WHERE m.roleid = 'kt_auth_definer'::regrole ORDER BY 1`)
+	assert.Equal(t, []string{"kt_owner inherit=false set=true admin=false"}, members)
 
 	// The relaxed bootstrap check exempts exactly this edge, so pin the other direction:
 	// the definer role reaches no other role.
 	memberOf := queryStrings(t, owner, `
-SELECT pg_get_userbyid(m.roleid) FROM pg_auth_members m WHERE m.member = 'cc_auth_definer'::regrole`)
-	assert.Empty(t, memberOf, "cc_auth_definer is a member of no role")
+SELECT pg_get_userbyid(m.roleid) FROM pg_auth_members m WHERE m.member = 'kt_auth_definer'::regrole`)
+	assert.Empty(t, memberOf, "kt_auth_definer is a member of no role")
 
 	var schemaCreate bool
 	require.NoError(t, owner.QueryRowContext(t.Context(),
@@ -141,7 +141,7 @@ SELECT pg_get_userbyid(m.roleid) FROM pg_auth_members m WHERE m.member = 'cc_aut
 }
 
 // Each function is SECURITY DEFINER, owned by the definer role, pins a search_path that
-// ends in pg_temp and is executable by cc_app alone.
+// ends in pg_temp and is executable by kt_app alone.
 func TestAuthFunctions_DefinerOwnedPinnedAndAppOnly(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
@@ -176,7 +176,7 @@ WHERE p.oid = $1::regprocedure AND a.privilege_type = 'EXECUTE' ORDER BY 1`, fn)
 	}
 }
 
-// The functions are the ONLY path: cc_app reaches none of the service tables, and sees
+// The functions are the ONLY path: kt_app reaches none of the service tables, and sees
 // no other user's credentials, directly.
 func TestAuthServiceTables_AppCannotReachThemDirectly(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -213,11 +213,11 @@ func TestAuthServiceTables_AppCannotReachThemDirectly(t *testing.T) {
 		assert.Zero(t, seen)
 	})
 
-	t.Run("the definer policies do not leak to cc_owner", func(t *testing.T) {
+	t.Run("the definer policies do not leak to kt_owner", func(t *testing.T) {
 		var seen int
 		require.NoError(t, db.Connect(t, pgtest.RoleOwner).QueryRowContext(t.Context(),
 			"SELECT count(*) FROM users").Scan(&seen))
-		assert.Zero(t, seen, "FORCE RLS still binds the owner; it does not inherit cc_auth_definer")
+		assert.Zero(t, seen, "FORCE RLS still binds the owner; it does not inherit kt_auth_definer")
 	})
 }
 
@@ -267,7 +267,7 @@ func TestAuthLookupCredentials_SearchPathHijackFails(t *testing.T) {
 	app := db.Connect(t, pgtest.RoleApp)
 	seedUsers(t, app, userA)
 	_, err := db.Connect(t, pgtest.RoleOwner).ExecContext(t.Context(),
-		"GRANT TEMP ON DATABASE "+pgtest.QuoteIdent(db.Name)+" TO cc_app")
+		"GRANT TEMP ON DATABASE "+pgtest.QuoteIdent(db.Name)+" TO kt_app")
 	require.NoError(t, err)
 
 	conn, err := app.Conn(t.Context())
@@ -476,7 +476,7 @@ func TestEmailVerificationUpsert_RejectsBadArguments(t *testing.T) {
 	})
 }
 
-// legal_documents is global: cc_app reads the seeded placeholders, nobody at runtime
+// legal_documents is global: kt_app reads the seeded placeholders, nobody at runtime
 // writes, and the worker and webhook read nothing.
 func TestLegalDocuments_SeededPlaceholdersReadOnlyToTheApp(t *testing.T) {
 	db := pgtest.NewDatabase(t)

@@ -24,13 +24,13 @@ type remindersHandler = remindershttp.Handler
 
 // remindersWiring is what the reminders module needs from the composition
 // root: the holidays (a boot snapshot over the reminders' own reader,
-// loadHolidays), the push token keys, the cc_app unit of work (the record
+// loadHolidays), the push token keys, the kt_app unit of work (the record
 // modules' shared manager), the per-user budgets and the logger the
 // calendar alerts go to.
 type remindersWiring struct {
 	env      config.Environment
 	keys     config.Reminders
-	tx       tx.Manager // cc_app
+	tx       tx.Manager // kt_app
 	holidays remindersusecase.HolidayCalendar
 	limits   *ratelimitpg.Store
 	logger   *slog.Logger
@@ -43,7 +43,7 @@ type remindersModule struct {
 }
 
 // newRemindersModule wires the tax calendar over the holidays snapshot and
-// the devices and settings use cases over the cc_app unit of work.
+// the devices and settings use cases over the kt_app unit of work.
 func newRemindersModule(w remindersWiring) (remindersModule, error) {
 	if w.limits == nil || w.logger == nil || w.tx == nil {
 		return remindersModule{}, fmt.Errorf("%w: reminders wiring", remindersusecase.ErrMissingDependency)

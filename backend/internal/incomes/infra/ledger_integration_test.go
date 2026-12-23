@@ -27,7 +27,7 @@ import (
 // The tax engine's income aggregate (M3-07, MODULE-tax-engine §2.4): one statement per
 // taxpayer and month range over the live incomes, by regime and month: the ISR income by
 // booked_on (the regime's basis) and the IVA and the withholdings by collected_on (IVA is
-// always cash, LIVA 1-B), as cc_app under the context user's RLS.
+// always cash, LIVA 1-B), as kt_app under the context user's RLS.
 
 // The ledger fixtures' taxpayers, inserted directly (the composite FK and the booked_on
 // trigger still check them). Ids are this file's own.
@@ -475,7 +475,7 @@ SELECT $1::uuid, $2::uuid, '601', counterparty, amount, rate,
        invoiced, CASE WHEN g %% 7 = 0 THEN NULL ELSE invoiced + g %% 40 END
 FROM g`, planIncomesPerUser)
 
-// EXPLAIN ANALYZE of the reader's own statement at ~50k rows, as cc_app under RLS: the two
+// EXPLAIN ANALYZE of the reader's own statement at ~50k rows, as kt_app under RLS: the two
 // partial indexes serve the incomes, never a sequential scan (data-model.md: "Each
 // critical query gets EXPLAIN ANALYZE in its module PR"). The basis lookup reads one
 // taxpayer_regimes row: on a table this small (one row per plan taxpayer) the planner's
@@ -502,7 +502,7 @@ func TestLedgerReader_IndexesServeTheAggregateAt50kRows(t *testing.T) {
 
 	q := infra.LedgerQuery{TaxpayerID: planTaxpayerID(7), FiscalYear: 2026, Through: time.September}
 	plan := explainIncomeSums(t, e, planUserID(7), q, false)
-	t.Logf("EXPLAIN (ANALYZE, BUFFERS) of the M3-07 aggregate, 2026-01..09, as cc_app:\n%s", plan)
+	t.Logf("EXPLAIN (ANALYZE, BUFFERS) of the M3-07 aggregate, 2026-01..09, as kt_app:\n%s", plan)
 	assert.True(t, strings.Contains(plan, "incomes_booked_idx"), "ISR by booked_on over its partial index")
 	assert.True(t, strings.Contains(plan, "incomes_collected_idx"), "IVA and withholdings by collected_on over its partial index")
 	assert.False(t, strings.Contains(plan, "Seq Scan on incomes"), "never a sequential scan of incomes")

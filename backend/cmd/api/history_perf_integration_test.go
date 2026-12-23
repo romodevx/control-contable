@@ -24,15 +24,15 @@ import (
 // incomes and 50,000 expenses in 2026 (five times the PRD's 10,000 a
 // year), read on 15 January 2027 so getHistory?fiscal_year=2026 lists all
 // twelve months, every one of them viewed. It records every statement one
-// getHistory issues (a pgx tracer on the cc_app pool), prints EXPLAIN
-// (ANALYZE, BUFFERS) of each as cc_app under RLS, pins the statement count,
+// getHistory issues (a pgx tracer on the kt_app pool), prints EXPLAIN
+// (ANALYZE, BUFFERS) of each as kt_app under RLS, pins the statement count,
 // compares the one aggregate pass with twelve getTaxpayerEstimate calls,
 // then measures getHistory end to end through the router (authentication,
 // flag gate, per-user read budget, use case, JSON): p95 < 1 s.
 //
 // It seeds 100k rows, so it runs only on demand:
 //
-//	CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_historyReadPath -v ./cmd/api/
+//	KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_historyReadPath -v ./cmd/api/
 const (
 	histPerfSequential = 300
 	histPerfConcurrent = 200
@@ -122,8 +122,8 @@ func (h historyPerfEnv) get(t *testing.T) func(string) time.Duration {
 }
 
 func TestPerf_historyReadPath(t *testing.T) {
-	if os.Getenv("CC_PERF") == "" {
-		t.Skip("set CC_PERF=1 to seed 100k records and measure the history read path")
+	if os.Getenv("KT_PERF") == "" {
+		t.Skip("set KT_PERF=1 to seed 100k records and measure the history read path")
 	}
 	h := newHistoryPerfEnv(t, perfIncomes)
 	get := h.get(t)

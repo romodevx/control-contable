@@ -1,7 +1,7 @@
 # Cloud SQL for PostgreSQL 18 (ADR-0001): private IP only, TLS required, automated
 # backups and PITR kept in the region (data residency), deletion protection on both
 # Terraform and the API. Terraform creates the database but NO users: the bootstrap
-# superuser password and the cc_* roles are set by hand (runbooks/deploy-gcp.md §3), so
+# superuser password and the kt_* roles are set by hand (runbooks/deploy-gcp.md §3), so
 # no password ever lands in the Terraform state.
 
 resource "google_sql_database_instance" "this" {

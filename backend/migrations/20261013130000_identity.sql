@@ -7,7 +7,7 @@
 --     and one policy per operation and role keyed on (SELECT app_user_id()), an initplan
 --     evaluated once per query. An unset context is NULL and matches no row.
 --   * email_verifications is pre-account (no user to key on): ENABLE, not FORCE, and no
---     policy. Deny-all to every runtime role; reached only through cc_owner's SECURITY
+--     policy. Deny-all to every runtime role; reached only through kt_owner's SECURITY
 --     DEFINER functions (M1-03), which FORCE would lock out.
 --   * Privileges are granted per table, per role and, for writes, per column. A privilege
 --     without a matching policy is still refused or matches no row.
@@ -67,22 +67,22 @@ ALTER TABLE users FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads and changes only their own row. Registration sets the context to
 -- the new id before the INSERT; login reads across users only through the definer
 -- function auth_lookup_credentials (M1-03), never through these policies.
-CREATE POLICY users_select_own ON users FOR SELECT TO cc_app
+CREATE POLICY users_select_own ON users FOR SELECT TO kt_app
   USING (id = (SELECT app_user_id()));
-CREATE POLICY users_insert_own ON users FOR INSERT TO cc_app
+CREATE POLICY users_insert_own ON users FOR INSERT TO kt_app
   WITH CHECK (id = (SELECT app_user_id()));
-CREATE POLICY users_update_own ON users FOR UPDATE TO cc_app
+CREATE POLICY users_update_own ON users FOR UPDATE TO kt_app
   USING (id = (SELECT app_user_id()))
   WITH CHECK (id = (SELECT app_user_id()));
-CREATE POLICY users_delete_own ON users FOR DELETE TO cc_app
+CREATE POLICY users_delete_own ON users FOR DELETE TO kt_app
   USING (id = (SELECT app_user_id()));
 -- id, status and the audit columns are not writable by the API; status is an operator
--- decision (cc_owner). cc_webhook and cc_worker get nothing: FK checks need no grant.
-GRANT SELECT, DELETE ON users TO cc_app;
+-- decision (kt_owner). kt_webhook and kt_worker get nothing: FK checks need no grant.
+GRANT SELECT, DELETE ON users TO kt_app;
 GRANT INSERT (id, email_hash, email_encrypted, email_key_id, password_hash, name, email_verified_at)
-  ON users TO cc_app;
+  ON users TO kt_app;
 GRANT UPDATE (email_hash, email_encrypted, email_key_id, password_hash, name, email_verified_at)
-  ON users TO cc_app;
+  ON users TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- user_usage: per-user created-record counters for the trial caps (PRD §7). One row per
@@ -129,24 +129,24 @@ ALTER TABLE user_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_usage FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads, creates and increments only their own counters. No DELETE policy
 -- or grant: the row goes away only with its user (cascade).
-CREATE POLICY user_usage_select_own ON user_usage FOR SELECT TO cc_app
+CREATE POLICY user_usage_select_own ON user_usage FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY user_usage_insert_own ON user_usage FOR INSERT TO cc_app
+CREATE POLICY user_usage_insert_own ON user_usage FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY user_usage_update_own ON user_usage FOR UPDATE TO cc_app
+CREATE POLICY user_usage_update_own ON user_usage FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- INSERT only names the user: the counters always start at their zero defaults.
-GRANT SELECT ON user_usage TO cc_app;
-GRANT INSERT (user_id) ON user_usage TO cc_app;
-GRANT UPDATE (incomes_created, expenses_created) ON user_usage TO cc_app;
+GRANT SELECT ON user_usage TO kt_app;
+GRANT INSERT (user_id) ON user_usage TO kt_app;
+GRANT UPDATE (incomes_created, expenses_created) ON user_usage TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- entitlements: what a user may do (PRD §7). One row per kind and user:
---   * trial  source registration, written by cc_app at sign-up, always ends (7 days).
---   * pro    source revenuecat, written by cc_webhook / sync from RevenueCat; carries the
+--   * trial  source registration, written by kt_app at sign-up, always ends (7 days).
+--   * pro    source revenuecat, written by kt_webhook / sync from RevenueCat; carries the
 --            store product and original transaction ids; always ends (renewal date).
---   * comp   source admin, granted by an operator as cc_owner (demo / QA accounts);
+--   * comp   source admin, granted by an operator as kt_owner (demo / QA accounts);
 --            may be open-ended (ends_at NULL).
 -- Each writer is limited to its own kind by RLS, so a compromised API pool cannot grant
 -- itself pro, and the webhook cannot touch trial or comp rows.
@@ -179,7 +179,7 @@ CREATE TABLE entitlements (
     END)
 );
 COMMENT ON TABLE entitlements IS
-  'trial/pro/comp per user (RLS on user_id). cc_app writes trial, cc_webhook pro, cc_owner comp.';
+  'trial/pro/comp per user (RLS on user_id). kt_app writes trial, kt_webhook pro, kt_owner comp.';
 
 CREATE TRIGGER entitlements_set_updated_at
   BEFORE UPDATE ON entitlements
@@ -190,35 +190,35 @@ ALTER TABLE entitlements FORCE ROW LEVEL SECURITY;
 -- Intent: the API and the webhook read every entitlement of the context user (the access
 -- policy needs all kinds). The webhook sets app.current_user_id to the event's
 -- app_user_id (our user id) before touching this table.
-CREATE POLICY entitlements_select_own ON entitlements FOR SELECT TO cc_app, cc_webhook
+CREATE POLICY entitlements_select_own ON entitlements FOR SELECT TO kt_app, kt_webhook
   USING (user_id = (SELECT app_user_id()));
 -- Intent: the API only starts the user's own trial (registration), and starts it now:
 -- with the 7-day CHECK this keeps a compromised pool from minting a trial that begins
 -- later (and so ends later). 5 minutes absorbs app/DB clock skew and the gap between
 -- the transaction start (now()) and the app's own clock.
-CREATE POLICY entitlements_app_insert_trial ON entitlements FOR INSERT TO cc_app
+CREATE POLICY entitlements_app_insert_trial ON entitlements FOR INSERT TO kt_app
   WITH CHECK (
     user_id = (SELECT app_user_id()) AND kind = 'trial'
     AND starts_at BETWEEN now() - interval '5 minutes' AND now() + interval '5 minutes');
 -- Intent: the webhook writes only the context user's pro row.
-CREATE POLICY entitlements_webhook_insert_pro ON entitlements FOR INSERT TO cc_webhook
+CREATE POLICY entitlements_webhook_insert_pro ON entitlements FOR INSERT TO kt_webhook
   WITH CHECK (user_id = (SELECT app_user_id()) AND kind = 'pro');
-CREATE POLICY entitlements_webhook_update_pro ON entitlements FOR UPDATE TO cc_webhook
+CREATE POLICY entitlements_webhook_update_pro ON entitlements FOR UPDATE TO kt_webhook
   USING (user_id = (SELECT app_user_id()) AND kind = 'pro')
   WITH CHECK (user_id = (SELECT app_user_id()) AND kind = 'pro');
-CREATE POLICY entitlements_webhook_delete_pro ON entitlements FOR DELETE TO cc_webhook
+CREATE POLICY entitlements_webhook_delete_pro ON entitlements FOR DELETE TO kt_webhook
   USING (user_id = (SELECT app_user_id()) AND kind = 'pro');
--- Intent: FORCE applies to the owner too; operators grant and revoke comp as cc_owner,
+-- Intent: FORCE applies to the owner too; operators grant and revoke comp as kt_owner,
 -- one user at a time under that user's context, and nothing else.
-CREATE POLICY entitlements_owner_comp ON entitlements FOR ALL TO cc_owner
+CREATE POLICY entitlements_owner_comp ON entitlements FOR ALL TO kt_owner
   USING (user_id = (SELECT app_user_id()) AND kind = 'comp')
   WITH CHECK (user_id = (SELECT app_user_id()) AND kind = 'comp');
-GRANT SELECT ON entitlements TO cc_app, cc_webhook;
-GRANT INSERT (user_id, kind, source, starts_at, ends_at) ON entitlements TO cc_app;
+GRANT SELECT ON entitlements TO kt_app, kt_webhook;
+GRANT INSERT (user_id, kind, source, starts_at, ends_at) ON entitlements TO kt_app;
 GRANT INSERT (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id)
-  ON entitlements TO cc_webhook;
-GRANT UPDATE (starts_at, ends_at, rc_product_id, rc_original_transaction_id) ON entitlements TO cc_webhook;
-GRANT DELETE ON entitlements TO cc_webhook;
+  ON entitlements TO kt_webhook;
+GRANT UPDATE (starts_at, ends_at, rc_product_id, rc_original_transaction_id) ON entitlements TO kt_webhook;
+GRANT DELETE ON entitlements TO kt_webhook;
 
 -- ---------------------------------------------------------------------------------------
 -- email_verifications: pending sign-ups (ADR-0001 option A), one per email. Service-only:
@@ -252,7 +252,7 @@ CREATE TRIGGER email_verifications_set_updated_at
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 -- Intent: deny-all to every runtime role (no grant, no policy), even after a mistaken
--- grant. Not FORCE: cc_owner's SECURITY DEFINER functions must reach the rows.
+-- grant. Not FORCE: kt_owner's SECURITY DEFINER functions must reach the rows.
 ALTER TABLE email_verifications ENABLE ROW LEVEL SECURITY;
 
 -- +goose Down

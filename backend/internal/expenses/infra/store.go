@@ -22,7 +22,7 @@ const expenseIDLockClass int32 = 0x45585031 // "EXP1"
 const dateLayout = "2006-01-02"
 
 // Store implements usecase.ExpenseStore with GORM on the unit of work in
-// ctx (pgdb.Conn), as cc_app: RLS shows only the context user's rows.
+// ctx (pgdb.Conn), as kt_app: RLS shows only the context user's rows.
 type Store struct{}
 
 var _ usecase.ExpenseStore = Store{}
@@ -219,7 +219,7 @@ type editableColumn struct{ name, placeholder string }
 // editableColumns are exactly the columns the use cases write, in the order
 // editable returns their values. It is the allowlist every INSERT and
 // UPDATE is built from: no request field reaches a column not named here
-// (PR #136 note 1); cc_app's column grants are the backstop.
+// (PR #136 note 1); kt_app's column grants are the backstop.
 var editableColumns = []editableColumn{
 	{"regime_code", "?"}, {"category_code", "?"}, {"description", "?"}, {"amount_cents", "?"},
 	{"iva_rate", "?"}, {"iva_cents", "?"}, {"payment_method", "?"}, {"has_cfdi", "?"}, {"cfdi_uuid", "?"},

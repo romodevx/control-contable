@@ -134,27 +134,27 @@ ALTER TABLE economic_activities ENABLE ROW LEVEL SECURITY;
 ALTER TABLE economic_activities FORCE ROW LEVEL SECURITY;
 ALTER TABLE activity_category_hints ENABLE ROW LEVEL SECURITY;
 ALTER TABLE activity_category_hints FORCE ROW LEVEL SECURITY;
-CREATE POLICY economic_activity_catalogs_owner ON economic_activity_catalogs TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY economic_activities_owner ON economic_activities TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY activity_category_hints_owner ON activity_category_hints TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY economic_activity_catalogs_app_read ON economic_activity_catalogs FOR SELECT TO cc_app USING (status = 'active');
+CREATE POLICY economic_activity_catalogs_owner ON economic_activity_catalogs TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY economic_activities_owner ON economic_activities TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY activity_category_hints_owner ON activity_category_hints TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY economic_activity_catalogs_app_read ON economic_activity_catalogs FOR SELECT TO kt_app USING (status = 'active');
 -- Constant child-table policy leaves the GIN index usable; search joins the active catalog.
-CREATE POLICY economic_activities_app_read ON economic_activities FOR SELECT TO cc_app USING (true);
-CREATE POLICY activity_category_hints_app_read ON activity_category_hints FOR SELECT TO cc_app
+CREATE POLICY economic_activities_app_read ON economic_activities FOR SELECT TO kt_app USING (true);
+CREATE POLICY activity_category_hints_app_read ON activity_category_hints FOR SELECT TO kt_app
   USING (EXISTS (SELECT 1 FROM economic_activity_catalogs c WHERE c.id=catalog_version AND c.status='active'));
-CREATE POLICY economic_activity_catalogs_loader_write ON economic_activity_catalogs TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY economic_activities_loader_write ON economic_activities TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY activity_category_hints_loader_write ON activity_category_hints TO cc_legal_loader USING (true) WITH CHECK (true);
-GRANT SELECT ON economic_activity_catalogs, economic_activities, activity_category_hints TO cc_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON economic_activity_catalogs TO cc_owner;
-GRANT SELECT, INSERT, UPDATE, DELETE ON economic_activities, activity_category_hints TO cc_owner;
-GRANT USAGE ON SCHEMA public TO cc_legal_loader;
-GRANT SELECT, INSERT ON economic_activity_catalogs, economic_activities, activity_category_hints TO cc_legal_loader;
-GRANT UPDATE (updated_at, content_digest) ON economic_activity_catalogs TO cc_legal_loader;
-REVOKE ALL ON economic_activity_catalogs, economic_activities, activity_category_hints FROM PUBLIC, cc_worker, cc_webhook;
+CREATE POLICY economic_activity_catalogs_loader_write ON economic_activity_catalogs TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY economic_activities_loader_write ON economic_activities TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY activity_category_hints_loader_write ON activity_category_hints TO kt_legal_loader USING (true) WITH CHECK (true);
+GRANT SELECT ON economic_activity_catalogs, economic_activities, activity_category_hints TO kt_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON economic_activity_catalogs TO kt_owner;
+GRANT SELECT, INSERT, UPDATE, DELETE ON economic_activities, activity_category_hints TO kt_owner;
+GRANT USAGE ON SCHEMA public TO kt_legal_loader;
+GRANT SELECT, INSERT ON economic_activity_catalogs, economic_activities, activity_category_hints TO kt_legal_loader;
+GRANT UPDATE (updated_at, content_digest) ON economic_activity_catalogs TO kt_legal_loader;
+REVOKE ALL ON economic_activity_catalogs, economic_activities, activity_category_hints FROM PUBLIC, kt_worker, kt_webhook;
 -- The generated tsvector and the search query call the normalizer as the writing or reading role.
 REVOKE ALL ON FUNCTION activity_catalog_normalize(text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION activity_catalog_normalize(text) TO cc_legal_loader, cc_app;
+GRANT EXECUTE ON FUNCTION activity_catalog_normalize(text) TO kt_legal_loader, kt_app;
 
 -- +goose Down
 DROP TABLE activity_category_hints;

@@ -27,8 +27,8 @@ func sharedBudget(t *testing.T, pool *sql.DB) *rcv2.SharedBudget {
 	return rcv2.NewSharedBudget(store)
 }
 
-// TestSharedBudgetEachRoleTakesFromItsShare proves the D8 grants: the API (cc_app),
-// the worker (cc_worker) and webhook processing (cc_webhook) each spend from their
+// TestSharedBudgetEachRoleTakesFromItsShare proves the D8 grants: the API (kt_app),
+// the worker (kt_worker) and webhook processing (kt_webhook) each spend from their
 // own share, and no role can spend a share it does not own.
 func TestSharedBudgetEachRoleTakesFromItsShare(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -78,7 +78,7 @@ func TestSharedBudgetIsOneBucketAcrossRoles(t *testing.T) {
 	require.True(t, allowed, "the sweep share is separate")
 }
 
-// TestBudgetStoreIsSharedWithoutAnySecret: the API (cc_app) and the worker (cc_worker)
+// TestBudgetStoreIsSharedWithoutAnySecret: the API (kt_app) and the worker (kt_worker)
 // build their budget stores with NewBudgetStore, which needs no process secret (the
 // worker has no email pepper), and still spend from one reserved share.
 func TestBudgetStoreIsSharedWithoutAnySecret(t *testing.T) {

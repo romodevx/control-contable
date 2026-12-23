@@ -3,7 +3,7 @@
 //
 // Every write follows "poke and pull" (D2) and the read-outside-the-transaction rule
 // (D3): the RevenueCat read happens with no database transaction held, then a short
-// per-user transaction on the cc_webhook pool takes the user's advisory lock and applies
+// per-user transaction on the kt_webhook pool takes the user's advisory lock and applies
 // the read only if it was sent after the stored one (rc_state_at).
 package usecase
 
@@ -23,7 +23,7 @@ type CustomerSource interface {
 }
 
 // Directory answers cross-user questions through SECURITY DEFINER functions, inside a
-// System unit of work on the cc_webhook pool (cc_webhook reads no users row).
+// System unit of work on the kt_webhook pool (kt_webhook reads no users row).
 type Directory interface {
 	// ExistingUsers returns, sorted, the ids among ids that are users (at most 100 ids).
 	ExistingUsers(ctx context.Context, ids []domain.UserID) ([]domain.UserID, error)
@@ -62,7 +62,7 @@ type ProState struct {
 }
 
 // StateStore writes the RC mirror and the pro entitlement. Every method runs inside the
-// user's ReadWrite unit of work on the cc_webhook pool (RLS: the context user only).
+// user's ReadWrite unit of work on the kt_webhook pool (RLS: the context user only).
 type StateStore interface {
 	// Lock takes the user's transaction-scoped advisory lock (ADR-0019 D3).
 	Lock(ctx context.Context, user domain.UserID) error

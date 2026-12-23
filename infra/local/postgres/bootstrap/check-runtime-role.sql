@@ -1,4 +1,4 @@
--- Run while connected AS a runtime role (cc_app, cc_webhook, cc_worker).
+-- Run while connected AS a runtime role (kt_app, kt_webhook, kt_worker).
 -- Fails (ON_ERROR_STOP) unless the role is a plain login: no superuser, no BYPASSRLS,
 -- not the database owner, no DDL on schema public, no REPLICATION, no role membership,
 -- no CONNECT on the maintenance databases.

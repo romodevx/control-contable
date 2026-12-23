@@ -2,21 +2,21 @@
 -- trial_registry and the SECURITY DEFINER functions that are the only way the API
 -- reaches credentials, the trial registry and pending sign-ups.
 --
--- Definer design (fixes the P0-30 finding "a definer function owned by cc_owner sees no
+-- Definer design (fixes the P0-30 finding "a definer function owned by kt_owner sees no
 -- users rows, because FORCE RLS has no owner policy"):
---   * The functions are owned by cc_auth_definer, a NOLOGIN, NOBYPASSRLS role created by
---     the bootstrap (cc_owner has NOCREATEROLE). It is not a table owner, so RLS always
+--   * The functions are owned by kt_auth_definer, a NOLOGIN, NOBYPASSRLS role created by
+--     the bootstrap (kt_owner has NOCREATEROLE). It is not a table owner, so RLS always
 --     applies to it, FORCE or not.
 --   * Its reach is narrowed twice: column grants (only what each function reads or
 --     writes) and per-table policies keyed on app.auth_email_hash, a transaction-local
 --     setting each function binds to its own argument before touching a table and clears
 --     afterwards. Inside a call the role sees only the row of the email being processed.
---   * EXECUTE goes to cc_app only. search_path is pinned to pg_catalog, public, pg_temp
+--   * EXECUTE goes to kt_app only. search_path is pinned to pg_catalog, public, pg_temp
 --     (pg_temp last, so a temp table can never shadow a table) and every reference is
 --     schema-qualified as well.
---   * cc_owner is a member of cc_auth_definer WITH INHERIT FALSE, SET TRUE (bootstrap):
+--   * kt_owner is a member of kt_auth_definer WITH INHERIT FALSE, SET TRUE (bootstrap):
 --     ALTER ... OWNER requires that, and inheriting nothing keeps the definer policies
---     away from cc_owner. cc_owner already controls every table, so SET ROLE adds no reach.
+--     away from kt_owner. kt_owner already controls every table, so SET ROLE adds no reach.
 -- HMACs (email blind index, verification code) are computed app-side with server keys;
 -- the database stores and compares only 32-byte digests.
 
@@ -28,24 +28,24 @@ DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_roles
-    WHERE rolname = 'cc_auth_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+    WHERE rolname = 'kt_auth_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
   ) THEN
-    RAISE EXCEPTION 'role cc_auth_definer is missing or privileged'
+    RAISE EXCEPTION 'role kt_auth_definer is missing or privileged'
       USING HINT = 'Create it as in infra/local/postgres/bootstrap/roles.sql (make db-reset locally).';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_auth_members
-    WHERE roleid = 'cc_auth_definer'::regrole AND member = 'cc_owner'::regrole
+    WHERE roleid = 'kt_auth_definer'::regrole AND member = 'kt_owner'::regrole
       AND set_option AND NOT inherit_option
   ) THEN
-    RAISE EXCEPTION 'cc_owner must be a member of cc_auth_definer WITH INHERIT FALSE, SET TRUE'
+    RAISE EXCEPTION 'kt_owner must be a member of kt_auth_definer WITH INHERIT FALSE, SET TRUE'
       USING HINT = 'See infra/local/postgres/bootstrap/roles.sql.';
   END IF;
 END
 $$;
 -- +goose StatementEnd
 
-GRANT USAGE ON SCHEMA public TO cc_auth_definer;
+GRANT USAGE ON SCHEMA public TO kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
 -- legal_documents: versions of the privacy notices and the terms (global configuration,
@@ -81,24 +81,24 @@ CREATE TABLE legal_documents (
     review_status <> 'approved' OR coalesce(octet_length(content_sha256), 0) = 32)
 );
 COMMENT ON TABLE legal_documents IS
-  'Privacy notice / terms versions (global). Read by cc_app; written only by migrations as cc_owner.';
+  'Privacy notice / terms versions (global). Read by kt_app; written only by migrations as kt_owner.';
 
 CREATE TRIGGER legal_documents_set_updated_at
   BEFORE UPDATE ON legal_documents
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- Intent: global rows, so ENABLE (not FORCE, cc_owner writes them) with one read policy
--- for cc_app; no write policy exists for any runtime role.
+-- Intent: global rows, so ENABLE (not FORCE, kt_owner writes them) with one read policy
+-- for kt_app; no write policy exists for any runtime role.
 ALTER TABLE legal_documents ENABLE ROW LEVEL SECURITY;
 CREATE POLICY legal_documents_app_read ON legal_documents
-  FOR SELECT TO cc_app
+  FOR SELECT TO kt_app
   USING (true);
-GRANT SELECT ON legal_documents TO cc_app;
+GRANT SELECT ON legal_documents TO kt_app;
 
 INSERT INTO legal_documents (kind, version, url, effective_at) VALUES
-  ('privacy_notice_integral',   'v1', 'https://control-contable.invalid/legal/aviso-de-privacidad-integral',   '2026-10-13T00:00:00Z'),
-  ('privacy_notice_simplified', 'v1', 'https://control-contable.invalid/legal/aviso-de-privacidad-simplificado', '2026-10-13T00:00:00Z'),
-  ('terms',                     'v1', 'https://control-contable.invalid/legal/terminos',                      '2026-10-13T00:00:00Z');
+  ('privacy_notice_integral',   'v1', 'https://kontla.invalid/legal/aviso-de-privacidad-integral',   '2026-10-13T00:00:00Z'),
+  ('privacy_notice_simplified', 'v1', 'https://kontla.invalid/legal/aviso-de-privacidad-simplificado', '2026-10-13T00:00:00Z'),
+  ('terms',                     'v1', 'https://kontla.invalid/legal/terminos',                      '2026-10-13T00:00:00Z');
 
 -- consents (M1-02) now reference the exact version accepted. The FK supersedes M1-02's
 -- provisional kind CHECK ('privacy', 'terms'), which predates the contract's three
@@ -129,7 +129,7 @@ COMMENT ON TABLE trial_registry IS
 -- Definer row scope. auth_bind_email_hash validates a 32-byte digest and binds it to
 -- app.auth_email_hash for the rest of the transaction; auth_email_hash() reads it back
 -- (NULL when unset or cleared, so the policies below match nothing). Both are SECURITY
--- INVOKER and executable by cc_auth_definer only.
+-- INVOKER and executable by kt_auth_definer only.
 -- ---------------------------------------------------------------------------------------
 -- +goose StatementBegin
 CREATE FUNCTION auth_bind_email_hash(p_email_hash bytea) RETURNS void
@@ -145,7 +145,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_bind_email_hash(bytea) IS
-  'Validates a 32-byte email HMAC and scopes cc_auth_definer policies to it (transaction-local).';
+  'Validates a 32-byte email HMAC and scopes kt_auth_definer policies to it (transaction-local).';
 
 -- +goose StatementBegin
 CREATE FUNCTION auth_email_hash() RETURNS bytea
@@ -156,44 +156,44 @@ AS $$ SELECT decode(nullif(current_setting('app.auth_email_hash', true), ''), 'h
 COMMENT ON FUNCTION auth_email_hash() IS
   'Email HMAC bound by the running auth definer function; NULL outside one. Policy key.';
 
-GRANT EXECUTE ON FUNCTION auth_bind_email_hash(bytea), auth_email_hash() TO cc_auth_definer;
+GRANT EXECUTE ON FUNCTION auth_bind_email_hash(bytea), auth_email_hash() TO kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
--- Definer policies and grants. Each policy is TO cc_auth_definer only and matches only
+-- Definer policies and grants. Each policy is TO kt_auth_definer only and matches only
 -- the bound email's row.
 -- ---------------------------------------------------------------------------------------
 
 -- users (FORCE RLS): login reads id, password hash and status of the bound email.
-CREATE POLICY users_auth_definer_lookup ON users FOR SELECT TO cc_auth_definer
+CREATE POLICY users_auth_definer_lookup ON users FOR SELECT TO kt_auth_definer
   USING (email_hash = (SELECT auth_email_hash()));
-GRANT SELECT (id, email_hash, password_hash, status) ON users TO cc_auth_definer;
+GRANT SELECT (id, email_hash, password_hash, status) ON users TO kt_auth_definer;
 
 -- trial_registry: the definer inserts the bound email and may see only that row (the
 -- ON CONFLICT arbiter needs SELECT on email_hash). No UPDATE or DELETE: append-only.
 -- Intent: ENABLE, not FORCE (ownerless service table, as email_verifications); no
 -- runtime role has a grant or a policy, so it is deny-all to them.
 ALTER TABLE trial_registry ENABLE ROW LEVEL SECURITY;
-CREATE POLICY trial_registry_auth_definer_read ON trial_registry FOR SELECT TO cc_auth_definer
+CREATE POLICY trial_registry_auth_definer_read ON trial_registry FOR SELECT TO kt_auth_definer
   USING (email_hash = (SELECT auth_email_hash()));
-CREATE POLICY trial_registry_auth_definer_insert ON trial_registry FOR INSERT TO cc_auth_definer
+CREATE POLICY trial_registry_auth_definer_insert ON trial_registry FOR INSERT TO kt_auth_definer
   WITH CHECK (email_hash = (SELECT auth_email_hash()));
-GRANT SELECT (email_hash), INSERT (email_hash) ON trial_registry TO cc_auth_definer;
+GRANT SELECT (email_hash), INSERT (email_hash) ON trial_registry TO kt_auth_definer;
 
 -- email_verifications: the definer reads, writes and deletes the bound email's row.
 -- attempts and created_at are not insertable: a new row always starts at 0 attempts.
-CREATE POLICY email_verifications_auth_definer ON email_verifications FOR ALL TO cc_auth_definer
+CREATE POLICY email_verifications_auth_definer ON email_verifications FOR ALL TO kt_auth_definer
   USING (email_hash = (SELECT auth_email_hash()))
   WITH CHECK (email_hash = (SELECT auth_email_hash()));
-GRANT SELECT, DELETE ON email_verifications TO cc_auth_definer;
-GRANT INSERT (email_hash, code_hash, pending, expires_at) ON email_verifications TO cc_auth_definer;
-GRANT UPDATE (code_hash, pending, attempts, expires_at) ON email_verifications TO cc_auth_definer;
+GRANT SELECT, DELETE ON email_verifications TO kt_auth_definer;
+GRANT INSERT (email_hash, code_hash, pending, expires_at) ON email_verifications TO kt_auth_definer;
+GRANT UPDATE (code_hash, pending, attempts, expires_at) ON email_verifications TO kt_auth_definer;
 
 -- email_verification_failures: wrong codes per email over a 24 h window. A resend (or a
 -- new register) resets the per-code budget of email_verifications, so without this cap
 -- register -> 5 guesses -> register ... would brute-force the 6-digit code of an inbox
 -- the caller does not own. Kept apart from email_verifications so expiry, deletion or
 -- replacement of the pending row never resets it; the purge job drops rows whose window
--- ended. Same posture as trial_registry: ENABLE (not FORCE), cc_auth_definer only.
+-- ended. Same posture as trial_registry: ENABLE (not FORCE), kt_auth_definer only.
 CREATE TABLE email_verification_failures (
   email_hash        bytea       PRIMARY KEY,
   failures          smallint    NOT NULL DEFAULT 1,
@@ -205,11 +205,11 @@ COMMENT ON TABLE email_verification_failures IS
   'Wrong verification codes per email HMAC in a 24 h window (cap across resends). Service-only (definer function).';
 ALTER TABLE email_verification_failures ENABLE ROW LEVEL SECURITY;
 CREATE POLICY email_verification_failures_auth_definer ON email_verification_failures
-  FOR ALL TO cc_auth_definer
+  FOR ALL TO kt_auth_definer
   USING (email_hash = (SELECT auth_email_hash()))
   WITH CHECK (email_hash = (SELECT auth_email_hash()));
 GRANT SELECT, INSERT (email_hash), UPDATE (failures, window_started_at)
-  ON email_verification_failures TO cc_auth_definer;
+  ON email_verification_failures TO kt_auth_definer;
 
 -- ---------------------------------------------------------------------------------------
 -- auth_lookup_credentials: login. Returns the one user whose email_hash matches, with
@@ -234,7 +234,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION auth_lookup_credentials(bytea) IS
-  'Login lookup by email HMAC: (id, argon2id PHC, status) or no row. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Login lookup by email HMAC: (id, argon2id PHC, status) or no row. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- trial_registry_check_and_insert: true exactly once per email, ever (the first trial);
@@ -261,7 +261,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION trial_registry_check_and_insert(bytea) IS
-  'True on the first trial of an email HMAC, false ever after. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'True on the first trial of an email HMAC, false ever after. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- email_verification_upsert: starts (or restarts, on resend) a pending sign-up. A
@@ -302,7 +302,7 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) IS
-  'Start or restart a pending sign-up (new code, attempts = 0, expiry <= 1 h). Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Start or restart a pending sign-up (new code, attempts = 0, expiry <= 1 h). Definer: kt_auth_definer; EXECUTE: kt_app.';
 
 -- ---------------------------------------------------------------------------------------
 -- email_verification_consume: checks a code. Always returns one row:
@@ -380,9 +380,9 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION email_verification_consume(bytea, bytea) IS
-  'Check a verification code: verified|invalid|expired|locked (5 attempts per code, 15 per email per 24 h, single use). Commit non-verified outcomes. Definer: cc_auth_definer; EXECUTE: cc_app.';
+  'Check a verification code: verified|invalid|expired|locked (5 attempts per code, 15 per email per 24 h, single use). Commit non-verified outcomes. Definer: kt_auth_definer; EXECUTE: kt_app.';
 
--- EXECUTE: cc_app only. Granted while cc_owner still owns the functions; ALTER OWNER
+-- EXECUTE: kt_app only. Granted while kt_owner still owns the functions; ALTER OWNER
 -- then rewrites the grantor to the new owner.
 REVOKE ALL ON FUNCTION
   auth_lookup_credentials(bytea),
@@ -395,28 +395,28 @@ GRANT EXECUTE ON FUNCTION
   trial_registry_check_and_insert(bytea),
   email_verification_upsert(bytea, bytea, jsonb, timestamptz),
   email_verification_consume(bytea, bytea)
-  TO cc_app;
+  TO kt_app;
 
 -- Hand the functions to the definer role. ALTER OWNER needs the new owner to hold CREATE
 -- on the schema: lent for these four statements only.
-GRANT CREATE ON SCHEMA public TO cc_auth_definer;
-ALTER FUNCTION auth_lookup_credentials(bytea) OWNER TO cc_auth_definer;
-ALTER FUNCTION trial_registry_check_and_insert(bytea) OWNER TO cc_auth_definer;
-ALTER FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) OWNER TO cc_auth_definer;
-ALTER FUNCTION email_verification_consume(bytea, bytea) OWNER TO cc_auth_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_auth_definer;
+GRANT CREATE ON SCHEMA public TO kt_auth_definer;
+ALTER FUNCTION auth_lookup_credentials(bytea) OWNER TO kt_auth_definer;
+ALTER FUNCTION trial_registry_check_and_insert(bytea) OWNER TO kt_auth_definer;
+ALTER FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz) OWNER TO kt_auth_definer;
+ALTER FUNCTION email_verification_consume(bytea, bytea) OWNER TO kt_auth_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_auth_definer;
 
 -- +goose Down
--- Dropping a function takes its owner; cc_owner does not inherit it, so it acts as it.
-SET LOCAL ROLE cc_auth_definer;
+-- Dropping a function takes its owner; kt_owner does not inherit it, so it acts as it.
+SET LOCAL ROLE kt_auth_definer;
 DROP FUNCTION email_verification_consume(bytea, bytea);
 DROP FUNCTION email_verification_upsert(bytea, bytea, jsonb, timestamptz);
 DROP FUNCTION trial_registry_check_and_insert(bytea);
 DROP FUNCTION auth_lookup_credentials(bytea);
 RESET ROLE;
-REVOKE SELECT, INSERT, UPDATE, DELETE ON email_verifications FROM cc_auth_definer;
+REVOKE SELECT, INSERT, UPDATE, DELETE ON email_verifications FROM kt_auth_definer;
 DROP POLICY email_verifications_auth_definer ON email_verifications;
-REVOKE SELECT ON users FROM cc_auth_definer;
+REVOKE SELECT ON users FROM kt_auth_definer;
 DROP POLICY users_auth_definer_lookup ON users;
 DROP TABLE email_verification_failures;
 DROP TABLE trial_registry;
@@ -427,4 +427,4 @@ ALTER TABLE consents DROP CONSTRAINT consents_legal_document_fkey;
 ALTER TABLE consents ADD CONSTRAINT consents_document_kind_valid
   CHECK (document_kind IN ('privacy', 'terms')) NOT VALID;
 DROP TABLE legal_documents;
-REVOKE USAGE ON SCHEMA public FROM cc_auth_definer;
+REVOKE USAGE ON SCHEMA public FROM kt_auth_definer;

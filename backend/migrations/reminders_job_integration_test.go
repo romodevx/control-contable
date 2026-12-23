@@ -14,7 +14,7 @@ import (
 	"github.com/romodevx/kontla/backend/migrations"
 )
 
-// Reminder job migrations (M9-06): cc_worker reads a user's tax inputs inside that
+// Reminder job migrations (M9-06): kt_worker reads a user's tax inputs inside that
 // user's transaction (the reminder's amounts are the Estimator's), and the platform
 // purge deletes notification_log rows after 13 months (MODULE-reminders §2.6).
 const (
@@ -200,9 +200,9 @@ WHERE c.relname = 'notification_log' AND a.grantee = $1::regrole ORDER BY 1`, wo
 	assert.False(t, cutoffDefiner, "the cutoff helper is SECURITY INVOKER")
 	assert.Equal(t, []string{workerDefinerRole}, queryStrings(t, owner, `
 SELECT r.rolname FROM pg_roles r
-WHERE r.rolname LIKE 'cc\_%' AND r.rolname <> 'cc_owner'
+WHERE r.rolname LIKE 'kt\_%' AND r.rolname <> 'kt_owner'
   AND has_function_privilege(r.oid, 'purge_notification_log_cutoff()', 'EXECUTE') ORDER BY 1`),
-		"besides its owner (cc_owner, like the M9-08 cutoffs), only the definer runs it")
+		"besides its owner (kt_owner, like the M9-08 cutoffs), only the definer runs it")
 
 	for _, role := range []pgtest.Role{pgtest.RoleApp, pgtest.RoleWorker} {
 		_, err := db.Connect(t, role).ExecContext(t.Context(), "DELETE FROM notification_log")

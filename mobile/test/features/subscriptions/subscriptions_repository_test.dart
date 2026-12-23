@@ -21,7 +21,7 @@ const Map<String, Object?> _status = {
     'expenses_remaining': null,
   },
   'plan': {
-    'product_id': 'cc_pro_monthly',
+    'product_id': 'kt_pro_monthly',
     'period': 'monthly',
     'store': 'app_store',
     'state': 'grace_period',

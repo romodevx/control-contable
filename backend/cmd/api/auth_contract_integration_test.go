@@ -22,7 +22,7 @@ import (
 
 // Contract tests of M1-05's operations (register, verifyEmail,
 // resendVerification) through the real composition root over Postgres as
-// cc_app, with module_auth ON and OFF.
+// kt_app, with module_auth ON and OFF.
 
 const (
 	signUpEmail = "ana.gomez@example.mx"
@@ -218,7 +218,7 @@ func errorOf(t *testing.T, rec *httptest.ResponseRecorder) (gen.ErrorCode, strin
 }
 
 // Contract tests of login (M1-07) through the real composition root over
-// Postgres as cc_app, with module_auth ON and OFF.
+// Postgres as kt_app, with module_auth ON and OFF.
 func TestContract_authLogin(t *testing.T) {
 	c := contracttest.Load(t)
 

@@ -25,7 +25,7 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// The tax-inputs store and use cases over the real migrations, as cc_app
+// The tax-inputs store and use cases over the real migrations, as kt_app
 // under RLS. Fixture ids are this suite's own; every test gets its own
 // cloned database.
 const (
@@ -43,7 +43,7 @@ const (
 // today is the use cases' frozen clock: 14 October 2026 in Mexico City.
 var today = time.Date(2026, time.October, 14, 12, 0, 0, 0, clock.Location())
 
-// registerSQL is sign-up as cc_app does it under the new user's context.
+// registerSQL is sign-up as kt_app does it under the new user's context.
 var registerSQL = []string{
 	`WITH v(id) AS (SELECT $1::uuid)
 	 INSERT INTO users (id, email_hash, email_encrypted, email_key_id, password_hash, name)

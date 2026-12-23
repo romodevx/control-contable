@@ -42,7 +42,7 @@ void main() {
       expect(request.uri.toString(), 'http://localhost:8081/_fake/purchase');
       expect(jsonDecode(jsonEncode(request.data)), {
         'customer_id': _ana,
-        'product_id': 'cc_pro_yearly',
+        'product_id': 'kt_pro_yearly',
         'entitlement_lookup_key': 'pro',
         'store': 'play_store',
         'environment': 'SANDBOX',

@@ -40,15 +40,15 @@ const (
 
 var rolePasswords = map[Role]string{
 	RoleOwner:   ownerPassword,
-	RoleApp:     "pgtest-cc-app",
-	RoleWebhook: "pgtest-cc-webhook",
-	RoleWorker:  "pgtest-cc-worker",
+	RoleApp:     "pgtest-kt-app",
+	RoleWebhook: "pgtest-kt-webhook",
+	RoleWorker:  "pgtest-kt-worker",
 	// roles.sql gives the local operator login the owner's password.
 	RoleCompOperator: ownerPassword,
 }
 
-// ownerPassword is cc_owner's (and the local comp operator's) test password.
-const ownerPassword = "pgtest-cc-owner" //nolint:gosec // G101: the throwaway test cluster's password
+// ownerPassword is kt_owner's (and the local comp operator's) test password.
+const ownerPassword = "pgtest-kt-owner" //nolint:gosec // G101: the throwaway test cluster's password
 
 // runtimeRoles get CONNECT on every test database, as roles.sql grants on the real one.
 var runtimeRoles = []Role{RoleApp, RoleWebhook, RoleWorker, RoleCompOperator}
@@ -60,7 +60,7 @@ type options struct {
 	migrate Migrator
 }
 
-// WithMigrator sets the schema step run once, as cc_owner, on the template database.
+// WithMigrator sets the schema step run once, as kt_owner, on the template database.
 func WithMigrator(m Migrator) Option {
 	return func(o *options) { o.migrate = m }
 }
@@ -112,7 +112,7 @@ func NewDatabase(t testing.TB) *Database {
 }
 
 // Start runs the container, bootstraps the roles with the local stack's own scripts,
-// applies the Migrator to the template database as cc_owner and freezes the template.
+// applies the Migrator to the template database as kt_owner and freezes the template.
 func Start(ctx context.Context, opts ...Option) (*Cluster, error) {
 	o := options{migrate: NoMigrations}
 	for _, opt := range opts {
@@ -148,11 +148,11 @@ func Start(ctx context.Context, opts ...Option) (*Cluster, error) {
 func bootstrapEnv() map[string]string {
 	return map[string]string{
 		"POSTGRES_INITDB_ARGS": initdbArgs,
-		"CC_DB_NAME":           templateDB,
-		"CC_OWNER_PASSWORD":    rolePasswords[RoleOwner],
-		"CC_APP_PASSWORD":      rolePasswords[RoleApp],
-		"CC_WEBHOOK_PASSWORD":  rolePasswords[RoleWebhook],
-		"CC_WORKER_PASSWORD":   rolePasswords[RoleWorker],
+		"KT_DB_NAME":           templateDB,
+		"KT_OWNER_PASSWORD":    rolePasswords[RoleOwner],
+		"KT_APP_PASSWORD":      rolePasswords[RoleApp],
+		"KT_WEBHOOK_PASSWORD":  rolePasswords[RoleWebhook],
+		"KT_WORKER_PASSWORD":   rolePasswords[RoleWorker],
 		"TZ":                   "UTC",
 	}
 }
@@ -199,12 +199,12 @@ func (c *Cluster) Terminate(ctx context.Context) error {
 	return errors.Join(closeErr, testcontainers.TerminateContainer(c.container))
 }
 
-// NewDatabase clones the migrated template into a database owned by cc_owner,
+// NewDatabase clones the migrated template into a database owned by kt_owner,
 // re-applies the bootstrap's database-level grants (CREATE DATABASE does not copy
 // them) and drops it when the test ends.
 func (c *Cluster) NewDatabase(t testing.TB) *Database {
 	t.Helper()
-	name := fmt.Sprintf("cc_test_%d", c.seq.Add(1))
+	name := fmt.Sprintf("kt_test_%d", c.seq.Add(1))
 	quoted := QuoteIdent(name)
 	statements := []string{
 		"CREATE DATABASE " + quoted + " TEMPLATE " + QuoteIdent(templateDB) + " OWNER " + QuoteIdent(string(RoleOwner)),
@@ -226,7 +226,7 @@ func (c *Cluster) NewDatabase(t testing.TB) *Database {
 	return &Database{Name: name, cluster: c}
 }
 
-// SetDeploymentEnv writes the database's deployment_marker row as cc_owner, as each
+// SetDeploymentEnv writes the database's deployment_marker row as kt_owner, as each
 // environment's operator does after the migrations.
 func (d *Database) SetDeploymentEnv(t testing.TB, env string) {
 	t.Helper()

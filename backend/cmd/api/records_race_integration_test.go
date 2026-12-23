@@ -76,7 +76,7 @@ type raceEnv struct {
 }
 
 // newRaceEnv wires the real taxpayers, incomes and expenses use cases over
-// one cc_app unit of work, as newRecordModules does, with the pausing
+// one kt_app unit of work, as newRecordModules does, with the pausing
 // record lookup.
 func newRaceEnv(t *testing.T) *raceEnv {
 	t.Helper()

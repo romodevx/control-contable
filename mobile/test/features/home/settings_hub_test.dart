@@ -293,7 +293,7 @@ void main() {
         plan: storePlan(
           managementUrl:
               'https://play.google.com/store/account/subscriptions'
-              '?sku=cc_pro_yearly&package=mx.example',
+              '?sku=kt_pro_yearly&package=mx.example',
         ),
       );
       await pumpHub(tester, modules: plansOn);
@@ -304,7 +304,7 @@ void main() {
       );
       await tapText(tester, manage);
 
-      expect(harness.opened.single.queryParameters['sku'], 'cc_pro_yearly');
+      expect(harness.opened.single.queryParameters['sku'], 'kt_pro_yearly');
       expect(harness.router.state.uri.toString(), CobaltoTabRoutes.settings);
     });
 

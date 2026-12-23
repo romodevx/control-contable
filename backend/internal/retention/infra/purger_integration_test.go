@@ -22,7 +22,7 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// The adapter calls the records purge as cc_worker and maps targets in function order.
+// The adapter calls the records purge as kt_worker and maps targets in function order.
 func TestPurger_ReportsEveryTargetAsTheWorker(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	// email_verification_failures is ENABLE (not FORCE) RLS: the owner seeds it directly.

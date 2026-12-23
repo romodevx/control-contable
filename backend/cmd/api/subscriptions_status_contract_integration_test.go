@@ -81,7 +81,7 @@ func TestContract_getSubscription(t *testing.T) {
 
 		assert.Equal(t, gen.Pro, status.Access.Access)
 		require.NotNil(t, status.Plan)
-		assert.Equal(t, "cc_pro_monthly", status.Plan.ProductId)
+		assert.Equal(t, "kt_pro_monthly", status.Plan.ProductId)
 		require.NotNil(t, status.Plan.Period)
 		assert.Equal(t, gen.Monthly, *status.Plan.Period)
 		assert.Equal(t, gen.AppStore, status.Plan.Store)
@@ -242,7 +242,7 @@ func TestContract_syncSubscription_sameKeyOnce(t *testing.T) {
 }
 
 // TestContract_syncSubscription_moreUsersThanThePool: syncs of more users than the
-// cc_webhook pool holds, each read slow, all complete: no sync holds a connection
+// kt_webhook pool holds, each read slow, all complete: no sync holds a connection
 // across its RevenueCat read (code review M7-4 N1).
 func TestContract_syncSubscription_moreUsersThanThePool(t *testing.T) {
 	env := newWebhookEnv(t)

@@ -20,7 +20,7 @@
 --
 -- Not user data: no user_id, the same rows for everyone. RLS is ENABLED (not FORCED, like
 -- the other global catalogs) with a SELECT-only policy for the two roles that compute a due
--- date: cc_app (estimate, calendar) and cc_worker (reminder job). Nobody writes at run
+-- date: kt_app (estimate, calendar) and kt_worker (reminder job). Nobody writes at run
 -- time; a new year is a migration.
 
 -- +goose Up
@@ -99,10 +99,10 @@ INSERT INTO holidays (day, name, basis, moves_due_date, source_url, verified_on)
 ALTER TABLE holiday_years ENABLE ROW LEVEL SECURITY;
 ALTER TABLE holidays ENABLE ROW LEVEL SECURITY;
 -- Intent: the API (estimate, tax calendar) and the worker (reminder job) read every row;
--- no runtime role writes. cc_webhook gets nothing.
-CREATE POLICY holiday_years_read ON holiday_years FOR SELECT TO cc_app, cc_worker USING (true);
-CREATE POLICY holidays_read ON holidays FOR SELECT TO cc_app, cc_worker USING (true);
-GRANT SELECT ON holiday_years, holidays TO cc_app, cc_worker;
+-- no runtime role writes. kt_webhook gets nothing.
+CREATE POLICY holiday_years_read ON holiday_years FOR SELECT TO kt_app, kt_worker USING (true);
+CREATE POLICY holidays_read ON holidays FOR SELECT TO kt_app, kt_worker USING (true);
+GRANT SELECT ON holiday_years, holidays TO kt_app, kt_worker;
 
 -- +goose Down
 

@@ -74,7 +74,7 @@ func TestStore_TaxpayerAndRegimesUnderRLS(t *testing.T) {
 
 	err := e.txm.ReadWrite(t.Context(), userA, func(ctx context.Context) error {
 		got, err := e.store.Taxpayer(ctx, fisicaA, annual.LockWrite)
-		require.NoError(t, err, "cc_app may take FOR SHARE")
+		require.NoError(t, err, "kt_app may take FOR SHARE")
 		assert.Equal(t, annual.Taxpayer{PersonType: fiscal.PersonFisica}, got)
 		got, err = e.store.Taxpayer(ctx, moralA, annual.LockNone)
 		require.NoError(t, err)
@@ -100,7 +100,7 @@ func TestStore_TaxpayerAndRegimesUnderRLS(t *testing.T) {
 		require.NoError(t, err)
 		assert.Empty(t, none)
 
-		require.NoError(t, e.store.LockRegime(ctx, fisicaA, "612"), "cc_app may take FOR NO KEY UPDATE")
+		require.NoError(t, e.store.LockRegime(ctx, fisicaA, "612"), "kt_app may take FOR NO KEY UPDATE")
 		assert.ErrorIs(t, e.store.LockRegime(ctx, fisicaA, "606"), annual.ErrRegimeNotHeld)
 		assert.ErrorIs(t, e.store.LockRegime(ctx, fisicaB, "612"), annual.ErrRegimeNotHeld)
 		return e.store.LockList(ctx, fisicaA, annual.ListDeductions, 2026)
@@ -145,7 +145,7 @@ func TestDeductions_RoundTripAsAppRole(t *testing.T) {
 		StudentLabel: annual.Null[string](), TuitionLevel: annual.Null[adomain.TuitionLevel](), Scholarship: annual.Null[money.Cents](),
 		CFDIUUID: annual.Null[string](), PaidOn: ptr(mustDate("2026-07-03")),
 	})
-	require.NoError(t, err, "cc_app may update every editable column")
+	require.NoError(t, err, "kt_app may update every editable column")
 	assert.Equal(t, annual.DeductionFields{
 		Category: adomain.CategoryDonation, Amount: 3_000_000, PaidOn: mustDate("2026-07-03"), PaymentMethod: adomain.PaymentElectronic,
 		Beneficiary: adomain.BeneficiaryDescendant, DoneeType: adomain.DoneeGovernment,
@@ -289,7 +289,7 @@ func TestSalary_RoundTripAndMoveYear(t *testing.T) {
 	next := e.salary(time.Date(2027, time.March, 1, 12, 0, 0, 0, clock.Location()))
 	moved, err := next.Update(t.Context(), userA, fisicaA, statementID2,
 		annual.SalaryPatch{FiscalYear: ptr(2027), EmployerLabel: annual.Value("Segundo empleo"), LeftBeforeYearEnd: ptr(true)})
-	require.NoError(t, err, "cc_app may move fiscal_year (20261017102000)")
+	require.NoError(t, err, "kt_app may move fiscal_year (20261017102000)")
 	assert.Equal(t, 2027, moved.Statement.FiscalYear)
 	assert.Equal(t, "Segundo empleo", moved.Statement.EmployerLabel)
 

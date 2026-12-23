@@ -54,7 +54,7 @@ var reconciledPairs = []struct {
 	{domain.PersonTypeMoral, "623", "624", review},   // no rule found
 }
 
-// Every reconciled pair, through createTaxpayer as cc_app: the use case reads
+// Every reconciled pair, through createTaxpayer as kt_app: the use case reads
 // the catalog verdict in the same transaction that writes the taxpayer.
 func TestCreate_ReconciledRegimeCompatibility(t *testing.T) {
 	e := newEnv(t, userA).wire(t)

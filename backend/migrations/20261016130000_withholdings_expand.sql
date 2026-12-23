@@ -36,7 +36,7 @@
 --                                 type is not on the row). The regime is stored exactly when
 --                                 the supplier is a persona física with activity, 'unknown'
 --                                 for "No sé" (derived as 612 with a warning).
--- Stored derivation (written by the server only, like cash_over_limit: cc_app holds the
+-- Stored derivation (written by the server only, like cash_over_limit: kt_app holds the
 -- column grants because the use case writes through it, and no request schema carries
 -- them, ADR-0008):
 --   * withholding_rule_ids        WithholdingRuleId[] (<= 4, contract maxItems), '{}' until
@@ -65,7 +65,7 @@ SET LOCAL lock_timeout = '5s';
 
 -- withholding_rule_ids_valid: ids is a one-dimensional list of at most 4 contract
 -- WithholdingRuleId values ('ISR-n', 'IVA-n', 'IVA-NONE'), no NULL element. A function
--- because a CHECK cannot hold a subquery; cc_app needs EXECUTE to write the columns.
+-- because a CHECK cannot hold a subquery; kt_app needs EXECUTE to write the columns.
 CREATE FUNCTION withholding_rule_ids_valid(ids text[]) RETURNS boolean
   LANGUAGE sql IMMUTABLE PARALLEL SAFE
   SET search_path = pg_catalog, pg_temp
@@ -76,7 +76,7 @@ CREATE FUNCTION withholding_rule_ids_valid(ids text[]) RETURNS boolean
       WHERE id IS NULL OR id !~ '^(ISR-[0-9]{1,2}|IVA-([0-9]{1,2}|NONE))$');
 COMMENT ON FUNCTION withholding_rule_ids_valid(text[]) IS
   'True when ids is at most 4 openapi WithholdingRuleId values (CHECK of incomes/expenses.withholding_rule_ids).';
-GRANT EXECUTE ON FUNCTION withholding_rule_ids_valid(text[]) TO cc_app;
+GRANT EXECUTE ON FUNCTION withholding_rule_ids_valid(text[]) TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- incomes
@@ -121,14 +121,14 @@ COMMENT ON COLUMN incomes.withholding_table_version IS
   'Derived by the server: decision table + rates version that produced the withholdings; NULL until derived.';
 COMMENT ON COLUMN incomes.withholding_cpa_unverified IS 'Derived by the server: a rule the CPA has not confirmed matched.';
 
--- Same pattern as the M3-02 grants: the use cases write through cc_app; the API never
+-- Same pattern as the M3-02 grants: the use cases write through kt_app; the API never
 -- accepts the derived columns (ADR-0008).
 GRANT INSERT (counterparty_kind, operation_kind, residential_rent, via_platform, withholding_rule_ids,
               withholding_table_version, withholding_cpa_unverified)
-  ON incomes TO cc_app;
+  ON incomes TO kt_app;
 GRANT UPDATE (counterparty_kind, operation_kind, residential_rent, via_platform, withholding_rule_ids,
               withholding_table_version, withholding_cpa_unverified)
-  ON incomes TO cc_app;
+  ON incomes TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- expenses
@@ -195,13 +195,13 @@ COMMENT ON COLUMN expenses.withholding_table_version IS
 COMMENT ON COLUMN expenses.withholding_cpa_unverified IS 'Derived by the server: a rule the CPA has not confirmed matched.';
 
 -- Same pattern as cash_over_limit / creditable_iva_cents (M4-08): the use cases write the
--- facts and the derivation through cc_app; the API never accepts the derived columns.
+-- facts and the derivation through kt_app; the API never accepts the derived columns.
 GRANT INSERT (supplier_kind, supplier_regime, operation_kind, residential_rent, creditable_iva_withheld_cents,
               withholding_rule_ids, withholding_table_version, withholding_cpa_unverified)
-  ON expenses TO cc_app;
+  ON expenses TO kt_app;
 GRANT UPDATE (supplier_kind, supplier_regime, operation_kind, residential_rent, creditable_iva_withheld_cents,
               withholding_rule_ids, withholding_table_version, withholding_cpa_unverified)
-  ON expenses TO cc_app;
+  ON expenses TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- category_regime_rules.default_operation_kind (MODULE-withholdings §2.2). Codes the M4

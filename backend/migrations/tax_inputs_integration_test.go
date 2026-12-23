@@ -80,7 +80,7 @@ func insertOwnTaxInput(ctx context.Context, tx *sql.Tx, ownerID string) error {
 }
 
 // seedTaxInputOwners creates users A and B, each with one física taxpayer holding 612
-// since 2022-01, plus a moral taxpayer of A holding 601, and returns cc_app's connection.
+// since 2022-01, plus a moral taxpayer of A holding 601, and returns kt_app's connection.
 func seedTaxInputOwners(t *testing.T, db *pgtest.Database) *sql.DB {
 	t.Helper()
 	app := seedIncomeOwners(t, db)
@@ -146,7 +146,7 @@ func TestTaxInputs_AppRoleIsolation(t *testing.T) {
 	})
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the writes PUT runs (replace: delete then insert, or an upsert of a value) match
 // no foreign row.
 func TestTaxInputs_CrossUserWritesMatchNoRow(t *testing.T) {
@@ -296,7 +296,7 @@ func TestTaxInputs_RejectInvalidRows(t *testing.T) {
 	})
 }
 
-// kind is derived from regimes.required_inputs on every write; cc_app cannot write it.
+// kind is derived from regimes.required_inputs on every write; kt_app cannot write it.
 func TestTaxInputs_KindFollowsTheCatalog(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := seedTaxInputOwners(t, db)
@@ -334,13 +334,13 @@ func TestTaxInputs_KindFollowsTheCatalog(t *testing.T) {
 		"INSERT INTO taxpayer_tax_inputs (user_id, taxpayer_id, regime_code, fiscal_year, input_key, kind, value_cents) " +
 			"VALUES ('" + userA + "', '" + taxpayerA + "', '612', 2027, 'ptu_paid', 'money', 0)",
 	} {
-		t.Run("cc_app: "+stmt, func(t *testing.T) {
+		t.Run("kt_app: "+stmt, func(t *testing.T) {
 			_, err := execAsUser(t, app, userA, stmt)
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
 
-	// A writer outside cc_app's policies (the owner running a future catalog migration)
+	// A writer outside kt_app's policies (the owner running a future catalog migration)
 	// that cannot see the regime row is refused, never handed a guessed kind.
 	owner := db.Connect(t, pgtest.RoleOwner)
 	_, err := owner.ExecContext(t.Context(), "ALTER TABLE taxpayer_tax_inputs NO FORCE ROW LEVEL SECURITY")
@@ -390,7 +390,7 @@ func TestTaxInputs_DeletionCascades(t *testing.T) {
 	})
 }
 
-// Least privilege: only cc_app reaches the inputs, on the columns PUT writes. The worker
+// Least privilege: only kt_app reaches the inputs, on the columns PUT writes. The worker
 // computes no estimate yet (M9 adds its own grant and policy when it does).
 func TestTaxInputs_NoAccessBeyondTheGrants(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -421,7 +421,7 @@ func TestTaxInputs_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app writes what PUT needs", func(t *testing.T) {
+	t.Run("kt_app writes what PUT needs", func(t *testing.T) {
 		for _, query := range []string{
 			"UPDATE taxpayer_tax_inputs SET value_cents = 250000, value_rate = NULL, value_bool = NULL",
 			`INSERT INTO taxpayer_tax_inputs (user_id, taxpayer_id, regime_code, fiscal_year, input_key, month, value_cents)
@@ -480,7 +480,7 @@ FROM generate_series(%[1]d, %[2]d) AS y,
 	planTaxInputFirstYear, planTaxInputLastYear)
 
 // The estimate read path (TaxInputReader: one taxpayer + regime + fiscal year) and the
-// cascades are served by the unique key's btree, under RLS as cc_app.
+// cascades are served by the unique key's btree, under RLS as kt_app.
 func TestTaxInputs_KeyIndexServesTheEstimateReadPath(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)

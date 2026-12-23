@@ -100,8 +100,8 @@ type subscriptionsWiring struct {
 	env    config.Environment
 	cfg    config.Subscriptions
 	pepper config.Secret // PUSH_TOKEN_INDEX_PEPPER: keys the user hash
-	// webhookPool is cc_webhook (openSubscriptionsPool); appPool is cc_app, which
-	// spends the shared RevenueCat budget; appTx is the shared cc_app unit of work
+	// webhookPool is kt_webhook (openSubscriptionsPool); appPool is kt_app, which
+	// spends the shared RevenueCat budget; appTx is the shared kt_app unit of work
 	// the status read and its access policy run in.
 	webhookPool *sql.DB
 	appPool     *sql.DB
@@ -113,14 +113,14 @@ type subscriptionsWiring struct {
 
 // newSubscriptionsModule wires the module: the webhook authenticator (bearer + HMAC,
 // D5), the write path (RevenueCat client for the configured mode over the shared
-// budget, W2; cc_webhook stores), the ingestion use case, and the status / sync use
-// cases over the shared cc_app unit of work.
+// budget, W2; kt_webhook stores), the ingestion use case, and the status / sync use
+// cases over the shared kt_app unit of work.
 func newSubscriptionsModule(w subscriptionsWiring) (subscriptionsModule, error) {
 	if !w.cfg.Enabled || w.webhookPool == nil {
 		return subscriptionsModule{}, nil
 	}
 	if w.appPool == nil || w.appTx == nil || w.limits == nil || w.now == nil {
-		return subscriptionsModule{}, errors.New("api: subscriptions need the cc_app pool and unit of work, the limiter and a clock")
+		return subscriptionsModule{}, errors.New("api: subscriptions need the kt_app pool and unit of work, the limiter and a clock")
 	}
 	authn, err := newWebhookAuthenticator(w)
 	if err != nil {
@@ -185,7 +185,7 @@ func requireSignature(env config.Environment, signingSecret config.Secret) bool 
 	return env != config.EnvDev || !signingSecret.IsZero()
 }
 
-// newSubscriptionsCore wires the write path over the module's own cc_webhook unit of
+// newSubscriptionsCore wires the write path over the module's own kt_webhook unit of
 // work, which it also returns for the sync key store.
 func newSubscriptionsCore(w subscriptionsWiring) (subscriptionscore.Core, *pgdb.TxManager, error) {
 	units, err := pgdb.NewTxManager(w.webhookPool)

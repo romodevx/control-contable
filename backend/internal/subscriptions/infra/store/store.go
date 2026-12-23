@@ -1,6 +1,6 @@
 // Package store is the subscriptions persistence over GORM (ADR-0019): the RC mirror
-// and the pro entitlement as cc_webhook under RLS, the user directory through
-// cc_webhook's SECURITY DEFINER functions, and the webhook inbox.
+// and the pro entitlement as kt_webhook under RLS, the user directory through
+// kt_webhook's SECURITY DEFINER functions, and the webhook inbox.
 //
 // Every method reads its transaction from the context (pgdb.Conn); the use cases open
 // the units of work.
@@ -195,7 +195,7 @@ func isHolderConflict(err error) bool {
 	return errors.As(err, &pgErr) && pgErr.Code == sqlstateUniqueViolation && pgErr.ConstraintName == proSubscriptionIndex
 }
 
-// Directory implements usecase.Directory over cc_webhook's definers (it reads no users
+// Directory implements usecase.Directory over kt_webhook's definers (it reads no users
 // row and no other user's entitlement itself).
 type Directory struct{}
 

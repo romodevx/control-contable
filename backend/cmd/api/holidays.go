@@ -36,7 +36,7 @@ func (s holidaySnapshot) Holidays(context.Context) (fiscal.HolidaySet, error) {
 }
 
 // loadHolidays reads the holidays through r in one system unit of work
-// (the tables are global: no user context; RLS lets cc_app SELECT them).
+// (the tables are global: no user context; RLS lets kt_app SELECT them).
 // A failed read fails the boot rather than serving weekends-only dates.
 func loadHolidays(ctx context.Context, system tx.SystemManager, r holidayReader) (holidaySnapshot, error) {
 	if system == nil || r == nil {
@@ -62,7 +62,7 @@ type holidaySnapshots struct {
 	reminders holidaySnapshot
 }
 
-// loadHolidaySnapshots reads the holidays at boot through the shared cc_app
+// loadHolidaySnapshots reads the holidays at boot through the shared kt_app
 // unit of work (its system transactions).
 func loadHolidaySnapshots(ctx context.Context, system tx.SystemManager) (holidaySnapshots, error) {
 	taxEngine, err := loadHolidays(ctx, system, taxholidays.NewReader())

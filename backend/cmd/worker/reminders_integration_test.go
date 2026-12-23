@@ -62,7 +62,7 @@ func seedAsUser(t *testing.T, db *sql.DB, user, query string, args ...any) {
 // reminder for April (MODULE-reminders §2.4) is due.
 var reminderDay = clock.NewFixed(time.Date(2026, time.May, 14, 10, 5, 0, 0, clock.Location()))
 
-// seedRemindedUser seeds, as cc_app, a user with reminders enabled at
+// seedRemindedUser seeds, as kt_app, a user with reminders enabled at
 // 10:00 on day 14, one 612 taxpayer and one device whose token is sealed
 // with keys; it returns the device's token.
 func seedRemindedUser(t *testing.T, app *sql.DB, keys config.Reminders) domain.PushToken {
@@ -91,10 +91,10 @@ func seedRemindedUser(t *testing.T, app *sql.DB, keys config.Reminders) domain.P
 }
 
 // The worker's reminder job as cmd/worker wires it, over the real database
-// as cc_worker: the flags read, the tokens the API sealed opened with the
+// as kt_worker: the flags read, the tokens the API sealed opened with the
 // same keys, and the monthly Estimator run inside the user's transaction
 // (show_amounts on, every module ON). The estimate must compute as
-// cc_worker (its tax-inputs read is the M9-06 grant): no
+// kt_worker (its tax-inputs read is the M9-06 grant): no
 // "estimate_unavailable".
 func TestReminderJob_asWiredOverPostgres(t *testing.T) {
 	app, workerDB, owner := reminderDatabases(t)

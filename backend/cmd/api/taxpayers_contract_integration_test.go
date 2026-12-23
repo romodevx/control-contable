@@ -23,7 +23,7 @@ import (
 var taxpayersContractDay = time.Date(2026, time.October, 15, 12, 0, 0, 0, clock.Location())
 
 // Contract tests of the 11 module_taxpayers operations (M2-07) through the
-// real composition root over Postgres as cc_app, with the flag ON and OFF.
+// real composition root over Postgres as kt_app, with the flag ON and OFF.
 // module_auth stays ON in both runs: it is how the users sign up.
 
 // Synthetic RFCs (internal/taxpayers/domain/rfc_test.go): valid check
@@ -134,7 +134,7 @@ WHERE user_id = $1 AND kind = 'trial'`, userID)
 // accepts (2026-01): a row stored before that floor, which the database
 // CHECK (2022-01) still allows. The record tests use it so a 2025 date
 // reaches the parameter check (400 out_of_range) instead of the regime
-// window. taxpayer_regimes is FORCE RLS and cc_app may not update
+// window. taxpayer_regimes is FORCE RLS and kt_app may not update
 // start_period, so the owner lifts FORCE for one statement and restores it
 // before commit.
 func (e contractEnv) backdateRegime(t *testing.T, taxpayerID, code, start string) {

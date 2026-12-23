@@ -20,7 +20,7 @@ import (
 )
 
 // Contract tests of getDashboard (M6-03) through the real composition root
-// over Postgres as cc_app, with module_dashboard ON and OFF, every
+// over Postgres as kt_app, with module_dashboard ON and OFF, every
 // combination of the engine and the record modules, and the prerequisite
 // module_taxpayers OFF. "Today" is estToday (20 October 2026): the default
 // window is 2026-01..2026-10. The records are TX-NET-01's (January..March)

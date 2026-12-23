@@ -14,7 +14,7 @@ class FakePurchasesGateway implements PurchasesGateway {
   static const PlanOffering sampleOffering = PlanOffering([
     PlanOffer(
       id: r'$rc_monthly',
-      productId: 'cc_pro_monthly',
+      productId: 'kt_pro_monthly',
       period: PlanPeriod.monthly,
       priceString: r'$299.00',
       priceMicros: 299000000,
@@ -22,7 +22,7 @@ class FakePurchasesGateway implements PurchasesGateway {
     ),
     PlanOffer(
       id: r'$rc_annual',
-      productId: 'cc_pro_yearly',
+      productId: 'kt_pro_yearly',
       period: PlanPeriod.yearly,
       priceString: r'$2,990.00',
       priceMicros: 2990000000,

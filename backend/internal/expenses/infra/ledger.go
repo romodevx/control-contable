@@ -85,7 +85,7 @@ type ExpenseMonthSums struct {
 }
 
 // LedgerReader reads the tax engine's expense aggregates with GORM on the
-// unit of work in ctx (pgdb.Conn), as cc_app: RLS limits it to the context
+// unit of work in ctx (pgdb.Conn), as kt_app: RLS limits it to the context
 // user's rows. It reads whatever module_expenses' flag says (MODULE-incomes
 // OQ-8).
 type LedgerReader struct{}

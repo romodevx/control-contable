@@ -2,7 +2,7 @@
 // ports:
 //
 //   - Store: the taxpayers and taxpayer_regimes tables (GORM over the unit
-//     of work in ctx, as cc_app under RLS). Database refusals become use
+//     of work in ctx, as kt_app under RLS). Database refusals become use
 //     case errors: 23505 (duplicate RFC, taxpayer id or regime), 23P01 (the
 //     overlap trigger), 23503 (catalog and taxpayer foreign keys) and the
 //     23514 checks the use cases validate first.

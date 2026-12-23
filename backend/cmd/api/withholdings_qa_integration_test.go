@@ -22,7 +22,7 @@ import (
 // pinned in the kernel (fiscal.DeriveWithholdings) and, through the API, US-W1
 // and US-W6 alone. These tests enter every golden with the operations and
 // fields the app sends, through the real composition root over Postgres as
-// cc_app, and check that createIncome / createExpense store the golden, that
+// kt_app, and check that createIncome / createExpense store the golden, that
 // the preview the form shows derives the same, and that the estimate reads
 // the derived amounts (WH-01-EST, WH-11-JUN, WH-11-JUL). The same requests were
 // run against the QA's local stack (qa-report-withholdings-2026-10-14.md).

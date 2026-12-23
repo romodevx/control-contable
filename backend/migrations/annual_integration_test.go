@@ -123,7 +123,7 @@ func TestAnnualTables_AppRoleIsolation(t *testing.T) {
 	}
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the writes the use cases run match no foreign row, and do match an own row.
 func TestAnnualTables_CrossUserWritesMatchNoRow(t *testing.T) {
 	writes := map[string][]string{
@@ -227,7 +227,7 @@ func TestAnnualTables_CompositeForeignKeysRefuseForgedReferences(t *testing.T) {
 		require.NoError(t, filedPayments.insert(t, app, userA, withOverrides(
 			filedPayments.valid(userA, taxInputsMoralTaxpayer), expenseColumns{"regime_code": "'601'"})))
 	})
-	t.Run("cc_app cannot write the person type", func(t *testing.T) {
+	t.Run("kt_app cannot write the person type", func(t *testing.T) {
 		for _, tbl := range []annualTable{personalDeductions, salaryStatements} {
 			err := tbl.insert(t, app, userA, tbl.row(userA, expenseColumns{"person_type": "'moral'"}))
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
@@ -486,9 +486,9 @@ func TestAnnualTables_DeletionCascades(t *testing.T) {
 	})
 }
 
-// Least privilege: cc_app writes only the columns the use cases need; the identity and
+// Least privilege: kt_app writes only the columns the use cases need; the identity and
 // audit columns never change; deductions are soft-deleted (no DELETE), annual inputs
-// are upserted (no DELETE). cc_webhook and cc_worker get nothing.
+// are upserted (no DELETE). kt_webhook and kt_worker get nothing.
 func TestAnnualTables_NoAccessBeyondTheGrants(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := seedAnnualOwners(t, db)
@@ -528,7 +528,7 @@ func TestAnnualTables_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app runs what the use cases need", func(t *testing.T) {
+	t.Run("kt_app runs what the use cases need", func(t *testing.T) {
 		for _, query := range []string{
 			`UPDATE personal_deductions SET category = 'donation', donee_type = 'government', amount_cents = 2,
 			 paid_on = '2026-12-31', payment_method = 'cash', beneficiary = 'spouse', cfdi_uuid = NULL`,
@@ -621,7 +621,7 @@ func TestRegimes_AnnualDepreciationKey(t *testing.T) {
 }
 
 // The per-year reads (the annual estimate and each input screen) and the cascades are
-// served by the indexes, under RLS as cc_app.
+// served by the indexes, under RLS as kt_app.
 func TestAnnualTables_IndexesServeTheReadPaths(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)

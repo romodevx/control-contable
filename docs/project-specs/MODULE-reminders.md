@@ -117,7 +117,7 @@ SEC FU1). Reminders own no purge logic.
   A's row, so the move runs in the SECURITY DEFINER function `claim_push_token(p_user, p_installation_id,
   p_token_hmac, …)` (M9-02): narrow, `search_path` pinned, deletes any row matching the id **or** the token
   hash on **any other row** (another user, or the same user's stale installation after a reinstall), then
-  upserts for `p_user`, all in one statement set; executable only by `cc_app`.
+  upserts for `p_user`, all in one statement set; executable only by `kt_app`.
   It returns nothing about A (no oracle: B gets the same `201` whether or not the token had an owner).
 - **Unregister**: the app calls `DELETE /v1/devices/{id}` on logout (before revoking the session) and on
   opt-out; foreign or unknown id → `404`. Best effort client-side; the claim on the next login and the
@@ -211,12 +211,12 @@ listed by `display_name` (up to 3, then "y N más"), sorted as the switcher.
 | `devices` | user | `id uuid PK` (installation id), `user_id FK ON DELETE CASCADE`, `platform`, `token_ciphertext`, `token_hmac UNIQUE`, `app_version`, `created_at`, `last_seen_at` | ENABLE + FORCE, per-op policies on `app.current_user_id` |
 | `reminder_settings` | user | `user_id PK FK CASCADE`, the five fields of §2.2, `updated_at` | ENABLE + FORCE |
 | `notification_log` | user | `id`, `user_id FK CASCADE`, `period`, `kind` (`early`/`due`), `channel` (`push`), `status` (`pending`/`sent`/`failed`/`skipped`), `attempts`, `claimed_at`, `sent_at`, `devices_ok`, `devices_failed`, `error_class`; **UNIQUE (user_id, period, kind, channel)** | ENABLE + FORCE |
-| `holidays` | global | `day date PK`, `name`, `basis` (`cff_12` / `rmf_2_1_6`), `moves_due_date bool`, `source_url`, `verified_on` | none (not user data); `cc_app`/`cc_worker` SELECT only |
+| `holidays` | global | `day date PK`, `name`, `basis` (`cff_12` / `rmf_2_1_6`), `moves_due_date bool`, `source_url`, `verified_on` | none (not user data); `kt_app`/`kt_worker` SELECT only |
 | `holiday_years` | global | `year PK`, `seeded_on`, `source_note` | none; SELECT only |
 
 - Seed: the 20 rows of research §A.4.1 (2026, 2027) with their sources; `holiday_years` 2026, 2027.
 - `notification_log` retention: **13 months**, purged by the platform purge job (M9-08 adds it to its list).
-- `cc_worker` grants: EXECUTE on `due_reminder_users`; it never reads `devices`/`settings` outside a
+- `kt_worker` grants: EXECUTE on `due_reminder_users`; it never reads `devices`/`settings` outside a
   per-user transaction. Indexes: `notification_log (user_id, period)` is the UNIQUE; `devices (user_id)`.
 - Isolation tests (mandatory): user B cannot read/write A's `devices`, `reminder_settings`,
   `notification_log`; `claim_push_token` moves the row and leaves B unable to read A's other devices.

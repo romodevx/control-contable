@@ -15,7 +15,7 @@ import (
 	reminders "github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
-const testFCMProject = "cc-worker-test"
+const testFCMProject = "kt-worker-test"
 
 // A worker without FCM_PROJECT_ID starts with push disabled and says so; the
 // reminder job then claims nothing until push is configured.
@@ -49,7 +49,7 @@ func TestRun_refusesToStartWithUnusablePushCredentials(t *testing.T) {
 	marker := uuid.NewString()
 	env := map[string]string{
 		"APP_ENV":              "dev",
-		"DATABASE_URL":         "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL":         "postgres://kt_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
 		"FCM_PROJECT_ID":       testFCMProject,
 		"FCM_CREDENTIALS_JSON": `{"type":"service_account","private_key":"` + marker + `"}`,
 		"AUTH_OUTBOX_KEY":      randomHex(t),

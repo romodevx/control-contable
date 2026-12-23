@@ -6,11 +6,11 @@
 //	comp list
 //
 // It connects as the operator's own login (COMP_DATABASE_URL: a Cloud SQL IAM
-// database user through the Auth Proxy in shared environments; cc_comp_operator
-// locally) and acts through SET ROLE cc_comp_admin, whose policy admits only the
+// database user through the Auth Proxy in shared environments; kt_comp_operator
+// locally) and acts through SET ROLE kt_comp_admin, whose policy admits only the
 // named user's comp row. The operator recorded in entitlement_audit is that login's
 // session_user, never a flag or $USER. The environment is the database's own
-// deployment_marker row (written by cc_owner per environment), never the operator's
+// deployment_marker row (written by kt_owner per environment), never the operator's
 // APP_ENV. Grant and revoke are a dry run unless -apply; writing anywhere but local
 // (or dev on the compose stack) needs -confirm=<that environment> typed exactly; -forever outside local and
 // dev needs -confirm-forever=<the same user id>. The reason goes to the audit row

@@ -35,14 +35,14 @@ ALTER TABLE notes FORCE ROW LEVEL SECURITY;
 CREATE POLICY notes_owner ON notes
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON notes TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON notes TO kt_app;
 
 CREATE TABLE leaky_notes (
   id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   user_id uuid NOT NULL,
   body    text NOT NULL
 );
-GRANT SELECT, INSERT, UPDATE, DELETE ON leaky_notes TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON leaky_notes TO kt_app;
 
 CREATE TABLE strict_notes (
   id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -54,7 +54,7 @@ ALTER TABLE strict_notes FORCE ROW LEVEL SECURITY;
 CREATE POLICY strict_notes_owner ON strict_notes
   USING (user_id = current_setting('app.current_user_id')::uuid)
   WITH CHECK (user_id = current_setting('app.current_user_id')::uuid);
-GRANT SELECT, INSERT, UPDATE, DELETE ON strict_notes TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON strict_notes TO kt_app;
 
 CREATE TABLE fresh_session_leaky_notes (
   id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -66,7 +66,7 @@ ALTER TABLE fresh_session_leaky_notes FORCE ROW LEVEL SECURITY;
 CREATE POLICY fresh_session_leaky_notes_owner ON fresh_session_leaky_notes
   USING (current_setting('app.current_user_id', true) IS NULL OR user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON fresh_session_leaky_notes TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON fresh_session_leaky_notes TO kt_app;
 
 CREATE TABLE reused_session_leaky_notes (
   id      bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -78,10 +78,10 @@ ALTER TABLE reused_session_leaky_notes FORCE ROW LEVEL SECURITY;
 CREATE POLICY reused_session_leaky_notes_owner ON reused_session_leaky_notes
   USING (current_setting('app.current_user_id', true) = '' OR user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT, INSERT, UPDATE, DELETE ON reused_session_leaky_notes TO cc_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON reused_session_leaky_notes TO kt_app;
 `
 
-// migratedAs records the role the migrator ran as, so a test can prove it is cc_owner.
+// migratedAs records the role the migrator ran as, so a test can prove it is kt_owner.
 var migratedAs string
 
 func fixtureSchema(ctx context.Context, db *sql.DB) error {

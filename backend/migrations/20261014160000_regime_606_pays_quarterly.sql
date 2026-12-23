@@ -9,7 +9,7 @@
 -- an omitted optional option is simply absent and the engine reads it as monthly.
 -- The applied catalog migration (20261013180000_regimes_catalog.sql) is never edited.
 --
--- RLS: regimes is global config (ENABLE, SELECT-only policy for cc_app, no write grant);
+-- RLS: regimes is global config (ENABLE, SELECT-only policy for kt_app, no write grant);
 -- this migration runs as the owner and changes no policy or grant.
 
 -- +goose Up

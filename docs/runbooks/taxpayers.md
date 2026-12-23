@@ -12,13 +12,13 @@ Ground rules:
   it. Work with the user id, the taxpayer id (both UUIDs) and the `request_id` of a response.
   Nothing in this runbook needs the plaintext.
 - **RLS applies to operators too.** `taxpayers` and `taxpayer_regimes` are
-  `FORCE ROW LEVEL SECURITY` with policies only for `cc_app`, and no role has BYPASSRLS.
-  Per-user SQL runs as `cc_app` inside a transaction that sets `app.current_user_id`, exactly
+  `FORCE ROW LEVEL SECURITY` with policies only for `kt_app`, and no role has BYPASSRLS.
+  Per-user SQL runs as `kt_app` inside a transaction that sets `app.current_user_id`, exactly
   as the API does. A wrong user id returns no rows, it does not fail.
-- Locally, `make -C backend db-psql-app` runs SQL from stdin as `cc_app`, and only against the
-  local stack. Shared environments run the same SQL as `cc_app` through their own connection
+- Locally, `make -C backend db-psql-app` runs SQL from stdin as `kt_app`, and only against the
+  local stack. Shared environments run the same SQL as `kt_app` through their own connection
   (Cloud SQL Auth Proxy, credentials from Secret Manager).
-- The catalog tables `regimes` and `regime_compatibility` are global, not per user: `cc_app`
+- The catalog tables `regimes` and `regime_compatibility` are global, not per user: `kt_app`
   can read them without a user context, and only migrations write them.
 
 ## 1. Investigate a user's taxpayer issue, without exposing the RFC
@@ -115,8 +115,8 @@ Until the M9 job ships:
 - A suspected key leak is handled by a **planned** maintenance, not by swapping the secret:
   build the re-seal job early (below), then rotate.
 - In dev, the API may start without the keys and use ephemeral ones: every restart then
-  makes earlier rows unreadable and resets duplicate detection. Keep `CC_RFC_ENC_KEY` and
-  `CC_RFC_INDEX_PEPPER` in `infra/local/.env` (`make -C backend init-env` writes them).
+  makes earlier rows unreadable and resets duplicate detection. Keep `KT_RFC_ENC_KEY` and
+  `KT_RFC_INDEX_PEPPER` in `infra/local/.env` (`make -C backend init-env` writes them).
 
 What the M9 job must do (PLAN M2 follow-ups, owners backend-sr and db-sr): load the old key as
 a previous keyring entry (`RFC_ENC_KEY_PREVIOUS` + id); for each row, open `rfc_encrypted`
@@ -130,7 +130,7 @@ before the new pepper serves writes.
 
 `regimes` and `regime_compatibility` change **only through a new, forward migration**. Never
 edit `20261013180000_regimes_catalog.sql` (it is applied everywhere and goose will not rerun
-it), never `UPDATE` the tables by hand in a shared environment (`cc_app` has no write grant
+it), never `UPDATE` the tables by hand in a shared environment (`kt_app` has no write grant
 anyway), and never AutoMigrate. Typical changes: a CPA verdict from
 [CPA-REVIEW.md](../reviews/CPA-REVIEW.md) (a pair becomes `allowed = false`, or loses
 `needs_cpa_review`), the M5-19 `explanation` texts, or a new SAT key.
@@ -177,7 +177,7 @@ and carry a `review_note`; a verified row carries no note.
 
 3. Tick the item in `CPA-REVIEW.md` and fix the spec table in the same PR.
 4. Shared environments get the migration through the normal deploy (`cmd/migrate` as
-   `cc_owner`). The catalog is read on every request, so no restart is needed.
+   `kt_owner`). The catalog is read on every request, so no restart is needed.
 
 ## 4. Check what the catalog says about a regime pair
 
@@ -226,5 +226,5 @@ is verified by whoever flips the flag and recorded in the deploy PR. Source:
 - [ ] **Compatibility matrix settled** (M2-13 FU1): spec §2.5 and the seed agree, either by
       amending the spec or by a forward migration (§3).
 
-Then flip it with the environment's flag tooling (`cmd/flags` as `cc_owner`, credentials from
+Then flip it with the environment's flag tooling (`cmd/flags` as `kt_owner`, credentials from
 Secret Manager). Check that `GET /v1/flags` lists `module_taxpayers` within 5 s.

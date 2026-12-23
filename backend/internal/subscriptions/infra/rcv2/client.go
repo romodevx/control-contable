@@ -106,7 +106,7 @@ func NewClient(apiKey, projectID string, budget Budget) (*Client, error) {
 
 // NewSharedBudgetClient is the constructor the API and the worker wire: the client
 // draws from the D8 shares kept in rate_limit_buckets through store. Every role
-// using it (cc_app, cc_worker) builds store with NewBudgetStore so they share one
+// using it (kt_app, kt_worker) builds store with NewBudgetStore so they share one
 // bucket.
 func NewSharedBudgetClient(apiKey, projectID string, store *ratelimitpg.Store) (*Client, error) {
 	if store == nil {

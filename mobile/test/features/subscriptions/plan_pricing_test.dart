@@ -5,7 +5,7 @@ import 'package:kontla/features/subscriptions/domain/plan_pricing.dart';
 PlanOffer _offer(PlanPeriod period, int pesos, {String currency = 'MXN'}) =>
     PlanOffer(
       id: period.name,
-      productId: 'cc_pro_${period.name}',
+      productId: 'kt_pro_${period.name}',
       period: period,
       priceString: '\$$pesos',
       priceMicros: pesos * 1000000,

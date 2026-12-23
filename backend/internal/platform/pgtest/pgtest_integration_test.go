@@ -85,24 +85,24 @@ func TestBootstrap_RuntimeRolesArePlainLogins(t *testing.T) {
 // "template1" and create temp objects there. The bootstrap revokes that, and
 // no bootstrap role may replicate or reach another role through membership
 // (SET ROLE would hand a NOINHERIT runtime role that role's privileges). The one
-// exception: cc_owner may SET ROLE to the NOLOGIN definer roles (cc_auth_definer,
-// cc_worker_definer, cc_reseal_definer, cc_audit_definer), the corpus loader
-// (cc_legal_loader) and the comp operator role (cc_comp_admin), inheriting nothing.
+// exception: kt_owner may SET ROLE to the NOLOGIN definer roles (kt_auth_definer,
+// kt_worker_definer, kt_reseal_definer, kt_audit_definer), the corpus loader
+// (kt_legal_loader) and the comp operator role (kt_comp_admin), inheriting nothing.
 func TestBootstrap_RolesCannotReachMaintenanceDatabasesOrOtherRoles(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	for _, role := range []pgtest.Role{pgtest.RoleOwner, pgtest.RoleApp, pgtest.RoleWebhook, pgtest.RoleWorker} {
 		t.Run(string(role), func(t *testing.T) {
 			conn := db.Connect(t, role)
 			var replication, memberOfAny bool
-			// The allowed memberships: cc_owner may SET ROLE to the NOLOGIN definer roles
+			// The allowed memberships: kt_owner may SET ROLE to the NOLOGIN definer roles
 			// (it hands them the definer functions, M1-03 / WH-08) without inheriting anything.
 			require.NoError(t, conn.QueryRowContext(t.Context(), `
 				SELECT r.rolreplication,
 				       EXISTS (SELECT 1 FROM pg_auth_members m WHERE m.member = r.oid
-				               AND NOT (r.rolname = 'cc_owner'
-				                        AND m.roleid IN ('cc_auth_definer'::regrole, 'cc_worker_definer'::regrole,
-				                                         'cc_reseal_definer'::regrole, 'cc_legal_loader'::regrole,
-				                                         'cc_audit_definer'::regrole, 'cc_comp_admin'::regrole)
+				               AND NOT (r.rolname = 'kt_owner'
+				                        AND m.roleid IN ('kt_auth_definer'::regrole, 'kt_worker_definer'::regrole,
+				                                         'kt_reseal_definer'::regrole, 'kt_legal_loader'::regrole,
+				                                         'kt_audit_definer'::regrole, 'kt_comp_admin'::regrole)
 				                        AND NOT m.inherit_option AND NOT m.admin_option))
 				FROM pg_roles r WHERE r.rolname = current_user`).Scan(&replication, &memberOfAny))
 			assert.False(t, replication, "REPLICATION")

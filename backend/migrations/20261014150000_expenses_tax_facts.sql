@@ -35,8 +35,8 @@ COMMENT ON COLUMN expenses.cash_over_limit IS
 COMMENT ON COLUMN expenses.creditable_iva_cents IS
   'Creditable-IVA candidate (LIVA 5) the domain assessed on write; the tax engine sums it by paid_on.';
 
-GRANT INSERT (cash_over_limit, creditable_iva_cents) ON expenses TO cc_app;
-GRANT UPDATE (cash_over_limit, creditable_iva_cents) ON expenses TO cc_app;
+GRANT INSERT (cash_over_limit, creditable_iva_cents) ON expenses TO kt_app;
+GRANT UPDATE (cash_over_limit, creditable_iva_cents) ON expenses TO kt_app;
 
 -- +goose Down
 ALTER TABLE expenses

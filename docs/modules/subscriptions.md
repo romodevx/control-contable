@@ -177,7 +177,7 @@ Full text in [ADR-0019](../adr/0019-subscriptions-revenuecat.md).
 | D1 | RevenueCat is the source of truth; we keep a derived cache | The webhook body is a signal, never state |
 | D2 | Poke and pull | One write path, `SyncUser`; the read is outside the transaction |
 | D3 | Ordering by the request-sent instant, advisory lock per user | Duplicates and out-of-order deliveries converge |
-| D4 | A dedicated `cc_webhook` pool and role | The API role cannot write `pro` |
+| D4 | A dedicated `kt_webhook` pool and role | The API role cannot write `pro` |
 | D5 | Bearer and HMAC on every non-dev environment, rotation without downtime | [Rotation](../runbooks/subscriptions.md#secret-rotation) |
 | D6 | Webhook answers `200` once stored | RevenueCat down never becomes a `503` |
 | D7 | Sandbox capped at 24 h, production only for allowlisted reviewers | |

@@ -24,7 +24,7 @@ func TestMain(m *testing.M) {
 
 const otherUser = "0199d4a2-0000-7000-8000-00000000c0b2"
 
-// insertUserSQL registers user $1 as cc_app does at sign-up, with opaque values
+// insertUserSQL registers user $1 as kt_app does at sign-up, with opaque values
 // derived from the id.
 const insertUserSQL = `
 INSERT INTO users (id, email_hash, email_encrypted, email_key_id, password_hash, name)
@@ -83,13 +83,13 @@ type auditRow struct {
 	until                                *time.Time
 }
 
-// audit is the user's comp audit trail, oldest first, read as cc_comp_admin.
+// audit is the user's comp audit trail, oldest first, read as kt_comp_admin.
 func (e compEnv) audit(t *testing.T, user string) []auditRow {
 	t.Helper()
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE kt_comp_admin`)
 	require.NoError(t, err)
 	rows, err := tx.QueryContext(t.Context(), `SELECT id::text, action, operator, source, coalesce(reason, ''), until
 FROM entitlement_audit WHERE kind = 'comp' AND user_id = $1::uuid ORDER BY at, id`, user)
@@ -112,7 +112,7 @@ func (e compEnv) compEndsAt(t *testing.T, user string) (ends *time.Time, found b
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE kt_comp_admin`)
 	require.NoError(t, err)
 	_, err = tx.ExecContext(t.Context(), `SELECT set_config('app.current_user_id', $1, true)`, user)
 	require.NoError(t, err)
@@ -269,7 +269,7 @@ func TestComp_ListMarksExpiredComps(t *testing.T) {
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	for _, stmt := range []string{
-		`SET LOCAL ROLE cc_comp_admin`,
+		`SET LOCAL ROLE kt_comp_admin`,
 		`SELECT set_config('app.current_user_id', '` + compUser + `', true)`,
 		`SELECT set_config('app.audit_source', 'comp_cli', true)`,
 		`SELECT set_config('app.audit_reason', 'expired fixture', true)`,

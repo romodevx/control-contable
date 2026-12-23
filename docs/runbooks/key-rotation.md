@@ -7,14 +7,14 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
 | | |
 |---|---|
 | Owner | backend-sr (run), owner (approves the window and readiness) |
-| Role | `cc_worker` for `key_reseal`; API and worker runtime roles for application traffic. Never `cc_owner`, a superuser, or a `BYPASSRLS` login for the job |
+| Role | `kt_worker` for `key_reseal`; API and worker runtime roles for application traffic. Never `kt_owner`, a superuser, or a `BYPASSRLS` login for the job |
 | Grants | Migrations `20261024100000_key_reseal.sql`, `20261209100000_key_reseal_definer_role.sql` and
-  `20261209110000_key_reseal_progress.sql`: `cc_worker` executes `reseal_pending_users(smallint,
+  `20261209110000_key_reseal_progress.sql`: `kt_worker` executes `reseal_pending_users(smallint,
   uuid, integer)`, `reseal_pending_taxpayers(smallint, uuid, integer)`,
   `reseal_pending_devices(smallint, uuid, integer)`, `key_usage()`, and the cursor functions
   `key_reseal_cursor(text)` / `key_reseal_save_cursor(text, text)` (allowlisted targets,
   UUID-or-empty cursor). They return ids or counts only and are owned by the NOLOGIN
-  `cc_reseal_definer`, whose policies are gated on the role itself (no session setting): read-only
+  `kt_reseal_definer`, whose policies are gated on the role itself (no session setting): read-only
   on users, taxpayers and devices, read-write only on its own `key_reseal_progress` table (RLS
   enabled and forced); row rewrites use per-user RLS and column grants. A re-seal leaves
   `updated_at` unchanged |
@@ -25,18 +25,18 @@ re-seal job. See [ADR-0012](../adr/0012-encryption-key-rotation.md) for the deci
 
 1. Confirm the migrations `20261024100000_key_reseal.sql` and
    `20261209100000_key_reseal_definer_role.sql` are applied. Both refuse to run, with a hint,
-   until their bootstrap role exists (`cc_owner` has NOCREATEROLE): `cc_worker_definer`
-   ([withholdings-backfill runbook §0](withholdings-backfill.md#0-once-per-environment-the-cc_worker_definer-role))
-   and `cc_reseal_definer`. Locally `make -C backend db-reset` recreates both from
+   until their bootstrap role exists (`kt_owner` has NOCREATEROLE): `kt_worker_definer`
+   ([withholdings-backfill runbook §0](withholdings-backfill.md#0-once-per-environment-the-kt_worker_definer-role))
+   and `kt_reseal_definer`. Locally `make -C backend db-reset` recreates both from
    `infra/local/postgres/bootstrap/roles.sql`. Elsewhere, once, as the bootstrap superuser:
 
    ```sql
-   CREATE ROLE cc_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
-   GRANT cc_reseal_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+   CREATE ROLE kt_reseal_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+   GRANT kt_reseal_definer TO kt_owner WITH INHERIT FALSE, SET TRUE;
    ```
 
    `20261209100000` re-creates the functions in one transaction, so a `key_reseal` call sees the
-   old or the new ones; applying it between two runs avoids even a lock wait. The worker connects as `cc_worker`; do not run
+   old or the new ones; applying it between two runs avoids even a lock wait. The worker connects as `kt_worker`; do not run
    the readiness query as an owner or superuser.
 2. Confirm the key rotation and the maintenance window with the owner. Identify the exact
    ciphertext target or targets to rotate and record the currently deployed key ids. Decide the
@@ -137,7 +137,7 @@ Review logs for `key reseal column`, `key usage`, and `key reseal finished`. The
 stop key removal, investigate the missing key or authentication failure, and rerun after the
 cause is resolved.
 
-You can also query the exact readiness function as `cc_worker`:
+You can also query the exact readiness function as `kt_worker`:
 
 ```sql
 SELECT target, version, row_count FROM key_usage();

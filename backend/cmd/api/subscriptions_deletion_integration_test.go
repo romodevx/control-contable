@@ -71,13 +71,13 @@ func TestContract_deleteMe_purgesSubscriptionData(t *testing.T) {
 }
 
 // auditOf is userID's audit trail as "action/kind/source/reason", read as
-// cc_comp_admin (the only reader the append-only table admits).
+// kt_comp_admin (the only reader the append-only table admits).
 func (e webhookEnv) auditOf(t *testing.T, userID string) []string {
 	t.Helper()
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE kt_comp_admin`)
 	require.NoError(t, err)
 	rows, err := tx.QueryContext(t.Context(), `SELECT action || '/' || kind || '/' || source || '/' || coalesce(reason, '')
 FROM entitlement_audit WHERE user_id = $1::uuid ORDER BY at, id`, userID)

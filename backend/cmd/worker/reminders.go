@@ -46,7 +46,7 @@ func hasReminderKeys(keys config.Reminders) bool {
 	return !keys.PushTokenKey.IsZero() && !keys.PushTokenIndexPepper.IsZero()
 }
 
-// newReminderJob wires the reminder job (M9-06) over pool (cc_worker): the
+// newReminderJob wires the reminder job (M9-06) over pool (kt_worker): the
 // job store, the token vault with the API's keys, the push sender, the
 // module flags, the holidays and the monthly Estimator for the amounts; now
 // is the job's and the estimate's "today".
@@ -110,7 +110,7 @@ func collapseKey(pepper []byte) []byte {
 
 // workerEstimates adapts the tax engine's monthly Estimator to the job's
 // EstimateReader. The Estimator opens its own read-only unit of work for
-// the user (cc_worker reads that user's records under RLS).
+// the user (kt_worker reads that user's records under RLS).
 type workerEstimates struct {
 	estimator *taxusecase.Estimator
 }

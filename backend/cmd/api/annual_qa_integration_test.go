@@ -20,7 +20,7 @@ import (
 )
 
 // ANN-23 QA of module_annual through the real composition root over
-// PostgreSQL as cc_app (the visible device walk is blocked by the
+// PostgreSQL as kt_app (the visible device walk is blocked by the
 // environment; see .gstack/qa-reports/qa-report-annual-2026-10-14.md).
 // Each test pins a check the module's own suites only proved with fakes or
 // for one operation: the "Confirmar todos" flow (US-A9), the disclaimers
@@ -290,7 +290,7 @@ func TestAnnualQA_readOnlyAndArchivedOnEveryWrite(t *testing.T) {
 }
 
 // seedDeductions stores n live 2026 deductions of f straight into the
-// table as f (cc_app under RLS), so the bound is reached without n API
+// table as f (kt_app under RLS), so the bound is reached without n API
 // calls and their rate limits.
 func (e contractEnv) seedDeductions(t *testing.T, f estimateFixture, n int) {
 	t.Helper()

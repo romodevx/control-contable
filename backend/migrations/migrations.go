@@ -5,8 +5,8 @@
 // timestamped versions avoid collisions between parallel branches). Each file has a
 // `-- +goose Up` and a non-empty `-- +goose Down` section and runs in one transaction.
 //
-// Migrations run as cc_owner only: Up and cmd/migrate refuse any other role, so every
-// object is owned by cc_owner and the runtime roles never hold DDL rights.
+// Migrations run as kt_owner only: Up and cmd/migrate refuse any other role, so every
+// object is owned by kt_owner and the runtime roles never hold DDL rights.
 package migrations
 
 import (
@@ -21,7 +21,7 @@ import (
 )
 
 // OwnerRole is the only role allowed to run migrations (docs/architecture/data-model.md).
-const OwnerRole = "cc_owner"
+const OwnerRole = "kt_owner"
 
 // ErrNotOwner is returned when the connection is not logged in as OwnerRole.
 var ErrNotOwner = errors.New("migrations: must run as " + OwnerRole)

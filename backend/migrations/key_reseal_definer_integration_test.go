@@ -15,16 +15,16 @@ import (
 )
 
 // Re-seal definer role (FU2-2, ADR-0012): the cross-user reads of the key re-seal run as
-// the dedicated NOLOGIN cc_reseal_definer, whose policies are gated on the role itself
+// the dedicated NOLOGIN kt_reseal_definer, whose policies are gated on the role itself
 // (only its own SECURITY DEFINER functions run as it), not on the settable
 // app.key_reseal_scan GUC. A re-seal rewrites a sealed column's representation only, so
 // it leaves updated_at alone; any other change still stamps it.
 
 const (
-	resealDefinerRole = "cc_reseal_definer"
+	resealDefinerRole = "kt_reseal_definer"
 
 	// resealScanOn is what any caller could run before PR FU2-2 to widen
-	// cc_worker_definer's view of taxpayers (session-level, not transaction-local).
+	// kt_worker_definer's view of taxpayers (session-level, not transaction-local).
 	resealScanOn = "SET app.key_reseal_scan = 'on'"
 )
 
@@ -46,10 +46,10 @@ FROM pg_roles WHERE rolname = $1`, resealDefinerRole).Scan(&login, &bypass, &inh
 	assert.False(t, inherit, "NOINHERIT")
 	assert.False(t, schemaCreate, "CREATE on public is lent for the ownership transfer only")
 
-	assert.Equal(t, []string{"cc_owner inherit=false set=true"}, queryStrings(t, owner, `
+	assert.Equal(t, []string{"kt_owner inherit=false set=true"}, queryStrings(t, owner, `
 SELECT pg_get_userbyid(m.member) || ' inherit=' || m.inherit_option || ' set=' || m.set_option
 FROM pg_auth_members m WHERE m.roleid = $1::regrole`, resealDefinerRole),
-		"only cc_owner may SET ROLE to it (migrations), inheriting nothing; no runtime role")
+		"only kt_owner may SET ROLE to it (migrations), inheriting nothing; no runtime role")
 
 	assert.Equal(t, []string{
 		"devices devices_key_reseal SELECT true", "key_reseal_progress key_reseal_progress_definer ALL true",
@@ -84,7 +84,7 @@ func TestResealDefiner_OwnsOnlyTheResealFunctions(t *testing.T) {
 		assert.True(t, definer, fn)
 		assert.Equal(t, resealDefinerRole, fnOwner, fn)
 		assert.Equal(t, "search_path=pg_catalog, pg_temp", config, fn, "every reference is schema-qualified")
-		assert.Equal(t, []string{"cc_worker"}, executors(t, owner, fn, fnOwner), fn)
+		assert.Equal(t, []string{"kt_worker"}, executors(t, owner, fn, fnOwner), fn)
 	}
 	assert.Len(t, queryStrings(t, owner,
 		"SELECT p.oid::regprocedure::text FROM pg_proc p WHERE p.proowner = $1::regrole", resealDefinerRole),
@@ -99,7 +99,7 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 		"SELECT policyname FROM pg_policies WHERE qual LIKE '%key_reseal_scan%' OR with_check LIKE '%key_reseal_scan%'"))
 	assert.Empty(t, queryStrings(t, f.owner, "SELECT proname FROM pg_proc WHERE proname = 'key_reseal_scan'"))
 
-	t.Run("cc_worker_definer sees live taxpayers only", func(t *testing.T) {
+	t.Run("kt_worker_definer sees live taxpayers only", func(t *testing.T) {
 		var n int
 		require.NoError(t, pgtest.WithoutUser(t.Context(), f.owner, func(tx *sql.Tx) error {
 			if _, err := tx.ExecContext(t.Context(), resealScanOn); err != nil {
@@ -121,7 +121,7 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 			for _, conn := range []struct {
 				name string
 				db   *sql.DB
-			}{{"cc_app", f.app}, {"cc_worker", f.worker}} {
+			}{{"kt_app", f.app}, {"kt_worker", f.worker}} {
 				var visible int
 				var affected int64
 				require.NoError(t, pgtest.AsUser(t.Context(), conn.db, userA, func(tx *sql.Tx) error {
@@ -131,8 +131,8 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 					if err := tx.QueryRowContext(t.Context(), "SELECT count(*) FROM "+c.table+" WHERE id = $1", c.otherID).Scan(&visible); err != nil {
 						return err
 					}
-					if conn.name != "cc_worker" {
-						return nil // cc_app has no UPDATE grant on these sealed columns
+					if conn.name != "kt_worker" {
+						return nil // kt_app has no UPDATE grant on these sealed columns
 					}
 					res, err := tx.ExecContext(t.Context(), c.update, "new-b", resealActiveKey, c.otherID)
 					if err != nil {
@@ -151,7 +151,7 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 		name string
 		conn *sql.DB
 		own  int
-	}{{"cc_app", f.app, 2}, {"cc_worker", f.worker, 2}} {
+	}{{"kt_app", f.app, 2}, {"kt_worker", f.worker, 2}} {
 		t.Run(c.name, func(t *testing.T) {
 			var n int
 			require.NoError(t, pgtest.AsUser(t.Context(), c.conn, userA, func(tx *sql.Tx) error {
@@ -189,7 +189,7 @@ func TestResealDefiner_ScanGUCNoLongerWidensAnyRole(t *testing.T) {
 }
 
 // The whole job's loop at the SQL level: list a page, rewrite each row under its owner's
-// context as cc_worker, list again. Every row (archived taxpayers too) ends on the new key.
+// context as kt_worker, list again. Every row (archived taxpayers too) ends on the new key.
 func TestResealDefiner_ResealsEveryRow(t *testing.T) {
 	f := seedResealFixture(t)
 	const newKey = 3
@@ -268,7 +268,7 @@ func TestResealDefiner_HandSetUpdatedAtNeverSurvives(t *testing.T) {
 	} {
 		t.Run(c.table, func(t *testing.T) {
 			//nolint:gosec // G202: the table name is quoted by QuoteIdent
-			_, err := f.owner.ExecContext(t.Context(), "GRANT UPDATE (updated_at) ON "+pgtest.QuoteIdent(c.table)+" TO cc_worker")
+			_, err := f.owner.ExecContext(t.Context(), "GRANT UPDATE (updated_at) ON "+pgtest.QuoteIdent(c.table)+" TO kt_worker")
 			require.NoError(t, err)
 
 			before := updatedAt(t, f.app, c.table, c.id)
@@ -295,7 +295,7 @@ const (
 	versionBeforeResealProgress = 20261209100000 // key_reseal_definer_role
 )
 
-// Rollback path: Down puts the functions back under cc_worker_definer (old gate), Up re-applies.
+// Rollback path: Down puts the functions back under kt_worker_definer (old gate), Up re-applies.
 func TestResealDefiner_DownAndUpAgain(t *testing.T) {
 	f := seedResealFixture(t)
 	provider, err := migrations.NewProvider(f.owner)
@@ -333,9 +333,9 @@ func TestResealProgress_LeastPrivilegeAndRollback(t *testing.T) {
 		assert.True(t, definer)
 		assert.Equal(t, resealDefinerRole, fnOwner)
 		assert.Equal(t, "search_path=pg_catalog, pg_temp", config)
-		assert.Equal(t, []string{"cc_worker"}, executors(t, owner, fn, fnOwner))
+		assert.Equal(t, []string{"kt_worker"}, executors(t, owner, fn, fnOwner))
 	}
-	assert.Equal(t, []string{"cc_owner"}, queryStrings(t, owner, "SELECT tableowner FROM pg_tables WHERE tablename='key_reseal_progress'"))
+	assert.Equal(t, []string{"kt_owner"}, queryStrings(t, owner, "SELECT tableowner FROM pg_tables WHERE tablename='key_reseal_progress'"))
 	assert.Equal(t, []string{"true true"}, queryStrings(t, owner,
 		"SELECT relrowsecurity::text || ' ' || relforcerowsecurity::text FROM pg_class WHERE relname='key_reseal_progress'"),
 		"RLS is enabled and forced on the progress table")
@@ -344,7 +344,7 @@ func TestResealProgress_LeastPrivilegeAndRollback(t *testing.T) {
 		"only the re-seal definer has a policy")
 	assert.Equal(t, []string{"false", "false"}, queryStrings(t, owner, `
 SELECT has_table_privilege(role_name, 'key_reseal_progress', 'SELECT')::text
-FROM unnest(ARRAY['cc_app', 'cc_worker']) AS role_name`))
+FROM unnest(ARRAY['kt_app', 'kt_worker']) AS role_name`))
 	assert.Empty(t, queryStrings(t, owner, `SELECT privilege_type FROM aclexplode((SELECT relacl FROM pg_class WHERE relname='key_reseal_progress')) WHERE grantee=0`))
 	assert.Error(t, worker.QueryRowContext(t.Context(), "SELECT key_reseal_cursor('bad.target')").Scan(new(string)))
 	_, err = worker.ExecContext(t.Context(), "SELECT key_reseal_save_cursor('bad.target', 'x')")
@@ -356,7 +356,7 @@ FROM unnest(ARRAY['cc_app', 'cc_worker']) AS role_name`))
 	assert.Equal(t, []string{"00000000-0000-4000-8000-000000000001"}, queryStrings(t, worker, "SELECT key_reseal_cursor('users.email_encrypted')"))
 	app := f.app
 	_, err = app.ExecContext(t.Context(), "SELECT key_reseal_cursor('users.email_encrypted')")
-	assert.Error(t, err, "cc_app cannot execute progress functions")
+	assert.Error(t, err, "kt_app cannot execute progress functions")
 
 	_, err = provider.DownTo(t.Context(), versionBeforeResealProgress)
 	require.NoError(t, err)

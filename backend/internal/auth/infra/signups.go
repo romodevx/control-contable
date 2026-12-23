@@ -31,7 +31,7 @@ var ErrCorruptPending = errors.New("auth infra: unreadable pending sign-up")
 var errUnknownOutcome = errors.New("auth infra: unknown outcome")
 
 // The definer functions (migrations 20261013150000_auth_service and
-// 20261013160000_auth_signup). They are the only way cc_app reaches
+// 20261013160000_auth_signup). They are the only way kt_app reaches
 // email_verifications, trial_registry and other users' credentials.
 const (
 	lookupCredentialsSQL = "SELECT count(*) FROM auth_lookup_credentials(?)" //nolint:gosec // G101: a name or message, not a credential

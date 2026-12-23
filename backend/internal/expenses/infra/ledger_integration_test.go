@@ -20,7 +20,7 @@ import (
 )
 
 // The tax engine's expense aggregate (M4-08, MODULE-tax-engine §2.4): one GROUP BY
-// regime, month over the live expenses of one taxpayer, by paid_on, as cc_app under the
+// regime, month over the live expenses of one taxpayer, by paid_on, as kt_app under the
 // context user's RLS.
 
 // ledgerFixture is one expense row as the fixtures insert it.
@@ -374,7 +374,7 @@ SELECT $1::uuid, $2::uuid, (ARRAY['612', '606'])[1 + g %% 2],
        date '2025-01-01' + (g * 7) %% 638
 FROM generate_series(1, %d) AS g`, planExpensesPerUser)
 
-// EXPLAIN ANALYZE of the reader's own statement at ~50k rows, as cc_app under RLS: the
+// EXPLAIN ANALYZE of the reader's own statement at ~50k rows, as kt_app under RLS: the
 // partial index serves it, never a sequential scan (data-model.md: "Each critical query
 // gets EXPLAIN ANALYZE in its module PR").
 func TestLedgerReader_IndexServesTheAggregateAt50kRows(t *testing.T) {
@@ -404,7 +404,7 @@ func TestLedgerReader_IndexServesTheAggregateAt50kRows(t *testing.T) {
 			infra.LedgerQuery{TaxpayerID: planTaxpayerID(7), FiscalYear: 2026, Through: time.September})
 		return err
 	}))
-	t.Logf("EXPLAIN (ANALYZE, BUFFERS) of the M4-08 aggregate, 2026-01..09, as cc_app:\n%s", plan)
+	t.Logf("EXPLAIN (ANALYZE, BUFFERS) of the M4-08 aggregate, 2026-01..09, as kt_app:\n%s", plan)
 	assert.Contains(t, plan, "expenses_live_paid_on_idx")
 	assert.NotContains(t, plan, "Seq Scan")
 	assert.True(t, strings.Contains(plan, "Aggregate"), "one GROUP BY")

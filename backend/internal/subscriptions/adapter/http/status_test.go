@@ -51,7 +51,7 @@ func TestGetSubscription_PresentsTheStatus(t *testing.T) {
 	status := &fakeStatus{status: usecase.Status{
 		Access: access.View{Level: access.LevelPro},
 		Plan: &usecase.StatusPlan{
-			ProductID: "cc_pro_monthly", Period: &period, Store: "app_store", State: domain.StateGracePeriod,
+			ProductID: "kt_pro_monthly", Period: &period, Store: "app_store", State: domain.StateGracePeriod,
 			ExpiresAt: expires, WillRenew: true, ManagementURL: &url,
 		},
 		SyncedAt: &synced,
@@ -67,7 +67,7 @@ func TestGetSubscription_PresentsTheStatus(t *testing.T) {
 	assert.Equal(t, "no-store", rec.Header().Get("Cache-Control"))
 	assert.JSONEq(t, `{
 		"access":{"access":"pro","trial_ends_at":null,"trial_days_left":null,"incomes_remaining":null,"expenses_remaining":null},
-		"plan":{"product_id":"cc_pro_monthly","period":"monthly","store":"app_store","state":"grace_period",
+		"plan":{"product_id":"kt_pro_monthly","period":"monthly","store":"app_store","state":"grace_period",
 		        "expires_at":"2027-01-18T16:00:00Z","will_renew":true,
 		        "management_url":"https://apps.apple.com/account/subscriptions","sandbox":false},
 		"synced_at":"2026-12-19T16:00:00Z"}`, rec.Body.String())

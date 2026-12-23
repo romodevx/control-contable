@@ -27,7 +27,7 @@ var (
 // NewStore returns a Store.
 func NewStore() Store { return Store{} }
 
-// Row locks (usecase.LockWrite). cc_app holds UPDATE on both tables, which
+// Row locks (usecase.LockWrite). kt_app holds UPDATE on both tables, which
 // a locking read requires.
 const (
 	lockTaxpayer = " FOR SHARE"
@@ -82,7 +82,7 @@ type valueRow struct {
 	FiscalYear int `gorm:"column:fiscal_year"`
 }
 
-// newValueRow is exactly the columns cc_app may INSERT: kind is derived by
+// newValueRow is exactly the columns kt_app may INSERT: kind is derived by
 // the taxpayer_tax_inputs_derive_kind trigger, never written.
 type newValueRow struct {
 	UserID     string  `gorm:"column:user_id"`

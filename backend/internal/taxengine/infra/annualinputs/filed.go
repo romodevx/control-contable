@@ -29,7 +29,7 @@ type filedRow struct {
 	UpdatedAt   time.Time `gorm:"column:updated_at"`
 }
 
-// newFiledRow is exactly the columns cc_app may INSERT.
+// newFiledRow is exactly the columns kt_app may INSERT.
 type newFiledRow struct {
 	UserID      string `gorm:"column:user_id"`
 	TaxpayerID  string `gorm:"column:taxpayer_id"`

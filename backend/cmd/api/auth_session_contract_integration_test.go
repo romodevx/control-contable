@@ -16,7 +16,7 @@ import (
 )
 
 // Contract tests of M1-08's operations (refreshSession, logout) through the
-// real composition root over Postgres as cc_app, with module_auth ON and OFF.
+// real composition root over Postgres as kt_app, with module_auth ON and OFF.
 
 const sessionEnded = "Your session has ended. Sign in again."
 

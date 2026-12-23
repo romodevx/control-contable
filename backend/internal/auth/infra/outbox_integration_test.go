@@ -112,7 +112,7 @@ func (c *countingInbox) SendSignUpAttemptNotice(_ context.Context, to domain.Ema
 	return nil
 }
 
-// Worker split brain: two instances (two cc_worker pools) running the job at
+// Worker split brain: two instances (two kt_worker pools) running the job at
 // the same time deliver every queued email exactly once.
 func TestOutbox_twoWorkersDeliverEachEmailOnce(t *testing.T) {
 	s := newStack(t)
@@ -150,7 +150,7 @@ func TestOutbox_twoWorkersDeliverEachEmailOnce(t *testing.T) {
 	assert.Zero(t, s.queuedEmails(t))
 }
 
-// newWorkerPool is a second cc_worker pool on the stack's database: another
+// newWorkerPool is a second kt_worker pool on the stack's database: another
 // worker instance.
 func (s *stack) newWorkerPool(t *testing.T) *sql.DB {
 	t.Helper()

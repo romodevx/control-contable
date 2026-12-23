@@ -29,7 +29,7 @@ import (
 
 // The incomes use cases (M3-04, M3-05) over the real store, the real
 // taxpayers module and access policy, wired by the composition root as
-// cc_app under RLS. Fixture ids are this suite's own; every test gets its
+// kt_app under RLS. Fixture ids are this suite's own; every test gets its
 // own cloned database.
 const (
 	incUserA = "0199d4a2-0000-7000-8000-0000000003a1"
@@ -43,7 +43,7 @@ const (
 // incToday is the incomes clock: 13 October 2026, noon in Mexico City.
 var incToday = time.Date(2026, time.October, 13, 12, 0, 0, 0, clock.Location())
 
-// incRegisterSQL is sign-up as cc_app does it: the user, its counters and a
+// incRegisterSQL is sign-up as kt_app does it: the user, its counters and a
 // 7-day trial starting at the database's now().
 var incRegisterSQL = []string{
 	`WITH v(id) AS (SELECT $1::uuid)

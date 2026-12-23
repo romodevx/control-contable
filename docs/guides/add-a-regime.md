@@ -147,7 +147,7 @@ migration in `backend/migrations/` (never edit an applied one; see
 - `explanation` for a `partial` regime (the `regimes_explanation_when_not_full` constraint
   requires it).
 
-`regimes` is global configuration (SELECT-only for `cc_app`), so the migration changes no
+`regimes` is global configuration (SELECT-only for `kt_app`), so the migration changes no
 policy. Run `make -C backend test-integration` (catalog and tax-input migration tests).
 
 ### 7. Spanish texts

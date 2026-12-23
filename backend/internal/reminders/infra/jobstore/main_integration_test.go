@@ -15,8 +15,8 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// databases is one test's fresh migrated database, as cc_app (fixtures) and
-// cc_worker (the job).
+// databases is one test's fresh migrated database, as kt_app (fixtures) and
+// kt_worker (the job).
 func databases(t *testing.T) (app, worker *sql.DB) {
 	t.Helper()
 	db := pgtest.NewDatabase(t)

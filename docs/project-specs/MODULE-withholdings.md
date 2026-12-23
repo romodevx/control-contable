@@ -237,7 +237,7 @@ behavior change and requires:
 | `incomes` | `counterparty_kind text` (enum Q1), `operation_kind text` (enum Q2 + `platform`), `residential_rent boolean NOT NULL DEFAULT false`, `via_platform boolean NOT NULL DEFAULT false`, `withholding_rule_ids text[] NOT NULL DEFAULT '{}'`, `withholding_table_version text`, `withholding_cpa_unverified boolean NOT NULL DEFAULT false` | `counterparty_type` dropped in the contract step; the CHECK `counterparty_type IN ('persona_moral','plataforma') OR withheld = 0` is replaced by bounds only (the domain owns applicability). `isr_withheld_cents` / `iva_withheld_cents` stay, written only by the server |
 | `expenses` | `supplier_kind text NULL` (NULL for PF users), `supplier_regime text NULL`, `operation_kind text NULL`, `residential_rent boolean NOT NULL DEFAULT false`, `creditable_iva_withheld_cents bigint NOT NULL DEFAULT 0`, the same three `withholding_*` columns | `creditable_iva_cents` now holds the **paid** part; CHECK `creditable_iva_cents + creditable_iva_withheld_cents ≤ iva_cents` |
 
-RLS is unchanged (same tables, same policies); grants add the new columns to `cc_app` INSERT/UPDATE
+RLS is unchanged (same tables, same policies); grants add the new columns to `kt_app` INSERT/UPDATE
 lists. New constraints on populated tables use `NOT VALID` + `VALIDATE` (#91 note 2). Isolation tests
 re-run.
 

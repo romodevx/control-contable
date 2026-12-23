@@ -14,7 +14,7 @@
 -- A dev database that holds one can still end either regime: the overlap trigger lets a
 -- window shrink (20261014130000_regime_overlap_narrowing.sql).
 --
--- RLS: regime_compatibility is global config (ENABLE, SELECT-only policy for cc_app, no
+-- RLS: regime_compatibility is global config (ENABLE, SELECT-only policy for kt_app, no
 -- write grant); this migration runs as the owner and changes no policy or grant.
 
 -- +goose Up

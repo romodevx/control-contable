@@ -157,7 +157,7 @@ The use case never loops 12 × `EstimateMonth`. Per request, at most:
   the cost of dashboard-specific SQL inside three other modules (Dependency Rule, ADR-0001), so
   the target is **≤ 8 (≤ 10 with an empty window)**. `TestContract_dashboardStatementCount`
   pins 8 in the regular integration suite for a one-year and a two-year window;
-  `TestPerf_dashboardReadPath` (CC_PERF=1) re-checks it at volume.
+  `TestPerf_dashboardReadPath` (KT_PERF=1) re-checks it at volume.
 - Indexes: the existing `(user_id, taxpayer_id, collected_on)` / `(…, paid_on)` serve 2/3; M6-03
   confirms with EXPLAIN that no sequential scan appears.
 - No cache in v1 (estimates are derived on every read, ADR-0002 §5). `Cache-Control: no-store`.

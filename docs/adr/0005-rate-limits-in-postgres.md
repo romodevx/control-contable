@@ -24,7 +24,7 @@ limit is not a limit. Redis is still not adopted (O9).
    READ COMMITTED re-evaluates on the latest row version after waiting on a concurrent take:
    racing instances admit exactly the burst (24-connection test). A denied take writes
    nothing; the wait is returned for `Retry-After`. O(1) per decision, one row per key.
-2. **Each decision is its own autocommit statement** on the cc_app pool, never part of the
+2. **Each decision is its own autocommit statement** on the kt_app pool, never part of the
    request's unit of work: a failed login counts even when the request's transaction rolls
    back.
 3. **Keys are HMACs.** The store digests `scope NUL key` with a key derived from the email

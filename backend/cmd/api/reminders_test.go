@@ -30,7 +30,7 @@ func stubRemindersModule() remindersModule {
 	return remindersModule{handler: remindershttp.NewHandler(remindershttp.UseCases{})}
 }
 
-// lazyTx is a cc_app unit of work over a pool that never connects
+// lazyTx is a kt_app unit of work over a pool that never connects
 // (sql.Open is lazy): enough to wire the module without a database.
 func lazyTx(t *testing.T) *pgdb.TxManager {
 	t.Helper()

@@ -100,14 +100,14 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	app := db.Connect(t, pgtest.RoleApp)
 	var draftVisible int
 	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM corpus_versions WHERE version='2027.2'").Scan(&draftVisible))
-	assert.Zero(t, draftVisible, "cc_app cannot read draft corpus versions")
+	assert.Zero(t, draftVisible, "kt_app cannot read draft corpus versions")
 	for _, query := range []string{
 		"SELECT count(*) FROM corpus_documents d JOIN corpus_versions v ON v.id=d.corpus_version_id WHERE v.version='2027.2'",
 		"SELECT count(*) FROM corpus_passages p JOIN corpus_documents d ON d.id=p.document_id JOIN corpus_versions v ON v.id=d.corpus_version_id WHERE v.version='2027.2'",
 		"SELECT count(*) FROM rule_legal_refs r JOIN corpus_versions v ON v.id=r.corpus_version_id WHERE v.version='2027.2'",
 	} {
 		require.NoError(t, app.QueryRowContext(t.Context(), query).Scan(&draftVisible))
-		assert.Zero(t, draftVisible, "cc_app cannot read draft child rows: %s", query)
+		assert.Zero(t, draftVisible, "kt_app cannot read draft child rows: %s", query)
 	}
 	// The passages policy is USING (true) by design (GIN index under RLS, see the hardening
 	// migration): a direct read sees draft passages; every app read joins the filtered tables.
@@ -117,7 +117,7 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	assert.Equal(t, 1, activeRefCount, "idempotent draft reload does not delete active refs")
 	loaderTx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
-	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader")
+	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE kt_legal_loader")
 	require.NoError(t, err)
 	_, err = loaderTx.ExecContext(t.Context(), "UPDATE corpus_versions SET status='approved',approved_at=now(),approved_by='fake' WHERE version='2027.2'")
 	var permissionErr *pgconn.PgError
@@ -127,7 +127,7 @@ func TestLoadLifecycleStartupAndLoaderPermissions(t *testing.T) {
 	assert.NoError(t, loaderTx.Rollback())
 	loaderTx, err = owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
-	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader")
+	_, err = loaderTx.ExecContext(t.Context(), "SET LOCAL ROLE kt_legal_loader")
 	require.NoError(t, err)
 	_, err = loaderTx.ExecContext(t.Context(), `INSERT INTO corpus_documents
 		(corpus_version_id,code,publisher,dof_date,effective_from,official_url,source_sha256,retrieved_at)
@@ -187,8 +187,8 @@ func TestLoaderHasNoPrivilegesOutsideCorpusTablesOrRoleMembership(t *testing.T) 
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
 	rows, err := owner.QueryContext(t.Context(), `SELECT c.relname,
-		has_table_privilege('cc_legal_loader', c.oid, 'SELECT,INSERT,UPDATE,DELETE') OR
-		has_any_column_privilege('cc_legal_loader', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
+		has_table_privilege('kt_legal_loader', c.oid, 'SELECT,INSERT,UPDATE,DELETE') OR
+		has_any_column_privilege('kt_legal_loader', c.oid, 'SELECT,INSERT,UPDATE,REFERENCES')
 		FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
 		WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','f')
 		ORDER BY c.relname`)
@@ -209,10 +209,10 @@ func TestLoaderHasNoPrivilegesOutsideCorpusTablesOrRoleMembership(t *testing.T) 
 	}
 	require.NoError(t, rows.Err())
 	var memberships int
-	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM pg_catalog.pg_auth_members WHERE member='cc_legal_loader'::regrole").Scan(&memberships))
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT count(*) FROM pg_catalog.pg_auth_members WHERE member='kt_legal_loader'::regrole").Scan(&memberships))
 	assert.Zero(t, memberships)
 	var inherits bool
-	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT rolinherit FROM pg_catalog.pg_roles WHERE rolname='cc_legal_loader'").Scan(&inherits))
+	require.NoError(t, owner.QueryRowContext(t.Context(), "SELECT rolinherit FROM pg_catalog.pg_roles WHERE rolname='kt_legal_loader'").Scan(&inherits))
 	assert.False(t, inherits, "loader does not inherit privileges")
 }
 

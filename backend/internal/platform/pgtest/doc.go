@@ -9,7 +9,7 @@
 //
 //	func TestMain(m *testing.M) { os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrate))) }
 //
-// Start bootstraps the roles, runs the Migrator once as cc_owner against a template
+// Start bootstraps the roles, runs the Migrator once as kt_owner against a template
 // database, and freezes it. NewDatabase then clones that template (CREATE DATABASE …
 // TEMPLATE, milliseconds) so every test gets its own migrated database, dropped at
 // cleanup. Tests never share rows, so they may run in parallel and in any order.
@@ -20,7 +20,7 @@
 //
 // # Migrations
 //
-// The Migrator hook receives a *sql.DB logged in as cc_owner on the template. The
+// The Migrator hook receives a *sql.DB logged in as kt_owner on the template. The
 // default is NoMigrations; suites that need the real schema pass migrations.Up, the
 // same goose migrations cmd/migrate applies:
 //
@@ -28,7 +28,7 @@
 //
 // # Running as a role
 //
-// Database.Connect logs in as a real role (cc_app, cc_webhook, cc_worker or cc_owner)
+// Database.Connect logs in as a real role (kt_app, kt_webhook, kt_worker or kt_owner)
 // with its password, never SET ROLE from a superuser. AsUser runs a transaction
 // under `set_config('app.current_user_id', id, true)`, exactly like the TxManager.
 //

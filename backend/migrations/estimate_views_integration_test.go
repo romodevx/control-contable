@@ -94,7 +94,7 @@ func TestEstimateViews_AppRoleIsolation(t *testing.T) {
 	})
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the writes the upsert can run match no foreign row.
 func TestEstimateViews_CrossUserWritesMatchNoRow(t *testing.T) {
 	app := seedIncomeOwners(t, pgtest.NewDatabase(t))
@@ -272,7 +272,7 @@ func TestEstimateViews_DeletionCascades(t *testing.T) {
 	})
 }
 
-// Least privilege: cc_app selects and upserts; the key never changes, rows leave only by
+// Least privilege: kt_app selects and upserts; the key never changes, rows leave only by
 // cascade, and no other runtime role reaches the table.
 func TestEstimateViews_NoAccessBeyondTheGrants(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -299,7 +299,7 @@ func TestEstimateViews_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app may not write the audit columns on insert", func(t *testing.T) {
+	t.Run("kt_app may not write the audit columns on insert", func(t *testing.T) {
 		_, err := execAsUser(t, app, userA, `
 			INSERT INTO estimate_views (user_id, taxpayer_id, period, records_fingerprint, figures_fingerprint,
 			                            engine_version, parameter_set, viewed_at, created_at)
@@ -309,7 +309,7 @@ func TestEstimateViews_NoAccessBeyondTheGrants(t *testing.T) {
 	t.Run("the policies cover exactly what the grants allow", func(t *testing.T) {
 		owner := db.Connect(t, pgtest.RoleOwner)
 		assert.Equal(t, []string{"INSERT", "SELECT", "UPDATE"}, queryStrings(t, owner,
-			"SELECT cmd FROM pg_policies WHERE tablename = 'estimate_views' AND roles = '{cc_app}' ORDER BY cmd"))
+			"SELECT cmd FROM pg_policies WHERE tablename = 'estimate_views' AND roles = '{kt_app}' ORDER BY cmd"))
 		assert.Equal(t, []string{"UPDATE"}, queryStrings(t, owner,
 			"SELECT cmd FROM pg_policies WHERE tablename = 'estimate_views' AND with_check IS NOT NULL AND qual IS NOT NULL"),
 			"UPDATE carries USING and WITH CHECK")

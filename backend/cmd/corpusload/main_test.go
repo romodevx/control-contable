@@ -112,7 +112,7 @@ func TestApproveRequiresValidCPAReferenceAndContentDigestBeforeDatabaseAccess(t 
 }
 
 // verifiedOwnerURL passes the TLS guard and fails fast if a command ever dials it.
-const verifiedOwnerURL = "postgres://cc_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
+const verifiedOwnerURL = "postgres://kt_owner@unreachable.invalid/db?sslmode=verify-full&connect_timeout=1"
 
 // LG security M-1: in staging and production every write needs -confirm-production;
 // read-only commands and dev are unaffected. A missing dataset dir shows the guard

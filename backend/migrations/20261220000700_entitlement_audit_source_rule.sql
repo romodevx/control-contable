@@ -17,13 +17,13 @@
 
 SET LOCAL lock_timeout = '5s';
 
-CREATE POLICY users_audit_definer_ids ON users FOR SELECT TO cc_audit_definer USING (true);
-GRANT SELECT (id) ON users TO cc_audit_definer;
+CREATE POLICY users_audit_definer_ids ON users FOR SELECT TO kt_audit_definer USING (true);
+GRANT SELECT (id) ON users TO kt_audit_definer;
 
--- Replacing keeps the owner (cc_audit_definer), the trigger and the ACL; only the owner
+-- Replacing keeps the owner (kt_audit_definer), the trigger and the ACL; only the owner
 -- may, and it needs CREATE on the schema: lent for this statement only.
-GRANT CREATE ON SCHEMA public TO cc_audit_definer;
-SET LOCAL ROLE cc_audit_definer;
+GRANT CREATE ON SCHEMA public TO kt_audit_definer;
+SET LOCAL ROLE kt_audit_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION entitlements_audit_write() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -76,14 +76,14 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_audit_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_audit_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_audit_definer;
-SET LOCAL ROLE cc_audit_definer;
+GRANT CREATE ON SCHEMA public TO kt_audit_definer;
+SET LOCAL ROLE kt_audit_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION entitlements_audit_write() RETURNS trigger
   LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog, public, pg_temp
@@ -121,6 +121,6 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_audit_definer;
-REVOKE SELECT (id) ON users FROM cc_audit_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_audit_definer;
+REVOKE SELECT (id) ON users FROM kt_audit_definer;
 DROP POLICY users_audit_definer_ids ON users;

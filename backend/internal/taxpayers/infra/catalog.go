@@ -10,7 +10,7 @@ import (
 )
 
 // Catalog implements usecase.RegimeCatalog over the global regimes and
-// regime_compatibility tables (M2-02), which cc_app may only read. Both hold
+// regime_compatibility tables (M2-02), which kt_app may only read. Both hold
 // a few dozen rows; their primary keys serve every lookup.
 type Catalog struct{}
 

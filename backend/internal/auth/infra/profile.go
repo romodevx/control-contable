@@ -51,7 +51,7 @@ func (s *AccountStore) PasswordHash(ctx context.Context, id domain.UserID) (stri
 // row, a compare-and-delete on the verified hash. Every user-owned table
 // references users ON DELETE CASCADE (refresh tokens, so every session;
 // consents; usage counters; entitlements; and each module's tables), and
-// PostgreSQL runs the cascades below RLS, so cc_app needs no DELETE grant on
+// PostgreSQL runs the cascades below RLS, so kt_app needs no DELETE grant on
 // them. trial_registry has no foreign key to users: it survives.
 func (s *AccountStore) Delete(ctx context.Context, id domain.UserID, passwordHash string) (bool, error) {
 	db, err := pgdb.Conn(ctx)

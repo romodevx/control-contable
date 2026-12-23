@@ -10,15 +10,15 @@ ALTER TABLE corpus_passages ADD CONSTRAINT corpus_passages_text_sha256
 
 -- The loader does not delete documents or passages. It replaces refs only when
 -- verifying an idempotent draft reload; DELETE is retained for refs only.
-REVOKE DELETE ON corpus_versions, corpus_documents, corpus_passages FROM cc_legal_loader;
-REVOKE UPDATE ON corpus_passages, rule_legal_refs FROM cc_legal_loader;
+REVOKE DELETE ON corpus_versions, corpus_documents, corpus_passages FROM kt_legal_loader;
+REVOKE UPDATE ON corpus_passages, rule_legal_refs FROM kt_legal_loader;
 
 -- The loader is a standalone NOLOGIN role: it is never granted membership in another role.
 -- +goose StatementBegin
 DO $$
 BEGIN
-  IF EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE member = 'cc_legal_loader'::regrole) THEN
-    RAISE EXCEPTION 'cc_legal_loader must not be a member of any role';
+  IF EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE member = 'kt_legal_loader'::regrole) THEN
+    RAISE EXCEPTION 'kt_legal_loader must not be a member of any role';
   END IF;
 END
 $$;
@@ -29,18 +29,18 @@ DROP POLICY corpus_versions_app_read ON corpus_versions;
 DROP POLICY corpus_documents_app_read ON corpus_documents;
 DROP POLICY corpus_passages_app_read ON corpus_passages;
 DROP POLICY rule_legal_refs_app_read ON rule_legal_refs;
-CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO cc_app
+CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO kt_app
   USING (status = 'active');
-CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO cc_app
+CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO kt_app
   USING (EXISTS (SELECT 1 FROM corpus_versions v WHERE v.id = corpus_version_id AND v.status = 'active'));
 -- Passages keep a constant policy: a correlated EXISTS would make the policy a security
 -- barrier, and the full-text `@@` operator is not leakproof, so the GIN index could no
 -- longer be used (TestSearch_usesGINIndexOnRealisticCorpus). Draft passages stay
--- unreachable for cc_app because every read joins corpus_documents and corpus_versions,
+-- unreachable for kt_app because every read joins corpus_documents and corpus_versions,
 -- whose policies above admit only the active version.
-CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO cc_app
+CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO kt_app
   USING (true);
-CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO cc_app
+CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO kt_app
   USING (EXISTS (SELECT 1 FROM corpus_versions v WHERE v.id = corpus_version_id AND v.status = 'active'));
 
 -- Approval evidence and the digest are write-once after their first non-NULL value.
@@ -135,12 +135,12 @@ DROP POLICY rule_legal_refs_app_read ON rule_legal_refs;
 DROP POLICY corpus_passages_app_read ON corpus_passages;
 DROP POLICY corpus_documents_app_read ON corpus_documents;
 DROP POLICY corpus_versions_app_read ON corpus_versions;
-CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO cc_app USING (true);
-CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO cc_app USING (true);
-CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO cc_app USING (true);
-CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO cc_app USING (true);
-GRANT DELETE ON corpus_versions, corpus_documents, corpus_passages TO cc_legal_loader;
-GRANT UPDATE ON corpus_passages, rule_legal_refs TO cc_legal_loader;
+CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO kt_app USING (true);
+CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO kt_app USING (true);
+CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO kt_app USING (true);
+CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO kt_app USING (true);
+GRANT DELETE ON corpus_versions, corpus_documents, corpus_passages TO kt_legal_loader;
+GRANT UPDATE ON corpus_passages, rule_legal_refs TO kt_legal_loader;
 ALTER TABLE corpus_passages DROP CONSTRAINT corpus_passages_text_sha256;
 ALTER TABLE corpus_versions DROP CONSTRAINT corpus_versions_content_digest_format;
 ALTER TABLE corpus_versions DROP COLUMN content_digest;

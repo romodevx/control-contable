@@ -26,7 +26,7 @@ func TestMain(m *testing.M) {
 }
 
 // The annual input stores and use cases over the real migrations, as
-// cc_app under RLS. Fixture ids are this suite's own; every test gets its
+// kt_app under RLS. Fixture ids are this suite's own; every test gets its
 // own cloned database.
 const (
 	userA = "0199d4a2-0000-7000-8000-0000000006aa"
@@ -46,7 +46,7 @@ const (
 // today is the use cases' frozen clock: 14 October 2026 in Mexico City.
 var today = time.Date(2026, time.October, 14, 12, 0, 0, 0, clock.Location())
 
-// registerSQL is sign-up as cc_app does it under the new user's context;
+// registerSQL is sign-up as kt_app does it under the new user's context;
 // the last statement (the trial) is left out for a read-only user.
 var registerSQL = []string{
 	`WITH v(id) AS (SELECT $1::uuid)

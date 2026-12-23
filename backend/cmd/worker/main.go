@@ -1,6 +1,6 @@
 // Command worker is the composition root of the background worker (ADR-0001
 // O8, docs/architecture/c4.md): it loads the configuration, checks that it
-// runs as a plain runtime role (cc_worker), registers the jobs and runs them
+// runs as a plain runtime role (kt_worker), registers the jobs and runs them
 // on the instance that holds the leader lock (pg_try_advisory_lock on a
 // dedicated connection) until SIGINT/SIGTERM. Shutdown cancels the running
 // jobs, waits for them and then resigns, so a standby takes over at once.
@@ -91,10 +91,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return fmt.Errorf("open database: %w", err)
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_worker"); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "kt_worker"); err != nil {
 		return err
 	}
-	// The cc_webhook pool exists only while module_subscriptions is configured, with
+	// The kt_webhook pool exists only while module_subscriptions is configured, with
 	// the API's 2 s statement timeout and role check (subscriptionscore.OpenPool).
 	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
 	if err != nil {
@@ -129,7 +129,7 @@ type scheduledJob struct {
 
 // jobWiring is what the production jobs need from the composition root.
 type jobWiring struct {
-	pool   *sql.DB // cc_worker
+	pool   *sql.DB // kt_worker
 	logger *slog.Logger
 	// push is the reminders' sender (M9-07).
 	push reminders.PushSender
@@ -144,7 +144,7 @@ type jobWiring struct {
 	env config.Environment
 	// now is the reminder job's and its estimate's clock.
 	now clock.Clock
-	// subscriptions and subscriptionPool (cc_webhook) build subscriptions_reconcile;
+	// subscriptions and subscriptionPool (kt_webhook) build subscriptions_reconcile;
 	// the job is not built while either is unset.
 	subscriptions    config.Subscriptions
 	subscriptionPool *sql.DB
@@ -165,10 +165,10 @@ func newRegistry(w jobWiring) (*worker.Registry, error) {
 	return reg, nil
 }
 
-// newJobs builds the production jobs over w.pool (cc_worker), in
+// newJobs builds the production jobs over w.pool (kt_worker), in
 // registration order. Module jobs check their flag on every run and skip
 // while the module is effectively OFF (feature_flags is readable by
-// cc_worker); the records purge and the auth email delivery never do
+// kt_worker); the records purge and the auth email delivery never do
 // (MODULE-reminders §3; an email queued before module_auth went OFF is still
 // delivered). In dev without push token keys the reminder job is not built
 // (logged); outside dev config requires them.
@@ -235,7 +235,7 @@ func newEmailDeliveryJob(units *pgdb.TxManager, w jobWiring) (*authusecase.Email
 	})
 }
 
-// newRunner builds the Runner over pool (cc_worker); the leader lock is held
+// newRunner builds the Runner over pool (kt_worker); the leader lock is held
 // on one connection of that pool while this instance leads.
 func newRunner(pool *sql.DB, reg *worker.Registry, logger *slog.Logger, opts ...worker.Option) (*worker.Runner, error) {
 	elector, err := pgdb.NewAdvisoryLeader(pool, pgdb.WorkerLeaderLockKey)
@@ -246,7 +246,7 @@ func newRunner(pool *sql.DB, reg *worker.Registry, logger *slog.Logger, opts ...
 }
 
 // guardRuntimeRole refuses to run, outside dev, unless the pool is logged in
-// as a plain runtime role that RLS binds (never cc_owner, a superuser or a
+// as a plain runtime role that RLS binds (never kt_owner, a superuser or a
 // BYPASSRLS role); the same check as the API's. Outside dev a database that is
 // down at boot keeps the worker from starting (fail closed). Dev is not
 // checked, so the local stack can start before its database.

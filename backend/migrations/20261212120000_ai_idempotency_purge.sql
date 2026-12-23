@@ -1,5 +1,5 @@
 -- Purge AI request idempotency digests after their 24-hour replay window.
--- The worker calls a SECURITY DEFINER function owned by cc_worker_definer; the role's
+-- The worker calls a SECURITY DEFINER function owned by kt_worker_definer; the role's
 -- RLS policies and column grants permit deleting only expired rows across all users.
 
 -- +goose Up
@@ -15,13 +15,13 @@ AS $$ SELECT now() - interval '24 hours' $$;
 COMMENT ON FUNCTION purge_ai_idempotency_cutoff() IS
   'AI request idempotency keys older than the 24-hour replay window are purged.';
 REVOKE ALL ON FUNCTION purge_ai_idempotency_cutoff() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_ai_idempotency_cutoff() TO cc_worker_definer;
+GRANT EXECUTE ON FUNCTION purge_ai_idempotency_cutoff() TO kt_worker_definer;
 
-CREATE POLICY ai_idempotency_keys_purge_select ON ai_idempotency_keys FOR SELECT TO cc_worker_definer
+CREATE POLICY ai_idempotency_keys_purge_select ON ai_idempotency_keys FOR SELECT TO kt_worker_definer
   USING (created_at < (SELECT purge_ai_idempotency_cutoff()));
-CREATE POLICY ai_idempotency_keys_purge_delete ON ai_idempotency_keys FOR DELETE TO cc_worker_definer
+CREATE POLICY ai_idempotency_keys_purge_delete ON ai_idempotency_keys FOR DELETE TO kt_worker_definer
   USING (created_at < (SELECT purge_ai_idempotency_cutoff()));
-GRANT SELECT (user_id, kind, key_hash, created_at), DELETE ON ai_idempotency_keys TO cc_worker_definer;
+GRANT SELECT (user_id, kind, key_hash, created_at), DELETE ON ai_idempotency_keys TO kt_worker_definer;
 
 -- +goose StatementBegin
 CREATE FUNCTION purge_ai_idempotency_keys(p_batch_size integer) RETURNS integer
@@ -54,22 +54,22 @@ END
 $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION purge_ai_idempotency_keys(integer) IS
-  'Deletes up to p_batch_size AI idempotency keys older than 24 hours across users; executable by cc_worker.';
+  'Deletes up to p_batch_size AI idempotency keys older than 24 hours across users; executable by kt_worker.';
 
 REVOKE ALL ON FUNCTION purge_ai_idempotency_keys(integer) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_ai_idempotency_keys(integer) TO cc_worker;
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION purge_ai_idempotency_keys(integer) OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT EXECUTE ON FUNCTION purge_ai_idempotency_keys(integer) TO kt_worker;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION purge_ai_idempotency_keys(integer) OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
-SET LOCAL ROLE cc_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION purge_ai_idempotency_keys(integer);
 RESET ROLE;
 
-REVOKE DELETE ON ai_idempotency_keys FROM cc_worker_definer;
-REVOKE SELECT (user_id, kind, key_hash, created_at) ON ai_idempotency_keys FROM cc_worker_definer;
+REVOKE DELETE ON ai_idempotency_keys FROM kt_worker_definer;
+REVOKE SELECT (user_id, kind, key_hash, created_at) ON ai_idempotency_keys FROM kt_worker_definer;
 DROP POLICY ai_idempotency_keys_purge_delete ON ai_idempotency_keys;
 DROP POLICY ai_idempotency_keys_purge_select ON ai_idempotency_keys;
 DROP FUNCTION purge_ai_idempotency_cutoff();

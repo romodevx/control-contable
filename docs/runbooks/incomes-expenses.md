@@ -18,13 +18,13 @@ Ground rules:
   (verified by the [security gate](../reviews/M3-M4-security-gate.md) log scan). Do not add a
   log line, a trace attribute or a debug print that does; that is a security defect.
 - **RLS applies to operators too.** `incomes`, `expenses` and `user_usage` are
-  `FORCE ROW LEVEL SECURITY` with policies only for `cc_app`, and no role has BYPASSRLS.
-  Per-user SQL runs as `cc_app` inside a transaction that sets `app.current_user_id`, exactly as
+  `FORCE ROW LEVEL SECURITY` with policies only for `kt_app`, and no role has BYPASSRLS.
+  Per-user SQL runs as `kt_app` inside a transaction that sets `app.current_user_id`, exactly as
   the API does. A wrong user id returns no rows, it does not fail.
-- Locally, `make -C backend db-psql-app` runs SQL from stdin as `cc_app`, and only against the
-  local stack. Shared environments run the same SQL as `cc_app` through their own connection
+- Locally, `make -C backend db-psql-app` runs SQL from stdin as `kt_app`, and only against the
+  local stack. Shared environments run the same SQL as `kt_app` through their own connection
   (Cloud SQL Auth Proxy, credentials from Secret Manager).
-- `expense_categories`, `category_regime_rules` and `regimes` are global catalogs: `cc_app`
+- `expense_categories`, `category_regime_rules` and `regimes` are global catalogs: `kt_app`
   reads them without a user context, and only migrations write them.
 
 ## 1. Investigate a user's record issue, without exposing amounts
@@ -138,7 +138,7 @@ not in the contract and the API refuses them, and the database is the backstop.
 
 | Column | Set by | Why a client cannot set it |
 |---|---|---|
-| `incomes.booked_on` | The trigger `incomes_derive_booked_on`, from the regime's `income_basis` | It decides the ISR month. `cc_app` has no INSERT or UPDATE grant on it; the trigger refuses (instead of guessing) when the regime row is not the caller's |
+| `incomes.booked_on` | The trigger `incomes_derive_booked_on`, from the regime's `income_basis` | It decides the ISR month. `kt_app` has no INSERT or UPDATE grant on it; the trigger refuses (instead of guessing) when the regime row is not the caller's |
 | `expenses.cash_over_limit` | The expense domain (`Assess`), from the dated cash limit | It removes the ISR deduction and the IVA credit |
 | `expenses.creditable_iva_cents` | The expense domain | It is the creditable IVA M5 sums. DB CHECKs bind it: `0 ≤ creditable ≤ iva`, and `> 0` only with a CFDI and not cash over the limit |
 | `user_id`, `taxpayer_id`, `id` | The session and the path | No UPDATE grant: a record cannot move to another user or taxpayer |
@@ -159,7 +159,7 @@ SQL
 
 Expected: `f | f | f | f`. A `t` is an incident: a migration widened a grant.
 
-`cc_app` **can** write `cash_over_limit`, `creditable_iva_cents` and `deductible` (the API needs
+`kt_app` **can** write `cash_over_limit`, `creditable_iva_cents` and `deductible` (the API needs
 to); the category's creditability is enforced by the domain only. Correcting a wrong tax fact
 is a code fix plus a forward migration that recomputes it, never a hand `UPDATE`. If a
 regime's `income_basis` ever changes, the same migration must re-derive `incomes.booked_on`.
@@ -246,7 +246,7 @@ verified by whoever flips the flag and recorded in the deploy PR. Source:
       these records is shown as anything but provisional. A product precondition, not a
       security one.
 
-Then flip both with the environment's flag tooling (`cmd/flags` as `cc_owner`, credentials from
+Then flip both with the environment's flag tooling (`cmd/flags` as `kt_owner`, credentials from
 Secret Manager): `enable module_incomes`, `enable module_expenses`. Check that `GET /v1/flags`
 lists both within 5 s; if either is missing, `module_taxpayers` is OFF. To hide them again,
 `disable` each: the data stays, and the estimate keeps reading it (OQ-8).

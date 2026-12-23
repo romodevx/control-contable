@@ -263,7 +263,7 @@ func TestRunRejectsBadUsageBeforeConnecting(t *testing.T) {
 }
 
 func TestRunRequiresAppEnv(t *testing.T) {
-	env := lookupFrom(map[string]string{envDatabaseURL: "postgres://cc_owner@unreachable.invalid/db?sslmode=disable"})
+	env := lookupFrom(map[string]string{envDatabaseURL: "postgres://kt_owner@unreachable.invalid/db?sslmode=disable"})
 
 	err := run(t.Context(), []string{"list"}, env, &bytes.Buffer{})
 
@@ -289,7 +289,7 @@ func TestRunRefusesUnverifiedTLSOutsideDev(t *testing.T) {
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
-			dsn := "postgres://cc_owner@unreachable.invalid/db?connect_timeout=1"
+			dsn := "postgres://kt_owner@unreachable.invalid/db?connect_timeout=1"
 			if tc.sslmode != "" {
 				dsn += "&sslmode=" + tc.sslmode
 			}

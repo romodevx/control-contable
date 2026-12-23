@@ -12,7 +12,7 @@
 -- this definition on every write (taxpayer_tax_inputs_derive_kind), so no stored kind
 -- needs re-deriving here.
 --
--- RLS: regimes is global config (ENABLE, SELECT-only policy for cc_app, no write grant);
+-- RLS: regimes is global config (ENABLE, SELECT-only policy for kt_app, no write grant);
 -- this migration runs as the owner and changes no policy or grant. Down removes the key
 -- and the values stored under it: taxpayer_tax_inputs has FORCE ROW LEVEL SECURITY and no
 -- owner policy, so the owner lifts FORCE for that one DELETE and restores it in the same

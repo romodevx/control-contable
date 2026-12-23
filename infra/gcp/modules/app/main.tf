@@ -1,8 +1,8 @@
 # The three workloads of the backend (ADR-0001) on Cloud Run:
-#   api     Cloud Run service, public HTTPS, logs in to PostgreSQL as cc_app
+#   api     Cloud Run service, public HTTPS, logs in to PostgreSQL as kt_app
 #   worker  Cloud Run worker pool (no HTTP listener: the binary only runs jobs under a
-#           pg_try_advisory_lock leader), logs in as cc_worker
-#   migrate Cloud Run job running `migrate up` as cc_owner, executed by CD before deploys
+#           pg_try_advisory_lock leader), logs in as kt_worker
+#   migrate Cloud Run job running `migrate up` as kt_owner, executed by CD before deploys
 #
 # create_workloads = false on the first apply: Cloud Run refuses a revision whose secret
 # has no version yet, so the secrets are valued (runbook §4) before the workloads exist.
@@ -12,9 +12,9 @@
 
 locals {
   workloads = {
-    api     = "API service (cc_app)"
-    worker  = "Worker pool (cc_worker)"
-    migrate = "Migration job (cc_owner)"
+    api     = "API service (kt_app)"
+    worker  = "Worker pool (kt_worker)"
+    migrate = "Migration job (kt_owner)"
   }
 
   # Non-secret settings shared by the API and the worker.

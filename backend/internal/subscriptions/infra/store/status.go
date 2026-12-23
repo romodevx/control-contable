@@ -10,7 +10,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
-// mirrorSQL reads one user's row; RLS (cc_app) admits the context user's only.
+// mirrorSQL reads one user's row; RLS (kt_app) admits the context user's only.
 const mirrorSQL = `SELECT user_id::text AS user_id, state, product_id, period, store, environment,
   rc_subscription_id, expires_at, will_renew, management_url, rc_state_at
 FROM subscriptions WHERE user_id = ?`
@@ -30,7 +30,7 @@ type mirrorRow struct {
 	RcStateAt        time.Time
 }
 
-// Mirrors implements usecase.MirrorReader over the cc_app unit of work.
+// Mirrors implements usecase.MirrorReader over the kt_app unit of work.
 type Mirrors struct{}
 
 var _ usecase.MirrorReader = Mirrors{}
@@ -59,7 +59,7 @@ func (Mirrors) Mirror(ctx context.Context, user domain.UserID) (usecase.Mirror, 
 	}, true, nil
 }
 
-// SyncKeys implements usecase.SyncKeys over the cc_webhook unit of work.
+// SyncKeys implements usecase.SyncKeys over the kt_webhook unit of work.
 type SyncKeys struct{}
 
 var _ usecase.SyncKeys = SyncKeys{}

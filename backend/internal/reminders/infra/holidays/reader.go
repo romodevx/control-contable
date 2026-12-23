@@ -1,8 +1,8 @@
 // Package holidays is the reminders module's reader of the global holidays
 // tables (migration 20261021100000, M9-03): the seeded years and the days
 // that move a due date, as the fiscal kernel's HolidaySet. It holds no
-// pool: it runs on the unit of work in ctx (cc_app for the calendar,
-// cc_worker for the job; SELECT only). The tax engine keeps its own reader
+// pool: it runs on the unit of work in ctx (kt_app for the calendar,
+// kt_worker for the job; SELECT only). The tax engine keeps its own reader
 // of the same tables: adapters stay consumer-side (ADR-0007 Decision 6,
 // Amendment 1), so either module is removable without the other.
 package holidays

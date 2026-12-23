@@ -40,7 +40,7 @@ VALUES ($1::text::uuid, sha256(convert_to($1::text, 'UTF8')),
 const (
 	insertUsageSQL = "INSERT INTO user_usage (user_id) VALUES ($1)"
 	insertTrialSQL = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at) VALUES ($1, 'trial', 'registration', now(), now() + interval '7 days')"
-	insertProSQL   = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'cc_monthly', 'GPA.' || $1::uuid::text)"
+	insertProSQL   = "INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id) VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'kt_monthly', 'GPA.' || $1::uuid::text)"
 	// insertCompSQL grants comp as an operator does: the audit trigger needs a comp_cli
 	// source and a reason, set here in a CTE so the fixture stays one statement.
 	insertCompSQL = "WITH audit AS (SELECT set_config('app.audit_source', 'comp_cli', true), set_config('app.audit_reason', 'test fixture', true)) " +
@@ -64,7 +64,7 @@ func seedAs(t *testing.T, db *sql.DB, userID, query string) {
 	}))
 }
 
-// seedUsers registers each user as cc_app does at sign-up: users + user_usage + trial.
+// seedUsers registers each user as kt_app does at sign-up: users + user_usage + trial.
 func seedUsers(t *testing.T, app *sql.DB, ids ...string) {
 	t.Helper()
 	for _, id := range ids {
@@ -175,7 +175,7 @@ func TestIdentityTables_NoAccessBeyondTheGrants(t *testing.T) {
 		{pgtest.RoleWebhook, "SELECT 1 FROM user_usage"},
 		{pgtest.RoleWebhook, "SELECT 1 FROM email_verifications"},
 		{pgtest.RoleWebhook, "UPDATE entitlements SET user_id = user_id"},
-		// cc_worker re-seals its own context's email since 20261024100000 (ADR-0012): the
+		// kt_worker re-seals its own context's email since 20261024100000 (ADR-0012): the
 		// ciphertext and its key id only, never the hash, the password or the profile.
 		{pgtest.RoleWorker, "SELECT email_hash FROM users"},
 		{pgtest.RoleWorker, "SELECT password_hash FROM users"},
@@ -196,8 +196,8 @@ func TestIdentityTables_NoAccessBeyondTheGrants(t *testing.T) {
 	}
 }
 
-// RLS narrows the kinds each role may write: cc_app only starts the trial, cc_webhook
-// only writes pro, and comp is granted by an operator as cc_owner.
+// RLS narrows the kinds each role may write: kt_app only starts the trial, kt_webhook
+// only writes pro, and comp is granted by an operator as kt_owner.
 func TestEntitlements_EachRoleWritesOnlyItsKind(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -225,7 +225,7 @@ func TestEntitlements_EachRoleWritesOnlyItsKind(t *testing.T) {
 	affected, err := execAsUser(t, db.Connect(t, pgtest.RoleWebhook), userA,
 		"UPDATE entitlements SET ends_at = NULL WHERE user_id = $1", userA)
 	require.NoError(t, err)
-	assert.Zero(t, affected, "cc_webhook leaves trial and comp rows alone")
+	assert.Zero(t, affected, "kt_webhook leaves trial and comp rows alone")
 
 	var kinds []string
 	require.NoError(t, pgtest.AsUser(t.Context(), app, userA, func(tx *sql.Tx) error {
@@ -243,11 +243,11 @@ func TestEntitlements_EachRoleWritesOnlyItsKind(t *testing.T) {
 		}
 		return rows.Err()
 	}))
-	assert.Equal(t, []string{"comp", "trial"}, kinds, "cc_app reads every kind of its own")
+	assert.Equal(t, []string{"comp", "trial"}, kinds, "kt_app reads every kind of its own")
 }
 
 // PRD §7: the trial lasts 7 days from sign-up. A compromised or buggy API pool must not
-// mint a longer trial (CHECK, every role) nor start one in the future (cc_app policy).
+// mint a longer trial (CHECK, every role) nor start one in the future (kt_app policy).
 func TestEntitlements_TrialCannotBeExtended(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -275,7 +275,7 @@ func TestEntitlements_TrialCannotBeExtended(t *testing.T) {
 }
 
 // email_verifications has no user to key on: deny-all to every runtime role, even with
-// a mistaken grant, while SECURITY DEFINER functions (owned by cc_owner) can use it.
+// a mistaken grant, while SECURITY DEFINER functions (owned by kt_owner) can use it.
 func TestEmailVerifications_ServiceOnly(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
@@ -288,8 +288,8 @@ func TestEmailVerifications_ServiceOnly(t *testing.T) {
 	assert.False(t, forced, "not FORCE: the owner-held definer functions must reach it")
 
 	_, err := owner.ExecContext(t.Context(), insertVerificationQ)
-	require.NoError(t, err, "cc_owner (definer functions) writes")
-	_, err = owner.ExecContext(t.Context(), "GRANT SELECT, UPDATE, DELETE ON email_verifications TO cc_app")
+	require.NoError(t, err, "kt_owner (definer functions) writes")
+	_, err = owner.ExecContext(t.Context(), "GRANT SELECT, UPDATE, DELETE ON email_verifications TO kt_app")
 	require.NoError(t, err)
 
 	app := db.Connect(t, pgtest.RoleApp)
@@ -303,15 +303,15 @@ func TestEmailVerifications_ServiceOnly(t *testing.T) {
 	assert.Zero(t, affected)
 }
 
-// P0-28: the deny-all holds for every runtime role, not only cc_app: with a mistaken
-// full grant, cc_webhook and cc_worker still see, change and add nothing.
+// P0-28: the deny-all holds for every runtime role, not only kt_app: with a mistaken
+// full grant, kt_webhook and kt_worker still see, change and add nothing.
 func TestEmailVerifications_DenyAllForEveryRuntimeRoleDespiteAGrant(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
 	_, err := owner.ExecContext(t.Context(), insertVerificationQ)
 	require.NoError(t, err)
 	_, err = owner.ExecContext(t.Context(),
-		"GRANT SELECT, INSERT, UPDATE, DELETE ON email_verifications TO cc_app, cc_webhook, cc_worker")
+		"GRANT SELECT, INSERT, UPDATE, DELETE ON email_verifications TO kt_app, kt_webhook, kt_worker")
 	require.NoError(t, err)
 
 	for _, role := range []pgtest.Role{pgtest.RoleApp, pgtest.RoleWebhook, pgtest.RoleWorker} {
@@ -335,7 +335,7 @@ func TestEmailVerifications_DenyAllForEveryRuntimeRoleDespiteAGrant(t *testing.T
 }
 
 // Account deletion (US-A4): deleting the users row removes its usage and entitlements,
-// although cc_app holds no DELETE on either.
+// although kt_app holds no DELETE on either.
 func TestUsers_DeletionCascades(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)

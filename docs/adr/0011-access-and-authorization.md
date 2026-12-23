@@ -45,7 +45,7 @@ Why not a module:
 Constraints that come with the exception:
 
 - `access` depends only on `apperr`, `clock` and `tx`. Its storage is the `accessgorm` adapter,
-  running as `cc_app` inside the caller's unit of work, so RLS hides other users'
+  running as `kt_app` inside the caller's unit of work, so RLS hides other users'
   `entitlements` and `user_usage`.
 - If a second bounded context ever needs business rules shared this way, it goes to
   `internal/kernel` (ADR-0007) or becomes a module. `platform/` gets no second exception.
@@ -66,7 +66,7 @@ Constraints that come with the exception:
 - Order (ADR-0001): flag gate → client limit → **authentication** → user limit → validation →
   handler. A caller cannot tell a disabled module (`404`) from an enabled one (`401`).
 - Machine callers (the RevenueCat webhook) get no user principal. They run on their own database
-  role (`cc_webhook`) and never reach a user operation.
+  role (`kt_webhook`) and never reach a user operation.
 
 ### 3. Authorization: the principal's own rows, `404` otherwise; `402` only for writes
 

@@ -12,12 +12,12 @@ func TestRoleProfileViolations(t *testing.T) {
 		profile roleProfile
 		want    []string
 	}{
-		{"plain runtime login", roleProfile{name: "cc_app"}, nil},
+		{"plain runtime login", roleProfile{name: "kt_app"}, nil},
 		{"superuser", roleProfile{name: "postgres", superuser: true}, []string{"is SUPERUSER"}},
-		{"bypassrls", roleProfile{name: "cc_app", bypassRLS: true}, []string{"has BYPASSRLS"}},
-		{"owner", roleProfile{name: "cc_owner", ownsObjects: true},
+		{"bypassrls", roleProfile{name: "kt_app", bypassRLS: true}, []string{"has BYPASSRLS"}},
+		{"owner", roleProfile{name: "kt_owner", ownsObjects: true},
 			[]string{"owns (or can act as the owner of) the database, a schema or a table"}},
-		{"member of a privileged role", roleProfile{name: "cc_app", canBecomePrivileged: true},
+		{"member of a privileged role", roleProfile{name: "kt_app", canBecomePrivileged: true},
 			[]string{"is a member of a SUPERUSER or BYPASSRLS role"}},
 		{"every problem is reported", roleProfile{name: "x", superuser: true, bypassRLS: true, ownsObjects: true, canBecomePrivileged: true},
 			[]string{

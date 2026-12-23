@@ -49,7 +49,7 @@ class PlanOffer {
   /// The package identifier in the offering (`$rc_annual`).
   final String id;
 
-  /// The store product (`cc_pro_yearly`).
+  /// The store product (`kt_pro_yearly`).
   final String productId;
 
   /// How often it renews.

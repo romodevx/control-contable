@@ -20,7 +20,7 @@ func lookupFrom(env map[string]string) config.Lookup {
 }
 
 // verifiedURL passes the TLS guard; sql.Open never dials, so nothing reaches the network.
-const verifiedURL = "postgres://cc_owner@db.internal.invalid/kontla?sslmode=verify-full&connect_timeout=1"
+const verifiedURL = "postgres://kt_owner@db.internal.invalid/kontla?sslmode=verify-full&connect_timeout=1"
 
 func TestOpen_productionGuard(t *testing.T) {
 	tests := []struct {
@@ -62,7 +62,7 @@ func TestOpen_productionGuard(t *testing.T) {
 // staging/production DSN mix-up; the credentials never reach the output.
 func TestOpen_writePrintsTargetWithoutCredentials(t *testing.T) {
 	// Built at run time so no credential-shaped literal sits in the repository.
-	dsn := url.URL{Scheme: "postgres", User: url.UserPassword("cc_owner", "x"), Host: "db.internal.invalid:5432",
+	dsn := url.URL{Scheme: "postgres", User: url.UserPassword("kt_owner", "x"), Host: "db.internal.invalid:5432",
 		Path: "/kontla", RawQuery: "sslmode=verify-full"}
 	lookup := lookupFrom(map[string]string{"APP_ENV": "production", ownerdb.SecretName: dsn.String()})
 	var out bytes.Buffer
@@ -72,7 +72,7 @@ func TestOpen_writePrintsTargetWithoutCredentials(t *testing.T) {
 	require.NoError(t, err)
 	require.NoError(t, db.Close())
 	assert.Equal(t, "target: db.internal.invalid:5432/kontla (APP_ENV=production)\n", out.String())
-	assert.NotContains(t, out.String(), "cc_owner")
+	assert.NotContains(t, out.String(), "kt_owner")
 }
 
 func TestOpen_readPrintsNothing(t *testing.T) {
@@ -101,7 +101,7 @@ func TestOpen_requiresTheOwnerSecret(t *testing.T) {
 // REL-09 F3, same as cmd/migrate: outside dev the owner connection verifies the server.
 func TestOpen_refusesUnverifiedTLSOutsideDev(t *testing.T) {
 	lookup := lookupFrom(map[string]string{
-		"APP_ENV": "staging", ownerdb.SecretName: "postgres://cc_owner@db.internal.invalid/db?sslmode=require",
+		"APP_ENV": "staging", ownerdb.SecretName: "postgres://kt_owner@db.internal.invalid/db?sslmode=require",
 	})
 
 	_, err := ownerdb.Open(t.Context(), lookup, ownerdb.Read, false, &bytes.Buffer{})

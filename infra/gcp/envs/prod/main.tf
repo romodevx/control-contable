@@ -5,7 +5,7 @@
 
 locals {
   env         = "production"
-  name_prefix = "cc-prod"
+  name_prefix = "kt-prod"
   labels = {
     app         = "kontla"
     environment = local.env
