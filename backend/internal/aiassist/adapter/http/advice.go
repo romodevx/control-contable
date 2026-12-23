@@ -40,7 +40,7 @@ func (h *AdviceHandler) GetDeductibilityAdvice(ctx context.Context, request gen.
 	if err != nil {
 		return gen.GetDeductibilityAdvice401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
 			Body:    errorResponse(ctx, gen.ErrorCodeUnauthorized, "Authentication required."),
-			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	if request.Body == nil {

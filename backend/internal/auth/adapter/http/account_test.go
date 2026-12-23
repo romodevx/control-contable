@@ -20,7 +20,7 @@ import (
 	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
-const challenge = `Bearer realm="control-contable"`
+const challenge = `Bearer realm="kontla"`
 
 type fakeProfile struct {
 	gotID   domain.UserID

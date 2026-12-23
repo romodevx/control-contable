@@ -165,7 +165,7 @@ func TestLogout_401sCarryTheBearerChallenge(t *testing.T) {
 			require.NoError(t, err)
 			unauthorized, ok := resp.(gen.Logout401JSONResponse)
 			require.True(t, ok, "got %T", resp)
-			assert.Equal(t, `Bearer realm="control-contable"`, unauthorized.Headers.WWWAuthenticate)
+			assert.Equal(t, `Bearer realm="kontla"`, unauthorized.Headers.WWWAuthenticate)
 			assert.Equal(t, gen.ErrorCodeUnauthorized, unauthorized.Body.Error.Code)
 			assert.Equal(t, tc.wantCalls, tc.logout.calls)
 		})

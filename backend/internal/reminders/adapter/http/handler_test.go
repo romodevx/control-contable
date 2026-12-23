@@ -105,7 +105,7 @@ func TestGetTaxCalendarWithoutPrincipal(t *testing.T) {
 	require.NoError(t, resp.VisitGetTaxCalendarResponse(rec))
 
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
-	assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"))
+	assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"))
 	assert.Empty(t, cal.calls)
 }
 

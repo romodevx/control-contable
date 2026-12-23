@@ -133,7 +133,7 @@ Enabling a flag in a shared environment requires the module's tech-lead and secu
 | WH Withholdings (cross-cutting) | none of its own: inside `module_incomes`, `module_expenses`, `module_tax_engine` | Built; QA WH-13, gates WH-14 and WH-15 passed. Ships with those three flags and their preconditions; CPA review of the ⚠️ rules (WH-17) pending. The backfill is run after a deploy, not before | [module](docs/modules/withholdings.md), [backfill runbook](docs/runbooks/withholdings-backfill.md), [ADR-0008](docs/adr/0008-withholdings-are-derived.md) |
 | M9 Reminders | `module_reminders` | Built; QA M9-12, gates M9-13 and M9-14 passed. **OFF in shared environments** until the [enable checklist](docs/runbooks/reminders.md#7-enable-module_reminders) holds: Firebase project and APNs key (OB9, OB7), push secrets, a worker with push, holidays seeded, and the live push check on real devices (never done yet). Needs `module_taxpayers`; `module_tax_engine` only adds amounts. Preset: `demo_full` only | [module](docs/modules/reminders.md), [runbook](docs/runbooks/reminders.md) |
 | RD Cobalto redesign (mobile, client only) | `module_redesign_cobalto` | RD-0..RD-10 built; RD-11.1 (a11y) and RD-11.3 (docs, `demo_core`) done, RD-11.2 visual QA open. Gates no API operation. **OFF in shared environments** until the epic gates, the owner's [screen reader pass](docs/qa/cobalto-a11y-checklist.md) and the security and tech-lead flag gates | [plan](docs/project-specs/PLAN-redesign-cobalto.md), [ADR-0018](docs/adr/0018-cobalto-design-direction.md), [mobile](mobile/README.md#cobalto-redesign-module_redesign_cobalto-rd-0rd-11) |
-| M7 Subscriptions | `module_subscriptions` | Not built | [MODULES](docs/project-specs/MODULES.md), [PLAN](docs/project-specs/PLAN-control-contable.md) |
+| M7 Subscriptions | `module_subscriptions` | Not built | [MODULES](docs/project-specs/MODULES.md), [PLAN](docs/project-specs/PLAN-kontla.md) |
 
 ## API reference
 
@@ -193,7 +193,7 @@ success without running its gates.
    before their flag is enabled in a shared environment.
 6. Docs are code: update the README, runbooks or package docs in the same PR. Stale docs are bugs.
 
-Work is planned in [PLAN-control-contable.md](docs/project-specs/PLAN-control-contable.md).
+Work is planned in [PLAN-kontla.md](docs/project-specs/PLAN-kontla.md).
 Resuming after a pause? Start with [RESUME.md](docs/project-specs/RESUME.md).
 Open cross-module follow-ups, blockers and accepted risks are in
 [FOLLOW-UPS.md](docs/project-specs/FOLLOW-UPS.md): pick `open-unblocked` items from there.

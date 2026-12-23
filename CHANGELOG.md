@@ -35,6 +35,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The repository is `romodevx/kontla`, and the remaining technical names follow it before launch
+  (ADR-0020 amendment): HMAC/derivation labels `kontla/…`, bearer challenge
+  `Bearer realm="kontla"` (OpenAPI const), access-token issuer/audience `kontla`/`kontla-api`,
+  and `PLAN-kontla.md`. Local sessions sign in again; local rate-limit buckets restart.
 - Kontla brand system v1.0 (AB-1): `docs/design/BRAND.md` records the owner's brand identity and
   design system (2026-12-23) as the source of truth. The Cobalto direction takes its tokens with no
   widget, logic or behavior change: light and dark palettes (§05, §06), the mobile type scale (hero

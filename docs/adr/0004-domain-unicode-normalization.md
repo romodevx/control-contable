@@ -4,7 +4,7 @@
 |---|---|
 | Status | ACCEPTED (tech-lead, 2026-10-13, PR #35), with [Amendment 1](#amendment-1-user-text-refuses-invisible-characters-0150) (0.15.0) |
 | Date | 2026-10-13 |
-| Related | [ADR-0001 layout and Dependency Rule](0001-stack.md), [PLAN M1-04](../project-specs/PLAN-control-contable.md), [P0-30 security gate](../reviews/P0-30-security-gate.md) |
+| Related | [ADR-0001 layout and Dependency Rule](0001-stack.md), [PLAN M1-04](../project-specs/PLAN-kontla.md), [P0-30 security gate](../reviews/P0-30-security-gate.md) |
 | Owner | backend-sr |
 
 ## Context

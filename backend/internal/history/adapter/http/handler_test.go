@@ -232,7 +232,7 @@ func TestHandlers_unauthorized(t *testing.T) {
 	rec := httptest.NewRecorder()
 	require.NoError(t, resp.VisitGetHistoryResponse(rec))
 	assert.Equal(t, http.StatusUnauthorized, rec.Code)
-	assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"))
+	assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"))
 
 	viewed, err := h.MarkHistoryViewed(t.Context(), gen.MarkHistoryViewedRequestObject{TaxpayerId: uuid.MustParse(exampleTax), Body: viewedBody()})
 	require.NoError(t, err)

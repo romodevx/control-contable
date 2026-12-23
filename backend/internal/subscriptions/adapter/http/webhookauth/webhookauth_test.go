@@ -182,7 +182,7 @@ func TestAuthenticate(t *testing.T) {
 			assert.Equal(t, tc.wantStatus, rec.Code)
 			assert.Equal(t, tc.wantNext, called)
 			if tc.wantStatus == http.StatusUnauthorized {
-				assert.Equal(t, `Bearer realm="control-contable"`, rec.Header().Get("WWW-Authenticate"))
+				assert.Equal(t, `Bearer realm="kontla"`, rec.Header().Get("WWW-Authenticate"))
 				unauthorizedBodies = append(unauthorizedBodies, bytes.Clone(rec.Body.Bytes()))
 			}
 			if tc.wantStatus == http.StatusRequestEntityTooLarge {

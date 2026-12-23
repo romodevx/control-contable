@@ -15,7 +15,7 @@ import (
 const (
 	// bearerChallenge is the contract's fixed WWW-Authenticate value
 	// (components.headers.WWWAuthenticate).
-	bearerChallenge = `Bearer realm="control-contable"` //nolint:gosec // G101: an auth challenge, not a credential
+	bearerChallenge = `Bearer realm="kontla"` //nolint:gosec // G101: an auth challenge, not a credential
 	// msgAuthenticationRequired is the contract's Unauthorized message.
 	msgAuthenticationRequired = "Authentication required."
 )

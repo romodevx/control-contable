@@ -97,7 +97,7 @@ taxpayers) and part of their gates.
 | | 3 archtest ban on importing `pgtest` | **Fixed** (F-9) |
 | PR #13 | 1 CODEOWNERS on gate files | **Fixed**: `.github/CODEOWNERS`. Enforced review is D-7 |
 | | 2 `paths` filters vs required checks | **Fixed** (F-7) |
-| | 3 loose `/cmd/` in `COVER_EXCLUDE` | **Fixed** (F-11): anchored to `^github.com/romodevx/control-contable/backend/(adapter/http/gen|cmd)/`; `TestMakefileCoverExcludeIsAnchoredToTheModule` reads the Makefile (red before) |
+| | 3 loose `/cmd/` in `COVER_EXCLUDE` | **Fixed** (F-11): anchored to `^github.com/romodevx/kontla/backend/(adapter/http/gen|cmd)/`; `TestMakefileCoverExcludeIsAnchoredToTheModule` reads the Makefile (red before) |
 | PR #19 | 1 cache-miss timing oracle | **Accepted** (tiny; no data) |
 | | 2 DB down serialises gated requests | **Closed** by PR #27 (D1: 2 s bounded reads, shared failure), merged |
 | | 3 API asserts it is not privileged | **Closed** in PR #21 (`CheckRuntimeRole`) |
@@ -150,7 +150,7 @@ cat > /tmp/protection.json <<'EOF'
  "restrictions": null, "allow_force_pushes": false, "allow_deletions": false}
 EOF
 for b in dev main; do
-  gh api -X PUT "repos/romodevx/control-contable/branches/$b/protection" --input /tmp/protection.json
+  gh api -X PUT "repos/romodevx/kontla/branches/$b/protection" --input /tmp/protection.json
 done
 ```
 

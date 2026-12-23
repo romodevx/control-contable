@@ -4,7 +4,7 @@
 |---|---|
 | Status | ACCEPTED (P0-21 spike) |
 | Date | 2026-10-13 |
-| Related | [ADR-0001 O4 and mobile Context7 verification](0001-stack.md), [PLAN P0-21 / P0-22](../project-specs/PLAN-control-contable.md), [contract](../api/openapi.yaml) |
+| Related | [ADR-0001 O4 and mobile Context7 verification](0001-stack.md), [PLAN P0-21 / P0-22](../project-specs/PLAN-kontla.md), [contract](../api/openapi.yaml) |
 | Owner | frontend-sr |
 
 ## Context

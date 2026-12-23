@@ -28,7 +28,7 @@ limit is not a limit. Redis is still not adopted (O9).
    request's unit of work: a failed login counts even when the request's transaction rolls
    back.
 3. **Keys are HMACs.** The store digests `scope NUL key` with a key derived from the email
-   pepper (`HMAC(pepper, "control-contable/rate-limit-key/v1")`), so no client address or
+   pepper (`HMAC(pepper, "kontla/rate-limit-key/v1")`), so no client address or
    email reaches the table and digests are unrelated to `email_hash`.
 4. **Fail closed.** A limiter error answers 500 (router) or fails the use case; it never
    admits.

@@ -63,8 +63,8 @@ func (CodeHasher) LogValue() slog.Value { return slog.StringValue(redacted) }
 // Access token claims (ADR-0001 O6). M1-07's authenticator validates exactly
 // these: EdDSA only, this issuer and audience, expiry required.
 const (
-	AccessTokenIssuer   = "control-contable"
-	AccessTokenAudience = "control-contable-api"
+	AccessTokenIssuer   = "kontla"
+	AccessTokenAudience = "kontla-api"
 	AccessTokenTTL      = 15 * time.Minute
 )
 

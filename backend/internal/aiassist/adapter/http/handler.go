@@ -92,7 +92,7 @@ func (h *ExtractionHandler) CreateDocumentExtraction(ctx context.Context, reques
 	if err != nil {
 		return gen.CreateDocumentExtraction401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
 			Body:    errorResponse(ctx, gen.ErrorCodeUnauthorized, "Authentication required."),
-			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	if h.extractor == nil || h.taxpayers == nil {
@@ -271,7 +271,7 @@ func (h *Handler) GetAiQuota(ctx context.Context, _ gen.GetAiQuotaRequestObject)
 		body.Error.Message = "Authentication required."
 		body.Error.RequestId = requestid.From(ctx)
 		return gen.GetAiQuota401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
-			Body: body, Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Body: body, Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	quota, err := h.quota.State(ctx, userID)
@@ -297,7 +297,7 @@ func (h *Handler) AcceptAiConsent(ctx context.Context, request gen.AcceptAiConse
 		body.Error.RequestId = requestid.From(ctx)
 		return gen.AcceptAiConsent401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
 			Body:    body,
-			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	if h.consent == nil || request.Body == nil {
@@ -320,7 +320,7 @@ func (h *Handler) WithdrawAiConsent(ctx context.Context, _ gen.WithdrawAiConsent
 	if err != nil {
 		return gen.WithdrawAiConsent401JSONResponse{UnauthorizedJSONResponse: gen.UnauthorizedJSONResponse{
 			Body:    errorResponse(ctx, gen.ErrorCodeUnauthorized, "Authentication required."),
-			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="control-contable"`},
+			Headers: gen.UnauthorizedResponseHeaders{WWWAuthenticate: `Bearer realm="kontla"`},
 		}}, nil
 	}
 	if h.withdrawer == nil {

@@ -116,7 +116,7 @@ func TestAuthenticate_rejectsWithTheGeneric401(t *testing.T) {
 			assert.Equal(t, "application/json", rec.Header().Get("Content-Type"))
 			// RFC 9110 §15.5.2 / RFC 6750 §3: a 401 names the scheme to use.
 			// One fixed challenge, so it says nothing about why.
-			assert.Equal(t, []string{`Bearer realm="control-contable"`}, rec.Header().Values("WWW-Authenticate"))
+			assert.Equal(t, []string{`Bearer realm="kontla"`}, rec.Header().Values("WWW-Authenticate"))
 			var body struct {
 				Error struct {
 					Code    string `json:"code"`
