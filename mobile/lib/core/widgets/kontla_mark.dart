@@ -1,25 +1,26 @@
 import 'package:flutter/widgets.dart';
 
-/// Colors of the Kontla logo master (docs/design/BRAND.md §03/§04).
+/// Colors of the Kontla symbol, route 01 "Pliegue" of the brand kit
+/// (`docs/design/kit/01-Pliegue/Simbolo-color.svg`, BRAND.md).
 ///
 /// Brand primitives, the same in light and dark: the mark is the logo, not a
 /// themed control, so it does not read the design tokens.
 abstract final class KontlaMarkColors {
-  /// The cobalt faces.
-  static const Color cobalt = Color(0xFF2442C9);
+  /// The cobalt body of the K.
+  static const Color cobalt = Color(0xFF2340C8);
 
-  /// The fold in shadow, where the two panels overlap.
-  static const Color indigoShade = Color(0xFF172A8A);
+  /// The fold in shadow (añil).
+  static const Color indigoShade = Color(0xFF14267F);
 
   /// The floor panel.
-  static const Color cobaltShade = Color(0xFF1E37B0);
+  static const Color cobaltShade = Color(0xFF1934AD);
 
   /// The vermillion triangle, the logo's accent.
-  static const Color vermillion = Color(0xFFF04A2B);
+  static const Color vermillion = Color(0xFFEF482A);
 }
 
-/// One folded face of the K: its outline, its color and the hinge it unfolds
-/// from in [KontlaMarkLoader].
+/// One face of the K: its outline, its color and the hinge it unfolds from in
+/// [KontlaMarkLoader].
 @immutable
 class KontlaMarkFacet {
   /// Creates a facet.
@@ -35,81 +36,75 @@ class KontlaMarkFacet {
   final Path Function() outline;
 }
 
-/// The drawing's own coordinate box, as in the logo's SVG
-/// (`landing/public/assets/favicon.svg`).
-const Rect kontlaMarkViewBox = Rect.fromLTWH(-8, 26, 332, 332);
+/// The kit symbol's own box: 110 × 110 with the drawing inset by 5, so the
+/// mark keeps the kit's proportions and clear space.
+const Rect kontlaMarkViewBox = Rect.fromLTWH(-5, -5, 110, 110);
 
-/// The spine of the K: the vertical fold every face hangs from.
-const Offset _spine = Offset(112, 168);
-
-Path _leftPanel() => Path()
-  ..moveTo(1, 227)
-  ..lineTo(1, 102)
-  ..quadraticBezierTo(1, 90, 13, 84)
-  ..lineTo(112, 35)
-  ..lineTo(112, 127)
+/// The whole silhouette of the K, in cobalt.
+Path _body() => Path()
+  ..moveTo(0, 81)
+  ..lineTo(0, 22)
+  ..quadraticBezierTo(0, 17, 5, 15)
+  ..lineTo(35, 1)
+  ..lineTo(35, 30)
+  ..lineTo(65, 6)
+  ..quadraticBezierTo(67, 5, 69, 5)
+  ..lineTo(99, 5)
+  ..lineTo(36, 57)
+  ..lineTo(86, 75)
+  ..lineTo(57, 99)
   ..close();
 
-Path _arm() => Path()
-  ..moveTo(112, 127)
-  ..lineTo(205, 54)
-  ..quadraticBezierTo(213, 48, 223, 48)
-  ..lineTo(315, 48)
-  ..lineTo(193, 145)
-  ..lineTo(112, 210)
-  ..close();
-
+/// The fold where the two panels meet.
 Path _fold() => Path()
-  ..moveTo(1, 227)
-  ..lineTo(112, 127)
-  ..lineTo(112, 210)
-  ..lineTo(1, 287)
+  ..moveTo(0, 62)
+  ..lineTo(35, 30)
+  ..lineTo(35, 57)
+  ..lineTo(0, 81)
   ..close();
 
+/// The vermillion accent.
 Path _accent() => Path()
-  ..moveTo(112, 210)
-  ..lineTo(193, 145)
-  ..lineTo(273, 268)
+  ..moveTo(35, 57)
+  ..lineTo(61, 35.7)
+  ..lineTo(86, 75)
   ..close();
 
+/// The floor panel.
 Path _floor() => Path()
-  ..moveTo(1, 287)
-  ..lineTo(112, 210)
-  ..lineTo(273, 268)
-  ..lineTo(182, 344)
+  ..moveTo(0, 81)
+  ..lineTo(35, 57)
+  ..lineTo(36, 57)
+  ..lineTo(86, 75)
+  ..lineTo(57, 99)
   ..close();
 
-/// The five faces, in the order they unfold (and are painted): the shadowed
-/// fold first, the vermillion accent last, on top.
+/// The four faces, in the order they unfold: the cobalt body first, then the
+/// shadowed fold and the floor, and the vermillion accent last.
 const List<KontlaMarkFacet> kontlaMarkFacets = [
   KontlaMarkFacet(
+    color: KontlaMarkColors.cobalt,
+    hinge: Offset(35, 30),
+    outline: _body,
+  ),
+  KontlaMarkFacet(
     color: KontlaMarkColors.indigoShade,
-    hinge: _spine,
+    hinge: Offset(35, 44),
     outline: _fold,
   ),
   KontlaMarkFacet(
-    color: KontlaMarkColors.cobalt,
-    hinge: Offset(112, 127),
-    outline: _leftPanel,
-  ),
-  KontlaMarkFacet(
     color: KontlaMarkColors.cobaltShade,
-    hinge: Offset(112, 210),
+    hinge: Offset(36, 57),
     outline: _floor,
   ),
   KontlaMarkFacet(
-    color: KontlaMarkColors.cobalt,
-    hinge: Offset(112, 127),
-    outline: _arm,
-  ),
-  KontlaMarkFacet(
     color: KontlaMarkColors.vermillion,
-    hinge: Offset(112, 210),
+    hinge: Offset(35, 57),
     outline: _accent,
   ),
 ];
 
-/// The Kontla K, drawn from the logo's geometry (no image asset).
+/// The Kontla K, drawn from the kit symbol's geometry (no image asset).
 ///
 /// With a [semanticLabel] it is one image read out as that label; without
 /// one it is decorative and hidden from screen readers.
