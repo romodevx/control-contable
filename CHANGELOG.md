@@ -32,6 +32,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- App brand palette (AB-1): the Cobalto direction takes the Kontla palette from the owner's app
+  design (2026-12-23) with no widget, logic or behavior change: muted #4A5680, the design's status
+  colors, a dark mode on noche/marino with #8FA6FF primary and the hero on azul, and the logo's coral
+  #EF482A as the Capturar ring. Every contrast pair and chart-series floor still passes; goldens
+  regenerated.
 - The product is now **Kontla** (ADR-0020): app display name, l10n strings, docs and the OpenAPI
   title; bundle and application ids `mx.kontla.app`; Dart package `kontla`; Go module
   `github.com/romodevx/kontla/backend`; deep link scheme `kontla://`; database name, Terraform

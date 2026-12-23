@@ -265,17 +265,36 @@ void main() {
     }
   });
 
+  // The Kontla brand palette (owner's app design, 2026-12-23): azul, marino,
+  // noche, niebla, the logo's coral and the design's status colors.
   test('Cobalto light keeps the approved brand values', () {
     final c = cobalto.light.colors;
 
     expect(c.bg, const Color(0xFFF3F5FB));
     expect(c.surface, const Color(0xFFFFFFFF));
     expect(c.text, const Color(0xFF0F1A3D));
+    expect(c.muted, const Color(0xFF4A5680));
     expect(c.primary, const Color(0xFF2340C8));
     expect(c.heroBg, const Color(0xFF14267F));
-    expect(c.captureRing, const Color(0xFFF2A900));
+    expect(c.captureRing, const Color(0xFFEF482A));
     expect(c.legendBg, const Color(0xFFEEF1FD));
     expect(c.legendText, const Color(0xFF14267F));
+    expect(c.income, const Color(0xFF087354));
+    expect(c.error, const Color(0xFFB42338));
+  });
+
+  test('Cobalto dark keeps the approved brand values', () {
+    final c = cobalto.dark.colors;
+
+    expect(c.bg, const Color(0xFF0F1A3D));
+    expect(c.surface, const Color(0xFF14267F));
+    expect(c.text, const Color(0xFFF3F5FB));
+    expect(c.muted, const Color(0xFFC5CCE6));
+    expect(c.primary, const Color(0xFF8FA6FF));
+    expect(c.onPrimary, const Color(0xFF0F1A3D));
+    expect(c.captureRing, const Color(0xFFEF482A));
+    expect(c.income, const Color(0xFF5FD6A8));
+    expect(c.error, const Color(0xFFFF8A97));
   });
 
   group('chart series pass the dataviz color floor', () {
