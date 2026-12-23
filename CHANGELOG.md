@@ -42,6 +42,9 @@ All notable changes to this project are documented here. The format follows
   logo's vermillion as the Capturar ring. Two chart series deviate where the spec's own
   accessibility rule requires it (ISR #9B3A9F, expense series #B83A1F; documented). Every contrast
   pair and chart-series floor passes; goldens regenerated.
+- Landing page brand system (LP2-1): the landing follows the Kontla brand system v1.0
+  (`docs/design/BRAND.md`, merged with AB-1): its font import, §05/§06 tokens, §08 type scale,
+  §11 radii, cobalt primary buttons (vermillion accent only), tabular `$… MXN` amounts.
 - The product is now **Kontla** (ADR-0020): app display name, l10n strings, docs and the OpenAPI
   title; bundle and application ids `mx.kontla.app`; Dart package `kontla`; Go module
   `github.com/romodevx/kontla/backend`; deep link scheme `kontla://`; database name, Terraform

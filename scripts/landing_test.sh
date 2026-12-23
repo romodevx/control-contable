@@ -36,6 +36,14 @@ if grep -iE 'devol|garantiz|reembols' "$INDEX" | grep -v 'me van a devolver?' >/
   fail "promise wording (devolver, garantizar, reembolsar) found"
 fi
 
+# Brand system v1.0 (docs/design/BRAND.md): the spec's font import, cobalt
+# primary buttons (vermillion is an accent only), tabular money amounts.
+grep -qF 'family=Bricolage+Grotesque:wght@400;500;600;700;800&amp;family=Instrument+Sans:wght@400;500;600;700&amp;display=swap' "$INDEX" \
+  || fail "font import must match BRAND.md §07"
+grep -qE '\.btn-primary\{background:var\(--primary\)' "$INDEX" || fail ".btn-primary must use the cobalt primary token"
+grep -q 'font-variant-numeric:tabular-nums' "$INDEX" || fail "money amounts need tabular figures"
+grep -q 'class="financial-amount' "$INDEX" || fail "money amounts must use .financial-amount"
+
 # Every in-page anchor link points at an existing id.
 while read -r anchor; do
   grep -q "id=\"$anchor\"" "$INDEX" || fail "anchor #$anchor has no matching id"

@@ -8,9 +8,11 @@ Static marketing page for Kontla, served by Firebase Hosting (ADR-0020 brand; al
   image) and `favicon.svg` (the isotipo, redrawn as SVG; also inlined in the header and footer).
 - `firebase.json`: hosting config with security and cache headers.
 
-Brand palette: azul `#2340C8`, marino `#14267F`, noche `#0F1A3D`, niebla `#F3F5FB`,
-crema `#FFF6E9`, coral `#EF482A`. Type: Bricolage Grotesque (display), Instrument Sans (body).
-Light and dark mode follow the system, with a manual toggle.
+Design follows the Kontla brand system v1.0 (`docs/design/BRAND.md`): §05/§06 light and dark
+semantic colors as CSS variables, Bricolage Grotesque (headings) and Instrument Sans (body, buttons,
+amounts with tabular figures), the §08 web type scale, 12px buttons, 16/20px cards, cobalt primary
+buttons and vermillion only as an accent. Light and dark mode follow the system, with a manual
+toggle.
 
 ## Check locally
 
