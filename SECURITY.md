@@ -9,7 +9,7 @@ take reports seriously and answer them privately.
 
 Report it through GitHub's private vulnerability reporting:
 **Security → Report a vulnerability** on this repository
-(<https://github.com/romodevx/kontla/security/advisories/new>).
+(<https://github.com/romodevx/control-contable/security/advisories/new>).
 
 Please include:
 

@@ -50,8 +50,9 @@ that no user sees, and changing them would only add risk:
 - The access-token issuer and audience (`control-contable`, `control-contable-api`).
 - Applied migrations, including the `control-contable.invalid` legal-document seed URLs.
   Migrations are immutable.
-- The `cc_` prefix of database roles and the `CC_` prefix of environment variables.
-- Historical records: `docs/reviews/`, the CHANGELOG history, and the file name
+- The `cc_` prefix of database roles, the `CC_` prefix of environment variables and the
+  `cc-*` Terraform `name_prefix` of cloud resources.
+- Historical records: `docs/reviews/`, `.gstack/qa-reports/`, the CHANGELOG history, and the file name
   `PLAN-control-contable.md`, which many documents link to.
 - The common-password blocklist keeps the old service name and adds the new one.
 
@@ -62,6 +63,10 @@ that no user sees, and changing them would only add risk:
 - A local database created before this change sits in the old `control-contable-pgdata`
   volume. The renamed compose project starts with a new, empty `kontla-pgdata` volume, and
   `make migrate` rebuilds it. The old volume is not deleted.
+- The bundle and application id `mx.kontla.app` is the reverse DNS of `kontla.app`. Buy that
+  domain before the first store submission, or accept the risk that someone else registers it.
+- Links to past pull requests and files keep the `romodevx/control-contable` host, because
+  that is the repository's name today. GitHub redirects them after a rename.
 - The Firebase, RevenueCat and store records are created with the new ids when the owner
   sets them up, so they need no migration.
 - If the IMPI search finds a conflict, the same table is the checklist for another rename.
