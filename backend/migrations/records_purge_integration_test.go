@@ -16,14 +16,14 @@ import (
 )
 
 // Records purge migration (M9-08): purge_soft_deleted, the SECURITY DEFINER function
-// owned by cc_worker_definer that the worker runs to delete soft-deleted records 30 days
+// owned by kt_worker_definer that the worker runs to delete soft-deleted records 30 days
 // after their deletion, and the dead auth leftovers (refresh tokens, pending sign-ups,
 // verification failure windows) one day after they stopped mattering.
 
 const (
 	recordsPurgeVersion = 20261020120000
 
-	workerDefinerRole = "cc_worker_definer"
+	workerDefinerRole = "kt_worker_definer"
 	callPurge         = "SELECT target, purged FROM purge_soft_deleted($1)"
 
 	// purgeBatch is a batch size larger than any fixture, so one call drains everything.
@@ -74,7 +74,7 @@ func recordID(table int, user string, slot int) string {
 	return fmt.Sprintf("00000000-0000-7000-8%03d-%s%02d", table, user[len(user)-10:], slot)
 }
 
-// softDeleteAgo soft-deletes row id of userID's table as cc_app does, dated age ago.
+// softDeleteAgo soft-deletes row id of userID's table as kt_app does, dated age ago.
 func softDeleteAgo(t *testing.T, app *sql.DB, table, userID, id, age string) {
 	t.Helper()
 	affected, err := execAsUser(t, app, userID,
@@ -83,7 +83,7 @@ func softDeleteAgo(t *testing.T, app *sql.DB, table, userID, id, age string) {
 	require.EqualValues(t, 1, affected)
 }
 
-// purge calls purge_soft_deleted as cc_worker (no user context) and returns its counts.
+// purge calls purge_soft_deleted as kt_worker (no user context) and returns its counts.
 func purge(t *testing.T, worker *sql.DB, batch any) map[string]int {
 	t.Helper()
 	rows, err := worker.QueryContext(t.Context(), callPurge, batch)
@@ -103,7 +103,7 @@ func purge(t *testing.T, worker *sql.DB, batch any) map[string]int {
 	return counts
 }
 
-// idsOf lists userID's ids of table, as cc_app sees them (deleted rows included).
+// idsOf lists userID's ids of table, as kt_app sees them (deleted rows included).
 func idsOf(t *testing.T, app *sql.DB, table, userID string) []string {
 	t.Helper()
 	var ids []string
@@ -125,7 +125,7 @@ func idsOf(t *testing.T, app *sql.DB, table, userID string) []string {
 	return ids
 }
 
-// asOwnerWithoutForce runs query as cc_owner with the table's FORCE RLS lifted for one
+// asOwnerWithoutForce runs query as kt_owner with the table's FORCE RLS lifted for one
 // transaction (fixtures only: backdating columns no runtime role may write).
 func asOwnerWithoutForce(t *testing.T, owner *sql.DB, table, query string, args ...any) {
 	t.Helper()
@@ -142,7 +142,7 @@ func asOwnerWithoutForce(t *testing.T, owner *sql.DB, table, query string, args 
 }
 
 // The function holds the cross-user DELETE, so it is definer-owned, pins its search_path
-// and is executable by cc_worker alone; the definer role itself stays unprivileged.
+// and is executable by kt_worker alone; the definer role itself stays unprivileged.
 func TestPurgeSoftDeleted_DefinerOwnedPinnedAndWorkerOnly(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	owner := db.Connect(t, pgtest.RoleOwner)
@@ -158,9 +158,9 @@ FROM pg_proc p WHERE p.oid = 'purge_soft_deleted(integer)'::regprocedure`).Scan(
 
 	executors := queryStrings(t, owner, `
 SELECT r.rolname FROM pg_roles r
-WHERE r.rolname LIKE 'cc\_%' AND r.rolname <> $1
+WHERE r.rolname LIKE 'kt\_%' AND r.rolname <> $1
   AND has_function_privilege(r.oid, 'purge_soft_deleted(integer)', 'EXECUTE') ORDER BY 1`, workerDefinerRole)
-	assert.Equal(t, []string{"cc_worker"}, executors)
+	assert.Equal(t, []string{"kt_worker"}, executors)
 
 	var login, bypass bool
 	require.NoError(t, owner.QueryRowContext(t.Context(),
@@ -179,7 +179,7 @@ WHERE r.rolname LIKE 'cc\_%' AND r.rolname <> $1
 }
 
 // The definer's reach is exactly SELECT + DELETE on the purged tables, through policies
-// TO cc_worker_definer only; the worker and the app still cannot delete a record directly.
+// TO kt_worker_definer only; the worker and the app still cannot delete a record directly.
 // (Its read-only due_reminder_users policies, M9-02, are pinned by the reminders suite.)
 func TestPurgeSoftDeleted_NoReachBeyondThePurge(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -220,7 +220,7 @@ WHERE n.nspname = 'public' AND a.grantee = $1::regrole AND a.privilege_type NOT 
 }
 
 // Soft-deleted records go 30 days after deletion, for every user; live rows and rows
-// deleted more recently stay, and cc_app's own-rows isolation is unchanged afterwards.
+// deleted more recently stay, and kt_app's own-rows isolation is unchanged afterwards.
 func TestPurgeSoftDeleted_PurgesOnlyRecordsDeletedOver30DaysAgo(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := seedIncomeOwners(t, db)
@@ -490,7 +490,7 @@ WHERE a.grantee = $1::regrole AND c.relname <> 'users'`, workerDefinerRole))
 
 // The purge's scans use indexes: the deleted_at partial indexes of the record tables and
 // the two refresh_tokens indexes this migration adds. Planned as the definer role, so the
-// plan includes its policies' quals (cc_owner itself is denied every row by FORCE RLS).
+// plan includes its policies' quals (kt_owner itself is denied every row by FORCE RLS).
 func TestPurgeSoftDeleted_ScansUseIndexes(t *testing.T) {
 	owner := pgtest.NewDatabase(t).Connect(t, pgtest.RoleOwner)
 	scans := []struct{ index, query string }{

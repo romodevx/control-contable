@@ -51,7 +51,7 @@ monthly files:
 |---|---|---|---|
 | Domain (pure) | `internal/taxengine/domain/annual` | Enums, deductions calculator (ANN-07, already here), one strategy per section kind (`pf_art152`, `pf_resico_check`, `pm_601`, `pm_resico`, `explanation`) behind a `SectionStrategy` interface and a registry (open/closed: a new section is a new file + one registry line). `(Input, Params)` only: no clock, no I/O, no float. Appends lines through the M5 `Ledger`. | ANN-07..ANN-12 |
 | Use case | `internal/taxengine/usecase/annual` | `EstimateAnnual` (one `LedgerReader` pass, at most one `Estimator` range call, payment precedence filed → tax input → app estimate, section assembly, legend, disclaimers, statuses) and the input use cases (deductions with restore, salary statements, annual inputs, filed payments; access policy `402`, person-type, archive and regime-window checks). Consumer-side ports for its four stores. | ANN-13, ANN-14 |
-| Infrastructure | `internal/taxengine/infra/annualinputs` | GORM repositories of the four ANN-03 tables on the unit of work in `ctx`, as `cc_app` under RLS. | ANN-13 |
+| Infrastructure | `internal/taxengine/infra/annualinputs` | GORM repositories of the four ANN-03 tables on the unit of work in `ctx`, as `kt_app` under RLS. | ANN-13 |
 | Adapter | `internal/taxengine/adapter/http/annual` | Strict-server handlers of the 15 `x-module: module_annual` operations, presenters, budgets. | ANN-15 |
 
 Rules that keep it a removable vertical slice:

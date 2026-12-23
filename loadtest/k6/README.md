@@ -53,14 +53,14 @@ and the webhook p95 ≤ 1.5 s, p99 ≤ 4 s; failed requests < 0.1 %.
 Use a disposable database, not the shared local one: the run writes thousands of inbox rows.
 
 1. A throwaway Postgres 18 with the role bootstrap (`infra/local/postgres`), generated passwords
-   for the five roles, then `cmd/migrate up` as `cc_owner` and
+   for the five roles, then `cmd/migrate up` as `kt_owner` and
    `cmd/flags apply-preset demo_monetization`.
 2. `cmd/rcfake` (`APP_ENV=dev RCFAKE_ADDR=127.0.0.1:8091`).
 3. `cmd/api` and `cmd/worker` as `make -C backend api` / `worker` start them, plus
    `REVENUECAT_MODE=fake REVENUECAT_FAKE_BASE_URL=http://127.0.0.1:8091 REVENUECAT_PROJECT_ID=proj
-   REVENUECAT_ENTITLEMENT_ID=pro REVENUECAT_PRODUCT_PERIODS=cc_pro_monthly=monthly
+   REVENUECAT_ENTITLEMENT_ID=pro REVENUECAT_PRODUCT_PERIODS=kt_pro_monthly=monthly
    REVENUECAT_ACCEPTED_ENVIRONMENTS=SANDBOX REVENUECAT_WEBHOOK_AUTH=<random>
-   REVENUECAT_WEBHOOK_SIGNING_SECRET=<random> SUBSCRIPTIONS_DATABASE_URL=<cc_webhook url>`, and
+   REVENUECAT_WEBHOOK_SIGNING_SECRET=<random> SUBSCRIPTIONS_DATABASE_URL=<kt_webhook url>`, and
    `TRUSTED_PROXY_HOPS=1` on the API: the webhook has a per-client edge limit of 300 a minute, so
    50 rps needs several client addresses, which the scripts send as `X-Forwarded-For`.
 4. Seed users (the worker log carries the dev verification codes; access tokens live 15 minutes,

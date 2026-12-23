@@ -4,7 +4,7 @@
 // verifier instead of the password, so a logged or echoed statement never carries
 // the secret (REL-09 F2). Stdlib only; the password never reaches stdout or argv.
 //
-//	printf '%s' "$CC_APP_PASSWORD" | go run ./cmd/scram-verifier
+//	printf '%s' "$KT_APP_PASSWORD" | go run ./cmd/scram-verifier
 package main
 
 import (

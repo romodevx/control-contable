@@ -33,7 +33,7 @@ func roomyConfig() config.Config {
 }
 
 // End to end: the owner toggles a flag in Postgres (as cmd/flags does), the
-// API reads it as cc_app through the composition root's flags service, and
+// API reads it as kt_app through the composition root's flags service, and
 // the real router hides or routes the module.
 func TestFlags_endToEndOverPostgres(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -78,13 +78,13 @@ func TestGuardRuntimeRole_overPostgres(t *testing.T) {
 	owner := db.Connect(t, pgtest.RoleOwner)
 	app := db.Connect(t, pgtest.RoleApp)
 	for _, env := range []config.Environment{config.EnvStaging, config.EnvProduction} {
-		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "cc_app"), pgdb.ErrPrivilegedRole, env)
-		require.NoError(t, guardRuntimeRole(t.Context(), env, app, "cc_app"), env)
+		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "kt_app"), pgdb.ErrPrivilegedRole, env)
+		require.NoError(t, guardRuntimeRole(t.Context(), env, app, "kt_app"), env)
 	}
-	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "cc_app"), "dev is not checked")
+	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "kt_app"), "dev is not checked")
 }
 
-// A runtime role without SELECT on feature_flags (cc_webhook) cannot read the
+// A runtime role without SELECT on feature_flags (kt_webhook) cannot read the
 // flags: every module is hidden and GET /v1/flags is the 500 envelope.
 func TestFlags_unreadableFlagsFailClosed(t *testing.T) {
 	db := pgtest.NewDatabase(t)

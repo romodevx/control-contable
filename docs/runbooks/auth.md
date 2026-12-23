@@ -10,11 +10,11 @@ Ground rules:
 - **No PII in tickets, chats or shell history.** Work with the user id (a UUID) and the
   `request_id` of a response. Never paste an email address, password, code or token anywhere.
 - **RLS applies to operators too.** The user tables are `FORCE ROW LEVEL SECURITY` with
-  policies only for `cc_app`. Even `cc_owner` sees no rows, and no role has BYPASSRLS. Per-user
-  SQL runs as `cc_app` inside a transaction that sets `app.current_user_id`, exactly as the
+  policies only for `kt_app`. Even `kt_owner` sees no rows, and no role has BYPASSRLS. Per-user
+  SQL runs as `kt_app` inside a transaction that sets `app.current_user_id`, exactly as the
   API does.
-- Locally, `make -C backend db-psql-app` runs SQL from stdin as `cc_app`, and only against the
-  local stack. Shared environments run the same SQL as `cc_app` through their own
+- Locally, `make -C backend db-psql-app` runs SQL from stdin as `kt_app`, and only against the
+  local stack. Shared environments run the same SQL as `kt_app` through their own
   connection (Cloud SQL Auth Proxy, credentials from Secret Manager).
 
 ## 1. Rotate the access-token signing key
@@ -81,7 +81,7 @@ rows, so a typo fails quietly. Check the id with the status query in §4.
 - A refresh with any revoked token answers `401`, and the app signs out.
 - Revocations are history. A trigger refuses to change or clear `revoked_at` or
   `revoke_reason` once set, so this cannot be undone; the user logs in again.
-- There is no suspend path yet (`users.status` is not writable by `cc_app`; M1-17
+- There is no suspend path yet (`users.status` is not writable by `kt_app`; M1-17
   follow-up "Suspension"). To lock someone out for good, revoke now and escalate.
 
 ## 3. Unlock a rate-limited account
@@ -164,7 +164,7 @@ address.
    - Nothing at all for the id: the request never reached a known account. Either the
      address differs from the one registered, or the sign-up was never verified.
 
-4. **Account state (needs the user id).** Run as `cc_app`, like §2:
+4. **Account state (needs the user id).** Run as `kt_app`, like §2:
 
    ```sh
    make -C backend db-psql-app PSQL_ARGS="-v user_id=<user-uuid>" <<'SQL'
@@ -190,21 +190,21 @@ Known gap: the app does not show the `request_id`, and there is no operator look
 email to a user id. Both are follow-ups (PLAN M1 follow-ups). Until they land, steps 1–3 are
 the only way in for a user who cannot sign in.
 
-## 5. Create `cc_auth_definer` in a new environment
+## 5. Create `kt_auth_definer` in a new environment
 
 The auth migrations (`20261013150000_auth_service.sql` onwards) hand their `SECURITY DEFINER`
-functions to `cc_auth_definer`. The migration refuses to run, with a hint, if that role is
-missing or privileged. `cc_owner` has `NOCREATEROLE`, so the role has to exist **before**
+functions to `kt_auth_definer`. The migration refuses to run, with a hint, if that role is
+missing or privileged. `kt_owner` has `NOCREATEROLE`, so the role has to exist **before**
 `migrate up`. That makes it a bootstrap step, not a migration (D1, M1-17 P-2; PostgreSQL ≥ 16
 for `WITH INHERIT FALSE, SET TRUE`).
 
 Locally, `infra/local/postgres/bootstrap/roles.sql` creates it when the volume is first
 initialised (`make -C backend db-reset`). In a shared environment, run this once as the
-administrative role that created `cc_owner` (on Cloud SQL, the built-in `postgres` user):
+administrative role that created `kt_owner` (on Cloud SQL, the built-in `postgres` user):
 
 ```sql
-CREATE ROLE cc_auth_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
-GRANT cc_auth_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE kt_auth_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT kt_auth_definer TO kt_owner WITH INHERIT FALSE, SET TRUE;
 ```
 
 Check it before migrating. You should get exactly one row, `f | f | f | f | t`:
@@ -212,13 +212,13 @@ Check it before migrating. You should get exactly one row, `f | f | f | f | t`:
 ```sql
 SELECT r.rolcanlogin, r.rolsuper, r.rolbypassrls, m.inherit_option, m.set_option
 FROM pg_catalog.pg_roles r
-JOIN pg_catalog.pg_auth_members m ON m.roleid = r.oid AND m.member = 'cc_owner'::regrole
-WHERE r.rolname = 'cc_auth_definer';
+JOIN pg_catalog.pg_auth_members m ON m.roleid = r.oid AND m.member = 'kt_owner'::regrole
+WHERE r.rolname = 'kt_auth_definer';
 ```
 
-Then run the migrations as `cc_owner`, and check the runtime role with
-`infra/local/postgres/bootstrap/check-runtime-role.sql` connected as `cc_app` (locally:
-`make -C backend db-roles-check`). No runtime role may ever be a member of `cc_auth_definer`.
+Then run the migrations as `kt_owner`, and check the runtime role with
+`infra/local/postgres/bootstrap/check-runtime-role.sql` connected as `kt_app` (locally:
+`make -C backend db-roles-check`). No runtime role may ever be a member of `kt_auth_definer`.
 
 ## 6. Enable `module_auth` in a shared environment
 
@@ -232,8 +232,8 @@ verified by whoever flips the flag and recorded in the deploy PR. Source:
       provider and its answer never changes when the provider fails. Still open: the provider
       adapter behind `EmailSender` (owner decision OB2), a worker running in the environment,
       and a re-run of the register/resend timing probe against staging (medians within noise).
-- [ ] **P-2 `cc_auth_definer` exists** (§5) before the M1 migrations run, and
-      `check-runtime-role.sql` passes for `cc_app`.
+- [ ] **P-2 `kt_auth_definer` exists** (§5) before the M1 migrations run, and
+      `check-runtime-role.sql` passes for `kt_app`.
 - [ ] **P-3 `APP_ENV` is not `dev`** (in `dev` the verification codes are logged), and
       `TRUSTED_PROXY_HOPS` equals the real number of proxies appending to `X-Forwarded-For`.
 - [ ] **P-4 Keys from Secret Manager**: `AUTH_EMAIL_PEPPER`, `AUTH_EMAIL_KEY`,
@@ -252,7 +252,7 @@ verified by whoever flips the flag and recorded in the deploy PR. Source:
 - [ ] Tech-lead hardening items FU1 and FU2 from [M1-16](../reviews/M1-16-tech-lead-gate.md)
       (mobile decode errors and sign-out store exceptions) are merged.
 
-Then flip it with the environment's flag tooling (`cmd/flags` as `cc_owner`, credentials from
+Then flip it with the environment's flag tooling (`cmd/flags` as `kt_owner`, credentials from
 Secret Manager). Check that `GET /v1/flags` lists `module_auth` within 5 s.
 
 ## 7. Auth email outbox (`auth_email_delivery`)
@@ -264,12 +264,12 @@ the leader worker) claims due rows, sends them through `EmailSender` and deletes
 | Item | Value |
 |---|---|
 | Row | One sealed payload (AES-256-GCM under `AUTH_OUTBOX_KEY`, the row id as additional data): kind, address and code. The database never sees which kind a row is, nor an email hash |
-| Access | `ENABLE` + `FORCE` RLS. `cc_app` may only run `auth_email_outbox_enqueue`; `cc_worker` only `auth_email_outbox_claim` / `_finish` / `_retry` (definer functions owned by `cc_auth_definer`) |
+| Access | `ENABLE` + `FORCE` RLS. `kt_app` may only run `auth_email_outbox_enqueue`; `kt_worker` only `auth_email_outbox_claim` / `_finish` / `_retry` (definer functions owned by `kt_auth_definer`) |
 | Life | Deleted on delivery, on the last failed attempt, and at expiry (the code's 15 min): by the claim on every run and by the records purge |
 | Retries | 5 attempts at most; 30 s, 1 min, 2 min, 4 min between them |
 | Split brain | A claim leases rows for 2 min under a token (`FOR UPDATE SKIP LOCKED`); finish and retry are compare-and-set on it. A run lasts at most 5 s, far inside its lease |
 | Logs | `"msg":"auth email delivery finished"` with counts only: `delivered`, `retried`, `dropped`, `lost` (a claim another run took after its lease). Never an address, a code or a kind |
-| Keys | `AUTH_OUTBOX_KEY` (32 bytes, hex) and `AUTH_OUTBOX_KEY_ID` (default 1), required by the API and the worker in every environment, dev included. Locally, `make init-env` generates `CC_AUTH_OUTBOX_KEY`; an older `infra/local/.env` needs the line added by hand |
+| Keys | `AUTH_OUTBOX_KEY` (32 bytes, hex) and `AUTH_OUTBOX_KEY_ID` (default 1), required by the API and the worker in every environment, dev included. Locally, `make init-env` generates `KT_AUTH_OUTBOX_KEY`; an older `infra/local/.env` needs the line added by hand |
 
 "A user got no code": check the worker is up and leading (`"msg":"worker started"`), then the
 delivery counts. Many `retried` / `dropped` mean the provider is failing; a row that never opens
@@ -277,7 +277,7 @@ delivery counts. Many `retried` / `dropped` mean the provider is failing; a row 
 `AUTH_OUTBOX_KEY` values. The user asks for a resend once the worker is fixed: queued codes expire
 with the code, so nothing old is sent late.
 
-Queue depth, without reading any payload (as `cc_owner`, FORCE RLS lifted in a transaction that
+Queue depth, without reading any payload (as `kt_owner`, FORCE RLS lifted in a transaction that
 is rolled back):
 
 ```sql

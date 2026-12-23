@@ -1,29 +1,29 @@
 -- LG-1.1: immutable, versioned public legal sources and CPA-curated references.
--- Public catalog convention: ENABLE + FORCE RLS; cc_app reads, cc_legal_loader writes.
--- cc_owner retains a migration-only policy because FORCE also applies to the table owner.
+-- Public catalog convention: ENABLE + FORCE RLS; kt_app reads, kt_legal_loader writes.
+-- kt_owner retains a migration-only policy because FORCE also applies to the table owner.
 
 -- +goose Up
 
 SET LOCAL lock_timeout = '5s';
 
--- Bootstrap creates this NOLOGIN, NOBYPASSRLS role and gives only cc_owner SET membership.
+-- Bootstrap creates this NOLOGIN, NOBYPASSRLS role and gives only kt_owner SET membership.
 -- +goose StatementBegin
 DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_roles
-    WHERE rolname = 'cc_legal_loader' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+    WHERE rolname = 'kt_legal_loader' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
       AND NOT rolinherit AND NOT rolcreaterole AND NOT rolcreatedb AND NOT rolreplication
   ) THEN
-    RAISE EXCEPTION 'role cc_legal_loader is missing or privileged'
+    RAISE EXCEPTION 'role kt_legal_loader is missing or privileged'
       USING HINT = 'Create it in infra/local/postgres/bootstrap/roles.sql with the least-privilege posture.';
   END IF;
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_auth_members
-    WHERE roleid = 'cc_legal_loader'::regrole AND member = 'cc_owner'::regrole
+    WHERE roleid = 'kt_legal_loader'::regrole AND member = 'kt_owner'::regrole
       AND set_option AND NOT inherit_option
   ) THEN
-    RAISE EXCEPTION 'cc_owner must be a member of cc_legal_loader WITH INHERIT FALSE, SET TRUE';
+    RAISE EXCEPTION 'kt_owner must be a member of kt_legal_loader WITH INHERIT FALSE, SET TRUE';
   END IF;
 END
 $$;
@@ -229,16 +229,16 @@ CREATE INDEX rule_legal_refs_passage_key_idx ON rule_legal_refs (passage_key);
 
 -- Global public data is protected by roles, with RLS as defense in depth. The loader has
 -- no grants or policies on user tables such as taxpayers or incomes.
-GRANT USAGE ON SCHEMA public TO cc_legal_loader;
-REVOKE ALL ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs FROM PUBLIC, cc_app, cc_worker, cc_webhook;
-GRANT SELECT ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO cc_app;
+GRANT USAGE ON SCHEMA public TO kt_legal_loader;
+REVOKE ALL ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs FROM PUBLIC, kt_app, kt_worker, kt_webhook;
+GRANT SELECT ON corpus_versions, corpus_documents, corpus_passages, rule_legal_refs TO kt_app;
 -- The loader creates and fills draft versions; approval and activation are
--- cc_owner deploy steps (CPA sign-off), so it can't update status or approval
+-- kt_owner deploy steps (CPA sign-off), so it can't update status or approval
 -- columns. UPDATE on updated_at alone exists only because the draft-write
 -- triggers lock the version row (SELECT ... FOR UPDATE needs UPDATE on a column).
-GRANT SELECT, INSERT, DELETE ON corpus_versions TO cc_legal_loader;
-GRANT UPDATE (updated_at) ON corpus_versions TO cc_legal_loader;
-GRANT SELECT, INSERT, UPDATE, DELETE ON corpus_documents, corpus_passages, rule_legal_refs TO cc_legal_loader;
+GRANT SELECT, INSERT, DELETE ON corpus_versions TO kt_legal_loader;
+GRANT UPDATE (updated_at) ON corpus_versions TO kt_legal_loader;
+GRANT SELECT, INSERT, UPDATE, DELETE ON corpus_documents, corpus_passages, rule_legal_refs TO kt_legal_loader;
 
 ALTER TABLE corpus_versions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE corpus_versions FORCE ROW LEVEL SECURITY;
@@ -249,18 +249,18 @@ ALTER TABLE corpus_passages FORCE ROW LEVEL SECURITY;
 ALTER TABLE rule_legal_refs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE rule_legal_refs FORCE ROW LEVEL SECURITY;
 
-CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO cc_app USING (true);
-CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO cc_app USING (true);
-CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO cc_app USING (true);
-CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO cc_app USING (true);
-CREATE POLICY corpus_versions_loader_write ON corpus_versions FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY corpus_documents_loader_write ON corpus_documents FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY corpus_passages_loader_write ON corpus_passages FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY rule_legal_refs_loader_write ON rule_legal_refs FOR ALL TO cc_legal_loader USING (true) WITH CHECK (true);
-CREATE POLICY corpus_versions_owner_migrate ON corpus_versions FOR ALL TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY corpus_documents_owner_migrate ON corpus_documents FOR ALL TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY corpus_passages_owner_migrate ON corpus_passages FOR ALL TO cc_owner USING (true) WITH CHECK (true);
-CREATE POLICY rule_legal_refs_owner_migrate ON rule_legal_refs FOR ALL TO cc_owner USING (true) WITH CHECK (true);
+CREATE POLICY corpus_versions_app_read ON corpus_versions FOR SELECT TO kt_app USING (true);
+CREATE POLICY corpus_documents_app_read ON corpus_documents FOR SELECT TO kt_app USING (true);
+CREATE POLICY corpus_passages_app_read ON corpus_passages FOR SELECT TO kt_app USING (true);
+CREATE POLICY rule_legal_refs_app_read ON rule_legal_refs FOR SELECT TO kt_app USING (true);
+CREATE POLICY corpus_versions_loader_write ON corpus_versions FOR ALL TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_documents_loader_write ON corpus_documents FOR ALL TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_passages_loader_write ON corpus_passages FOR ALL TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY rule_legal_refs_loader_write ON rule_legal_refs FOR ALL TO kt_legal_loader USING (true) WITH CHECK (true);
+CREATE POLICY corpus_versions_owner_migrate ON corpus_versions FOR ALL TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY corpus_documents_owner_migrate ON corpus_documents FOR ALL TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY corpus_passages_owner_migrate ON corpus_passages FOR ALL TO kt_owner USING (true) WITH CHECK (true);
+CREATE POLICY rule_legal_refs_owner_migrate ON rule_legal_refs FOR ALL TO kt_owner USING (true) WITH CHECK (true);
 
 -- +goose Down
 
@@ -268,7 +268,7 @@ DROP TABLE rule_legal_refs;
 DROP TABLE corpus_passages;
 DROP TABLE corpus_documents;
 DROP TABLE corpus_versions;
-REVOKE USAGE ON SCHEMA public FROM cc_legal_loader;
+REVOKE USAGE ON SCHEMA public FROM kt_legal_loader;
 DROP FUNCTION enforce_corpus_passage_draft_write();
 DROP FUNCTION enforce_corpus_document_draft_write();
 DROP FUNCTION enforce_corpus_version_lifecycle();

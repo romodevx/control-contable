@@ -2,7 +2,7 @@
 // inputs (ADR-0009, ANN-03 tables): personal_deductions, salary_statements,
 // annual_inputs and annual_filed_payments, plus the taxpayer and regime
 // reads the annual use cases need. It holds no pool: every method runs on
-// the unit of work in ctx, as cc_app under RLS, so another user's rows do
+// the unit of work in ctx, as kt_app under RLS, so another user's rows do
 // not exist for it.
 package annualinputs
 
@@ -51,7 +51,7 @@ const advisoryLockSQL = "SELECT pg_advisory_xact_lock(?, hashtext(?))"
 
 const sqlstateUniqueViolation = "23505"
 
-// Row locks (annual.LockWrite). cc_app holds UPDATE on every table locked,
+// Row locks (annual.LockWrite). kt_app holds UPDATE on every table locked,
 // which a locking read requires.
 const (
 	lockShare     = " FOR SHARE"

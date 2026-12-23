@@ -48,15 +48,15 @@ type gatedOperation struct {
 }
 
 // contractEnv is the real composition root over Postgres: the owner toggles
-// flags as cmd/flags does and the API reads them as cc_app.
+// flags as cmd/flags does and the API reads them as kt_app.
 type contractEnv struct {
 	handler http.Handler
 	store   flagsgorm.Store
 	flags   *flags.Service
 	logs    *syncBuffer // the API's log output (the dev email adapter writes codes here)
-	owner   *sql.DB     // cc_owner on the same database, for fixtures
-	app     *sql.DB     // cc_app, the API's own pool, for reading rows as a user
-	// delivery is cmd/worker's auth email job as cc_worker, sending through
+	owner   *sql.DB     // kt_owner on the same database, for fixtures
+	app     *sql.DB     // kt_app, the API's own pool, for reading rows as a user
+	// delivery is cmd/worker's auth email job as kt_worker, sending through
 	// the dev log sender into logs: the API only queues its emails.
 	delivery *authusecase.EmailDeliveryJob
 }
@@ -67,7 +67,7 @@ func (e contractEnv) deliver(t *testing.T) {
 	require.NoError(t, e.delivery.Run(t.Context()))
 }
 
-// newDeliveryJob builds the auth email delivery over pool (cc_worker) with
+// newDeliveryJob builds the auth email delivery over pool (kt_worker) with
 // the fixture outbox key and the dev log sender writing to logger.
 func newDeliveryJob(t *testing.T, pool *sql.DB, logger *slog.Logger) *authusecase.EmailDeliveryJob {
 	t.Helper()
@@ -84,13 +84,13 @@ func newDeliveryJob(t *testing.T, pool *sql.DB, logger *slog.Logger) *authusecas
 }
 
 // contractWiring is what a contractOption may adjust: the record modules'
-// clocks, the estimate's clock and the API's cc_app pool.
+// clocks, the estimate's clock and the API's kt_app pool.
 type contractWiring struct {
 	recordWiring
 	taxEngineClock clock.Clock
 	aiReader       aiassistusecase.DocumentReader
 	aiCostCaps     *aiCostCaps
-	// wrapApp, when set, replaces the cc_app pool every module uses (the
+	// wrapApp, when set, replaces the kt_app pool every module uses (the
 	// performance test traces its statements).
 	wrapApp func(t *testing.T, app *sql.DB) *sql.DB
 	// subscriptions, when set, builds the real module_subscriptions over this
@@ -108,7 +108,7 @@ func devAccountPurger(t testing.TB) accountPurger {
 	return purger
 }
 
-// newAppTx is the shared cc_app unit of work over app (appTx in run()).
+// newAppTx is the shared kt_app unit of work over app (appTx in run()).
 func newAppTx(t testing.TB, app *sql.DB) *pgdb.TxManager {
 	t.Helper()
 	txm, err := pgdb.NewTxManager(app)
@@ -168,7 +168,7 @@ func newContractEnv(t *testing.T, db health.Pinger, options ...contractOption) c
 	require.NoError(t, err)
 	logs := &syncBuffer{}
 	logger := logging.New(logs, nil)
-	// One cc_app unit of work for every module, as run() builds it.
+	// One kt_app unit of work for every module, as run() builds it.
 	appTx := newAppTx(t, app)
 	auth, err := newAuthModule(authWiring{
 		keys: testAuthKeys(), outbox: testOutboxKeys(), pool: app, tx: appTx, logger: logger, now: time.Now, argon2: fastArgon2,

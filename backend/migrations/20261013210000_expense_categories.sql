@@ -27,12 +27,12 @@
 -- domain (DeductibilityResolver, §2.3), not in this table.
 --
 -- Global configuration, not user data (the P0-10 / M2-02 pattern):
---   * no user_id to key a policy on, and FORCE would lock out cc_owner, the only writer;
---   * cc_app gets SELECT only (the categories endpoint, the expense use cases); cc_worker
---     and cc_webhook get nothing;
---   * RLS is ENABLED (not forced) with one SELECT policy for cc_app and no write policy,
+--   * no user_id to key a policy on, and FORCE would lock out kt_owner, the only writer;
+--   * kt_app gets SELECT only (the categories endpoint, the expense use cases); kt_worker
+--     and kt_webhook get nothing;
+--   * RLS is ENABLED (not forced) with one SELECT policy for kt_app and no write policy,
 --     so a write granted by mistake later is still refused (INSERT) or matches no row;
---   * writes happen only here and in later migrations, as cc_owner.
+--   * writes happen only here and in later migrations, as kt_owner.
 
 -- +goose Up
 
@@ -59,16 +59,16 @@ CREATE TABLE expense_categories (
     needs_cpa_review = (review_note IS NOT NULL) AND (review_note IS NULL OR btrim(review_note) <> ''))
 );
 COMMENT ON TABLE expense_categories IS
-  'Global expense category catalog (M4-02). Read by cc_app, written only by migrations.';
+  'Global expense category catalog (M4-02). Read by kt_app, written only by migrations.';
 
 CREATE TRIGGER expense_categories_set_updated_at
   BEFORE UPDATE ON expense_categories
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 ALTER TABLE expense_categories ENABLE ROW LEVEL SECURITY;
--- Intent: cc_app reads the whole catalog (global config); no write policy for any runtime role.
-CREATE POLICY expense_categories_app_read ON expense_categories FOR SELECT TO cc_app USING (true);
-GRANT SELECT ON expense_categories TO cc_app;
+-- Intent: kt_app reads the whole catalog (global config); no write policy for any runtime role.
+CREATE POLICY expense_categories_app_read ON expense_categories FOR SELECT TO kt_app USING (true);
+GRANT SELECT ON expense_categories TO kt_app;
 
 -- category_regime_rules: one row per (category, catalog regime, person type), so a lookup
 -- never misses (a catalog test asserts the matrix is complete). The primary key leads with
@@ -124,9 +124,9 @@ CREATE TRIGGER category_regime_rules_set_updated_at
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 ALTER TABLE category_regime_rules ENABLE ROW LEVEL SECURITY;
--- Intent: cc_app reads every rule (global config); no write policy for any runtime role.
-CREATE POLICY category_regime_rules_app_read ON category_regime_rules FOR SELECT TO cc_app USING (true);
-GRANT SELECT ON category_regime_rules TO cc_app;
+-- Intent: kt_app reads every rule (global config); no write policy for any runtime role.
+CREATE POLICY category_regime_rules_app_read ON category_regime_rules FOR SELECT TO kt_app USING (true);
+GRANT SELECT ON category_regime_rules TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- Seeds: categories, MODULE-expenses §2.2 in its order. Source: LISR, current text

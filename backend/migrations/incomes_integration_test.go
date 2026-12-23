@@ -79,7 +79,7 @@ func insertOwnIncome(ctx context.Context, tx *sql.Tx, ownerID string) error {
 }
 
 // seedIncomeOwners creates users A and B, each with one física taxpayer holding 612
-// since 2022-01, and returns cc_app's connection.
+// since 2022-01, and returns kt_app's connection.
 func seedIncomeOwners(t *testing.T, db *pgtest.Database) *sql.DB {
 	t.Helper()
 	app := db.Connect(t, pgtest.RoleApp)
@@ -108,7 +108,7 @@ func TestIncomes_AppRoleIsolation(t *testing.T) {
 	})
 }
 
-// AssertIsolation's generic UPDATE rewrites user_id, which cc_app may not update at all;
+// AssertIsolation's generic UPDATE rewrites user_id, which kt_app may not update at all;
 // prove the writes the use cases run (edit, soft delete, restore) match no foreign row.
 func TestIncomes_CrossUserWritesMatchNoRow(t *testing.T) {
 	app := seedIncomeOwners(t, pgtest.NewDatabase(t))
@@ -309,11 +309,11 @@ func TestIncomes_BookedOnFollowsTheRegimeBasis(t *testing.T) {
 		require.NoError(t, err)
 		assert.Equal(t, "2022-05-02", bookedOn(t, accrualIncome))
 	})
-	t.Run("cc_app cannot write it", func(t *testing.T) {
+	t.Run("kt_app cannot write it", func(t *testing.T) {
 		_, err := execAsUser(t, app, userA, "UPDATE incomes SET booked_on = '2022-01-01' WHERE id = $1", incomeA)
 		requireSQLState(t, err, sqlstateInsufficientPrivilege)
 	})
-	// A writer that cannot see the income's taxpayer regime (any role outside cc_app's
+	// A writer that cannot see the income's taxpayer regime (any role outside kt_app's
 	// policies, e.g. the owner running a future re-derivation migration) must be refused,
 	// never handed a guessed date: a guess books an accrual income on collected_on.
 	const pendingAccrual = "00000000-0000-7000-8000-00000000c0a4"
@@ -408,7 +408,7 @@ func TestIncomes_DeletionCascades(t *testing.T) {
 	})
 }
 
-// Least privilege: only cc_app reaches incomes, and only on the columns its use cases
+// Least privilege: only kt_app reaches incomes, and only on the columns its use cases
 // write. Delete is soft (an UPDATE of deleted_at); rows leave by cascade or by the
 // purge definer function (M9-08), never by a DELETE from the API.
 func TestIncomes_NoAccessBeyondTheGrants(t *testing.T) {
@@ -430,7 +430,7 @@ func TestIncomes_NoAccessBeyondTheGrants(t *testing.T) {
 		{pgtest.RoleApp, "DELETE FROM incomes"},
 		{pgtest.RoleApp, "TRUNCATE incomes"},
 		{pgtest.RoleWebhook, "SELECT 1 FROM incomes"},
-		// cc_worker reads its own context's rows since WH-08 (20261018100000) and
+		// kt_worker reads its own context's rows since WH-08 (20261018100000) and
 		// writes only the facts and derived columns.
 		{pgtest.RoleWorker, "UPDATE incomes SET amount_cents = 1"},
 		{pgtest.RoleWorker, "UPDATE incomes SET deleted_at = now()"},
@@ -442,7 +442,7 @@ func TestIncomes_NoAccessBeyondTheGrants(t *testing.T) {
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})
 	}
-	t.Run("cc_app writes what the use cases need", func(t *testing.T) {
+	t.Run("kt_app writes what the use cases need", func(t *testing.T) {
 		for _, query := range []string{
 			`UPDATE incomes SET regime_code = '612', counterparty_type = 'persona_moral', amount_cents = 2000000,
 			   iva_rate = 'rate_16', iva_cents = 320000, isr_withheld_cents = 200000, iva_withheld_cents = 213333,
@@ -476,7 +476,7 @@ func TestIncomes_UpdatedAtFollowsWrites(t *testing.T) {
 	assert.True(t, followed)
 }
 
-// The derivation trigger is an invoker function with a pinned search_path that cc_app
+// The derivation trigger is an invoker function with a pinned search_path that kt_app
 // can neither switch off nor replace.
 func TestIncomesTrigger_CannotBeBypassedByTheAppRole(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -496,7 +496,7 @@ func TestIncomesTrigger_CannotBeBypassedByTheAppRole(t *testing.T) {
 		"UPDATE regimes SET income_basis = 'accrual'",
 		"CREATE OR REPLACE FUNCTION public.incomes_derive_booked_on() RETURNS trigger LANGUAGE plpgsql AS 'BEGIN RETURN NEW; END'",
 	} {
-		t.Run("cc_app: "+stmt, func(t *testing.T) {
+		t.Run("kt_app: "+stmt, func(t *testing.T) {
 			_, err := execAsUser(t, app, userA, stmt)
 			requireSQLState(t, err, sqlstateInsufficientPrivilege)
 		})

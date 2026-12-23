@@ -74,7 +74,7 @@ func TestSessionsConsents_AppRoleIsolation(t *testing.T) {
 	}
 }
 
-// AssertIsolation's UPDATE probe rewrites user_id, which cc_app may not update; prove
+// AssertIsolation's UPDATE probe rewrites user_id, which kt_app may not update; prove
 // that cross-user writes on the columns it may write match no row, while its own do.
 func TestRefreshTokens_CrossUserWritesMatchNoRow(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -208,7 +208,7 @@ func TestConsents_AppendOnly(t *testing.T) {
 }
 
 // Least privilege: the webhook and the worker never touch sessions or consents, and
-// cc_app cannot write the columns the database owns.
+// kt_app cannot write the columns the database owns.
 func TestSessionsConsents_NoAccessBeyondTheGrants(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA)
@@ -238,7 +238,7 @@ func TestSessionsConsents_NoAccessBeyondTheGrants(t *testing.T) {
 	}
 }
 
-// Every case runs as cc_app under the row's own user, so RLS admits the row and the
+// Every case runs as kt_app under the row's own user, so RLS admits the row and the
 // constraint under test is what refuses it.
 func TestSessionsConsents_RejectInvalidRows(t *testing.T) {
 	db := pgtest.NewDatabase(t)
@@ -288,7 +288,7 @@ func TestSessionsConsents_RejectInvalidRows(t *testing.T) {
 }
 
 // revoked_at and revoke_reason are set together, with a known reason, or not at all.
-// cc_app cannot insert either column (tokens are born live), so the pairing is proved
+// kt_app cannot insert either column (tokens are born live), so the pairing is proved
 // on UPDATE.
 func TestRefreshTokens_RevocationReasonPairing(t *testing.T) {
 	db := pgtest.NewDatabase(t)

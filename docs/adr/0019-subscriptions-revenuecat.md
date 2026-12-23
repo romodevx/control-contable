@@ -4,7 +4,7 @@
 |---|---|
 | Status | **Proposed** (2026-12-19, M7-0.1), **amended** the same day after the security review of PR #325 (R1–R5 and S1–S7 applied: D2, D3, D4, D5, D7, D8, D9, D10, D12). Accepted when the owner approves [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md). **Amended again** after the M7-2 code and security reviews (PR #330): D2 (grace from the active-entitlement deadline, entitlement `lookup_key`, aliases on every pull), D3 (transfer conflicts), D7 (production sandbox requires the allowlist), D8 (role grants, share semantics). **Amended** at the M7 epic gate (PR #340): D2 (the sweep covers grace-period holders) and D4 (shipped schema: candidates and attempt columns, the keyed-hash purge, `deployment_marker`, the dropped objects) |
 | Date | 2026-12-19 |
-| Related | [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md), [threat model](../security/threat-model-M7-subscriptions.md), [ADR-0001](0001-stack.md) (RevenueCat, `purchases_flutter` pin, `cc_webhook`), [ADR-0005](0005-rate-limits-in-postgres.md), [ADR-0011](0011-access-and-authorization.md) (access policy, per-scheme authentication), [ADR-0016](0016-ai-metering-and-quotas.md) (paid AI quotas read the access level), [data-model.md](../architecture/data-model.md), [c4.md](../architecture/c4.md) (webhook sequence), PRD §6 US-S1/US-S2 and §7 |
+| Related | [PLAN-subscriptions.md](../project-specs/PLAN-subscriptions.md), [threat model](../security/threat-model-M7-subscriptions.md), [ADR-0001](0001-stack.md) (RevenueCat, `purchases_flutter` pin, `kt_webhook`), [ADR-0005](0005-rate-limits-in-postgres.md), [ADR-0011](0011-access-and-authorization.md) (access policy, per-scheme authentication), [ADR-0016](0016-ai-metering-and-quotas.md) (paid AI quotas read the access level), [data-model.md](../architecture/data-model.md), [c4.md](../architecture/c4.md) (webhook sequence), PRD §6 US-S1/US-S2 and §7 |
 | Owner | architect |
 
 ## Context
@@ -17,8 +17,8 @@ validates receipts and tracks store state. The backend must turn that state into
 
 What exists today:
 
-- `entitlements` (P0-11) with kinds `trial` (cc_app), `pro` (cc_webhook, RLS-limited to
-  `kind = 'pro'` and the context user) and `comp` (cc_owner). `pro` requires
+- `entitlements` (P0-11) with kinds `trial` (kt_app), `pro` (kt_webhook, RLS-limited to
+  `kind = 'pro'` and the context user) and `comp` (kt_owner). `pro` requires
   `rc_product_id`, `rc_original_transaction_id` and a non-null `ends_at`.
 - `access.Summary.View` and `accesshttp.Summary` are the only computation and presenter of
   `AccessSummary` (frozen). `getMe` and `getDashboard` already serve it with the flag OFF.
@@ -75,7 +75,7 @@ M7-2.2 before the client is written):
 
 | Option | For | Against |
 |---|---|---|
-| **A. Existing `comp` entitlement, granted by an operator as `cc_owner`** | Already modelled, RLS-scoped, no store or RC involved, works with `module_subscriptions` OFF | Needs an operator CLI and an audit trail |
+| **A. Existing `comp` entitlement, granted by an operator as `kt_owner`** | Already modelled, RLS-scoped, no store or RC involved, works with `module_subscriptions` OFF | Needs an operator CLI and an audit trail |
 | B. RC promotional entitlements | Visible in RC | Needs the RC account (owner-blocked), turns demos into `pro`, mixes paid and free in revenue data |
 
 ## Decision
@@ -187,8 +187,8 @@ M7-2.2 before the client is written):
 - **RC read outside any transaction.** A sync (webhook, app sync, reconcile) is two steps:
   1. Record `sent_at` = the server clock **immediately before the first byte of the RC
      request is sent**, then read RC with no database connection held (up to ≈ 8 s with
-     retries, D8). A flood of slow reads therefore never pins `cc_webhook` connections.
-  2. A short `READ COMMITTED` transaction on the cc_webhook pool:
+     retries, D8). A flood of slow reads therefore never pins `kt_webhook` connections.
+  2. A short `READ COMMITTED` transaction on the kt_webhook pool:
      `pg_advisory_xact_lock(hashtextextended('subscriptions:' || user_id, 0))` → `SET LOCAL
      app.current_user_id` → guarded upsert → `pro` write → audit row (D10) → mark events. No
      network I/O inside; statement timeout 2 s.
@@ -229,15 +229,15 @@ M7-2.2 before the client is written):
 
 ### D4. Write path and database roles
 
-- The `subscriptions` module owns a second pool logged in as **`cc_webhook`** (separate
+- The `subscriptions` module owns a second pool logged in as **`kt_webhook`** (separate
   `DATABASE_URL`-style secret, `SUBSCRIPTIONS_DATABASE_URL`). The webhook, the sync's write
-  step and the reconcile job write only through it. `cc_app` gets `SELECT` on `subscriptions`
+  step and the reconcile job write only through it. `kt_app` gets `SELECT` on `subscriptions`
   (own rows, RLS) for `getSubscription`; it never writes `pro` (unchanged P0-11 policy).
-- The sync is the one user-triggered write on cc_webhook: the use case sets
+- The sync is the one user-triggered write on kt_webhook: the use case sets
   `app.current_user_id` to the **verified principal**, so RLS still confines it to that user's
   rows. The roleguard check (`pgdb.CheckRuntimeRole`) runs on both pools at boot.
 - `revenuecat_events` is service-only: no RLS (no user may ever read it), grants to
-  `cc_webhook` (INSERT, SELECT, UPDATE of the processing columns) and to definer functions
+  `kt_webhook` (INSERT, SELECT, UPDATE of the processing columns) and to definer functions
   only.
 - **Inbox data minimization.** The raw body is **not** stored. The row keeps the SHA-256 of
   the HMAC-verified raw bytes (`body_sha256`, for audit and dispute matching) and an
@@ -251,7 +251,7 @@ M7-2.2 before the client is written):
   with a named consumer, in a reviewed PR. The resolved existing user ids are stored as
   `user_ids uuid[]` for deletion.
 - **Retention and account deletion.** Inbox rows are purged after **90 days** (worker, definer
-  function `purge_revenuecat_events(days)`). Account deletion (`deleteMe`, cc_app) calls the
+  function `purge_revenuecat_events(days)`). Account deletion (`deleteMe`, kt_app) calls the
   definer `purge_revenuecat_events_for_user(user_id uuid, user_hash text)` in the deletion
   transaction, after the `users` row is gone (*amended at M7-4.6, security review M7-1 F2;
   migration 0800 replaced the one-argument version*): a row naming **only** the deleted user is
@@ -269,22 +269,22 @@ M7-2.2 before the client is written):
 - **Reconcile enumeration.** The worker enumerates candidate users with
   `subscription_reconcile_candidates(mode, horizon, since, limit)` (*amended at M7-3 review*;
   migrations 0500, 0600, 1200). It is SECURITY DEFINER, owned by the NOLOGIN
-  `cc_worker_definer`, returns user ids only, and orders every list by
+  `kt_worker_definer`, returns user ids only, and orders every list by
   `subscriptions.last_attempt_at NULLS FIRST, user_id`: modes `sweep` (pro holders in `active`
   or `grace_period`), `near_expiry` (D2 b, `horizon` ≤ 24 h) and `reenable` (rows not fully
   read since `since`, the instant the flag came back ON). `subscriptions.last_attempt_at` is
   the later of the last stored full read and the last failed reconcile read;
   `subscriptions.read_failures` counts consecutive failed reads and is reset by the next stored
   read (migration 0600). `subscription_sweep_stats()` gives the sweep its holder count (pacing)
-  and oldest `last_full_read_at` (lag). EXECUTE on both is granted to **`cc_worker` only**, on
-  the worker's own pool, so the API's cc_webhook pool (which the user-triggered sync also
-  uses) cannot list users. The worker then writes each user's state through its cc_webhook
+  and oldest `last_full_read_at` (lag). EXECUTE on both is granted to **`kt_worker` only**, on
+  the worker's own pool, so the API's kt_webhook pool (which the user-triggered sync also
+  uses) cannot list users. The worker then writes each user's state through its kt_webhook
   pool, like the webhook, which uses two definers of its own: `subscription_existing_users(uuid[])`
   (which pulled ids are our users) and `subscription_pro_holder(text)` (the current holder of
   an RC subscription id), migration 0400.
 - **Deployment marker.** `deployment_marker` (migration 1100) holds one row per database naming
-  its environment (`local`, `dev`, `staging`, `production`). Only `cc_owner` writes it, after
-  migrations, in each shared database; only `cc_comp_admin` reads it. The comp CLI (D10) takes
+  its environment (`local`, `dev`, `staging`, `production`). Only `kt_owner` writes it, after
+  migrations, in each shared database; only `kt_comp_admin` reads it. The comp CLI (D10) takes
   its environment from this row, never from the operator's `APP_ENV`, and refuses an unmarked
   shared database.
 - **Superseded objects.** The first enumeration design, `subscription_reconcile_users(mode,
@@ -390,9 +390,9 @@ would only duplicate our own retry.
   can neither open the breaker nor starve webhooks.
   - **Roles (M7-2 review).** The buckets live in `rate_limit_buckets` and `rate_limit_take` is
     `SECURITY INVOKER`. Migration `20261220000300_revenuecat_budget_roles` grants it with
-    scope-limited RLS policies: `cc_worker` may spend `revenuecat_v2`, `_sweep` and `_reserved`
-    (sweep, reconcile); `cc_webhook` may spend `revenuecat_v2` and `_reserved` (webhook
-    processing); `cc_app` already could. Integration test per role. Every process builds the
+    scope-limited RLS policies: `kt_worker` may spend `revenuecat_v2`, `_sweep` and `_reserved`
+    (sweep, reconcile); `kt_webhook` may spend `revenuecat_v2` and `_reserved` (webhook
+    processing); `kt_app` already could. Integration test per role. Every process builds the
     store with the same rate-limit secret, so the keys (and the buckets) are shared.
   - **Conscious deviations, accepted.** The reserved share is a hard **cap** of 216 rpm shared by
     webhook and reconcile, not a floor; a reconcile burst can therefore delay webhooks within
@@ -433,9 +433,9 @@ would only duplicate our own retry.
 - **Operator identity from the authenticated login.** The CLI connects as the **operator's own
   database login**: in shared environments a Cloud SQL IAM database user (the operator's
   Google identity, through the Cloud SQL Auth Proxy with IAM authentication); locally, the
-  developer's compose login. That login is a member of a new NOLOGIN role `cc_comp_admin`
+  developer's compose login. That login is a member of a new NOLOGIN role `kt_comp_admin`
   (`SET ROLE`), which has the comp policy (`kind = 'comp'`, context user only; it replaces
-  the use of `cc_owner` for comps). The operator recorded anywhere is PostgreSQL's
+  the use of `kt_owner` for comps). The operator recorded anywhere is PostgreSQL's
   `session_user`, never `$USER`, an environment variable or a flag.
 - **Production guard.** The CLI is a dry run by default: it prints the effect (user, kind,
   until, environment) and writes nothing. Writing needs `-apply`. When the target is not
@@ -453,7 +453,7 @@ would only duplicate our own retry.
   the audit row commits or rolls back with the change, including cascades from account
   deletion. The trigger function is SECURITY DEFINER, owned by a NOLOGIN audit role; no
   runtime or operator role has INSERT, UPDATE or DELETE on the table (append-only by
-  construction); `cc_comp_admin` may SELECT it. A comp write without a reason (`SET LOCAL
+  construction); `kt_comp_admin` may SELECT it. A comp write without a reason (`SET LOCAL
   app.audit_reason`, 3–200 characters) is refused by the trigger. Retention: 2 years, purged
   by a worker definer function. On account deletion the same transaction replaces that user's
   audit `reason` texts with `redacted` through a definer function (the only UPDATE path), so
@@ -470,7 +470,7 @@ would only duplicate our own retry.
 
 - The paywall reads RC offerings through the SDK (current offering, its packages, store
   price strings). The backend never stores or serves prices. Product ids follow
-  `cc_pro_weekly`, `cc_pro_monthly`, `cc_pro_yearly`, all in one subscription group / base
+  `kt_pro_weekly`, `kt_pro_monthly`, `kt_pro_yearly`, all in one subscription group / base
   plan set, all mapped to entitlement `pro`. The period in our contract comes from the
   product id → period map held in config (`REVENUECAT_PRODUCT_PERIODS`), validated at boot;
   an unknown product is stored with `period = null` in the row and logged (never a crash).
@@ -508,7 +508,7 @@ would only duplicate our own retry.
 - Negative: a support step exists for alias conflicts (`conflict_multi_user`): the affected
   users stay without `pro` until support resolves it in RC.
 - Negative: a second runtime pool in the API and the worker, a separate worker service
-  account, one more operator role (`cc_comp_admin`, IAM database users) and the audit table;
+  account, one more operator role (`kt_comp_admin`, IAM database users) and the audit table;
   the role guard and Terraform grow accordingly.
 - Negative: the signing-secret rotation has a short, retried failure window (D5).
 - Follow-ups: account-deletion → RC customer deletion (Should, M7-4.4); revisit the bearer check

@@ -23,7 +23,7 @@ import (
 )
 
 // The fail-closed suite of the TxManager (P0-12), run against the real identity
-// migration as cc_app (and cc_worker for System).
+// migration as kt_app (and kt_worker for System).
 
 const userB = "00000000-0000-4000-8000-00000000000b"
 
@@ -34,7 +34,7 @@ var userTables = []pgtest.Table{
 	{Name: "entitlements", OwnerColumn: "user_id"},
 }
 
-// registerSQL is sign-up as cc_app does it, under the new user's own context: the user
+// registerSQL is sign-up as kt_app does it, under the new user's own context: the user
 // (email columns derived from the id, framed like crypto.Keyring output), its zeroed
 // counters and its trial. GORM placeholders are ?.
 var registerSQL = []string{
@@ -57,7 +57,7 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// env is one test's database with a TxManager logged in as cc_app.
+// env is one test's database with a TxManager logged in as kt_app.
 type env struct {
 	db  *sql.DB
 	txm *pgdb.TxManager
@@ -383,7 +383,7 @@ func TestNestedUnitsOfWorkShareTheTransaction(t *testing.T) {
 }
 
 // TestNestedUnitOfWorkNeverJoinsAnotherManager: a process may hold one TxManager per
-// role (cc_app for requests, cc_webhook or cc_worker on their own pools). A unit of
+// role (kt_app for requests, kt_webhook or kt_worker on their own pools). A unit of
 // work started through one of them inside another's must never run on the other's
 // connection, where it would act with that role's grants believing it has its own.
 func TestNestedUnitOfWorkNeverJoinsAnotherManager(t *testing.T) {
@@ -412,7 +412,7 @@ func TestNestedUnitOfWorkNeverJoinsAnotherManager(t *testing.T) {
 					if err := conn.Raw("SELECT current_user").Scan(&role).Error; err != nil {
 						return err
 					}
-					t.Errorf("cc_app work joined another manager's transaction (current_user %s)", role)
+					t.Errorf("kt_app work joined another manager's transaction (current_user %s)", role)
 					return nil
 				})
 			})
@@ -423,7 +423,7 @@ func TestNestedUnitOfWorkNeverJoinsAnotherManager(t *testing.T) {
 
 // TestContextNeverLeaksAcrossPooledConnections runs many units of work for different
 // users (and System) on a two-connection pool, sequentially and concurrently, as both
-// cc_app and cc_worker. Every unit of work must see exactly its own context and rows.
+// kt_app and kt_worker. Every unit of work must see exactly its own context and rows.
 func TestContextNeverLeaksAcrossPooledConnections(t *testing.T) {
 	const poolSize = 2
 	const rounds = 60
@@ -514,7 +514,7 @@ func TestSystemAsWorker(t *testing.T) {
 			// Inside a savepoint, so a refusal does not abort the transaction.
 			n, err := countInSavepoint(ctx, table)
 			assert.True(t, n == 0 && (err == nil || hasSQLState(err, sqlstateInsufficientPrivilege)),
-				"%s as cc_worker without a user: %d row(s), %v", table, n, err)
+				"%s as kt_worker without a user: %d row(s), %v", table, n, err)
 		}
 		user, err := sessionUser(ctx)
 		assert.Empty(t, user)
@@ -546,21 +546,21 @@ func TestCheckRuntimeRole(t *testing.T) {
 		})
 	}
 	t.Run("checks the expected pool identity", func(t *testing.T) {
-		err := pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleApp), "cc_webhook")
+		err := pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleApp), "kt_webhook")
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "expected runtime role cc_webhook, got cc_app")
-		assert.NoError(t, pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleWebhook), "cc_webhook"))
+		assert.Contains(t, err.Error(), "expected runtime role kt_webhook, got kt_app")
+		assert.NoError(t, pgdb.CheckRuntimeRoleAs(t.Context(), database.Connect(t, pgtest.RoleWebhook), "kt_webhook"))
 	})
 	t.Run("a login that SET ROLE to the expected role is refused (M7-1 F3)", func(t *testing.T) {
-		// cc_owner may SET ROLE cc_comp_admin, an unprivileged role: current_user then
+		// kt_owner may SET ROLE kt_comp_admin, an unprivileged role: current_user then
 		// matches, but session_user (who can RESET ROLE) does not.
 		owner := database.Connect(t, pgtest.RoleOwner)
 		owner.SetMaxOpenConns(1)
-		_, err := owner.ExecContext(t.Context(), "SET ROLE cc_comp_admin")
+		_, err := owner.ExecContext(t.Context(), "SET ROLE kt_comp_admin")
 		require.NoError(t, err)
-		err = pgdb.CheckRuntimeRoleAs(t.Context(), owner, "cc_comp_admin")
+		err = pgdb.CheckRuntimeRoleAs(t.Context(), owner, "kt_comp_admin")
 		require.Error(t, err)
-		assert.Contains(t, err.Error(), "session user cc_owner")
+		assert.Contains(t, err.Error(), "session user kt_owner")
 	})
 	t.Run("the schema owner is refused", func(t *testing.T) {
 		err := pgdb.CheckRuntimeRole(t.Context(), database.Connect(t, pgtest.RoleOwner))

@@ -82,7 +82,7 @@ func (s sealer) Reseal(ciphertext []byte, ref usecase.Ref) ([]byte, error) {
 	return s.keyring.Reseal(ciphertext, aad(s.target, ref))
 }
 
-// world is one database seeded through cc_app, every value sealed with old.
+// world is one database seeded through kt_app, every value sealed with old.
 type world struct {
 	db       *pgtest.Database
 	app      *sql.DB
@@ -156,7 +156,7 @@ func (w *world) job(t *testing.T, cols []usecase.Column, batch int) *usecase.Res
 	return job
 }
 
-// sealedRow is one stored value as the owner of the row sees it (cc_app).
+// sealedRow is one stored value as the owner of the row sees it (kt_app).
 type sealedRow struct {
 	target string
 	ref    usecase.Ref
@@ -182,7 +182,7 @@ func (w *world) rows(t *testing.T) []sealedRow {
 			}
 			return nil
 		}))
-		// cc_app cannot read token_ciphertext; cc_worker can, under the owner's context.
+		// kt_app cannot read token_ciphertext; kt_worker can, under the owner's context.
 		require.NoError(t, pgtest.AsUser(t.Context(), w.worker, user, func(tx *sql.Tx) error {
 			var token []byte
 			err := tx.QueryRowContext(t.Context(), "SELECT token_ciphertext FROM devices WHERE id = $1", devices[user]).Scan(&token)

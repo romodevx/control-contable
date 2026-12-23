@@ -16,13 +16,13 @@ import (
 	"github.com/romodevx/kontla/backend/migrations"
 )
 
-// Load validates first, then inserts the entire draft atomically under cc_legal_loader.
+// Load validates first, then inserts the entire draft atomically under kt_legal_loader.
 func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 	if err := loader.ValidateDataset(data); err != nil {
 		return fmt.Errorf("validate corpus before load: %w", err)
 	}
 	if err := migrations.RequireOwner(ctx, db); err != nil {
-		return fmt.Errorf("corpus load requires cc_owner connection: %w", err)
+		return fmt.Errorf("corpus load requires kt_owner connection: %w", err)
 	}
 	year, err := loader.ParseFiscalYear(data.Manifest.Version)
 	if err != nil {
@@ -37,7 +37,7 @@ func Load(ctx context.Context, db *sql.DB, data loader.Dataset) error {
 		return fmt.Errorf("begin corpus load: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, "SET LOCAL ROLE cc_legal_loader"); err != nil {
+	if _, err := tx.ExecContext(ctx, "SET LOCAL ROLE kt_legal_loader"); err != nil {
 		return fmt.Errorf("set corpus loader role: %w", err)
 	}
 	var id, status string
@@ -200,7 +200,7 @@ func ValidateCPAReference(reference string) error {
 // Lifecycle executes an owner-only approval, activation, or retirement step.
 func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpaReference string, options LifecycleOptions) error {
 	if err := migrations.RequireOwner(ctx, db); err != nil {
-		return fmt.Errorf("corpus lifecycle requires cc_owner connection: %w", err)
+		return fmt.Errorf("corpus lifecycle requires kt_owner connection: %w", err)
 	}
 	year, err := loader.ParseFiscalYear(version)
 	if err != nil {

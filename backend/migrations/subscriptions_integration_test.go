@@ -25,7 +25,7 @@ const (
 	countInboxForUserSQL = "SELECT count(*) FROM revenuecat_events WHERE $1::uuid = ANY(user_ids)"
 	auditRowsSQL         = `SELECT action || '/' || kind || '/' || source FROM entitlement_audit
 		WHERE user_id = $1::uuid ORDER BY at, id`
-	roleCompAdmin = "cc_comp_admin"
+	roleCompAdmin = "kt_comp_admin"
 )
 
 // inRole runs fn in one transaction of the owner's connection after SET LOCAL ROLE role
@@ -48,7 +48,7 @@ func inRole(t *testing.T, owner *sql.DB, role, userID string, settings map[strin
 	return tx.Commit()
 }
 
-// compAdminExec runs query (with $1 = userID) as cc_comp_admin for userID.
+// compAdminExec runs query (with $1 = userID) as kt_comp_admin for userID.
 func compAdminExec(t *testing.T, owner *sql.DB, userID, query, reason string) error {
 	t.Helper()
 	settings := map[string]string{"app.audit_source": "comp_cli"}
@@ -96,7 +96,7 @@ func seedInbox(t *testing.T, webhook *sql.DB, eventID, userID, receivedAt string
 	require.NoError(t, err)
 }
 
-// cc_webhook writes the mirror row only for the context user; cc_app reads only its own.
+// kt_webhook writes the mirror row only for the context user; kt_app reads only its own.
 func TestSubscriptions_RLSIsolation(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	app := db.Connect(t, pgtest.RoleApp)
@@ -106,7 +106,7 @@ func TestSubscriptions_RLSIsolation(t *testing.T) {
 		UserA: userA, UserB: userB, Insert: execAs(insertSubscriptionSQL),
 	})
 
-	t.Run("cc_app reads its own row only", func(t *testing.T) {
+	t.Run("kt_app reads its own row only", func(t *testing.T) {
 		// AssertIsolation leaves B's row in place.
 		for viewer, want := range map[string]int{userA: 0, userB: 1} {
 			var n int
@@ -180,7 +180,7 @@ func TestSubscriptions_PrivilegeMatrix(t *testing.T) {
 		}
 	}
 
-	t.Run("cc_comp_admin", func(t *testing.T) {
+	t.Run("kt_comp_admin", func(t *testing.T) {
 		owner := db.Connect(t, pgtest.RoleOwner)
 		for _, query := range []string{
 			"SELECT 1 FROM revenuecat_events",
@@ -203,7 +203,7 @@ func TestSubscriptions_PrivilegeMatrix(t *testing.T) {
 	})
 }
 
-// cc_comp_admin writes comp rows of the context user only, with a reason; never pro or trial.
+// kt_comp_admin writes comp rows of the context user only, with a reason; never pro or trial.
 func TestSubscriptions_CompAdminWritesOnlyAuditedComp(t *testing.T) {
 	db := pgtest.NewDatabase(t)
 	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA, userB)
@@ -230,7 +230,7 @@ func TestSubscriptions_UniqueProSubscriptionIndex(t *testing.T) {
 	seedUsers(t, db.Connect(t, pgtest.RoleApp), userA, userB)
 	webhook := db.Connect(t, pgtest.RoleWebhook)
 	const insertSharedPro = `INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id)
-		VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'cc_monthly', 'GPA.shared')`
+		VALUES ($1, 'pro', 'revenuecat', now(), now() + interval '1 month', 'kt_monthly', 'GPA.shared')`
 	seedAs(t, webhook, userA, insertSharedPro)
 	_, err := execAsUser(t, webhook, userB, insertSharedPro, userB)
 	requireSQLState(t, err, sqlstateUniqueViolation)
@@ -419,7 +419,7 @@ func TestSubscriptions_ExplainUsesPartialIndexes(t *testing.T) {
 	    PERFORM set_config('app.current_user_id', id::text, true);
 	    INSERT INTO subscriptions (user_id, state, product_id, store, environment, expires_at, rc_state_at)
 	    VALUES (id, st,
-	            CASE WHEN st = 'none' THEN NULL ELSE 'cc_monthly' END,
+	            CASE WHEN st = 'none' THEN NULL ELSE 'kt_monthly' END,
 	            CASE WHEN st = 'none' THEN NULL ELSE 'app_store' END,
 	            CASE WHEN st = 'none' THEN NULL ELSE 'production' END,
 	            CASE WHEN st = 'none' THEN NULL
@@ -429,7 +429,7 @@ func TestSubscriptions_ExplainUsesPartialIndexes(t *testing.T) {
 	            now());
 	    IF st = 'active' THEN
 	      INSERT INTO entitlements (user_id, kind, source, starts_at, ends_at, rc_product_id, rc_original_transaction_id)
-	      VALUES (id, 'pro', 'revenuecat', now(), now() + interval '20 days', 'cc_monthly', 'GPA.' || id::text);
+	      VALUES (id, 'pro', 'revenuecat', now(), now() + interval '20 days', 'kt_monthly', 'GPA.' || id::text);
 	    END IF;
 	  END LOOP;
 	END $$`)
@@ -451,7 +451,7 @@ func TestSubscriptions_ExplainUsesPartialIndexes(t *testing.T) {
 	for index, query := range queries {
 		t.Run(index, func(t *testing.T) {
 			var plan []string
-			require.NoError(t, inRole(t, owner, "cc_worker_definer", userA, map[string]string{}, func(tx *sql.Tx) error {
+			require.NoError(t, inRole(t, owner, "kt_worker_definer", userA, map[string]string{}, func(tx *sql.Tx) error {
 				rows, err := tx.QueryContext(t.Context(), "EXPLAIN (ANALYZE, BUFFERS, COSTS OFF, TIMING OFF) "+query)
 				if err != nil {
 					return err

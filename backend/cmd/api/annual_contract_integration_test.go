@@ -17,7 +17,7 @@ import (
 )
 
 // Contract tests of module_annual (ANN-15) through the real composition
-// root over Postgres as cc_app: the estimate of TX-NET-01's taxpayer in the
+// root over Postgres as kt_app: the estimate of TX-NET-01's taxpayer in the
 // year in progress ("today" is estToday, 20 October 2026), the inputs'
 // writes, another user's taxpayer (404) and the flag with its
 // prerequisites. The module_annual flag row is the migration's (ANN-22).

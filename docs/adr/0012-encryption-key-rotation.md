@@ -59,7 +59,7 @@ The sealing keys and exact settings are:
   every target when those optional keys are absent.
 - Pending rows are found with keyset pagination over row ids. `key_reseal_progress` stores the
   last scanned id for each target through SECURITY DEFINER cursor functions owned by
-  `cc_reseal_definer`; only `cc_worker` can execute them and targets are allowlisted. This
+  `kt_reseal_definer`; only `kt_worker` can execute them and targets are allowlisted. This
   cursor is a progress hint only: each row's key id remains the correctness checkpoint. A full
   pass resets the cursor to the beginning so unreadable rows are retried. Concurrent workers
   use last-writer-wins cursor updates; a lost or overwritten hint can repeat work or delay a
@@ -81,14 +81,14 @@ The sealing keys and exact settings are:
 
 ### Least privilege and lookup hashes
 
-- `cc_worker` gets only the column grants and per-user RLS policies needed to lock and update
+- `kt_worker` gets only the column grants and per-user RLS policies needed to lock and update
   each sealed value and its key id. Cross-user enumeration is done by SECURITY DEFINER
   `reseal_pending_users`, `reseal_pending_taxpayers`, and `reseal_pending_devices`, owned by
-  the dedicated NOLOGIN `cc_reseal_definer` (migration `20261209100000`; first
-  `cc_worker_definer`); they return ids and owner ids only. SECURITY DEFINER `key_usage()` returns
-  target, version, and counts only. `cc_worker` alone may execute these functions.
+  the dedicated NOLOGIN `kt_reseal_definer` (migration `20261209100000`; first
+  `kt_worker_definer`); they return ids and owner ids only. SECURITY DEFINER `key_usage()` returns
+  target, version, and counts only. `kt_worker` alone may execute these functions.
 - The pending functions and `key_usage()` read every row (archived taxpayers included) through
-  SELECT-only `*_key_reseal` policies `TO cc_reseal_definer`, gated on the role alone: no
+  SELECT-only `*_key_reseal` policies `TO kt_reseal_definer`, gated on the role alone: no
   runtime role is a member, so only these functions run as it. (The first version gated
   `taxpayers_key_reseal` on the session-settable GUC `app.key_reseal_scan`; removed.) A re-seal
   leaves `updated_at` unchanged: `set_updated_at_unless_only` skips a change of only the
@@ -128,7 +128,7 @@ The sealing keys and exact settings are:
   the ciphertext key id already identifies pending rows and a completed rewrite naturally removes
   a row from the pending query. Story FU2-3 added a persisted scan cursor as a progress hint only
   (see [Known limits](#known-limits)); losing it must never skip a row.
-- **Grant `cc_worker` cross-user table access:** rejected because it would expose unrelated user
+- **Grant `kt_worker` cross-user table access:** rejected because it would expose unrelated user
   data. Definer functions return identifiers only, and rewrites run under per-user RLS.
 - **Re-seal peppered lookup hashes:** not possible; an HMAC is one-way. Hash versions prepare
   for a separate pepper-rotation process instead.
@@ -141,12 +141,12 @@ Found in the #180 security and tech-lead review. Items 1 and 2 were completed in
 items 3 and 4 were completed in FU2-3. See the current operator procedure in
 [runbook §3](../runbooks/key-rotation.md#3-run-or-wait-for-key_reseal).
 
-1. **Scan flag is a session GUC.** The `taxpayers_key_reseal` policy (`TO cc_worker_definer`) is
+1. **Scan flag is a session GUC.** The `taxpayers_key_reseal` policy (`TO kt_worker_definer`) is
    gated on `app.key_reseal_scan`, which any session can set. It is safe today only because every
-   other `cc_worker_definer` function on `taxpayers` filters explicitly. FU2-2 addressed this:
+   other `kt_worker_definer` function on `taxpayers` filters explicitly. FU2-2 addressed this:
    a dedicated definer role owns the re-seal scan functions and the policy, replacing the GUC.
    Done in FU2-2 ([#204](https://github.com/romodevx/kontla/pull/204), migration
-   `20261209100000`): `cc_reseal_definer`, policies gated on the role alone.
+   `20261209100000`): `kt_reseal_definer`, policies gated on the role alone.
 2. **Re-seal bumps `updated_at`.** The `users`, `taxpayers` and `devices` `*_set_updated_at`
    triggers stamp `updated_at` on every rewrite, although the user-visible value did not change
    (cosmetic today: no ETags or sync cursors read it). FU2-2 addressed this: a re-seal does not

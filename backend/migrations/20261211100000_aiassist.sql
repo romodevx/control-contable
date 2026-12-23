@@ -40,14 +40,14 @@ CREATE INDEX ai_usage_quota_idx ON ai_usage (user_id, kind, created_at) WHERE ou
 
 ALTER TABLE ai_usage ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_usage FORCE ROW LEVEL SECURITY;
-CREATE POLICY ai_usage_select_own ON ai_usage FOR SELECT TO cc_app
+CREATE POLICY ai_usage_select_own ON ai_usage FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY ai_usage_insert_own ON ai_usage FOR INSERT TO cc_app
+CREATE POLICY ai_usage_insert_own ON ai_usage FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
--- Append-only: cc_app has no UPDATE / DELETE policy or table privilege. User deletion cascades
+-- Append-only: kt_app has no UPDATE / DELETE policy or table privilege. User deletion cascades
 -- through users -> ai_usage. No taxpayer_id: quota is per user, and a taxpayer link would have to
 -- cascade (account-deletion guard), letting a user reset quota by deleting a taxpayer.
-GRANT SELECT, INSERT ON ai_usage TO cc_app;
+GRANT SELECT, INSERT ON ai_usage TO kt_app;
 
 -- +goose Down
 DROP TABLE ai_usage;

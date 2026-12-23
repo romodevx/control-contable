@@ -14,7 +14,7 @@
 --
 -- The column exists since 20261013180000_regimes_catalog.sql (explanation text, NULL
 -- until this migration, CHECK non-blank); that applied migration is never edited.
--- RLS: regimes is global config (ENABLE, SELECT-only policy for cc_app, no write grant);
+-- RLS: regimes is global config (ENABLE, SELECT-only policy for kt_app, no write grant);
 -- this migration runs as the owner and changes no policy or grant.
 
 -- +goose Up

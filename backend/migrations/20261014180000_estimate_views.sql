@@ -22,14 +22,14 @@
 --   * the composite FK (user_id, taxpayer_id) -> taxpayers (user_id, id) makes a view of
 --     another user's taxpayer impossible even with forged ids (FK checks bypass RLS, so
 --     the FK, not the policy, proves the pair belongs together);
---   * user_id, taxpayer_id and period are the key and immutable: cc_app has no UPDATE
+--   * user_id, taxpayer_id and period are the key and immutable: kt_app has no UPDATE
 --     grant on them. The write is one INSERT ... ON CONFLICT (user_id, taxpayer_id, period)
 --     DO UPDATE (idempotent, the last view wins); it needs the SELECT policy to see the
 --     conflicting row.
 -- Deletion: account deletion (US-A4) cascades through the users FK (the users-FK guard
 -- sees this table directly); taxpayer deletion (MODULE-taxpayers §2.7) cascades through
 -- the composite FK. Both hold with module_history OFF (§3: rows are kept, never purged by
--- the flag). Cascades bypass RLS and need no DELETE grant, so cc_app has none.
+-- the flag). Cascades bypass RLS and need no DELETE grant, so kt_app has none.
 
 -- +goose Up
 
@@ -77,20 +77,20 @@ ALTER TABLE estimate_views FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads and marks only their own views; a write can never hand a row to
 -- another user (WITH CHECK on INSERT and on the upsert's UPDATE). No DELETE policy: no
 -- route deletes a view; rows leave with their taxpayer or account (cascade).
-CREATE POLICY estimate_views_select_own ON estimate_views FOR SELECT TO cc_app
+CREATE POLICY estimate_views_select_own ON estimate_views FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY estimate_views_insert_own ON estimate_views FOR INSERT TO cc_app
+CREATE POLICY estimate_views_insert_own ON estimate_views FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY estimate_views_update_own ON estimate_views FOR UPDATE TO cc_app
+CREATE POLICY estimate_views_update_own ON estimate_views FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- INSERT names the key and what was seen, never the audit columns. UPDATE (the upsert)
--- changes what was seen; the key never changes. cc_webhook and cc_worker get nothing.
-GRANT SELECT ON estimate_views TO cc_app;
+-- changes what was seen; the key never changes. kt_webhook and kt_worker get nothing.
+GRANT SELECT ON estimate_views TO kt_app;
 GRANT INSERT (user_id, taxpayer_id, period, records_fingerprint, figures_fingerprint, engine_version, parameter_set, viewed_at)
-  ON estimate_views TO cc_app;
+  ON estimate_views TO kt_app;
 GRANT UPDATE (records_fingerprint, figures_fingerprint, engine_version, parameter_set, viewed_at)
-  ON estimate_views TO cc_app;
+  ON estimate_views TO kt_app;
 
 -- +goose Down
 DROP TABLE estimate_views;

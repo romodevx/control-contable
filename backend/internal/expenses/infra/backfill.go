@@ -21,7 +21,7 @@ ORDER BY id`
 
 // derivationColumnNames are the only columns the backfill writes: the
 // supplier facts, the derivation and the creditable IVA split. They are
-// cc_worker's UPDATE grant on expenses (migration 20261018100000).
+// kt_worker's UPDATE grant on expenses (migration 20261018100000).
 var derivationColumnNames = []string{
 	"creditable_iva_cents", "isr_withheld_cents", "iva_withheld_cents", "supplier_kind", "supplier_regime",
 	"operation_kind", "residential_rent", "creditable_iva_withheld_cents", "withholding_rule_ids",

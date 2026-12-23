@@ -260,7 +260,7 @@ expense side), `422` for `regime_not_active`, `rate_not_valid_on_date`, `iva_amo
 |---|---|---|
 | WH-13 QA ([report](../../.gstack/qa-reports/qa-report-withholdings-2026-10-14.md)) | Pass after one fix | Device walk on the Android emulator against its own stack: US-W1, US-W4, US-W6 entered through the screens equal the goldens to the centavo; 15 / 15 WM goldens through the API (now `TestWithholdingsQA_goldensThroughTheAPI`); flags OFF (18 probes, all `404`); backfill dry run on a copy writes nothing, apply then a second dry run reports 0. F1 fixed: the estimate card labelled the creditable IVA "pagado" |
 | WH-14 tech lead ([review](../reviews/WH-14-tech-lead-gate.md)) | **PASS** | One decision table (`fiscal/derive.go`); the database holds only the vocabulary and the app only decides which question to show; no clock, random or float in the kernel. QA O2 (legacy expense E3 empty) fixed test-first |
-| WH-15 security ([PR #154](https://github.com/romodevx/kontla/pull/154)) | **PASS**, one Low fix | A half-derived expense row read as derived and answered `500`; now `withholding: null`, as incomes. Checked: preview validation and shared budget, `cc_worker` backfill role and `withholding_backfill_users()` (ids only), column-scoped grants, report and logs without PII, flags OFF ⇒ `404` |
+| WH-15 security ([PR #154](https://github.com/romodevx/kontla/pull/154)) | **PASS**, one Low fix | A half-derived expense row read as derived and answered `500`; now `withholding: null`, as incomes. Checked: preview validation and shared budget, `kt_worker` backfill role and `withholding_backfill_users()` (ids only), column-scoped grants, report and logs without PII, flags OFF ⇒ `404` |
 
 ## Decisions
 

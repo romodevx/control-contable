@@ -34,7 +34,7 @@ import (
 )
 
 // Contract tests of receiveRevenueCatWebhook (M7-3.3, ADR-0019 D2/D4/D5/D6) through
-// the real composition root: Postgres as cc_app and cc_webhook, the dev RevenueCat
+// the real composition root: Postgres as kt_app and kt_webhook, the dev RevenueCat
 // fake behind httptest (never the real API), and runtime-generated secrets.
 
 var subscriptionsModules = []string{"module_auth", "module_subscriptions"}
@@ -45,7 +45,7 @@ type webhookEnv struct {
 	fake    *rcfake.Fake
 	bearer  string
 	signing string
-	webhook *sql.DB // cc_webhook, to read the inbox and the mirror
+	webhook *sql.DB // kt_webhook, to read the inbox and the mirror
 	// pg, logger and cfg are what the worker's reconcile job is wired from (M7-7.1).
 	pg     *pgtest.Database
 	logger *slog.Logger
@@ -66,7 +66,7 @@ func newWebhookEnv(t *testing.T) webhookEnv {
 			e.webhook.SetMaxOpenConns(pgdb.DefaultMaxOpenConns)
 			e.cfg = config.Subscriptions{
 				Enabled: true, Mode: "fake", FakeBaseURL: server.URL, ProjectID: rcfake.DefaultProjectID,
-				EntitlementID: "pro", ProductPeriods: map[string]string{"cc_pro_monthly": "monthly"},
+				EntitlementID: "pro", ProductPeriods: map[string]string{"kt_pro_monthly": "monthly"},
 				AcceptedEnvironments: []string{"SANDBOX"},
 				WebhookAuth:          config.NewSecret(e.bearer), SigningSecret: config.NewSecret(e.signing),
 			}
@@ -112,7 +112,7 @@ func (e webhookEnv) deliver(t *testing.T, body string) *httptest.ResponseRecorde
 func webhookBody(id, userID, extra string) string {
 	return `{"api_version":"1.0","event":{"id":"` + id + `","type":"INITIAL_PURCHASE","app_user_id":"` + userID +
 		`","aliases":["` + userID + `"],"environment":"SANDBOX","event_timestamp_ms":` +
-		strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"product_id":"cc_pro_monthly"` + extra + `}}`
+		strconv.FormatInt(time.Now().UnixMilli(), 10) + `,"product_id":"kt_pro_monthly"` + extra + `}}`
 }
 
 func (e webhookEnv) purchase(userID string) {
@@ -123,7 +123,7 @@ func (e webhookEnv) purchase(userID string) {
 func (e webhookEnv) holds(userID, subscriptionID string) {
 	ends := time.Now().Add(30 * 24 * time.Hour)
 	e.fake.SetCustomer(rcfake.Customer{ID: userID, Aliases: []string{userID}, Subscriptions: []rcfake.FakeSubscription{{
-		ID: subscriptionID, OriginalCustomerID: userID, ProductID: "cc_pro_monthly", EntitlementLookupKey: "pro",
+		ID: subscriptionID, OriginalCustomerID: userID, ProductID: "kt_pro_monthly", EntitlementLookupKey: "pro",
 		Store: "app_store", Environment: "sandbox", Status: "active", GivesAccess: true, EndsAt: &ends, WillRenew: true,
 	}}})
 }
@@ -152,13 +152,13 @@ func (e webhookEnv) event(t *testing.T, id string) storedEvent {
 }
 
 // proAudit is the users' pro audit trail as "user/action", oldest first, read as
-// cc_comp_admin (the only reader the append-only table admits).
+// kt_comp_admin (the only reader the append-only table admits).
 func (e webhookEnv) proAudit(t *testing.T, users ...string) []string {
 	t.Helper()
 	tx, err := e.owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE cc_comp_admin`)
+	_, err = tx.ExecContext(t.Context(), `SET LOCAL ROLE kt_comp_admin`)
 	require.NoError(t, err)
 	rows, err := tx.QueryContext(t.Context(), `SELECT user_id::text || '/' || action FROM entitlement_audit
 WHERE kind = 'pro' AND user_id::text = ANY($1) ORDER BY at, id`, "{"+strings.Join(users, ",")+"}")

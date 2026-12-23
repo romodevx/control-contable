@@ -5,7 +5,7 @@ Operations for module M6 ([dashboard](../modules/dashboard.md); spec
 on an isolated local stack on 2026-10-14. The ground rules of the
 [incomes and expenses runbook](incomes-expenses.md) apply unchanged: **amounts never leave the
 database** (never ask a user for one, never select one, never paste one into a ticket), the API
-never logs them, and per-user SQL runs as `cc_app` under RLS with `app.current_user_id` set.
+never logs them, and per-user SQL runs as `kt_app` under RLS with `app.current_user_id` set.
 
 The dashboard owns no table and no tax math. Every figure on Home is either a sum of the user's
 own records or the M5 estimate, so "Home shows wrong numbers" is almost always one of: the

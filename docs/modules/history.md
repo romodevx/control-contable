@@ -130,7 +130,7 @@ flowchart TD
 
 - **Per user**, not per taxpayer: if delegated access ever exists, each person keeps their own
   "seen" state.
-- RLS `ENABLE` + `FORCE`, one policy per operation on `app.current_user_id`; `cc_app` has no
+- RLS `ENABLE` + `FORCE`, one policy per operation on `app.current_user_id`; `kt_app` has no
   `UPDATE` on the key columns and no `DELETE`. Isolation tests: `history/infra`
   `TestViewStore_isolation`.
 - No amount is ever stored. Rows survive the flag being OFF and cascade on taxpayer or account
@@ -186,7 +186,7 @@ make -C backend flags ARGS="disable module_history"
 
 ```sh
 cd backend
-CC_PERF=1 go test -tags=integration -count=1 -run TestPerf_historyReadPath -v ./cmd/api/   # needs Docker; seeds 100k rows
+KT_PERF=1 go test -tags=integration -count=1 -run TestPerf_historyReadPath -v ./cmd/api/   # needs Docker; seeds 100k rows
 go test -tags=integration -count=1 -run TestContract_historyStatementCount ./cmd/api/
 ```
 

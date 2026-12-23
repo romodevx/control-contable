@@ -64,7 +64,7 @@ The full walkthrough, with expected output and troubleshooting, is the
 ```sh
 make -C backend init-env      # infra/local/.env with random local passwords (mode 0600, git-ignored)
 make -C backend db-up         # PostgreSQL 18 on 127.0.0.1:5434, roles bootstrapped, waits for healthy
-make -C backend migrate-up    # apply the goose migrations as cc_owner
+make -C backend migrate-up    # apply the goose migrations as kt_owner
 make -C backend api           # API on http://localhost:3000 (GET /healthz)
 make -C backend worker        # background worker, in a second shell
 ```
@@ -88,7 +88,7 @@ are OFF by default.** The server is the security boundary: a disabled module ans
 the standard error envelope before any parameter binding, so it is invisible. The app reads
 `GET /v1/flags` for UX only.
 
-The flag CLI (`backend/cmd/flags`) runs as `cc_owner` and refuses any other role:
+The flag CLI (`backend/cmd/flags`) runs as `kt_owner` and refuses any other role:
 
 ```sh
 make -C backend flags                                 # list every flag and its state

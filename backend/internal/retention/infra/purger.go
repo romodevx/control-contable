@@ -11,7 +11,7 @@ import (
 )
 
 // purgeSQL runs one bounded pass. The function is SECURITY DEFINER (owner
-// cc_worker_definer) and EXECUTE is granted to cc_worker only; it computes
+// kt_worker_definer) and EXECUTE is granted to kt_worker only; it computes
 // its own cutoffs and returns one row per target, in a fixed order.
 const purgeSQL = "SELECT target, purged FROM purge_soft_deleted(?)"
 

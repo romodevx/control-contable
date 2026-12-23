@@ -1,7 +1,7 @@
 // Package flagsgorm is the PostgreSQL adapter of the flag service (GORM,
 // ADR-0001). Reader serves the API gate and GET /v1/flags and runs as the
-// runtime role cc_app, which has SELECT on feature_flags only. Store backs the
-// owner's admin CLI (cmd/flags) and runs as cc_owner: feature_flags,
+// runtime role kt_app, which has SELECT on feature_flags only. Store backs the
+// owner's admin CLI (cmd/flags) and runs as kt_owner: feature_flags,
 // flag_presets and flag_preset_flags accept writes from no other role.
 //
 // The flag tables are global configuration with no user_id, so no RLS session
@@ -74,7 +74,7 @@ type Reader struct {
 	db *gorm.DB
 }
 
-// NewReader returns a Reader; db should connect as cc_app.
+// NewReader returns a Reader; db should connect as kt_app.
 func NewReader(db *DB) Reader { return Reader{db: db.gorm} }
 
 // EnabledKeys returns the keys of the flags that are ON, ordered by key.
@@ -93,7 +93,7 @@ type Store struct {
 	db *gorm.DB
 }
 
-// NewStore returns a Store; db must connect as cc_owner.
+// NewStore returns a Store; db must connect as kt_owner.
 func NewStore(db *DB) Store { return Store{db: db.gorm} }
 
 // List returns every flag, ordered by key.

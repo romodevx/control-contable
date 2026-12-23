@@ -21,7 +21,7 @@ const underivedCondition = "counterparty_kind IS NULL OR operation_kind IS NULL 
 	"OR withholding_table_version IS DISTINCT FROM ?"
 
 // derivationColumns are the only columns the backfill writes: the facts
-// and the stored derivation. They are cc_worker's UPDATE grant on incomes
+// and the stored derivation. They are kt_worker's UPDATE grant on incomes
 // (migration 20261018100000).
 var derivationColumns = []string{
 	"counterparty_type", "counterparty_kind", "operation_kind", "residential_rent", "via_platform",

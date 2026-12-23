@@ -20,12 +20,12 @@
 -- every list of open items lives in docs/reviews/CPA-REVIEW.md.
 --
 -- Global configuration, not user data (the P0-10 pattern of feature_flags):
---   * no user_id to key a policy on, and FORCE would lock out cc_owner, the only writer;
---   * cc_app gets SELECT only (GET /v1/regimes, regime assignment checks); cc_worker and
---     cc_webhook get nothing;
---   * RLS is ENABLED (not forced) with one SELECT policy for cc_app and no write policy,
+--   * no user_id to key a policy on, and FORCE would lock out kt_owner, the only writer;
+--   * kt_app gets SELECT only (GET /v1/regimes, regime assignment checks); kt_worker and
+--     kt_webhook get nothing;
+--   * RLS is ENABLED (not forced) with one SELECT policy for kt_app and no write policy,
 --     so a write granted by mistake later is still refused (INSERT) or matches no row;
---   * writes happen only here and in later migrations, as cc_owner.
+--   * writes happen only here and in later migrations, as kt_owner.
 -- Both tables hold a few dozen rows: the primary keys cover every lookup, and a sequential
 -- scan beats any extra index for GET /v1/regimes?person_type=.
 
@@ -235,16 +235,16 @@ CREATE TABLE regimes (
     needs_cpa_review = (review_note IS NOT NULL) AND (review_note IS NULL OR btrim(review_note) <> ''))
 );
 COMMENT ON TABLE regimes IS
-  'SAT c_RegimenFiscal catalog keyed by (code, person_type) (M2-02, ADR-0002). Read by cc_app, written only by migrations.';
+  'SAT c_RegimenFiscal catalog keyed by (code, person_type) (M2-02, ADR-0002). Read by kt_app, written only by migrations.';
 
 CREATE TRIGGER regimes_set_updated_at
   BEFORE UPDATE ON regimes
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 ALTER TABLE regimes ENABLE ROW LEVEL SECURITY;
--- Intent: cc_app reads the whole catalog (global config); no write policy for any runtime role.
-CREATE POLICY regimes_app_read ON regimes FOR SELECT TO cc_app USING (true);
-GRANT SELECT ON regimes TO cc_app;
+-- Intent: kt_app reads the whole catalog (global config); no write policy for any runtime role.
+CREATE POLICY regimes_app_read ON regimes FOR SELECT TO kt_app USING (true);
+GRANT SELECT ON regimes TO kt_app;
 
 -- regime_compatibility: one row per unordered pair of distinct regimes of the same person
 -- type (regime_a < regime_b), so the matrix is complete and a lookup never misses.
@@ -286,9 +286,9 @@ CREATE TRIGGER regime_compatibility_set_updated_at
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 ALTER TABLE regime_compatibility ENABLE ROW LEVEL SECURITY;
--- Intent: cc_app reads every pair (global config); no write policy for any runtime role.
-CREATE POLICY regime_compatibility_app_read ON regime_compatibility FOR SELECT TO cc_app USING (true);
-GRANT SELECT ON regime_compatibility TO cc_app;
+-- Intent: kt_app reads every pair (global config); no write policy for any runtime role.
+CREATE POLICY regime_compatibility_app_read ON regime_compatibility FOR SELECT TO kt_app USING (true);
+GRANT SELECT ON regime_compatibility TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- Seeds: regimes. Every key is in force since 2022-01-01 with no end date (research §A.1,

@@ -14,13 +14,13 @@ COMMENT ON TABLE ai_daily_spend IS
 ALTER TABLE ai_daily_spend ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_daily_spend FORCE ROW LEVEL SECURITY;
 -- Intent: the app reads the aggregate to enforce the global cap; it never writes it.
-CREATE POLICY ai_daily_spend_select_app ON ai_daily_spend FOR SELECT TO cc_app USING (true);
+CREATE POLICY ai_daily_spend_select_app ON ai_daily_spend FOR SELECT TO kt_app USING (true);
 -- Intent: only the owner-run rollup trigger writes the aggregate.
-CREATE POLICY ai_daily_spend_rollup_owner ON ai_daily_spend FOR ALL TO cc_owner USING (true) WITH CHECK (true);
-GRANT SELECT ON ai_daily_spend TO cc_app;
+CREATE POLICY ai_daily_spend_rollup_owner ON ai_daily_spend FOR ALL TO kt_owner USING (true) WITH CHECK (true);
+GRANT SELECT ON ai_daily_spend TO kt_app;
 
 -- Spend remains recorded after it happens, even if the source ai_usage row is later
--- removed by account deletion. ai_usage is append-only to cc_app; this trigger accounts
+-- removed by account deletion. ai_usage is append-only to kt_app; this trigger accounts
 -- only for new billed usage and deliberately does not reverse UPDATEs or DELETEs.
 -- +goose StatementBegin
 CREATE FUNCTION ai_usage_rollup_daily_spend()

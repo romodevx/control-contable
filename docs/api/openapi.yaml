@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: Kontla API
-  version: 0.23.0
+  version: 0.24.0
   summary: Monthly IVA and provisional ISR estimates for Mexican taxpayers.
   description: |
     Spec-first contract (single source of truth). Server stubs (oapi-codegen),
@@ -3858,7 +3858,7 @@ paths:
     get:
       tags: [Subscriptions]
       operationId: getSubscription
-      x-frozen: sha256:020d8aedbeeb1864f4fb48f012de1472a46ac9fb96e5b12198df833ff5d5a271
+      x-frozen: sha256:24a9a5e903cbb6af75f37767427b2f847dde99cfb4c744009a138281a659438a
       summary: Access status (trial, pro, comp, read-only) and plan
       x-module: module_subscriptions
       x-prerequisites: []
@@ -3879,7 +3879,7 @@ paths:
               example:
                 access: { access: pro, trial_ends_at: null, trial_days_left: null, incomes_remaining: null, expenses_remaining: null }
                 plan:
-                  product_id: cc_pro_monthly
+                  product_id: kt_pro_monthly
                   period: monthly
                   store: app_store
                   state: active
@@ -3896,7 +3896,7 @@ paths:
     post:
       tags: [Subscriptions]
       operationId: syncSubscription
-      x-frozen: sha256:bde2a8855dc4c94c2f85acafd165dd100158a13373f3fb1d3b79566568c9fdd6
+      x-frozen: sha256:2d1cad2caa5d3a744ceb671d7bdfbdbf74ae67e9864f4642dbf64e8e8765f7e8
       summary: Pull current state from RevenueCat (post-purchase / restore)
       x-module: module_subscriptions
       x-prerequisites: []
@@ -3927,7 +3927,7 @@ paths:
               example:
                 access: { access: pro, trial_ends_at: null, trial_days_left: null, incomes_remaining: null, expenses_remaining: null }
                 plan:
-                  product_id: cc_pro_monthly
+                  product_id: kt_pro_monthly
                   period: monthly
                   store: app_store
                   state: active
@@ -9582,7 +9582,7 @@ components:
 
     # ------------------------------------------------------------ subscriptions
     SubscriptionPlan:
-      x-frozen: sha256:6691d21679c038ca56cf91af967aefc3c02ff71f18ce02526c400795d99774b7
+      x-frozen: sha256:79e47236a0afeb26bf4ba3b65a773b489ce6f1ac8aa3effd5c93f93647d8baa1
       type: object
       description: |
         RevenueCat plan state, including ended plans so the app can explain why access ended.
@@ -9601,7 +9601,7 @@ components:
         management_url: { type: [string, 'null'], format: uri, maxLength: 2048 }
         sandbox: { type: boolean, description: True for a sandbox / App Review purchase. }
       examples:
-        - product_id: cc_pro_monthly
+        - product_id: kt_pro_monthly
           period: monthly
           store: app_store
           state: active
@@ -9642,7 +9642,7 @@ components:
           plan: null
           synced_at: null
     RevenueCatWebhook:
-      x-frozen: sha256:193106f96e90ce49bcb0e766f4a83e3fca65367f092a99f85588c92ab66c7ac5
+      x-frozen: sha256:e49b1e88d7ab76fe19a316f02e4a65a3dfa7dae99e814b0de646a0718d446ee0
       type: object
       required: [api_version, event]
       description: >-
@@ -9700,7 +9700,7 @@ components:
             type: INITIAL_PURCHASE
             app_user_id: 0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01
             original_app_user_id: 0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01
-            product_id: cc_pro_monthly
+            product_id: kt_pro_monthly
             entitlement_ids: [pro]
             environment: SANDBOX
             store: APP_STORE

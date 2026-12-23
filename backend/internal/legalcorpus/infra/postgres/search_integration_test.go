@@ -370,7 +370,7 @@ func activateVersion(t *testing.T, db *sql.DB, id string) {
 	require.NoError(t, err)
 }
 
-// lookupByKey reads one passage as cc_app inside a read-only transaction,
+// lookupByKey reads one passage as kt_app inside a read-only transaction,
 // the way the advice use case does.
 func lookupByKey(t *testing.T, db *pgtest.Database, year int, key string) (domain.Passage, bool) {
 	t.Helper()

@@ -116,7 +116,7 @@ func TestLogin_failuresAreOneGenericError(t *testing.T) {
 func TestLogin_suspendedAccountCannotSignIn(t *testing.T) {
 	s := newStack(t)
 	userID := s.signUp(t, anaEmail, firstSample)
-	// An operator decision: users is FORCE RLS with no policy for cc_owner,
+	// An operator decision: users is FORCE RLS with no policy for kt_owner,
 	// so the fixture lifts FORCE for its one statement, in one transaction.
 	s.ownerExec(t, "BEGIN; ALTER TABLE users NO FORCE ROW LEVEL SECURITY; "+
 		"UPDATE users SET status = 'suspended' WHERE id = '"+userID+"'; "+

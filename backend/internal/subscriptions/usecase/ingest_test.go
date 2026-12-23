@@ -133,7 +133,7 @@ func event(id string, user domain.UserID) EventInput {
 	return EventInput{
 		ID: id, Type: "RENEWAL", Environment: "PRODUCTION", AppUserID: string(user),
 		OriginalAppUserID: string(user), Aliases: []string{string(user)},
-		EventTimestampMs: t0.UnixMilli(), ProductID: ptr("cc_pro_monthly"), Store: ptr("APP_STORE"),
+		EventTimestampMs: t0.UnixMilli(), ProductID: ptr("kt_pro_monthly"), Store: ptr("APP_STORE"),
 		EntitlementIDs: []string{"pro"},
 	}
 }

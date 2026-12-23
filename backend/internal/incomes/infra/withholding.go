@@ -18,7 +18,7 @@ import (
 const ruleIDSeparator = ","
 
 // writableColumns are every column an insert or an update of an income
-// writes: the cc_app column grants (M3-02, WH-03, 20261017100000) minus the
+// writes: the kt_app column grants (M3-02, WH-03, 20261017100000) minus the
 // keys and deleted_at. columnsOf builds exactly these keys, so no request
 // field can reach a column by name (PR #136 review note 1).
 var writableColumns = []string{

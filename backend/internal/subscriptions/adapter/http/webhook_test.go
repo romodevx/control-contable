@@ -42,7 +42,7 @@ func request() gen.ReceiveRevenueCatWebhookRequestObject {
 			TransferredFrom: &[]string{"b"}, TransferredTo: &[]string{"c"},
 			Environment: &env, EventTimestampMs: 1766145600000, ExpirationAtMs: ptr(int64(2)),
 			PurchasedAtMs: ptr(int64(1)), GracePeriodExpirationAtMs: ptr(int64(3)),
-			ProductId: ptr("cc_pro_monthly"), EntitlementIds: &[]string{"pro"}, Store: ptr("APP_STORE"),
+			ProductId: ptr("kt_pro_monthly"), EntitlementIds: &[]string{"pro"}, Store: ptr("APP_STORE"),
 			PeriodType: ptr("NORMAL"), CancelReason: ptr("UNSUBSCRIBE"), ExpirationReason: ptr("BILLING_ERROR"),
 			AdditionalProperties: map[string]any{"subscriber_attributes": map[string]any{"$email": "x"}, "price": 99},
 		},
@@ -66,7 +66,7 @@ func TestReceiveRevenueCatWebhook_MapsTheAllowlistAndAnswers200NoStore(t *testin
 		OriginalAppUserID: "0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01", Aliases: []string{"a"},
 		TransferredFrom: []string{"b"}, TransferredTo: []string{"c"}, EventTimestampMs: 1766145600000,
 		ExpirationAtMs: ptr(int64(2)), PurchasedAtMs: ptr(int64(1)), GracePeriodExpirationAtMs: ptr(int64(3)),
-		ProductID: ptr("cc_pro_monthly"), EntitlementIDs: []string{"pro"}, Store: ptr("APP_STORE"),
+		ProductID: ptr("kt_pro_monthly"), EntitlementIDs: []string{"pro"}, Store: ptr("APP_STORE"),
 		PeriodType: ptr("NORMAL"), CancelReason: ptr("UNSUBSCRIBE"), ExpirationReason: ptr("BILLING_ERROR"),
 	}, ing.got, "unknown properties never reach the use case")
 }

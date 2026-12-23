@@ -18,12 +18,12 @@
 
 SET LOCAL lock_timeout = '5s';
 
-CREATE POLICY revenuecat_events_purge_update ON revenuecat_events FOR UPDATE TO cc_worker_definer
+CREATE POLICY revenuecat_events_purge_update ON revenuecat_events FOR UPDATE TO kt_worker_definer
   USING (true) WITH CHECK (true);
-GRANT SELECT (event_id), UPDATE (app_user_id, user_ids, projection) ON revenuecat_events TO cc_worker_definer;
+GRANT SELECT (event_id), UPDATE (app_user_id, user_ids, projection) ON revenuecat_events TO kt_worker_definer;
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- Dropping in the Up breaks expand/contract on purpose, and is safe only because
 -- 0100 is unreleased: module_subscriptions has never shipped, so no deployed API
 -- calls the one-argument purge. Once the module ships, a signature change must add
@@ -101,16 +101,16 @@ END
 $$;
 -- +goose StatementEnd
 REVOKE ALL ON FUNCTION purge_revenuecat_events_for_user(uuid, text) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid, text) TO cc_app;
+GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid, text) TO kt_app;
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION purge_revenuecat_events_for_user(uuid, text);
 -- +goose StatementBegin
 CREATE FUNCTION purge_revenuecat_events_for_user(p_user_id uuid) RETURNS integer
@@ -134,8 +134,8 @@ END
 $$;
 -- +goose StatementEnd
 REVOKE ALL ON FUNCTION purge_revenuecat_events_for_user(uuid) FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid) TO cc_app;
+GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid) TO kt_app;
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
-REVOKE SELECT (event_id), UPDATE (app_user_id, user_ids, projection) ON revenuecat_events FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
+REVOKE SELECT (event_id), UPDATE (app_user_id, user_ids, projection) ON revenuecat_events FROM kt_worker_definer;
 DROP POLICY revenuecat_events_purge_update ON revenuecat_events;

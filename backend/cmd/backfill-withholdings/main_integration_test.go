@@ -55,7 +55,7 @@ const (
 // today is the derivation's clock: 13 October 2026 in Mexico City.
 var today = time.Date(2026, time.October, 13, 12, 0, 0, 0, clock.Location())
 
-// insertUserSQL registers user $1 as cc_app does at sign-up. The credential
+// insertUserSQL registers user $1 as kt_app does at sign-up. The credential
 // column holds an opaque PHC-shaped value derived from the id.
 const insertUserSQL = `
 INSERT INTO users (id, email_hash, email_encrypted, email_key_id, password_hash, name)
@@ -106,8 +106,8 @@ type env struct {
 	worker *sql.DB
 }
 
-// newEnv seeds both users' legacy records through cc_app, as M3/M4 stored
-// them, and opens cc_worker's pool.
+// newEnv seeds both users' legacy records through kt_app, as M3/M4 stored
+// them, and opens kt_worker's pool.
 func newEnv(t *testing.T) *env {
 	t.Helper()
 	db := pgtest.NewDatabase(t)
@@ -163,7 +163,7 @@ func (e *env) snapshot(t *testing.T) string {
 	return b.String()
 }
 
-// backfill runs the command's core as cc_worker and returns its report.
+// backfill runs the command's core as kt_worker and returns its report.
 func (e *env) backfill(t *testing.T, apply bool) string {
 	t.Helper()
 	var out bytes.Buffer
@@ -243,7 +243,7 @@ func TestBackfill_DeletedLegacyExpenseCanBeRestored(t *testing.T) {
 	assert.Equal(t, fiscal.WithholdingTableVersion, restored.Withholding.TableVersion)
 }
 
-// expensesAsApp wires the expense use cases as cmd/api does, as cc_app.
+// expensesAsApp wires the expense use cases as cmd/api does, as kt_app.
 func (e *env) expensesAsApp(t *testing.T) *expenses.Expenses {
 	t.Helper()
 	txm, err := pgdb.NewTxManager(e.app)
@@ -281,7 +281,7 @@ func (a parameters) On(on fiscal.Date) (expenses.DatedParameters, error) {
 	return expenses.DatedParameters{IVARatesAllowed: rates.Value, CashPaymentLimit: limit.Value}, nil
 }
 
-// cc_worker's grants (migration 20261018100000) stay inside the user's
+// kt_worker's grants (migration 20261018100000) stay inside the user's
 // context: it cannot see or write another user's rows, sees nothing without
 // a context, reads only the users' ids, and writes only the derived columns.
 func TestWorkerRole_RLSHolds(t *testing.T) {
@@ -329,13 +329,13 @@ func TestWorkerRole_RLSHolds(t *testing.T) {
 			_, err := tx.ExecContext(ctx, "SELECT email_hash FROM users")
 			return err
 		})
-		require.Error(t, err, "cc_worker reads no users column but the ones the key re-seal rewrites (ADR-0012)")
+		require.Error(t, err, "kt_worker reads no users column but the ones the key re-seal rewrites (ADR-0012)")
 		assert.Contains(t, err.Error(), "42501")
 		err = pgtest.WithoutUser(ctx, e.app, func(tx *sql.Tx) error {
 			_, err := tx.ExecContext(ctx, "SELECT withholding_backfill_users()")
 			return err
 		})
-		require.Error(t, err, "cc_app may not list users")
+		require.Error(t, err, "kt_app may not list users")
 		assert.Contains(t, err.Error(), "42501")
 	})
 	t.Run("only the derived columns", func(t *testing.T) {

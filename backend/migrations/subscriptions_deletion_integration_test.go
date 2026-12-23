@@ -282,7 +282,7 @@ func TestSubscriptions_DeletionPurgeUsesIndexes(t *testing.T) {
 	tx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
 	defer func() { _ = tx.Rollback() }()
-	_, err = tx.ExecContext(t.Context(), "SET LOCAL ROLE cc_worker_definer")
+	_, err = tx.ExecContext(t.Context(), "SET LOCAL ROLE kt_worker_definer")
 	require.NoError(t, err)
 	rows, err := tx.QueryContext(t.Context(), "EXPLAIN "+fmt.Sprintf(purgeCandidatesSQL, userA))
 	require.NoError(t, err)

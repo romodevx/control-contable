@@ -358,7 +358,7 @@ func newLogger(buf *syncBuffer) *slog.Logger {
 // activeSub is a granting app_store subscription ending at ends.
 func activeSub(id string, ends time.Time) domain.Subscription {
 	return domain.Subscription{
-		ID: id, ProductID: "cc_pro_monthly", EntitlementKeys: []string{"pro"}, Store: "app_store",
+		ID: id, ProductID: "kt_pro_monthly", EntitlementKeys: []string{"pro"}, Store: "app_store",
 		Environment: "production", State: domain.StateActive, GivesAccess: true, WillRenew: true, ExpiresAt: &ends,
 	}
 }
@@ -370,7 +370,7 @@ func snapshotOf(customer domain.UserID, readAt time.Time, subs ...domain.Subscri
 func testPolicy() Policy {
 	return Policy{
 		EntitlementKey:       "pro",
-		ProductPeriods:       map[string]string{"cc_pro_monthly": "monthly"},
+		ProductPeriods:       map[string]string{"kt_pro_monthly": "monthly"},
 		AcceptedEnvironments: []string{"SANDBOX", "PRODUCTION"},
 	}
 }

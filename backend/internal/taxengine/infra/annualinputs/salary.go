@@ -54,7 +54,7 @@ func (r statementRow) toStored() annual.StoredStatement {
 	}
 }
 
-// newStatementRow is exactly the columns cc_app may INSERT.
+// newStatementRow is exactly the columns kt_app may INSERT.
 type newStatementRow struct {
 	ID                  string  `gorm:"column:id"`
 	UserID              string  `gorm:"column:user_id"`
@@ -71,7 +71,7 @@ type newStatementRow struct {
 
 func (newStatementRow) TableName() string { return statementsTable }
 
-// statementUpdates are the columns cc_app may UPDATE (fiscal_year since
+// statementUpdates are the columns kt_app may UPDATE (fiscal_year since
 // 20261017102000).
 func statementUpdates(f annual.SalaryFields) map[string]any {
 	return map[string]any{

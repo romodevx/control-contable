@@ -31,7 +31,7 @@ make -C backend init-env
 ```
 
 This writes `infra/local/.env` from `infra/local/.env.example` with random passwords for
-`postgres`, `cc_owner`, `cc_app`, `cc_webhook` and `cc_worker` (mode 0600, git-ignored). It does
+`postgres`, `kt_owner`, `kt_app`, `kt_webhook` and `kt_worker` (mode 0600, git-ignored). It does
 nothing if the file already exists. `db-up` runs it for you, so this step is optional.
 
 ```sh
@@ -45,10 +45,10 @@ role bootstrap (`infra/local/postgres`) runs the first time the data volume is c
 ```sh
 make -C backend migrate-up        # OK up 20261013120000_baseline.sql, OK up …_identity.sql
 make -C backend migrate-status    # every migration "applied"
-make -C backend db-roles-check    # NOTICE: OK: cc_app is NOSUPERUSER, NOBYPASSRLS, … (one per role)
+make -C backend db-roles-check    # NOTICE: OK: kt_app is NOSUPERUSER, NOBYPASSRLS, … (one per role)
 ```
 
-Migrations run as `cc_owner`. The runtime roles (`cc_app`, `cc_webhook`, `cc_worker`) are never
+Migrations run as `kt_owner`. The runtime roles (`kt_app`, `kt_webhook`, `kt_worker`) are never
 owners and never BYPASSRLS; `db-roles-check` proves it over TCP.
 
 ## 3. API and worker
@@ -76,8 +76,8 @@ Run on another port with `make -C backend api API_PORT=3010`.
 
 ### Access-token signing key (M1-07)
 
-`make init-env` writes a random Ed25519 seed to `infra/local/.env` (`CC_AUTH_ACCESS_TOKEN_KEY`,
-kid `CC_ACCESS_TOKEN_KEY_ID=k1`; the file is git-ignored, never commit it). Access tokens are
+`make init-env` writes a random Ed25519 seed to `infra/local/.env` (`KT_AUTH_ACCESS_TOKEN_KEY`,
+kid `KT_ACCESS_TOKEN_KEY_ID=k1`; the file is git-ignored, never commit it). Access tokens are
 EdDSA JWTs with that `kid`, valid 15 min; the API accepts `Authorization: Bearer <token>` only.
 
 ```sh
@@ -99,7 +99,7 @@ make -C backend flags ARGS="presets"                 # demo_core, demo_monetizat
 make -C backend flags ARGS="apply-preset demo_core"
 ```
 
-The CLI runs as `cc_owner`. A running API picks up a change within 5 s. Turning ON the flag of a
+The CLI runs as `kt_owner`. A running API picks up a change within 5 s. Turning ON the flag of a
 module that is not built yet changes nothing: its routes keep answering 404. Auth operations
 (sessions, rate limits, signing keys) are in the [auth runbook](auth.md).
 
@@ -152,7 +152,7 @@ make -C backend migrate-up      # needed after every reset
 ```
 
 `db-reset` deletes all local data. It refuses to run when the Docker engine is not a local
-socket or when `CC_DB_HOST` or `DATABASE_URL` is not loopback.
+socket or when `KT_DB_HOST` or `DATABASE_URL` is not loopback.
 
 ## Troubleshooting
 
@@ -165,7 +165,7 @@ lsof -nP -iTCP:5434 -sTCP:LISTEN
 docker ps --format '{{.Names}}\t{{.Ports}}' | grep 5434
 ```
 
-If it is another project, stop it. If you must keep it, change `CC_DB_PORT` in
+If it is another project, stop it. If you must keep it, change `KT_DB_PORT` in
 `infra/local/.env` (every target reads it from there) and register the new port.
 
 ### Port 3000 or 3001 is in use
@@ -187,7 +187,7 @@ volume (`kontla-pgdata`) have fixed names. Every clone and worktree on the machi
 shares one database. Symptoms:
 
 - `db-up` recreates a container that another checkout started;
-- `password authentication failed for user "cc_owner"`: your `infra/local/.env` holds
+- `password authentication failed for user "kt_owner"`: your `infra/local/.env` holds
   different passwords than the ones the volume was created with.
 
 Find who started it:
@@ -203,14 +203,14 @@ Then either copy that checkout's `infra/local/.env` into yours (keeps the data),
 
 ### `db-roles-check` fails on a maintenance database
 
-`ERROR: cc_app can CONNECT to a maintenance database` means the volume was bootstrapped before the
+`ERROR: kt_app can CONNECT to a maintenance database` means the volume was bootstrapped before the
 current role hardening. The bootstrap runs only when the volume is created, so reset it:
 `make -C backend db-reset && make -C backend migrate-up`.
 
 ### `REFUSED (not local)`
 
 The guard found a remote Docker host (`DOCKER_HOST`, a non-local `docker context`), a
-non-loopback `CC_DB_HOST`, or a remote `DATABASE_URL` in your environment. Unset it. The guard
+non-loopback `KT_DB_HOST`, or a remote `DATABASE_URL` in your environment. Unset it. The guard
 exists so these targets can never touch a shared database.
 
 ### The API answers 404 for a route in the contract

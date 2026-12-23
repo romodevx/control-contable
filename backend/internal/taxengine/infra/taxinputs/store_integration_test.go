@@ -97,7 +97,7 @@ func TestStore_TaxpayerAndRegimeUnderRLS(t *testing.T) {
 		_, err = e.store.Regime(ctx, fisicaA, "612", usecase.LockWrite)
 		return err
 	})
-	require.NoError(t, err, "cc_app may take the write locks")
+	require.NoError(t, err, "kt_app may take the write locks")
 }
 
 func TestInputs_PutThenGetRoundTrip(t *testing.T) {

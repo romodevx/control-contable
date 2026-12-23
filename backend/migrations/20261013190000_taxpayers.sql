@@ -11,7 +11,7 @@
 --     RLS, so the FK, not the policy, is what proves the pair belongs together), and it
 --     carries the taxpayer's person type, which (regime_code, person_type) -> regimes then
 --     restricts to the regimes of that person type (626 resolves to RESICO PF or PM);
---   * person_type, user_id and id are immutable: cc_app has no UPDATE grant on them and a
+--   * person_type, user_id and id are immutable: kt_app has no UPDATE grant on them and a
 --     trigger refuses the change for every role (MODULE-taxpayers §2.1).
 -- Account deletion (US-A4) cascades through both tables: each references users directly
 -- ON DELETE CASCADE (so the users-FK guard sees them), and deleting a taxpayer (§2.7)
@@ -98,7 +98,7 @@ COMMENT ON COLUMN taxpayers.rfc_check_digit_valid IS
 COMMENT ON COLUMN taxpayers.person_type IS
   'fisica | moral. Immutable: no UPDATE grant, trigger taxpayers_forbid_identity_change.';
 
--- taxpayers_forbid_identity_change(): BEFORE UPDATE trigger. The grants already keep cc_app
+-- taxpayers_forbid_identity_change(): BEFORE UPDATE trigger. The grants already keep kt_app
 -- off id, user_id and person_type; this refuses the change for any role that is ever
 -- granted more (or the owner), so the identity of a taxpayer and the person type its
 -- regimes, RFC length and mask depend on never change. No EXECUTE grant: checked at
@@ -134,26 +134,26 @@ ALTER TABLE taxpayers ENABLE ROW LEVEL SECURITY;
 ALTER TABLE taxpayers FORCE ROW LEVEL SECURITY;
 -- Intent: a user lists, reads, creates, renames, archives, corrects the RFC of and deletes
 -- only their own taxpayers; a write can never hand a row to another user (WITH CHECK).
-CREATE POLICY taxpayers_select_own ON taxpayers FOR SELECT TO cc_app
+CREATE POLICY taxpayers_select_own ON taxpayers FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayers_insert_own ON taxpayers FOR INSERT TO cc_app
+CREATE POLICY taxpayers_insert_own ON taxpayers FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayers_update_own ON taxpayers FOR UPDATE TO cc_app
+CREATE POLICY taxpayers_update_own ON taxpayers FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayers_delete_own ON taxpayers FOR DELETE TO cc_app
+CREATE POLICY taxpayers_delete_own ON taxpayers FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
 -- INSERT names the id (S-1: the use case generates it before encrypting). UPDATE covers
 -- rename, archive/unarchive and the RFC correction (OQ-1: the five rfc_* columns move
 -- together; the use case re-validates, re-encrypts, re-hashes and restates the check-digit
 -- verdict). Never person_type,
--- user_id, id or the audit columns. cc_webhook and cc_worker get nothing.
-GRANT SELECT, DELETE ON taxpayers TO cc_app;
+-- user_id, id or the audit columns. kt_webhook and kt_worker get nothing.
+GRANT SELECT, DELETE ON taxpayers TO kt_app;
 GRANT INSERT (id, user_id, person_type, display_name, rfc_encrypted, rfc_key_id, rfc_hash, rfc_masked,
               rfc_check_digit_valid)
-  ON taxpayers TO cc_app;
+  ON taxpayers TO kt_app;
 GRANT UPDATE (display_name, rfc_encrypted, rfc_key_id, rfc_hash, rfc_masked, rfc_check_digit_valid, archived_at)
-  ON taxpayers TO cc_app;
+  ON taxpayers TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- taxpayer_count_for_create(): the atomic cap check of CreateTaxpayer (OD-2, S-5,
@@ -204,7 +204,7 @@ $$;
 -- +goose StatementEnd
 COMMENT ON FUNCTION taxpayer_count_for_create() IS
   'Cap check of CreateTaxpayer: locks the context user (FOR NO KEY UPDATE), returns its taxpayer count.';
-GRANT EXECUTE ON FUNCTION taxpayer_count_for_create() TO cc_app;
+GRANT EXECUTE ON FUNCTION taxpayer_count_for_create() TO kt_app;
 
 -- ---------------------------------------------------------------------------------------
 -- taxpayer_regimes: the regimes a taxpayer holds, each over a window of periods
@@ -327,19 +327,19 @@ ALTER TABLE taxpayer_regimes FORCE ROW LEVEL SECURITY;
 -- Intent: a user reads, adds and edits only the regimes of their own taxpayers. No DELETE
 -- policy or grant: DELETE on a regime archives it (end_period, §2.7); rows go away only
 -- with their taxpayer or user (cascade).
-CREATE POLICY taxpayer_regimes_select_own ON taxpayer_regimes FOR SELECT TO cc_app
+CREATE POLICY taxpayer_regimes_select_own ON taxpayer_regimes FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayer_regimes_insert_own ON taxpayer_regimes FOR INSERT TO cc_app
+CREATE POLICY taxpayer_regimes_insert_own ON taxpayer_regimes FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayer_regimes_update_own ON taxpayer_regimes FOR UPDATE TO cc_app
+CREATE POLICY taxpayer_regimes_update_own ON taxpayer_regimes FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
 -- UPDATE covers option changes, archive (end_period) and reopen (end_period = NULL,
 -- start_period kept, OQ-5). The keys, person type and start_period never change.
-GRANT SELECT ON taxpayer_regimes TO cc_app;
+GRANT SELECT ON taxpayer_regimes TO kt_app;
 GRANT INSERT (taxpayer_id, regime_code, user_id, person_type, options, start_period, end_period, needs_cpa_review_ack)
-  ON taxpayer_regimes TO cc_app;
-GRANT UPDATE (options, end_period, needs_cpa_review_ack) ON taxpayer_regimes TO cc_app;
+  ON taxpayer_regimes TO kt_app;
+GRANT UPDATE (options, end_period, needs_cpa_review_ack) ON taxpayer_regimes TO kt_app;
 
 -- +goose Down
 DROP TABLE taxpayer_regimes;

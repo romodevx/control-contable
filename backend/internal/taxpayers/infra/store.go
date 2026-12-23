@@ -13,7 +13,7 @@ import (
 )
 
 // Store implements usecase.TaxpayerStore and usecase.RegimeStore with GORM
-// on the unit of work in ctx (pgdb.Conn), as cc_app: RLS shows only the
+// on the unit of work in ctx (pgdb.Conn), as kt_app: RLS shows only the
 // context user's rows. It never begins, commits or rolls back, and never
 // sets session state (P0-30 D-3): the use case owns the transaction.
 type Store struct {
@@ -31,7 +31,7 @@ var (
 func NewStore() Store { return Store{columns: taxpayerColumns} }
 
 // NewProfileStore returns a Store whose reads leave out the economic activity:
-// the columns cc_worker may read (worker grants are column-level), for jobs
+// the columns kt_worker may read (worker grants are column-level), for jobs
 // that need only the taxpayer profile and regimes.
 func NewProfileStore() Store { return Store{columns: profileColumns} }
 
@@ -63,7 +63,7 @@ func (Store) ActiveActivity(ctx context.Context, code string) (string, string, b
 	return row.Version, row.Description, true, nil
 }
 
-// newTaxpayerRow is exactly the columns cc_app may INSERT.
+// newTaxpayerRow is exactly the columns kt_app may INSERT.
 type newTaxpayerRow struct {
 	ID                             string     `gorm:"column:id"`
 	UserID                         string     `gorm:"column:user_id"`

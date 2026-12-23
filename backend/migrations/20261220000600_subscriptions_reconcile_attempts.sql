@@ -22,15 +22,15 @@ ALTER TABLE subscriptions
 -- The table is new and unreleased: the backfill touches a handful of rows at most.
 UPDATE subscriptions SET last_attempt_at = last_full_read_at WHERE last_attempt_at IS NULL;
 
-GRANT SELECT (last_attempt_at) ON subscriptions TO cc_worker_definer;
+GRANT SELECT (last_attempt_at) ON subscriptions TO kt_worker_definer;
 
 CREATE INDEX subscriptions_attempt_active_idx ON subscriptions (last_attempt_at NULLS FIRST, user_id)
   WHERE state = 'active';
 
--- Replacing keeps the owner (cc_worker_definer) and its grants; only the owner may, and
+-- Replacing keeps the owner (kt_worker_definer) and its grants; only the owner may, and
 -- it needs CREATE on the schema: lent for this statement only.
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION subscription_reconcile_candidates(p_mode text, p_horizon interval, p_since timestamptz, p_limit integer)
   RETURNS uuid[] LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -75,14 +75,14 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
 -- +goose Down
 
 SET LOCAL lock_timeout = '5s';
 
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-SET LOCAL ROLE cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 -- +goose StatementBegin
 CREATE OR REPLACE FUNCTION subscription_reconcile_candidates(p_mode text, p_horizon interval, p_since timestamptz, p_limit integer)
   RETURNS uuid[] LANGUAGE plpgsql STABLE SECURITY DEFINER
@@ -127,7 +127,7 @@ END
 $$;
 -- +goose StatementEnd
 RESET ROLE;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 DROP INDEX subscriptions_attempt_active_idx;
-REVOKE SELECT (last_attempt_at) ON subscriptions FROM cc_worker_definer;
+REVOKE SELECT (last_attempt_at) ON subscriptions FROM kt_worker_definer;
 ALTER TABLE subscriptions DROP COLUMN read_failures, DROP COLUMN last_attempt_at;

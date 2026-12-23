@@ -21,7 +21,7 @@ import (
 )
 
 // Contract tests of getHistory and markHistoryViewed (M8-04) through the
-// real composition root over Postgres as cc_app, with module_history ON
+// real composition root over Postgres as kt_app, with module_history ON
 // and OFF, its prerequisites (module_tax_engine, module_taxpayers) OFF,
 // and the record modules OFF. "Today" is estToday (20 October 2026): the
 // 2026 list is October .. January. The records are TX-NET-01's (January ..

@@ -178,7 +178,7 @@ func loadSubscriptions(ctx context.Context, lookup Lookup, secrets SecretSource,
 }
 
 // fakeSubscriptions completes a fake-mode (dev) configuration: the fake replaces
-// RevenueCat, not the database, so the cc_webhook pool still opens. Webhook secrets
+// RevenueCat, not the database, so the kt_webhook pool still opens. Webhook secrets
 // are loaded when present; without a bearer the API refuses every webhook.
 func fakeSubscriptions(lookup Lookup, cfg Subscriptions, secretValues map[string]Secret, webhook bool) (Subscriptions, error) {
 	cfg.DatabaseURL = secretValues[secretSubscriptionsDatabase]

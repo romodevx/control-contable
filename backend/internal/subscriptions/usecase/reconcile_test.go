@@ -22,7 +22,7 @@ type candidateCall struct {
 	limit int
 }
 
-// fakeCandidates answers the cc_worker definers from the fake state, the way the SQL
+// fakeCandidates answers the kt_worker definers from the fake state, the way the SQL
 // does: stalest mirror (rc_state_at = last_full_read_at) first, nothing in memory.
 type fakeCandidates struct {
 	mu           sync.Mutex

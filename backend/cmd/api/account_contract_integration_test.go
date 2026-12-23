@@ -23,7 +23,7 @@ import (
 
 // Contract tests of M1-09's operations (getMe, updateMe, deleteMe,
 // listLegalDocuments) through the real composition root over Postgres as
-// cc_app, with module_auth ON and OFF.
+// kt_app, with module_auth ON and OFF.
 
 const (
 	beaEmail = "bea.lopez@example.mx"

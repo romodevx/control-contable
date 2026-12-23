@@ -24,19 +24,19 @@ const (
 // Role is a database login role from the bootstrap (docs/architecture/data-model.md).
 type Role string
 
-// The bootstrap roles. cc_owner owns the schema and migrates; the others are
+// The bootstrap roles. kt_owner owns the schema and migrates; the others are
 // NOSUPERUSER, NOBYPASSRLS runtime logins.
 const (
-	RoleOwner   Role = "cc_owner"
-	RoleApp     Role = "cc_app"
-	RoleWebhook Role = "cc_webhook"
-	RoleWorker  Role = "cc_worker"
+	RoleOwner   Role = "kt_owner"
+	RoleApp     Role = "kt_app"
+	RoleWebhook Role = "kt_webhook"
+	RoleWorker  Role = "kt_worker"
 	// RoleCompOperator is the local operator login of cmd/comp: SET-only membership
-	// in cc_comp_admin, the local owner's password (roles.sql).
-	RoleCompOperator Role = "cc_comp_operator"
+	// in kt_comp_admin, the local owner's password (roles.sql).
+	RoleCompOperator Role = "kt_comp_operator"
 )
 
-// Migrator applies the schema. It runs once per cluster, logged in as cc_owner on
+// Migrator applies the schema. It runs once per cluster, logged in as kt_owner on
 // the template database that every test database is cloned from.
 type Migrator func(ctx context.Context, owner *sql.DB) error
 

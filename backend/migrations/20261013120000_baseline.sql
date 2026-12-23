@@ -1,6 +1,6 @@
 -- Baseline (P0-10): RLS session helper, shared trigger, schema posture and the global
--- feature-flag registry. Runs as cc_owner (cmd/migrate refuses any other role), so every
--- object below is owned by cc_owner. Roles and database-level grants come from the
+-- feature-flag registry. Runs as kt_owner (cmd/migrate refuses any other role), so every
+-- object below is owned by kt_owner. Roles and database-level grants come from the
 -- bootstrap (infra/local/postgres/bootstrap/roles.sql locally, the secret-managed
 -- equivalent in shared environments); docs/architecture/data-model.md lists them.
 
@@ -9,14 +9,14 @@
 -- Schema posture. Re-asserts the bootstrap so every environment converges to the same
 -- least-privilege state even if its roles were created by other tooling:
 --   * PUBLIC has nothing on schema public; runtime roles get USAGE only (never CREATE),
---     so the only DDL path is this runner, as cc_owner.
---   * Functions cc_owner creates are not executable by PUBLIC; each migration grants
+--     so the only DDL path is this runner, as kt_owner.
+--   * Functions kt_owner creates are not executable by PUBLIC; each migration grants
 --     EXECUTE explicitly. Table and sequence privileges are never defaulted either:
 --     every migration grants exactly what each runtime role needs, per table.
 -- Down does not undo these statements: they restate the bootstrap, they do not extend it.
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
-GRANT USAGE ON SCHEMA public TO cc_app, cc_webhook, cc_worker;
-ALTER DEFAULT PRIVILEGES FOR ROLE cc_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO kt_app, kt_webhook, kt_worker;
+ALTER DEFAULT PRIVILEGES FOR ROLE kt_owner REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 
 -- app_user_id(): the user of the current transaction, set by the TxManager with
 -- set_config('app.current_user_id', $1, true). Every user-scoped RLS policy compares
@@ -34,11 +34,11 @@ AS $$ SELECT nullif(pg_catalog.current_setting('app.current_user_id', true), '')
 -- +goose StatementEnd
 COMMENT ON FUNCTION app_user_id() IS
   'User of the current transaction (app.current_user_id); NULL when unset, error when malformed. RLS key.';
-GRANT EXECUTE ON FUNCTION app_user_id() TO cc_app, cc_webhook, cc_worker;
+GRANT EXECUTE ON FUNCTION app_user_id() TO kt_app, kt_webhook, kt_worker;
 
 -- set_updated_at(): BEFORE UPDATE trigger that stamps updated_at with the transaction
 -- time, so the audit column cannot drift from the write that changed the row.
--- No EXECUTE grant: PostgreSQL checks it when the trigger is created (as cc_owner),
+-- No EXECUTE grant: PostgreSQL checks it when the trigger is created (as kt_owner),
 -- not when it fires.
 -- +goose StatementBegin
 CREATE FUNCTION set_updated_at() RETURNS trigger
@@ -58,16 +58,16 @@ COMMENT ON FUNCTION set_updated_at() IS 'BEFORE UPDATE trigger: updated_at = tra
 --
 -- Why no user-scoped RLS: these rows have no owner. Every user sees the same flag set,
 -- so there is no user_id/tenant_id for a policy to key on, and FORCE ROW LEVEL SECURITY
--- would only lock out cc_owner, the one role allowed to write. Access is instead:
---   * privileges: cc_app and cc_worker get SELECT on feature_flags only (the API gate and
---     GET /v1/flags; the worker skips jobs of disabled modules). cc_webhook gets nothing:
+-- would only lock out kt_owner, the one role allowed to write. Access is instead:
+--   * privileges: kt_app and kt_worker get SELECT on feature_flags only (the API gate and
+--     GET /v1/flags; the worker skips jobs of disabled modules). kt_webhook gets nothing:
 --     its route is gated in the API process. No runtime role may read the presets.
 --   * read-only RLS as defense in depth: RLS is ENABLED (not forced) with a single
---     SELECT policy for cc_app and cc_worker. Should a later migration grant a write by
+--     SELECT policy for kt_app and kt_worker. Should a later migration grant a write by
 --     mistake, no INSERT/UPDATE/DELETE policy exists for any runtime role, so the write
 --     is refused (INSERT) or matches no row (UPDATE/DELETE). The presets tables have RLS
 --     enabled with no policy at all: deny-all for everyone but their owner.
---   * writes happen only as cc_owner: seeds here, toggles through cmd/flags (P0-20).
+--   * writes happen only as kt_owner: seeds here, toggles through cmd/flags (P0-20).
 -- ---------------------------------------------------------------------------------------
 
 CREATE TABLE feature_flags (
@@ -81,7 +81,7 @@ CREATE TABLE feature_flags (
   CONSTRAINT feature_flags_description_present CHECK (btrim(description) <> '')
 );
 COMMENT ON TABLE feature_flags IS
-  'Global module flags; OFF by default. Read by cc_app/cc_worker, written only by cc_owner.';
+  'Global module flags; OFF by default. Read by kt_app/kt_worker, written only by kt_owner.';
 
 CREATE TRIGGER feature_flags_set_updated_at
   BEFORE UPDATE ON feature_flags
@@ -90,11 +90,11 @@ CREATE TRIGGER feature_flags_set_updated_at
 ALTER TABLE feature_flags ENABLE ROW LEVEL SECURITY;
 -- Intent: runtime roles may read every flag (global config); no write policy exists for them.
 CREATE POLICY feature_flags_runtime_read ON feature_flags
-  FOR SELECT TO cc_app, cc_worker
+  FOR SELECT TO kt_app, kt_worker
   USING (true);
-GRANT SELECT ON feature_flags TO cc_app, cc_worker;
+GRANT SELECT ON feature_flags TO kt_app, kt_worker;
 
--- Presentation presets: named flag sets that demos apply through cmd/flags as cc_owner.
+-- Presentation presets: named flag sets that demos apply through cmd/flags as kt_owner.
 CREATE TABLE flag_presets (
   name        text        PRIMARY KEY,
   description text        NOT NULL,

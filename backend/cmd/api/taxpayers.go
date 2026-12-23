@@ -34,7 +34,7 @@ type taxpayersWiring struct {
 	env    config.Environment
 	keys   config.Taxpayers
 	flags  router.FlagGate
-	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
+	tx     *pgdb.TxManager // the shared kt_app unit of work (appTx)
 	limits *ratelimitpg.Store
 	clock  clock.Clock // nil is the system clock
 	logger *slog.Logger
@@ -45,7 +45,7 @@ type taxpayersWiring struct {
 type taxpayersModule struct {
 	handler    *taxpayershttp.Handler
 	userLimits map[string]router.Limiter
-	// tx is the cc_app unit of work the record modules share: CheckRegime
+	// tx is the kt_app unit of work the record modules share: CheckRegime
 	// joins their transaction only through the same manager.
 	tx tx.Manager
 	// queries is the read side M3/M4 consume (TaxpayerRegimeChecker,
@@ -54,7 +54,7 @@ type taxpayersModule struct {
 }
 
 // newTaxpayersModule wires the taxpayers use cases (M2-05, M2-06) over the
-// cc_app unit of work, the RFC vault and the access policy.
+// kt_app unit of work, the RFC vault and the access policy.
 func newTaxpayersModule(w taxpayersWiring) (taxpayersModule, error) {
 	deps, err := newTaxpayersDeps(w)
 	if err != nil {
@@ -95,7 +95,7 @@ func (a activityPageAdapter) SearchPage(ctx context.Context, query, cursor strin
 	return out, nil
 }
 
-// newTaxpayersDeps builds the taxpayers ports over the shared cc_app unit
+// newTaxpayersDeps builds the taxpayers ports over the shared kt_app unit
 // of work.
 func newTaxpayersDeps(w taxpayersWiring) (usecase.Deps, error) {
 	if w.tx == nil {

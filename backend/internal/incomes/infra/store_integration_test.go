@@ -34,7 +34,7 @@ func TestMain(m *testing.M) {
 	os.Exit(pgtest.Main(m, pgtest.WithMigrator(migrations.Up)))
 }
 
-// The store against the real migration, as cc_app under RLS. Taxpayers are
+// The store against the real migration, as kt_app under RLS. Taxpayers are
 // created through the taxpayers use cases (test-only import). Fixture ids
 // are this suite's own.
 const (

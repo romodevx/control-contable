@@ -84,7 +84,7 @@ type InboxRow struct {
 	Processed bool
 }
 
-// Inbox is revenuecat_events on the cc_webhook pool; every method runs inside a
+// Inbox is revenuecat_events on the kt_webhook pool; every method runs inside a
 // System unit of work (a service-only table, no user context).
 type Inbox interface {
 	// Insert stores rec unless its event id exists; it reports whether it inserted.

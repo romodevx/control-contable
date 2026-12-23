@@ -3,9 +3,9 @@
 // reader, all on the unit of work in ctx.
 //
 // Pending calls the column's reseal_pending_* SECURITY DEFINER function
-// (owner cc_reseal_definer, EXECUTE cc_worker) in a System unit of work: ids
+// (owner kt_reseal_definer, EXECUTE kt_worker) in a System unit of work: ids
 // only. Lock and Replace run in the row owner's unit of work, so RLS (the
-// cc_worker per-user policies) scopes them: a ref naming another user's row
+// kt_worker per-user policies) scopes them: a ref naming another user's row
 // finds nothing and updates nothing.
 package infra
 

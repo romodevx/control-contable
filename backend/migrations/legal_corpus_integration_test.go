@@ -24,8 +24,8 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 		t.Run(table, func(t *testing.T) {
 			var selectOK, insertOK, updateOK, deleteOK bool
 			require.NoError(t, owner.QueryRowContext(t.Context(), `
-				SELECT has_table_privilege('cc_app', $1, 'SELECT'), has_table_privilege('cc_app', $1, 'INSERT'),
-				       has_table_privilege('cc_app', $1, 'UPDATE'), has_table_privilege('cc_app', $1, 'DELETE')`, table).
+				SELECT has_table_privilege('kt_app', $1, 'SELECT'), has_table_privilege('kt_app', $1, 'INSERT'),
+				       has_table_privilege('kt_app', $1, 'UPDATE'), has_table_privilege('kt_app', $1, 'DELETE')`, table).
 				Scan(&selectOK, &insertOK, &updateOK, &deleteOK))
 			assert.True(t, selectOK)
 			assert.False(t, insertOK)
@@ -39,20 +39,20 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 			assert.True(t, forced, "repo convention requires FORCE RLS")
 			var loaderInsert, loaderUpdate, loaderDelete bool
 			require.NoError(t, owner.QueryRowContext(t.Context(), `
-			SELECT has_table_privilege('cc_legal_loader', $1, 'INSERT'), has_table_privilege('cc_legal_loader', $1, 'UPDATE'),
-			       has_table_privilege('cc_legal_loader', $1, 'DELETE')`, table).
+			SELECT has_table_privilege('kt_legal_loader', $1, 'INSERT'), has_table_privilege('kt_legal_loader', $1, 'UPDATE'),
+			       has_table_privilege('kt_legal_loader', $1, 'DELETE')`, table).
 				Scan(&loaderInsert, &loaderUpdate, &loaderDelete))
 			assert.True(t, loaderInsert)
-			// Approval and activation are cc_owner steps: the loader has no table-wide
+			// Approval and activation are kt_owner steps: the loader has no table-wide
 			// UPDATE on versions (only updated_at, for the triggers' row lock).
 			assert.Equal(t, table == "corpus_documents", loaderUpdate,
 				"only document UPDATE remains for the passage draft trigger's row lock")
 			if table == "corpus_versions" {
 				var statusUpdate, approvedUpdate, lockUpdate bool
 				require.NoError(t, owner.QueryRowContext(t.Context(), `
-					SELECT has_column_privilege('cc_legal_loader', 'corpus_versions', 'status', 'UPDATE'),
-					       has_column_privilege('cc_legal_loader', 'corpus_versions', 'approved_by', 'UPDATE'),
-					       has_column_privilege('cc_legal_loader', 'corpus_versions', 'updated_at', 'UPDATE')`).
+					SELECT has_column_privilege('kt_legal_loader', 'corpus_versions', 'status', 'UPDATE'),
+					       has_column_privilege('kt_legal_loader', 'corpus_versions', 'approved_by', 'UPDATE'),
+					       has_column_privilege('kt_legal_loader', 'corpus_versions', 'updated_at', 'UPDATE')`).
 					Scan(&statusUpdate, &approvedUpdate, &lockUpdate))
 				assert.False(t, statusUpdate, "loader cannot change status")
 				assert.False(t, approvedUpdate, "loader cannot write approval metadata")
@@ -60,7 +60,7 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 			}
 			assert.Equal(t, table == "rule_legal_refs", loaderDelete,
 				"loader DELETE is retained only for idempotently replaced draft refs")
-			for _, role := range []string{"cc_worker", "cc_webhook", "public"} {
+			for _, role := range []string{"kt_worker", "kt_webhook", "public"} {
 				var hasAny bool
 				require.NoError(t, owner.QueryRowContext(t.Context(), `
 					SELECT has_table_privilege($1, $2, 'SELECT,INSERT,UPDATE,DELETE')`, role, table).Scan(&hasAny))
@@ -71,7 +71,7 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 	_, err := app.ExecContext(t.Context(), "SELECT id FROM corpus_versions")
 	require.NoError(t, err)
 	_, err = app.ExecContext(t.Context(), "INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2099, '2099.0', 'draft')")
-	require.Error(t, err, "cc_app is read only")
+	require.Error(t, err, "kt_app is read only")
 
 	// Exercise each loader table through FORCE RLS with the actual loader role.
 	err = execAsLegalLoader(t, owner, `
@@ -83,7 +83,7 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 		INSERT INTO rule_legal_refs (corpus_version_id,regime_code, person_type, category_code, passage_key,confidence)
 		VALUES ((SELECT id FROM corpus_versions WHERE version='2099.0'), '612', 'fisica', 'software', 'LISR:27:I','low');`)
 	require.NoError(t, err, "loader can insert corpus rows through FORCE RLS")
-	// execAsLegalLoader rolls back, so commit one draft ref as the owner to prove cc_app reads it.
+	// execAsLegalLoader rolls back, so commit one draft ref as the owner to prove kt_app reads it.
 	_, err = owner.ExecContext(t.Context(), `
 		INSERT INTO corpus_versions (fiscal_year, version, status) VALUES (2098, '2098.0', 'draft');
 		INSERT INTO rule_legal_refs (corpus_version_id, regime_code, person_type, category_code, passage_key)
@@ -92,8 +92,8 @@ func TestLegalCorpus_GrantsAndRLS(t *testing.T) {
 		UPDATE corpus_versions SET status='active' WHERE version='2098.0';`)
 	require.NoError(t, err)
 	var appRefCount int
-	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM rule_legal_refs").Scan(&appRefCount), "cc_app can read rule refs")
-	assert.Equal(t, 1, appRefCount, "cc_app can read approved rule refs but not drafts")
+	require.NoError(t, app.QueryRowContext(t.Context(), "SELECT count(*) FROM rule_legal_refs").Scan(&appRefCount), "kt_app can read rule refs")
+	assert.Equal(t, 1, appRefCount, "kt_app can read approved rule refs but not drafts")
 	err = execAsLegalLoader(t, owner, "SELECT id FROM taxpayers LIMIT 1")
 	require.Error(t, err, "loader cannot read user data")
 	err = execAsLegalLoader(t, owner, "UPDATE taxpayers SET display_name = display_name")
@@ -107,7 +107,7 @@ func execAsLegalLoader(t *testing.T, owner *sql.DB, query string) error {
 		return err
 	}
 	defer func() { assert.NoError(t, tx.Rollback()) }()
-	if _, err := tx.ExecContext(t.Context(), "SET LOCAL ROLE cc_legal_loader"); err != nil {
+	if _, err := tx.ExecContext(t.Context(), "SET LOCAL ROLE kt_legal_loader"); err != nil {
 		return err
 	}
 	_, err = tx.ExecContext(t.Context(), query)

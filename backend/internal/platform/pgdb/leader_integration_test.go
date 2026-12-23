@@ -18,7 +18,7 @@ import (
 var _ worker.Elector = (*pgdb.AdvisoryLeader)(nil)
 
 // Leader election of the worker (P0-27): pg_try_advisory_lock on a dedicated
-// cc_worker connection. Each instance has its own pool, as separate processes do.
+// kt_worker connection. Each instance has its own pool, as separate processes do.
 
 func newLeader(t *testing.T, database *pgtest.Database) *pgdb.AdvisoryLeader {
 	t.Helper()

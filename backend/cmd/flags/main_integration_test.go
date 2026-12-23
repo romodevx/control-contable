@@ -59,7 +59,7 @@ func TestExecute_AsOwner(t *testing.T) {
 	require.NoError(t, err)
 	assert.Contains(t, out, "demo_monetization")
 
-	// What the API reads as cc_app is what the CLI wrote.
+	// What the API reads as kt_app is what the CLI wrote.
 	app, err := flagsgorm.Open(db.Connect(t, pgtest.RoleApp))
 	require.NoError(t, err)
 	keys, err := flagsgorm.NewReader(app).EnabledKeys(t.Context())

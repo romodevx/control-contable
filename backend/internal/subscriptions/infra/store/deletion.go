@@ -20,7 +20,7 @@ const (
 
 // AccountPurge erases a deleted account's subscription data that no foreign key
 // cascades (M7-4.6): the RevenueCat inbox rows and the entitlement audit reasons. It
-// runs as cc_app inside deleteMe's own transaction, after the users row is gone (the
+// runs as kt_app inside deleteMe's own transaction, after the users row is gone (the
 // pro / comp cascade has written its account_deletion audit rows by then); both
 // definers refuse any user but app.current_user_id.
 type AccountPurge struct {

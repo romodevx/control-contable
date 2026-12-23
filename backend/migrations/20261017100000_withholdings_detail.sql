@@ -25,7 +25,7 @@
 --
 -- Lock budget as WH-03: ADD COLUMN without a default is a catalog change; the CHECKs are
 -- added NOT VALID and validated by 20261017101000_withholdings_detail_validate in its own
--- transaction. RLS unchanged (same tables, same policies); cc_app gets the column grants.
+-- transaction. RLS unchanged (same tables, same policies); kt_app gets the column grants.
 
 -- +goose Up
 
@@ -54,8 +54,8 @@ COMMENT ON COLUMN incomes.withholding_iva_basis IS 'Derived by the server: opena
 COMMENT ON COLUMN incomes.withholding_withholder IS
   'Derived by the server: none | receptor | platform (receptor is the payer of the income).';
 
-GRANT INSERT (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON incomes TO cc_app;
-GRANT UPDATE (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON incomes TO cc_app;
+GRANT INSERT (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON incomes TO kt_app;
+GRANT UPDATE (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON incomes TO kt_app;
 
 ALTER TABLE expenses
   ADD COLUMN withholding_isr_rate   numeric(7, 6),
@@ -80,8 +80,8 @@ COMMENT ON COLUMN expenses.withholding_iva_basis IS 'Derived by the server: open
 COMMENT ON COLUMN expenses.withholding_withholder IS
   'Derived by the server: none | receptor | platform (receptor is the taxpayer, who must remit).';
 
-GRANT INSERT (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON expenses TO cc_app;
-GRANT UPDATE (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON expenses TO cc_app;
+GRANT INSERT (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON expenses TO kt_app;
+GRANT UPDATE (withholding_isr_rate, withholding_iva_basis, withholding_withholder) ON expenses TO kt_app;
 
 -- +goose Down
 SET LOCAL lock_timeout = '5s';

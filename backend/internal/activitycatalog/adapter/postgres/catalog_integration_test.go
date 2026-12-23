@@ -134,7 +134,7 @@ func TestCatalog_appSeesOnlyActiveCatalogRowsAndLoaderCannotWriteFreely(t *testi
 		var count int
 		err := app.QueryRowContext(t.Context(), `SELECT count(*) FROM `+expected.table).Scan(&count)
 		require.NoError(t, err)
-		assert.Equal(t, expected.count, count, "cc_app visible rows in %s", expected.table)
+		assert.Equal(t, expected.count, count, "kt_app visible rows in %s", expected.table)
 	}
 	txm, err := pgdb.NewTxManager(app)
 	require.NoError(t, err)
@@ -149,11 +149,11 @@ func TestCatalog_appSeesOnlyActiveCatalogRowsAndLoaderCannotWriteFreely(t *testi
 	require.Len(t, results, 2)
 	assert.Equal(t, []string{"101010", "101011"}, []string{results[0].Code, results[1].Code}, "the application query returns only active-version activities")
 	_, err = app.ExecContext(t.Context(), `DELETE FROM economic_activities`)
-	assert.Error(t, err, "cc_app must not write")
+	assert.Error(t, err, "kt_app must not write")
 	_, err = app.ExecContext(t.Context(), `INSERT INTO economic_activities(catalog_version,code,group_name,subgroup_name,description) SELECT id,'101099','G','S','no' FROM economic_activity_catalogs WHERE status='active'`)
-	assert.Error(t, err, "cc_app cannot insert")
+	assert.Error(t, err, "kt_app cannot insert")
 	_, err = app.ExecContext(t.Context(), `UPDATE economic_activities SET description='no'`)
-	assert.Error(t, err, "cc_app cannot update")
+	assert.Error(t, err, "kt_app cannot update")
 	for _, statement := range []string{
 		`DELETE FROM economic_activities`,
 		`UPDATE economic_activities SET description='tamper'`,
@@ -161,7 +161,7 @@ func TestCatalog_appSeesOnlyActiveCatalogRowsAndLoaderCannotWriteFreely(t *testi
 	} {
 		loaderTx, beginErr := owner.BeginTx(t.Context(), nil)
 		require.NoError(t, beginErr)
-		_, err = loaderTx.ExecContext(t.Context(), `SET LOCAL ROLE cc_legal_loader`)
+		_, err = loaderTx.ExecContext(t.Context(), `SET LOCAL ROLE kt_legal_loader`)
 		require.NoError(t, err)
 		_, err = loaderTx.ExecContext(t.Context(), statement)
 		assert.Error(t, err, "loader write must be denied: %s", statement)
@@ -237,13 +237,13 @@ func TestCatalog_grantsRLSAndActiveOnlySearch(t *testing.T) {
 		require.NoError(t, Lifecycle(t.Context(), owner, "activate", v, "", ""))
 	}
 	var appSelect, appInsert, loaderUsers bool
-	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT has_table_privilege('cc_app','economic_activities','SELECT'),has_table_privilege('cc_app','economic_activities','INSERT'),has_table_privilege('cc_legal_loader','users','SELECT')`).Scan(&appSelect, &appInsert, &loaderUsers))
+	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT has_table_privilege('kt_app','economic_activities','SELECT'),has_table_privilege('kt_app','economic_activities','INSERT'),has_table_privilege('kt_legal_loader','users','SELECT')`).Scan(&appSelect, &appInsert, &loaderUsers))
 	assert.True(t, appSelect)
 	assert.False(t, appInsert)
 	assert.False(t, loaderUsers)
 	loaderTx, err := owner.BeginTx(t.Context(), nil)
 	require.NoError(t, err)
-	_, err = loaderTx.ExecContext(t.Context(), `SET LOCAL ROLE cc_legal_loader`)
+	_, err = loaderTx.ExecContext(t.Context(), `SET LOCAL ROLE kt_legal_loader`)
 	require.NoError(t, err)
 	var userRows int
 	assert.Error(t, loaderTx.QueryRowContext(t.Context(), `SELECT count(*) FROM users`).Scan(&userRows), "loader cannot read user data")
@@ -313,7 +313,7 @@ func TestCatalog_searchUsesGINIndex(t *testing.T) {
 	require.NoError(t, app.QueryRowContext(t.Context(), `SELECT set_config('enable_seqscan','off',false)`).Scan(&setting))
 	var activeRows int
 	require.NoError(t, app.QueryRowContext(t.Context(), `SELECT count(*) FROM economic_activities`).Scan(&activeRows))
-	assert.Equal(t, 10002, activeRows, "fixture row count is visible through cc_app RLS")
+	assert.Equal(t, 10002, activeRows, "fixture row count is visible through kt_app RLS")
 	var lines []string
 	rows, err := app.QueryContext(t.Context(), `EXPLAIN (ANALYZE, BUFFERS) `+numberedPlaceholders(activitySearchStatement), "cultivo", "cultivo", 10)
 	require.NoError(t, err)

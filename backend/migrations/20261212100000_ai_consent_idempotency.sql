@@ -11,11 +11,11 @@ CREATE TABLE ai_consents (
 
 ALTER TABLE ai_consents ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_consents FORCE ROW LEVEL SECURITY;
-CREATE POLICY ai_consents_select_own ON ai_consents FOR SELECT TO cc_app
+CREATE POLICY ai_consents_select_own ON ai_consents FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY ai_consents_insert_own ON ai_consents FOR INSERT TO cc_app
+CREATE POLICY ai_consents_insert_own ON ai_consents FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT, INSERT ON ai_consents TO cc_app;
+GRANT SELECT, INSERT ON ai_consents TO kt_app;
 
 CREATE TABLE ai_idempotency_keys (
   user_id uuid NOT NULL REFERENCES users (id) ON DELETE CASCADE,
@@ -28,13 +28,13 @@ CREATE INDEX ai_idempotency_keys_created_at_idx ON ai_idempotency_keys (created_
 
 ALTER TABLE ai_idempotency_keys ENABLE ROW LEVEL SECURITY;
 ALTER TABLE ai_idempotency_keys FORCE ROW LEVEL SECURITY;
-CREATE POLICY ai_idempotency_keys_select_own ON ai_idempotency_keys FOR SELECT TO cc_app
+CREATE POLICY ai_idempotency_keys_select_own ON ai_idempotency_keys FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY ai_idempotency_keys_insert_own ON ai_idempotency_keys FOR INSERT TO cc_app
+CREATE POLICY ai_idempotency_keys_insert_own ON ai_idempotency_keys FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY ai_idempotency_keys_delete_own ON ai_idempotency_keys FOR DELETE TO cc_app
+CREATE POLICY ai_idempotency_keys_delete_own ON ai_idempotency_keys FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
-GRANT SELECT, INSERT, DELETE ON ai_idempotency_keys TO cc_app;
+GRANT SELECT, INSERT, DELETE ON ai_idempotency_keys TO kt_app;
 
 -- +goose Down
 DROP TABLE ai_idempotency_keys;

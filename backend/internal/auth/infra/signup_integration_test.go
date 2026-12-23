@@ -24,7 +24,7 @@ const (
 	anaEmail     = "ana.gomez@example.mx"
 )
 
-// expireSignUps and pastCooldown move every pending sign-up's clock (fixtures as cc_owner).
+// expireSignUps and pastCooldown move every pending sign-up's clock (fixtures as kt_owner).
 const (
 	pastCooldown  = "UPDATE email_verifications SET code_sent_at = now() - interval '61 seconds', created_at = now() - interval '61 seconds'"
 	expireSignUps = "UPDATE email_verifications SET created_at = now() - interval '1 hour', code_sent_at = now() - interval '1 hour', expires_at = now() - interval '1 second'"
@@ -110,7 +110,7 @@ FROM users WHERE id = $1`, userID).Scan(&u.emailHash, &u.emailEncrypted, &u.keyI
 	return u
 }
 
-// US-A1a → US-A1b end to end as cc_app: nothing is written to users until the
+// US-A1a → US-A1b end to end as kt_app: nothing is written to users until the
 // code is verified; then the user, consents, counters, trial and session exist.
 func TestSignUp_registerThenVerifyCreatesTheAccount(t *testing.T) {
 	s := newStack(t)
@@ -319,7 +319,7 @@ func TestSignUp_trialRegistrySurvivesDeletion(t *testing.T) {
 	assert.Equal(t, 1, u.usageRows)
 }
 
-// What one sign-up wrote stays invisible to another user (RLS as cc_app).
+// What one sign-up wrote stays invisible to another user (RLS as kt_app).
 func TestSignUp_rowsAreIsolatedPerUser(t *testing.T) {
 	s := newStack(t)
 	ctx := t.Context()

@@ -101,7 +101,7 @@ func TestCreate_StoresTheRFCSealedForItsRowAndOwner(t *testing.T) {
 	assert.Equal(t, rfcFisica, rfc.String())
 	assert.NotContains(t, string(ctA1), rfcFisica, "never stored in clear")
 
-	// Same user: copy A1's ciphertext onto A2's row (cc_app may write the column).
+	// Same user: copy A1's ciphertext onto A2's row (kt_app may write the column).
 	require.NoError(t, execAs(t.Context(), e.app, userA,
 		"UPDATE taxpayers SET rfc_encrypted = (SELECT rfc_encrypted FROM taxpayers WHERE id = $1) WHERE id = $2",
 		a1.Taxpayer.ID, a2.Taxpayer.ID))

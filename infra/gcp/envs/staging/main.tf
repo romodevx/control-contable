@@ -4,7 +4,7 @@
 
 locals {
   env         = "staging"
-  name_prefix = "cc-staging"
+  name_prefix = "kt-staging"
   labels = {
     app         = "kontla"
     environment = local.env

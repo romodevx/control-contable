@@ -29,7 +29,7 @@ func TestMain(m *testing.M) {
 }
 
 // The devices and reminder_settings stores over the real migrations, as
-// cc_app under RLS, with the real token vault. Fixture ids are this suite's
+// kt_app under RLS, with the real token vault. Fixture ids are this suite's
 // own; every test gets its own cloned database.
 const (
 	userA    = "0199d4a2-0000-7000-8000-0000000009aa"
@@ -39,7 +39,7 @@ const (
 	tokenKey = crypto.KeyID(1)
 )
 
-// registerSQL is sign-up as cc_app does it under the new user's context;
+// registerSQL is sign-up as kt_app does it under the new user's context;
 // every stored value derives from the id (no literal looks like a secret).
 const registerSQL = `
 WITH v(id, digest) AS (SELECT $1::uuid, sha256(convert_to($1::text, 'UTF8')))

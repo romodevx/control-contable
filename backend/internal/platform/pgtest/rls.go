@@ -54,7 +54,7 @@ type IsolationSpec struct {
 
 // AssertIsolation seeds one row for each user, then runs every mandatory RLS check
 // (data-model.md) with A as the viewer and B as the owner. db must be logged in as the
-// runtime role under test (normally cc_app). Each failed check is reported separately.
+// runtime role under test (normally kt_app). Each failed check is reported separately.
 func AssertIsolation(t testing.TB, db *sql.DB, spec IsolationSpec) {
 	t.Helper()
 	ctx := t.Context()

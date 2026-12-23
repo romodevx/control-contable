@@ -5,7 +5,7 @@
 #
 # Each runtime service account gets secretAccessor on its own secrets only. The three
 # DATABASE_URL secrets are separate because each workload logs in as its own role
-# (api: cc_app, worker: cc_worker, migrate: cc_owner).
+# (api: kt_app, worker: kt_worker, migrate: kt_owner).
 #
 # ANTHROPIC_API_KEY is the one secret that is not an encryption key and is optional: the
 # API starts without it (AI unavailable). Like every feature-gated secret it is referenced,
@@ -34,7 +34,7 @@ locals {
     # when ai_enabled, because Cloud Run refuses a revision whose secret has no version.
     "anthropic-api-key" = { env = "ANTHROPIC_API_KEY", consumers = ["api"] }
 
-    # RevenueCat and the restricted cc_webhook connection are referenced only after the
+    # RevenueCat and the restricted kt_webhook connection are referenced only after the
     # subscriptions owner supplies values and enables the module's infrastructure wiring.
     "api-webhook-database-url"          = { env = "SUBSCRIPTIONS_DATABASE_URL", consumers = ["api", "worker"] }
     "revenuecat-api-key"                = { env = "REVENUECAT_API_KEY", consumers = ["api", "worker"] }

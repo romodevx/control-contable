@@ -68,7 +68,7 @@ var ErrReminderFailures = errors.New("reminders: some reminders failed")
 type JobDeps struct {
 	// System runs the cross-user due_reminder_users read (no user context).
 	System tx.SystemManager
-	// Units runs each user's claim and record transactions (cc_worker,
+	// Units runs each user's claim and record transactions (kt_worker,
 	// app.current_user_id set per transaction).
 	Units      tx.Manager
 	Due        DueReminderReader

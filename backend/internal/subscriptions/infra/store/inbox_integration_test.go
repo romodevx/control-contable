@@ -35,7 +35,7 @@ func (e env) ingestor(t *testing.T, s *usecase.Syncer, now func() time.Time) *us
 }
 
 func renewal(id string, user domain.UserID, at time.Time) usecase.EventInput {
-	product, cancel := "cc_pro_monthly", "UNSUBSCRIBE"
+	product, cancel := "kt_pro_monthly", "UNSUBSCRIBE"
 	return usecase.EventInput{
 		ID: id, Type: "RENEWAL", Environment: "PRODUCTION", AppUserID: string(user), Aliases: []string{string(user)},
 		EventTimestampMs: at.UnixMilli(), ProductID: &product, CancelReason: &cancel, EntitlementIDs: []string{"pro"},
@@ -51,7 +51,7 @@ type inboxRow struct {
 	users      string
 }
 
-// inboxRow reads one event as cc_webhook (its only reader).
+// inboxRow reads one event as kt_webhook (its only reader).
 func (e env) inboxRow(t *testing.T, id string) inboxRow {
 	t.Helper()
 	var r inboxRow
@@ -229,5 +229,5 @@ func TestInbox_IsServiceOnly(t *testing.T) {
 	e := newEnv(t)
 	app := e.db.Connect(t, pgtest.RoleApp)
 	_, err := app.ExecContext(t.Context(), `SELECT count(*) FROM revenuecat_events`)
-	require.Error(t, err, "cc_app cannot read the inbox")
+	require.Error(t, err, "kt_app cannot read the inbox")
 }

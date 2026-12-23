@@ -109,21 +109,21 @@ jobs:
           platforms: linux/amd64
           push: false
           load: true
-          tags: cc-backend:api
+          tags: kt-backend:api
           cache-from: type=gha,scope=backend
       - name: worker and migrate targets
         run: |
-          docker buildx build --load --target worker --platform linux/amd64 -t cc-backend:worker backend
-          docker buildx build --load --target migrate --platform linux/amd64 -t cc-backend:migrate backend
+          docker buildx build --load --target worker --platform linux/amd64 -t kt-backend:worker backend
+          docker buildx build --load --target migrate --platform linux/amd64 -t kt-backend:migrate backend
       - name: Verify production image contents
         run: |
           set -euo pipefail
           for name in api worker migrate; do
-            container=$(docker create "cc-backend:$name")
-            docker export "$container" | tar -tf - > "/tmp/cc-image-$name-files"
+            container=$(docker create "kt-backend:$name")
+            docker export "$container" | tar -tf - > "/tmp/kt-image-$name-files"
             docker rm "$container" >/dev/null
-            grep -Fxq "$name" "/tmp/cc-image-$name-files"
-            if grep -q 'rcfake' "/tmp/cc-image-$name-files"; then
+            grep -Fxq "$name" "/tmp/kt-image-$name-files"
+            if grep -q 'rcfake' "/tmp/kt-image-$name-files"; then
               echo "production image $name contains rcfake" >&2
               exit 1
             fi

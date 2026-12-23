@@ -27,7 +27,7 @@ The email hash also keys tables that hold **no plaintext**:
 - `email_verifications.code_hash = HMAC(code key, email_hash ‖ code)`: bound to the row's own
   `email_hash`.
 - The definer row scope `auth_bind_email_hash` binds exactly one hash per transaction
-  (`app.auth_email_hash`), and every `cc_auth_definer` policy compares against it.
+  (`app.auth_email_hash`), and every `kt_auth_definer` policy compares against it.
 - The auth rate-limit store (`ratelimitpg.NewStore`) derives its bucket key from
   `AUTH_EMAIL_PEPPER`.
 
@@ -71,9 +71,9 @@ the rollout of the new one.
   transaction that inserts a hash or changes one. The shared row lock is held to commit.
   (`FOR SHARE`, not `FOR KEY SHARE`: an update of the non-key `write_version` column does not
   conflict with `FOR KEY SHARE`. The definer wrapper is needed because row locks require
-  `UPDATE` privilege, which `cc_app` must not have on this table.)
+  `UPDATE` privilege, which `kt_app` must not have on this table.)
 - Changing it: SECURITY DEFINER `blind_index_activate(index_name, version)` (operator role only,
-  never `cc_app` or `cc_worker`) updates the row under `SET LOCAL lock_timeout` so a long writer
+  never `kt_app` or `kt_worker`) updates the row under `SET LOCAL lock_timeout` so a long writer
   cannot stall the flip indefinitely; the operator retries.
 - An instance whose ring lacks the database write version **fails closed** for writes on that
   index (HTTP 503 `problem+json`, alert) and keeps serving lookups for the versions it has.
@@ -86,7 +86,7 @@ the rollout of the new one.
   not the hash alone, makes a cross-version HMAC collision irrelevant (it is ~2^-256 anyway).
   Order of preference when more than one row matches is the write version first, but under the
   invariant at most one row can match.
-- The `cc_auth_definer` row scope binds the **set** of the email's hashes (at most two):
+- The `kt_auth_definer` row scope binds the **set** of the email's hashes (at most two):
   `auth_bind_email_hash` accepts an array and the policies test membership. Every definer
   function that takes `p_email_hash bytea` gets an array form; the single-hash form is removed in
   the same migration (contract step, after the code ships).
@@ -154,7 +154,7 @@ concurrent first trials as today).
   version other than the write version, insert the write-version hash (`ON CONFLICT DO
   NOTHING`). This also runs after a flip back (§6), so live accounts are re-keyed either way. The old trial row stays until
   the old pepper is retired (§5).
-- `cc_worker` gets `UPDATE (email_hash, email_hash_version)`, `UPDATE (rfc_hash,
+- `kt_worker` gets `UPDATE (email_hash, email_hash_version)`, `UPDATE (rfc_hash,
   rfc_hash_version)`, `UPDATE (token_hmac, token_hmac_version)` and `INSERT` on `trial_registry`
   through the same per-user policies ADR-0012 uses; nothing else. The worker loads the email and
   RFC keyrings and both peppers of each ring only when supplied, as `LoadResealKeys` does.
@@ -169,7 +169,7 @@ concurrent first trials as today).
 
 0. **Enablement (one-time, before the first rotation; no behavior change):** migration adds
    `blind_index_versions` (seeded `1`), the definer functions, `trial_registry.email_hash_version`,
-   array forms of the auth definer functions and the `cc_worker` grants; code reads the write
+   array forms of the auth definer functions and the `kt_worker` grants; code reads the write
    version, does dual-version lookups, and ships the re-hash targets. The rate-limit store gets
    its own secret (`AUTH_RATE_LIMIT_KEY`) instead of deriving from `AUTH_EMAIL_PEPPER`, so a
    pepper flip does not reset rate-limit buckets; the one-time reset at this change is accepted.
@@ -234,7 +234,7 @@ concurrent first trials as today).
   leaked pepper and a database copy a per-user RFC dictionary is close to exhaustive. Treat an
   `rfc_hash` leak as an RFC disclosure, not as a hardening loss.
 - **Tampering with the write version:** only the operator role may execute
-  `blind_index_activate`; `cc_app` and `cc_worker` can only read it through the definer. A forced
+  `blind_index_activate`; `kt_app` and `kt_worker` can only read it through the definer. A forced
   flip to a version no instance has makes writes fail closed, not corrupt data.
 - **Denial of service:** a long-running writer delays the flip; `lock_timeout` bounds the flip.
   Shared row locks on one row per index are cheap at our write volume (sign-ups and taxpayer

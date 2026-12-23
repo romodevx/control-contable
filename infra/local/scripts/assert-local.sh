@@ -23,10 +23,10 @@ case "$docker_host" in
 esac
 
 # The database host the stack advertises must be loopback.
-db_host="$(sed -n 's/^CC_DB_HOST=//p' "$env_file" | tail -1)"
+db_host="$(sed -n 's/^KT_DB_HOST=//p' "$env_file" | tail -1)"
 case "$db_host" in
   127.0.0.1|localhost|::1) ;;
-  *) fail "CC_DB_HOST='$db_host' in $env_file is not loopback" ;;
+  *) fail "KT_DB_HOST='$db_host' in $env_file is not loopback" ;;
 esac
 
 # url_host prints the host of a postgres:// or postgresql:// URL, or nothing if it is

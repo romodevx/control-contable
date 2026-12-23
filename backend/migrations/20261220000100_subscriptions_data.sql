@@ -8,17 +8,17 @@ SET LOCAL lock_timeout = '5s';
 -- +goose StatementBegin
 DO $$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='cc_comp_admin' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolinherit AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) THEN
-    RAISE EXCEPTION 'cc_comp_admin is missing or privileged';
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='kt_comp_admin' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolinherit AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) THEN
+    RAISE EXCEPTION 'kt_comp_admin is missing or privileged';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='cc_audit_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolinherit AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) THEN
-    RAISE EXCEPTION 'cc_audit_definer is missing or privileged';
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname='kt_audit_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolinherit AND NOT rolcreatedb AND NOT rolcreaterole AND NOT rolreplication) THEN
+    RAISE EXCEPTION 'kt_audit_definer is missing or privileged';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE roleid='cc_comp_admin'::regrole AND member='cc_owner'::regrole AND set_option AND NOT inherit_option) THEN
-    RAISE EXCEPTION 'cc_owner must be able to SET ROLE cc_comp_admin';
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE roleid='kt_comp_admin'::regrole AND member='kt_owner'::regrole AND set_option AND NOT inherit_option) THEN
+    RAISE EXCEPTION 'kt_owner must be able to SET ROLE kt_comp_admin';
   END IF;
-  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE roleid='cc_audit_definer'::regrole AND member='cc_owner'::regrole AND set_option AND NOT inherit_option) THEN
-    RAISE EXCEPTION 'cc_owner must be able to SET ROLE cc_audit_definer';
+  IF NOT EXISTS (SELECT 1 FROM pg_catalog.pg_auth_members WHERE roleid='kt_audit_definer'::regrole AND member='kt_owner'::regrole AND set_option AND NOT inherit_option) THEN
+    RAISE EXCEPTION 'kt_owner must be able to SET ROLE kt_audit_definer';
   END IF;
 END
 $$;
@@ -51,19 +51,19 @@ CREATE TRIGGER subscriptions_set_updated_at BEFORE UPDATE ON subscriptions
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 ALTER TABLE subscriptions FORCE ROW LEVEL SECURITY;
-CREATE POLICY subscriptions_app_read_own ON subscriptions FOR SELECT TO cc_app
+CREATE POLICY subscriptions_app_read_own ON subscriptions FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY subscriptions_webhook_select_own ON subscriptions FOR SELECT TO cc_webhook
+CREATE POLICY subscriptions_webhook_select_own ON subscriptions FOR SELECT TO kt_webhook
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY subscriptions_webhook_insert_own ON subscriptions FOR INSERT TO cc_webhook
+CREATE POLICY subscriptions_webhook_insert_own ON subscriptions FOR INSERT TO kt_webhook
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY subscriptions_webhook_update_own ON subscriptions FOR UPDATE TO cc_webhook
+CREATE POLICY subscriptions_webhook_update_own ON subscriptions FOR UPDATE TO kt_webhook
   USING (user_id = (SELECT app_user_id())) WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY subscriptions_webhook_delete_own ON subscriptions FOR DELETE TO cc_webhook
+CREATE POLICY subscriptions_webhook_delete_own ON subscriptions FOR DELETE TO kt_webhook
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY subscriptions_worker_definer_read ON subscriptions FOR SELECT TO cc_worker_definer USING (true);
-GRANT SELECT ON subscriptions TO cc_app;
-GRANT SELECT, INSERT, UPDATE, DELETE ON subscriptions TO cc_webhook;
+CREATE POLICY subscriptions_worker_definer_read ON subscriptions FOR SELECT TO kt_worker_definer USING (true);
+GRANT SELECT ON subscriptions TO kt_app;
+GRANT SELECT, INSERT, UPDATE, DELETE ON subscriptions TO kt_webhook;
 CREATE INDEX subscriptions_reconcile_idx ON subscriptions (expires_at)
   WHERE state IN ('active','grace_period','billing_retry');
 -- Daily sweep (ADR-0019 D3 d): a cursor over user_id across active rows.
@@ -94,14 +94,14 @@ CREATE INDEX revenuecat_events_user_ids_idx ON revenuecat_events USING gin (user
 -- role-gated policies, so a stray grant to any other role reads nothing.
 ALTER TABLE revenuecat_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE revenuecat_events FORCE ROW LEVEL SECURITY;
-CREATE POLICY revenuecat_events_webhook_select ON revenuecat_events FOR SELECT TO cc_webhook USING (true);
-CREATE POLICY revenuecat_events_webhook_insert ON revenuecat_events FOR INSERT TO cc_webhook WITH CHECK (true);
-CREATE POLICY revenuecat_events_webhook_update ON revenuecat_events FOR UPDATE TO cc_webhook USING (true) WITH CHECK (true);
-CREATE POLICY revenuecat_events_purge_select ON revenuecat_events FOR SELECT TO cc_worker_definer USING (true);
-CREATE POLICY revenuecat_events_purge_delete ON revenuecat_events FOR DELETE TO cc_worker_definer USING (true);
-REVOKE ALL ON revenuecat_events FROM PUBLIC, cc_app, cc_worker;
-GRANT SELECT, INSERT ON revenuecat_events TO cc_webhook;
-GRANT UPDATE (user_ids, processed_at, next_attempt_at, attempts, outcome) ON revenuecat_events TO cc_webhook;
+CREATE POLICY revenuecat_events_webhook_select ON revenuecat_events FOR SELECT TO kt_webhook USING (true);
+CREATE POLICY revenuecat_events_webhook_insert ON revenuecat_events FOR INSERT TO kt_webhook WITH CHECK (true);
+CREATE POLICY revenuecat_events_webhook_update ON revenuecat_events FOR UPDATE TO kt_webhook USING (true) WITH CHECK (true);
+CREATE POLICY revenuecat_events_purge_select ON revenuecat_events FOR SELECT TO kt_worker_definer USING (true);
+CREATE POLICY revenuecat_events_purge_delete ON revenuecat_events FOR DELETE TO kt_worker_definer USING (true);
+REVOKE ALL ON revenuecat_events FROM PUBLIC, kt_app, kt_worker;
+GRANT SELECT, INSERT ON revenuecat_events TO kt_webhook;
+GRANT UPDATE (user_ids, processed_at, next_attempt_at, attempts, outcome) ON revenuecat_events TO kt_webhook;
 
 CREATE TABLE entitlement_audit (
   id uuid PRIMARY KEY DEFAULT uuidv7(),
@@ -116,41 +116,41 @@ CREATE TABLE entitlement_audit (
 );
 COMMENT ON TABLE entitlement_audit IS 'Append-only audit of pro and comp entitlement changes; no user foreign key so evidence survives account deletion.';
 CREATE INDEX entitlement_audit_user_at_idx ON entitlement_audit (user_id, at);
--- Append-only: ENABLE + FORCE with role-gated policies. Only cc_audit_definer writes;
+-- Append-only: ENABLE + FORCE with role-gated policies. Only kt_audit_definer writes;
 -- its UPDATE policy admits only the redaction of the current user's reasons (C1 in the
--- database, under the function's own guard). Operators read through cc_comp_admin.
+-- database, under the function's own guard). Operators read through kt_comp_admin.
 ALTER TABLE entitlement_audit ENABLE ROW LEVEL SECURITY;
 ALTER TABLE entitlement_audit FORCE ROW LEVEL SECURITY;
-CREATE POLICY entitlement_audit_definer_insert ON entitlement_audit FOR INSERT TO cc_audit_definer WITH CHECK (true);
-CREATE POLICY entitlement_audit_definer_select ON entitlement_audit FOR SELECT TO cc_audit_definer USING (true);
-CREATE POLICY entitlement_audit_definer_redact ON entitlement_audit FOR UPDATE TO cc_audit_definer
+CREATE POLICY entitlement_audit_definer_insert ON entitlement_audit FOR INSERT TO kt_audit_definer WITH CHECK (true);
+CREATE POLICY entitlement_audit_definer_select ON entitlement_audit FOR SELECT TO kt_audit_definer USING (true);
+CREATE POLICY entitlement_audit_definer_redact ON entitlement_audit FOR UPDATE TO kt_audit_definer
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()) AND reason = 'redacted');
-CREATE POLICY entitlement_audit_definer_purge ON entitlement_audit FOR DELETE TO cc_audit_definer USING (true);
-CREATE POLICY entitlement_audit_comp_admin_read ON entitlement_audit FOR SELECT TO cc_comp_admin USING (true);
-REVOKE ALL ON entitlement_audit FROM PUBLIC, cc_app, cc_webhook, cc_worker;
-GRANT SELECT ON entitlement_audit TO cc_comp_admin;
+CREATE POLICY entitlement_audit_definer_purge ON entitlement_audit FOR DELETE TO kt_audit_definer USING (true);
+CREATE POLICY entitlement_audit_comp_admin_read ON entitlement_audit FOR SELECT TO kt_comp_admin USING (true);
+REVOKE ALL ON entitlement_audit FROM PUBLIC, kt_app, kt_webhook, kt_worker;
+GRANT SELECT ON entitlement_audit TO kt_comp_admin;
 
 -- Definer privileges: the narrowest columns each SECURITY DEFINER body touches.
-GRANT USAGE ON SCHEMA public TO cc_audit_definer;
-GRANT INSERT ON entitlement_audit TO cc_audit_definer;
-GRANT SELECT (user_id, reason, at), UPDATE (reason), DELETE ON entitlement_audit TO cc_audit_definer;
-GRANT SELECT (user_id, state, expires_at) ON subscriptions TO cc_worker_definer;
-GRANT SELECT (user_id, kind) ON entitlements TO cc_worker_definer;
-GRANT SELECT (user_ids, app_user_id, projection, received_at), DELETE ON revenuecat_events TO cc_worker_definer;
-GRANT EXECUTE ON FUNCTION app_user_id() TO cc_worker_definer, cc_audit_definer;
-CREATE POLICY entitlements_worker_definer_read ON entitlements FOR SELECT TO cc_worker_definer USING (true);
+GRANT USAGE ON SCHEMA public TO kt_audit_definer;
+GRANT INSERT ON entitlement_audit TO kt_audit_definer;
+GRANT SELECT (user_id, reason, at), UPDATE (reason), DELETE ON entitlement_audit TO kt_audit_definer;
+GRANT SELECT (user_id, state, expires_at) ON subscriptions TO kt_worker_definer;
+GRANT SELECT (user_id, kind) ON entitlements TO kt_worker_definer;
+GRANT SELECT (user_ids, app_user_id, projection, received_at), DELETE ON revenuecat_events TO kt_worker_definer;
+GRANT EXECUTE ON FUNCTION app_user_id() TO kt_worker_definer, kt_audit_definer;
+CREATE POLICY entitlements_worker_definer_read ON entitlements FOR SELECT TO kt_worker_definer USING (true);
 
 -- Operator comp writes: only comp rows of the user named by app.current_user_id.
-CREATE POLICY entitlements_comp_admin ON entitlements FOR ALL TO cc_comp_admin
+CREATE POLICY entitlements_comp_admin ON entitlements FOR ALL TO kt_comp_admin
   USING (user_id = (SELECT app_user_id()) AND kind='comp')
   WITH CHECK (user_id = (SELECT app_user_id()) AND kind='comp');
-GRANT SELECT ON entitlements TO cc_comp_admin;
-GRANT INSERT (user_id,kind,source,starts_at,ends_at) ON entitlements TO cc_comp_admin;
-GRANT UPDATE (starts_at,ends_at) ON entitlements TO cc_comp_admin;
-GRANT DELETE ON entitlements TO cc_comp_admin;
-GRANT USAGE ON SCHEMA public TO cc_comp_admin;
-GRANT EXECUTE ON FUNCTION app_user_id() TO cc_comp_admin;
+GRANT SELECT ON entitlements TO kt_comp_admin;
+GRANT INSERT (user_id,kind,source,starts_at,ends_at) ON entitlements TO kt_comp_admin;
+GRANT UPDATE (starts_at,ends_at) ON entitlements TO kt_comp_admin;
+GRANT DELETE ON entitlements TO kt_comp_admin;
+GRANT USAGE ON SCHEMA public TO kt_comp_admin;
+GRANT EXECUTE ON FUNCTION app_user_id() TO kt_comp_admin;
 
 -- +goose StatementBegin
 CREATE FUNCTION entitlements_audit_write() RETURNS trigger
@@ -291,12 +291,12 @@ $$;
 -- +goose StatementEnd
 
 -- Audit on every pro / comp change. A combined INSERT OR UPDATE OR DELETE trigger cannot
--- use WHEN on NEW or OLD, so the function filters kind itself. Created while cc_owner
+-- use WHEN on NEW or OLD, so the function filters kind itself. Created while kt_owner
 -- still owns the function: EXECUTE is checked at CREATE TRIGGER time only.
 CREATE TRIGGER entitlements_audit AFTER INSERT OR UPDATE OR DELETE ON entitlements
   FOR EACH ROW EXECUTE FUNCTION entitlements_audit_write();
 
--- EXECUTE: granted while cc_owner still owns the functions; ALTER OWNER then rewrites
+-- EXECUTE: granted while kt_owner still owns the functions; ALTER OWNER then rewrites
 -- the grantor to the new owner. The trigger function has no EXECUTE grant at all.
 REVOKE ALL ON FUNCTION
   entitlements_audit_write(),
@@ -306,35 +306,35 @@ REVOKE ALL ON FUNCTION
   purge_entitlement_audit(integer),
   subscription_reconcile_users(text,interval,uuid,integer)
   FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid), redact_entitlement_audit_for_user(uuid) TO cc_app;
+GRANT EXECUTE ON FUNCTION purge_revenuecat_events_for_user(uuid), redact_entitlement_audit_for_user(uuid) TO kt_app;
 GRANT EXECUTE ON FUNCTION
   purge_revenuecat_events(integer),
   purge_entitlement_audit(integer),
   subscription_reconcile_users(text,interval,uuid,integer)
-  TO cc_worker;
+  TO kt_worker;
 
 -- Hand the functions to their NOLOGIN definers. ALTER OWNER needs the new owner to hold
 -- CREATE on the schema: lent for these statements only.
-GRANT CREATE ON SCHEMA public TO cc_audit_definer, cc_worker_definer;
-ALTER FUNCTION entitlements_audit_write() OWNER TO cc_audit_definer;
-ALTER FUNCTION redact_entitlement_audit_for_user(uuid) OWNER TO cc_audit_definer;
-ALTER FUNCTION purge_entitlement_audit(integer) OWNER TO cc_audit_definer;
-ALTER FUNCTION purge_revenuecat_events(integer) OWNER TO cc_worker_definer;
-ALTER FUNCTION purge_revenuecat_events_for_user(uuid) OWNER TO cc_worker_definer;
-ALTER FUNCTION subscription_reconcile_users(text,interval,uuid,integer) OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_audit_definer, cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_audit_definer, kt_worker_definer;
+ALTER FUNCTION entitlements_audit_write() OWNER TO kt_audit_definer;
+ALTER FUNCTION redact_entitlement_audit_for_user(uuid) OWNER TO kt_audit_definer;
+ALTER FUNCTION purge_entitlement_audit(integer) OWNER TO kt_audit_definer;
+ALTER FUNCTION purge_revenuecat_events(integer) OWNER TO kt_worker_definer;
+ALTER FUNCTION purge_revenuecat_events_for_user(uuid) OWNER TO kt_worker_definer;
+ALTER FUNCTION subscription_reconcile_users(text,interval,uuid,integer) OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_audit_definer, kt_worker_definer;
 
 -- +goose Down
 
--- Dropping a function takes its owner (and drops its ACL); cc_owner does not inherit
+-- Dropping a function takes its owner (and drops its ACL); kt_owner does not inherit
 -- the definers, so it acts as each one.
 DROP TRIGGER entitlements_audit ON entitlements;
-SET LOCAL ROLE cc_worker_definer;
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION subscription_reconcile_users(text,interval,uuid,integer);
 DROP FUNCTION purge_revenuecat_events_for_user(uuid);
 DROP FUNCTION purge_revenuecat_events(integer);
 RESET ROLE;
-SET LOCAL ROLE cc_audit_definer;
+SET LOCAL ROLE kt_audit_definer;
 DROP FUNCTION purge_entitlement_audit(integer);
 DROP FUNCTION redact_entitlement_audit_for_user(uuid);
 DROP FUNCTION entitlements_audit_write();
@@ -342,9 +342,9 @@ RESET ROLE;
 DROP POLICY entitlements_comp_admin ON entitlements;
 DROP POLICY entitlements_worker_definer_read ON entitlements;
 -- REVOKE ALL on a table also removes its column-level grants.
-REVOKE ALL ON entitlements FROM cc_comp_admin, cc_worker_definer;
-REVOKE EXECUTE ON FUNCTION app_user_id() FROM cc_worker_definer, cc_audit_definer, cc_comp_admin;
-REVOKE USAGE ON SCHEMA public FROM cc_comp_admin, cc_audit_definer;
+REVOKE ALL ON entitlements FROM kt_comp_admin, kt_worker_definer;
+REVOKE EXECUTE ON FUNCTION app_user_id() FROM kt_worker_definer, kt_audit_definer, kt_comp_admin;
+REVOKE USAGE ON SCHEMA public FROM kt_comp_admin, kt_audit_definer;
 DROP TABLE entitlement_audit;
 DROP TABLE revenuecat_events;
 DROP TABLE subscriptions;

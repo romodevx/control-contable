@@ -70,12 +70,12 @@ func TestStatusReader_Get(t *testing.T) {
 		{
 			name: "an active production plan",
 			mirror: &Mirror{
-				UserID: userA, State: domain.StateActive, ProductID: ptr("cc_pro_monthly"), Period: ptr("monthly"),
+				UserID: userA, State: domain.StateActive, ProductID: ptr("kt_pro_monthly"), Period: ptr("monthly"),
 				Store: ptr("app_store"), Environment: ptr("production"), ExpiresAt: &expires, WillRenew: true,
 				ManagementURL: ptr("https://apps.apple.com/account/subscriptions"), StateAt: stateAt,
 			},
 			wantPlan: &StatusPlan{
-				ProductID: "cc_pro_monthly", Period: ptr("monthly"), Store: "app_store", State: domain.StateActive,
+				ProductID: "kt_pro_monthly", Period: ptr("monthly"), Store: "app_store", State: domain.StateActive,
 				ExpiresAt: expires, WillRenew: true, ManagementURL: ptr("https://apps.apple.com/account/subscriptions"),
 			},
 			wantAt: &stateAt,
@@ -91,7 +91,7 @@ func TestStatusReader_Get(t *testing.T) {
 		},
 		{
 			name:   "a row missing its store is shown without a plan, never a half plan",
-			mirror: &Mirror{UserID: userA, State: domain.StateActive, ProductID: ptr("cc_pro_monthly"), ExpiresAt: &expires, StateAt: stateAt},
+			mirror: &Mirror{UserID: userA, State: domain.StateActive, ProductID: ptr("kt_pro_monthly"), ExpiresAt: &expires, StateAt: stateAt},
 			wantAt: &stateAt,
 		},
 	}

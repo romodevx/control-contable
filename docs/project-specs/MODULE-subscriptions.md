@@ -188,7 +188,7 @@ under the second. This refines the PLAN §2 configuration note that names only t
 permission.
 
 The client constructors are `rcv2.NewSharedBudgetClient` (API and worker: every read spends
-the D8 budget in `rate_limit_buckets`; `cc_app`, `cc_worker` and `cc_webhook` may each take
+the D8 budget in `rate_limit_buckets`; `kt_app`, `kt_worker` and `kt_webhook` may each take
 from their own shares, migration `20261220000300`, and must share one rate-limit secret) and
 `rcv2.NewDevClient` (dev only, to reach `cmd/rcfake`). `NewClient` refuses a nil budget.
 
@@ -213,12 +213,12 @@ Every error uses the shared `ErrorResponse`; all responses carry `Cache-Control:
 ## 5. Storage, access and privacy
 
 - `subscriptions` is user-scoped, with ENABLE + FORCE RLS and one row per app user. The
-  `cc_app` pool reads its own row; only `cc_webhook` can write the RC mirror and `pro`.
+  `kt_app` pool reads its own row; only `kt_webhook` can write the RC mirror and `pro`.
 - `revenuecat_events` is service-only and has a unique `event_id`, allowlisted projection,
-  body digest and processing state. `cc_app` and `cc_worker` cannot read or write it directly.
+  body digest and processing state. `kt_app` and `kt_worker` cannot read or write it directly.
 - `entitlements` retains the existing RLS and append-only audit trigger. A unique partial
   index on the RC subscription id prevents the same purchase backing multiple `pro` users.
-- API and worker use different service accounts and a dedicated `cc_webhook` pool. Secret
+- API and worker use different service accounts and a dedicated `kt_webhook` pool. Secret
   Manager grants one accessor binding per secret and consuming service account. Worker has no
   access to either webhook secret.
 - Logs carry event metadata, outcome and keyed user hashes only. Raw payload, secrets, auth
@@ -260,7 +260,7 @@ not user auth.
 
 | Area | State (2026-12-19) |
 |---|---|
-| Data, roles, pools (M7-1) | Built: `subscriptions`, `revenuecat_events`, `entitlement_audit`, `deployment_marker`, `cc_webhook`, `cc_comp_admin`, `cc_audit_definer`, definers |
+| Data, roles, pools (M7-1) | Built: `subscriptions`, `revenuecat_events`, `entitlement_audit`, `deployment_marker`, `kt_webhook`, `kt_comp_admin`, `kt_audit_definer`, definers |
 | Domain, REST v2 client, shared budget, fake (M7-2) | Built; the client has never spoken to real RevenueCat |
 | Webhook, sync, reconcile worker, daily sweep (M7-3) | Built |
 | `getSubscription`, `syncSubscription`, `cmd/comp`, alerts, deletion purge (M7-4.1–4.3, 4.5, 4.6) | Built. **M7-4.4** (delete the RC customer with the account) deferred: needs O1's `read_write` key |

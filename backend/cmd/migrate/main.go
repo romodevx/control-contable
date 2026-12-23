@@ -1,9 +1,9 @@
 // Command migrate applies the embedded goose migrations (package migrations) as
-// cc_owner. It refuses to run as any other role.
+// kt_owner. It refuses to run as any other role.
 //
 // Usage:
 //
-//	MIGRATE_DATABASE_URL=postgres://cc_owner:...@host:5432/kontla migrate up|down|status
+//	MIGRATE_DATABASE_URL=postgres://kt_owner:...@host:5432/kontla migrate up|down|status
 //
 //	up      apply every pending migration
 //	down    roll back the most recent migration
@@ -32,7 +32,7 @@ import (
 )
 
 // envDatabaseURL names the owner connection string. It is distinct from the API's
-// DATABASE_URL (cc_app) so a runtime process can never be pointed at DDL rights.
+// DATABASE_URL (kt_app) so a runtime process can never be pointed at DDL rights.
 const envDatabaseURL = "MIGRATE_DATABASE_URL"
 
 const driverName = "pgx"
@@ -46,7 +46,7 @@ const (
 )
 
 // envAllowDown must equal breakGlass for `down` to run in production (REL-09 F7): a
-// down step can drop a contract-phase column as cc_owner, so the deploy identity's
+// down step can drop a contract-phase column as kt_owner, so the deploy identity's
 // ability to override the job's args is not enough to run it.
 const (
 	envAllowDown = "MIGRATE_ALLOW_DOWN"

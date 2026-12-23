@@ -41,7 +41,7 @@ VALUES ($1, 'extract', 'fixture', 1, 1, $2, 'ok', $3)`, row.user, row.cost, now)
 		if err := tx.QueryRowContext(t.Context(), "SELECT count(*) FROM ai_usage").Scan(&ownRows); err != nil {
 			return err
 		}
-		assert.Equal(t, 2, ownRows, "cc_app still cannot read another user's usage rows")
+		assert.Equal(t, 2, ownRows, "kt_app still cannot read another user's usage rows")
 		var total int64
 		if err := tx.QueryRowContext(t.Context(), "SELECT cost_micro_usd FROM ai_daily_spend WHERE day = $1", day).Scan(&total); err != nil {
 			return err
@@ -105,7 +105,7 @@ VALUES ($1, 'extract', 'fixture', 1, 1, 1, 'ok', $2)`, userA, now)
 	var ownerName, searchPath string
 	var securityDefiner, appExecute, publicExecute, rowSecurity bool
 	require.NoError(t, owner.QueryRowContext(t.Context(), `SELECT r.rolname, p.prosecdef,
-array_to_string(p.proconfig, ','), has_function_privilege('cc_app', p.oid, 'EXECUTE'), EXISTS (
+array_to_string(p.proconfig, ','), has_function_privilege('kt_app', p.oid, 'EXECUTE'), EXISTS (
   SELECT 1 FROM aclexplode(COALESCE(p.proacl, acldefault('f', p.proowner))) a
   WHERE a.grantee = 0 AND a.privilege_type = 'EXECUTE'
 ), c.relrowsecurity
@@ -113,7 +113,7 @@ FROM pg_proc p JOIN pg_roles r ON r.oid = p.proowner
 CROSS JOIN pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
 WHERE p.oid = 'public.ai_usage_rollup_daily_spend()'::regprocedure
   AND n.nspname = 'public' AND c.relname = 'ai_daily_spend'`).Scan(&ownerName, &securityDefiner, &searchPath, &appExecute, &publicExecute, &rowSecurity))
-	assert.Equal(t, "cc_owner", ownerName)
+	assert.Equal(t, "kt_owner", ownerName)
 	assert.True(t, securityDefiner)
 	assert.Equal(t, "search_path=pg_catalog, public", searchPath)
 	assert.False(t, appExecute)

@@ -266,7 +266,7 @@ M3 §5 S-1..S-12 with `expenses` for `incomes`, plus:
 
 | # | Requirement | Test |
 |---|---|---|
-| SE-1 | `expense_categories`, `category_regime_rules`: global, ENABLE RLS with one `SELECT TO cc_app` policy, no write grant (migrations only); FK `expenses.category_code → expense_categories`; FK `(regime_code, person_type) → regimes` on the rules | Catalog sweep; write refused as `cc_app` |
+| SE-1 | `expense_categories`, `category_regime_rules`: global, ENABLE RLS with one `SELECT TO kt_app` policy, no write grant (migrations only); FK `expenses.category_code → expense_categories`; FK `(regime_code, person_type) → regimes` on the rules | Catalog sweep; write refused as `kt_app` |
 | SE-2 | DB CHECKs: `cfdi_uuid IS NULL OR has_cfdi`, `payment_method` enum, amounts as M3 | CHECK tests |
 | SE-3 | The categories endpoint is taxpayer-scoped and returns `404` for a foreign taxpayer (it reads the caller's regime options) | Isolation test |
 

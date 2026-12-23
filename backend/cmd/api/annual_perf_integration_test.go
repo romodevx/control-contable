@@ -21,9 +21,9 @@ import (
 // 2026 and 200 personal deductions, the year closed and nothing filed, so
 // every read also runs the 12-month Estimator range for the default
 // payments. It prints EXPLAIN (ANALYZE, BUFFERS) of every statement the
-// estimate issues, as cc_app under RLS, and measures getAnnualEstimate and
+// estimate issues, as kt_app under RLS, and measures getAnnualEstimate and
 // getAnnualBreakdown end to end through the router: p95 < 500 ms. It is
-// small enough to run in CI on every push (no CC_PERF switch).
+// small enough to run in CI on every push (no KT_PERF switch).
 const (
 	annualPerfIncomes    = 6_000
 	annualPerfExpenses   = 4_000

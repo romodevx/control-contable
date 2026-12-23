@@ -43,7 +43,7 @@ through the Cloud Run service configuration and monitor `ai_provider_key_missing
 
 ## Rotate `ANTHROPIC_API_KEY` (Cloud Run)
 
-Terraform declares the secret `cc-<env>-anthropic-api-key` (container only, never valued by
+Terraform declares the secret `kt-<env>-anthropic-api-key` (container only, never valued by
 Terraform), grants `roles/secretmanager.secretAccessor` to the API service account only (the
 worker never calls Anthropic), and, when `ai_enabled = true`, exposes it to the API as
 `ANTHROPIC_API_KEY` at version `latest`, resolved when an instance starts.
@@ -54,7 +54,7 @@ worker never calls Anthropic), and, when `ai_enabled = true`, exposes it to the 
 3. Roll a new API revision: re-run the `deploy` workflow for the SHA already serving.
 4. Verify the new revision logged no `ai_provider_key_missing` and a consented advice
    request on the test account succeeds.
-5. Disable the old version (`gcloud secrets versions disable <n> --secret cc-<env>-anthropic-api-key --project <project-id>`),
+5. Disable the old version (`gcloud secrets versions disable <n> --secret kt-<env>-anthropic-api-key --project <project-id>`),
    then revoke the old key in the Anthropic Console.
 
 Never put the key in deployment logs or command output. Rollback: re-enable the old version
@@ -69,7 +69,7 @@ micro-USD; zero is rejected at startup.
 
 Cross-user spend is read from `ai_daily_spend`, a global rollup containing only the Mexico
 City calendar date and integer micro-USD total. An `ai_usage` insert adds its positive cost
-through a `cc_owner` trigger. Zero-cost rows are skipped. Later account deletion or purging
+through a `kt_owner` trigger. Zero-cost rows are skipped. Later account deletion or purging
 of an `ai_usage` row does not subtract spend: the provider charge already happened. The
 application role can inspect the aggregate but cannot modify it. To inspect the latest days:
 
@@ -80,7 +80,7 @@ SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 7;
 The aggregate starts at zero when its migration is applied. Today's global spend from before
 that deployment is not counted, so the global ceiling can temporarily undercount on deploy
 day. A database down→up also discards the aggregate and starts it at zero again. There is no
-backfill: `cc_owner` cannot read `ai_usage` while its FORCE RLS policy is active.
+backfill: `kt_owner` cannot read `ai_usage` while its FORCE RLS policy is active.
 
 Before a billed provider call, the API adds today's metered `cost_micro_usd` to a
 reservation and refuses the call if that sum would exceed either cap. The reservation
@@ -129,7 +129,7 @@ review of the consent copy above is done.
    line, in shell history, or on screen:
 
    ```sh
-   P=<project-id>; E=cc-<env>
+   P=<project-id>; E=kt-<env>
    read -rs AK               # paste the key, press Enter; nothing is echoed or saved to history
    printf '%s' "$AK" | gcloud secrets versions add "$E-anthropic-api-key" --data-file=- --project "$P"
    unset AK
@@ -149,7 +149,7 @@ review of the consent copy above is done.
 5. **Flag ON, test account first.** Module flags are environment-wide today: `cmd/flags`
    only has `enable`/`disable <module_key>`, with no per-account targeting (follow-up in
    `FOLLOW-UPS.md`). So:
-   - **Staging** is the test bed: `flags enable module_aiassist` (as `cc_owner`), then run one
+   - **Staging** is the test bed: `flags enable module_aiassist` (as `kt_owner`), then run one
      scan and one advice request with an internal test account and check
      `SELECT * FROM ai_daily_spend ORDER BY day DESC LIMIT 1;` moved.
    - **Production**, until per-account targeting exists: include a low
@@ -168,7 +168,7 @@ review of the consent copy above is done.
    | `ai_provider_key_missing` | ERROR | AI wired but the API started without a key; nearly unreachable with `ai_enabled = true` because Cloud Run rejects a revision if the secret has no version |
 
    Ad-hoc query in Cloud Logging:
-   `resource.type="cloud_run_revision" AND resource.labels.service_name="cc-<env>-api" AND jsonPayload.event=~"^ai_"`.
+   `resource.type="cloud_run_revision" AND resource.labels.service_name="kt-<env>-api" AND jsonPayload.event=~"^ai_"`.
 
 **Turn it off.** Fastest: `module_aiassist` OFF (no AI call is made). To unwire the key, set
 `ai_enabled = false`, apply, and re-run the deploy; then disable the secret version.

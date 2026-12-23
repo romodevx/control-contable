@@ -1,6 +1,6 @@
 // Package infra is the incomes module's PostgreSQL adapter (GORM, ADR-0001)
 // over the incomes table of migration 20261013200000_incomes. It runs as
-// cc_app inside the use case's unit of work (pgdb.Conn), so RLS shows and
+// kt_app inside the use case's unit of work (pgdb.Conn), so RLS shows and
 // accepts the context user's rows only. It never begins, commits or rolls
 // back, and never sets session state (P0-30 D-3). booked_on, deleted_at's
 // clock and the audit columns belong to the database (trigger, now()).

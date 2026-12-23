@@ -30,7 +30,7 @@ only then activates in production. Every shared-environment load, approval, acti
 live model run needs the owner's approval first; ask before each step that names staging or
 production.
 
-Before the first load in a shared environment, the database must have the `cc_legal_loader`
+Before the first load in a shared environment, the database must have the `kt_legal_loader`
 role, created before the LG migrations ([deploy-gcp §3.2](deploy-gcp.md#3-apply-order-per-environment-staging-first-then-prod)).
 In staging and production `corpusload` refuses `load`, `approve`, `activate` and `retire`
 without `-confirm-production`, and it prints the target host and database first: check that
@@ -53,7 +53,7 @@ line before going on. The read-only `load -dry-run` and `verify-refs` need no fl
    ```
 
 6. **Staging: evaluate the active version.** From `backend/`, run the retrieval eval against
-   staging (the `cc_app` runtime role is enough). It measures what staging now serves:
+   staging (the `kt_app` runtime role is enough). It measures what staging now serves:
 
    ```sh
    DATABASE_URL=<staging-app-dsn> go run ./cmd/aieval -mode legal-retrieval -fiscal-year <year>

@@ -7,7 +7,7 @@
 -- One row per stored value of (taxpayer, regime, fiscal year, input key[, month]):
 --   * which keys exist, and their kind, is catalog data (regimes.required_inputs, M2-02 +
 --     20261014140000_regime_tax_input_kinds.sql). kind is DERIVED from it on every write
---     by the trigger taxpayer_tax_inputs_derive_kind; cc_app cannot write it. A key the
+--     by the trigger taxpayer_tax_inputs_derive_kind; kt_app cannot write it. A key the
 --     regime does not define is refused (23514, constraint
 --     taxpayer_tax_inputs_key_in_catalog): the database backstop of 400 unknown_input;
 --   * exactly the value column of the kind is set (TaxInputValue), month only for
@@ -35,11 +35,11 @@
 --     proves the triple belongs together). The regime carries the person type that keys
 --     the catalog (626 PF vs 626 PM);
 --   * user_id, taxpayer_id, regime_code, fiscal_year, input_key and month are immutable:
---     cc_app has no UPDATE grant on them.
+--     kt_app has no UPDATE grant on them.
 -- PUT replaces all values of (taxpayer, regime, fiscal year) (§2.8): DELETE then INSERT,
 -- or INSERT ... ON CONFLICT ON the key, in one transaction. Two concurrent PUTs of the same
 -- triple can race to a 23505; the use case serializes them by locking the taxpayer_regimes
--- row first (SELECT ... FOR NO KEY UPDATE: cc_app holds UPDATE on it, and the lock does
+-- row first (SELECT ... FOR NO KEY UPDATE: kt_app holds UPDATE on it, and the lock does
 -- not block the FK's KEY SHARE checks).
 -- Deletion: account deletion (US-A4) cascades through the users FK (the users-FK guard
 -- sees this table directly); taxpayer deletion (MODULE-taxpayers §2.7) cascades
@@ -163,22 +163,22 @@ ALTER TABLE taxpayer_tax_inputs FORCE ROW LEVEL SECURITY;
 -- taxpayers; a write can never hand a row to another user (WITH CHECK). DELETE is the
 -- replace of PUT (an empty array clears the triple): inputs are not records, the audit
 -- event tax_inputs.updated (S-8) is their history.
-CREATE POLICY taxpayer_tax_inputs_select_own ON taxpayer_tax_inputs FOR SELECT TO cc_app
+CREATE POLICY taxpayer_tax_inputs_select_own ON taxpayer_tax_inputs FOR SELECT TO kt_app
   USING (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayer_tax_inputs_insert_own ON taxpayer_tax_inputs FOR INSERT TO cc_app
+CREATE POLICY taxpayer_tax_inputs_insert_own ON taxpayer_tax_inputs FOR INSERT TO kt_app
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayer_tax_inputs_update_own ON taxpayer_tax_inputs FOR UPDATE TO cc_app
+CREATE POLICY taxpayer_tax_inputs_update_own ON taxpayer_tax_inputs FOR UPDATE TO kt_app
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-CREATE POLICY taxpayer_tax_inputs_delete_own ON taxpayer_tax_inputs FOR DELETE TO cc_app
+CREATE POLICY taxpayer_tax_inputs_delete_own ON taxpayer_tax_inputs FOR DELETE TO kt_app
   USING (user_id = (SELECT app_user_id()));
 -- INSERT names the key and the value, never kind or the audit columns. UPDATE changes a
--- value in place (upsert); the key columns never change. cc_webhook and cc_worker get
+-- value in place (upsert); the key columns never change. kt_webhook and kt_worker get
 -- nothing: no job computes an estimate yet (M9 adds its own grant and policy if it does).
-GRANT SELECT, DELETE ON taxpayer_tax_inputs TO cc_app;
+GRANT SELECT, DELETE ON taxpayer_tax_inputs TO kt_app;
 GRANT INSERT (user_id, taxpayer_id, regime_code, fiscal_year, input_key, month, value_cents, value_rate, value_bool)
-  ON taxpayer_tax_inputs TO cc_app;
-GRANT UPDATE (value_cents, value_rate, value_bool) ON taxpayer_tax_inputs TO cc_app;
+  ON taxpayer_tax_inputs TO kt_app;
+GRANT UPDATE (value_cents, value_rate, value_bool) ON taxpayer_tax_inputs TO kt_app;
 
 -- +goose Down
 DROP TABLE taxpayer_tax_inputs;

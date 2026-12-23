@@ -44,7 +44,7 @@ func (j countingJob) Run(context.Context) error {
 	return nil
 }
 
-// instance is one worker process: its own cc_worker pool, runner and ticks.
+// instance is one worker process: its own kt_worker pool, runner and ticks.
 type instance struct {
 	runner *worker.Runner
 	ticks  *workertest.Ticks
@@ -178,14 +178,14 @@ func TestWorker_aStoppedLeaderHandsOver(t *testing.T) {
 }
 
 // The worker never runs as a privileged role outside dev: the schema owner is
-// refused at startup, cc_worker is accepted.
+// refused at startup, kt_worker is accepted.
 func TestGuardRuntimeRole_overPostgres(t *testing.T) {
 	database := pgtest.NewDatabase(t)
 	owner := database.Connect(t, pgtest.RoleOwner)
 	workerPool := database.Connect(t, pgtest.RoleWorker)
 	for _, env := range []config.Environment{config.EnvStaging, config.EnvProduction} {
-		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "cc_worker"), pgdb.ErrPrivilegedRole, env)
-		require.NoError(t, guardRuntimeRole(t.Context(), env, workerPool, "cc_worker"), env)
+		require.ErrorIs(t, guardRuntimeRole(t.Context(), env, owner, "kt_worker"), pgdb.ErrPrivilegedRole, env)
+		require.NoError(t, guardRuntimeRole(t.Context(), env, workerPool, "kt_worker"), env)
 	}
-	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "cc_worker"), "dev is not checked")
+	assert.NoError(t, guardRuntimeRole(t.Context(), config.EnvDev, owner, "kt_worker"), "dev is not checked")
 }

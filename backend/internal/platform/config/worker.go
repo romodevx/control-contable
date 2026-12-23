@@ -9,7 +9,7 @@ import (
 
 // WorkerConfig is the validated configuration of cmd/worker. The worker serves
 // no HTTP, so it reads APP_ENV, LOG_LEVEL, the DATABASE_URL secret (logged
-// in as cc_worker) and the optional push settings (FCM_PROJECT_ID and the
+// in as kt_worker) and the optional push settings (FCM_PROJECT_ID and the
 // FCM_CREDENTIALS_JSON secret, M9-07).
 type WorkerConfig struct {
 	Env           Environment

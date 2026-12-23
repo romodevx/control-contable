@@ -7,7 +7,7 @@ mock_provider "google" {}
 variables {
   project_id                 = "test-registry"
   region                     = "northamerica-south1"
-  name_prefix                = "cc-test"
+  name_prefix                = "kt-test"
   github_repository          = "owner/repo"
   github_environment         = "staging"
   github_ref                 = "refs/heads/dev"

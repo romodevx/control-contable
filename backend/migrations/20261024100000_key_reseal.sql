@@ -8,8 +8,8 @@
 --   devices.token_ciphertext (token_key_id). auth_email_outbox.payload is sealed too, but its
 --   rows live 15 minutes: a rotation keeps the retired key until they drain (no re-seal).
 --
--- Cross-user reads go through SECURITY DEFINER functions owned by cc_worker_definer (the
--- NOLOGIN bootstrap role), EXECUTE for cc_worker only. They return ids and counts, never a
+-- Cross-user reads go through SECURITY DEFINER functions owned by kt_worker_definer (the
+-- NOLOGIN bootstrap role), EXECUTE for kt_worker only. They return ids and counts, never a
 -- ciphertext or a hash:
 --   * reseal_pending_{users,taxpayers,devices}(active key id, after id, limit): the next
 --     page (keyset on id, 1..1000 rows) of rows sealed with any key but the active one, with
@@ -17,16 +17,16 @@
 --     the list, so a run that stops anywhere resumes by calling again.
 --   * key_usage(): rows per key id of each sealed column and per hash version of each blind
 --     index (the readiness figure the job logs: rows still on an old key or pepper).
--- cc_worker_definer already sees every users.id (users_worker_definer_ids) and every device
+-- kt_worker_definer already sees every users.id (users_worker_definer_ids) and every device
 -- (devices_due_reminders); on taxpayers its policy shows live rows only, which
 -- due_reminder_users relies on. The re-seal must reach archived taxpayers too, so the new
 -- policy taxpayers_key_reseal applies only while app.key_reseal_scan is 'on': the functions
 -- set it transaction-locally and clear it before they return, and nothing else sets it.
 --
--- The rewrite itself runs as cc_worker in one transaction per row under the owner's
--- context (app.current_user_id, tx.Manager), so RLS scopes it like cc_app's own writes:
+-- The rewrite itself runs as kt_worker in one transaction per row under the owner's
+-- context (app.current_user_id, tx.Manager), so RLS scopes it like kt_app's own writes:
 -- SELECT ... FOR UPDATE of the row, then UPDATE of the ciphertext and its key id only (the
--- framing CHECK keeps the two in step). cc_worker gets nothing else: never a hash, a hash
+-- framing CHECK keeps the two in step). kt_worker gets nothing else: never a hash, a hash
 -- version, a name, an INSERT or a DELETE it did not already have, and still no row without a
 -- user context.
 --
@@ -43,9 +43,9 @@ DO $$
 BEGIN
   IF NOT EXISTS (
     SELECT 1 FROM pg_catalog.pg_roles
-    WHERE rolname = 'cc_worker_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
+    WHERE rolname = 'kt_worker_definer' AND NOT rolcanlogin AND NOT rolsuper AND NOT rolbypassrls
   ) THEN
-    RAISE EXCEPTION 'role cc_worker_definer is missing or privileged'
+    RAISE EXCEPTION 'role kt_worker_definer is missing or privileged'
       USING HINT = 'Create it as in infra/local/postgres/bootstrap/roles.sql (docs/runbooks/records-purge.md §2).';
   END IF;
 END
@@ -64,7 +64,7 @@ COMMENT ON COLUMN taxpayers.rfc_hash_version IS 'Pepper version of rfc_hash (ADR
 COMMENT ON COLUMN devices.token_hmac_version IS 'Pepper version of token_hmac (ADR-0012). 1 = PUSH_TOKEN_INDEX_PEPPER.';
 
 -- The scan flag of taxpayers_key_reseal. Not SECURITY DEFINER: the policy evaluates it as
--- cc_worker_definer.
+-- kt_worker_definer.
 -- +goose StatementBegin
 CREATE FUNCTION key_reseal_scan() RETURNS boolean
   LANGUAGE sql STABLE
@@ -74,13 +74,13 @@ AS $$ SELECT coalesce(current_setting('app.key_reseal_scan', true), '') = 'on' $
 COMMENT ON FUNCTION key_reseal_scan() IS
   'True only inside a key re-seal function (ADR-0012). Policy key of taxpayers_key_reseal.';
 REVOKE ALL ON FUNCTION key_reseal_scan() FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION key_reseal_scan() TO cc_worker_definer;
+GRANT EXECUTE ON FUNCTION key_reseal_scan() TO kt_worker_definer;
 
-CREATE POLICY taxpayers_key_reseal ON taxpayers FOR SELECT TO cc_worker_definer
+CREATE POLICY taxpayers_key_reseal ON taxpayers FOR SELECT TO kt_worker_definer
   USING ((SELECT key_reseal_scan()));
-GRANT SELECT (id, rfc_key_id, rfc_hash_version) ON taxpayers TO cc_worker_definer;
-GRANT SELECT (email_key_id, email_hash_version) ON users TO cc_worker_definer;
-GRANT SELECT (id, token_key_id, token_hmac_version) ON devices TO cc_worker_definer;
+GRANT SELECT (id, rfc_key_id, rfc_hash_version) ON taxpayers TO kt_worker_definer;
+GRANT SELECT (email_key_id, email_hash_version) ON users TO kt_worker_definer;
+GRANT SELECT (id, token_key_id, token_hmac_version) ON devices TO kt_worker_definer;
 
 -- +goose StatementBegin
 CREATE FUNCTION reseal_pending_users(p_active_key_id smallint, p_after uuid, p_limit integer)
@@ -180,58 +180,58 @@ COMMENT ON FUNCTION reseal_pending_devices(smallint, uuid, integer) IS
 COMMENT ON FUNCTION key_usage() IS
   'ADR-0012: rows per key id of each sealed column and per pepper version of each blind index. Counts only.';
 
--- Grants first: once the definer owns them, cc_owner (not inheriting) may not grant on them.
+-- Grants first: once the definer owns them, kt_owner (not inheriting) may not grant on them.
 REVOKE ALL ON FUNCTION reseal_pending_users(smallint, uuid, integer), reseal_pending_taxpayers(smallint, uuid, integer),
   reseal_pending_devices(smallint, uuid, integer), key_usage() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION reseal_pending_users(smallint, uuid, integer), reseal_pending_taxpayers(smallint, uuid, integer),
-  reseal_pending_devices(smallint, uuid, integer), key_usage() TO cc_worker;
+  reseal_pending_devices(smallint, uuid, integer), key_usage() TO kt_worker;
 -- ALTER OWNER needs the new owner to hold CREATE on the schema: lent for these statements only.
-GRANT CREATE ON SCHEMA public TO cc_worker_definer;
-ALTER FUNCTION reseal_pending_users(smallint, uuid, integer) OWNER TO cc_worker_definer;
-ALTER FUNCTION reseal_pending_taxpayers(smallint, uuid, integer) OWNER TO cc_worker_definer;
-ALTER FUNCTION reseal_pending_devices(smallint, uuid, integer) OWNER TO cc_worker_definer;
-ALTER FUNCTION key_usage() OWNER TO cc_worker_definer;
-REVOKE CREATE ON SCHEMA public FROM cc_worker_definer;
+GRANT CREATE ON SCHEMA public TO kt_worker_definer;
+ALTER FUNCTION reseal_pending_users(smallint, uuid, integer) OWNER TO kt_worker_definer;
+ALTER FUNCTION reseal_pending_taxpayers(smallint, uuid, integer) OWNER TO kt_worker_definer;
+ALTER FUNCTION reseal_pending_devices(smallint, uuid, integer) OWNER TO kt_worker_definer;
+ALTER FUNCTION key_usage() OWNER TO kt_worker_definer;
+REVOKE CREATE ON SCHEMA public FROM kt_worker_definer;
 
--- cc_worker: the per-row rewrite, own rows only, the ciphertext and its key id only.
-CREATE POLICY users_select_worker ON users FOR SELECT TO cc_worker
+-- kt_worker: the per-row rewrite, own rows only, the ciphertext and its key id only.
+CREATE POLICY users_select_worker ON users FOR SELECT TO kt_worker
   USING (id = (SELECT app_user_id()));
-CREATE POLICY users_update_worker ON users FOR UPDATE TO cc_worker
+CREATE POLICY users_update_worker ON users FOR UPDATE TO kt_worker
   USING (id = (SELECT app_user_id()))
   WITH CHECK (id = (SELECT app_user_id()));
-GRANT SELECT (id, email_encrypted, email_key_id), UPDATE (email_encrypted, email_key_id) ON users TO cc_worker;
+GRANT SELECT (id, email_encrypted, email_key_id), UPDATE (email_encrypted, email_key_id) ON users TO kt_worker;
 
-CREATE POLICY taxpayers_update_worker ON taxpayers FOR UPDATE TO cc_worker
+CREATE POLICY taxpayers_update_worker ON taxpayers FOR UPDATE TO kt_worker
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT SELECT (rfc_encrypted, rfc_key_id), UPDATE (rfc_encrypted, rfc_key_id) ON taxpayers TO cc_worker;
+GRANT SELECT (rfc_encrypted, rfc_key_id), UPDATE (rfc_encrypted, rfc_key_id) ON taxpayers TO kt_worker;
 
-CREATE POLICY devices_update_worker ON devices FOR UPDATE TO cc_worker
+CREATE POLICY devices_update_worker ON devices FOR UPDATE TO kt_worker
   USING (user_id = (SELECT app_user_id()))
   WITH CHECK (user_id = (SELECT app_user_id()));
-GRANT UPDATE (token_ciphertext, token_key_id) ON devices TO cc_worker;
+GRANT UPDATE (token_ciphertext, token_key_id) ON devices TO kt_worker;
 
 -- +goose Down
 
-REVOKE UPDATE (token_ciphertext, token_key_id) ON devices FROM cc_worker;
+REVOKE UPDATE (token_ciphertext, token_key_id) ON devices FROM kt_worker;
 DROP POLICY devices_update_worker ON devices;
-REVOKE SELECT (rfc_encrypted, rfc_key_id), UPDATE (rfc_encrypted, rfc_key_id) ON taxpayers FROM cc_worker;
+REVOKE SELECT (rfc_encrypted, rfc_key_id), UPDATE (rfc_encrypted, rfc_key_id) ON taxpayers FROM kt_worker;
 DROP POLICY taxpayers_update_worker ON taxpayers;
-REVOKE ALL ON users FROM cc_worker;
+REVOKE ALL ON users FROM kt_worker;
 DROP POLICY users_update_worker ON users;
 DROP POLICY users_select_worker ON users;
 
--- Only their owner drops the functions: cc_owner sets the role, inheriting nothing.
-SET LOCAL ROLE cc_worker_definer;
+-- Only their owner drops the functions: kt_owner sets the role, inheriting nothing.
+SET LOCAL ROLE kt_worker_definer;
 DROP FUNCTION key_usage();
 DROP FUNCTION reseal_pending_devices(smallint, uuid, integer);
 DROP FUNCTION reseal_pending_taxpayers(smallint, uuid, integer);
 DROP FUNCTION reseal_pending_users(smallint, uuid, integer);
 RESET ROLE;
 
-REVOKE SELECT (id, token_key_id, token_hmac_version) ON devices FROM cc_worker_definer;
-REVOKE SELECT (email_key_id, email_hash_version) ON users FROM cc_worker_definer;
-REVOKE SELECT (id, rfc_key_id, rfc_hash_version) ON taxpayers FROM cc_worker_definer;
+REVOKE SELECT (id, token_key_id, token_hmac_version) ON devices FROM kt_worker_definer;
+REVOKE SELECT (email_key_id, email_hash_version) ON users FROM kt_worker_definer;
+REVOKE SELECT (id, rfc_key_id, rfc_hash_version) ON taxpayers FROM kt_worker_definer;
 DROP POLICY taxpayers_key_reseal ON taxpayers;
 DROP FUNCTION key_reseal_scan();
 

@@ -95,7 +95,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	logger := logging.New(logOut, cfg.LogLevel)
-	// The runtime pool (cc_app). Opening does not connect: once started, an
+	// The runtime pool (kt_app). Opening does not connect: once started, an
 	// unreachable database makes every flagged module OFF (fail closed) and
 	// /healthz "degraded", not a crash loop.
 	pool, err := openDatabase(cfg)
@@ -103,10 +103,10 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		return err
 	}
 	defer closeDatabase(pool, logger)
-	if err := guardRuntimeRole(ctx, cfg.Env, pool, "cc_app"); err != nil {
+	if err := guardRuntimeRole(ctx, cfg.Env, pool, "kt_app"); err != nil {
 		return err
 	}
-	// The cc_webhook pool exists only while module_subscriptions is configured
+	// The kt_webhook pool exists only while module_subscriptions is configured
 	// (fake mode included); nil otherwise, and boot needs no pool.
 	subscriptionPool, err := subscriptionscore.OpenPool(ctx, cfg.Subscriptions)
 	if err != nil {
@@ -127,7 +127,7 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 		}
 		logger.LogAttrs(ctx, slog.LevelWarn, "legal corpus unavailable; rules-only fallback enabled", attrs...)
 	}
-	// appTx is the one cc_app unit of work every module shares: a port that
+	// appTx is the one kt_app unit of work every module shares: a port that
 	// joins its caller's transaction (CheckRegime, the access policy, the
 	// estimate's profile read) works only through the same manager
 	// (tx.ErrForeignTransaction otherwise). TestCompositionRoot_opensOneAppUnitOfWork
@@ -234,15 +234,15 @@ func run(ctx context.Context, lookup config.Lookup, logOut io.Writer) error {
 	return serve(ctx, newServer(handler, cfg.HTTPAddr, logger), ln, logger)
 }
 
-// errNoAppTx reports module wiring without the shared cc_app unit of work.
-var errNoAppTx = errors.New("the shared cc_app unit of work is required")
+// errNoAppTx reports module wiring without the shared kt_app unit of work.
+var errNoAppTx = errors.New("the shared kt_app unit of work is required")
 
 // recordWiring is what the record modules (taxpayers, incomes, expenses)
 // need from the composition root.
 type recordWiring struct {
 	env    config.Environment
 	keys   config.Taxpayers
-	tx     *pgdb.TxManager // the shared cc_app unit of work (appTx)
+	tx     *pgdb.TxManager // the shared kt_app unit of work (appTx)
 	auth   authModule
 	flags  router.FlagGate
 	logger *slog.Logger
@@ -261,7 +261,7 @@ type recordModules struct {
 }
 
 // newRecordModules wires the incomes and expenses modules over the
-// taxpayers module's cc_app unit of work and one rate catalog: their
+// taxpayers module's kt_app unit of work and one rate catalog: their
 // regime checks join it, and the taxpayers record lookup reads the
 // expenses inside the taxpayers' own.
 func newRecordModules(w recordWiring) (recordModules, error) {
@@ -292,7 +292,7 @@ func newRecordModules(w recordWiring) (recordModules, error) {
 	return recordModules{taxpayers: taxpayers, incomes: incomes, expenses: expenses}, nil
 }
 
-// openDatabase opens the cc_app pool (pgx) without connecting.
+// openDatabase opens the kt_app pool (pgx) without connecting.
 func openDatabase(cfg config.Config) (*sql.DB, error) {
 	pool, err := pgdb.Open(cfg.DatabaseURL.Reveal())
 	if err != nil {
@@ -302,7 +302,7 @@ func openDatabase(cfg config.Config) (*sql.DB, error) {
 }
 
 // guardRuntimeRole refuses to serve, outside dev, unless the pool is logged in
-// as a plain runtime role that RLS binds (never cc_owner, a superuser or a
+// as a plain runtime role that RLS binds (never kt_owner, a superuser or a
 // BYPASSRLS role). It needs the database: outside dev, a database that is down
 // at boot keeps this instance from starting (fail closed) rather than serving
 // with an unverified role. Dev is not checked, so the local stack can start
@@ -357,7 +357,7 @@ type flagService interface {
 	flagshttp.Lister
 }
 
-// newFlagService builds the cached, fail-closed flags service over db (cc_app).
+// newFlagService builds the cached, fail-closed flags service over db (kt_app).
 func newFlagService(db *sql.DB, logger *slog.Logger) (*flags.Service, error) {
 	g, err := flagsgorm.Open(db)
 	if err != nil {

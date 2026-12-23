@@ -28,7 +28,7 @@ import (
 )
 
 // The estimate (M5-22) over the real readers, wired by the composition root
-// as cc_app under RLS: the taxpayers profile, the incomes and expenses
+// as kt_app under RLS: the taxpayers profile, the incomes and expenses
 // aggregates (M3-07, M4-08) and the tax inputs (M5-21), all in one read-only
 // unit of work of the taxpayers module's manager. Fixture ids are this
 // suite's own; every test gets its own cloned database.

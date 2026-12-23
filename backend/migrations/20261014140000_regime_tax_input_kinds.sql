@@ -13,7 +13,7 @@
 -- taxpayer_tax_inputs (next migration) does not exist yet, so no stored kind needs
 -- re-deriving here; a later kind change must re-derive taxpayer_tax_inputs.kind.
 --
--- RLS: regimes is global config (ENABLE, SELECT-only policy for cc_app, no write grant);
+-- RLS: regimes is global config (ENABLE, SELECT-only policy for kt_app, no write grant);
 -- this migration runs as the owner and changes no policy or grant.
 
 -- +goose Up

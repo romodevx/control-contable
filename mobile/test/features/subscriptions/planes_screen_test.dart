@@ -15,7 +15,7 @@ import 'subscriptions_fakes.dart';
 
 const PlanOffer _weekly = PlanOffer(
   id: r'$rc_weekly',
-  productId: 'cc_pro_weekly',
+  productId: 'kt_pro_weekly',
   period: PlanPeriod.weekly,
   priceString: r'$89.00',
   priceMicros: 89000000,
@@ -54,11 +54,11 @@ void main() {
       expect(find.text('Ahorra 16\u00A0%'), findsOneWidget);
       expect(find.textContaining('gratis'), findsNothing);
       expect(
-        tester.getSemantics(_plan('cc_pro_yearly')),
+        tester.getSemantics(_plan('kt_pro_yearly')),
         isSemantics(isChecked: true, isInMutuallyExclusiveGroup: true),
       );
       expect(
-        tester.getSemantics(_plan('cc_pro_monthly')),
+        tester.getSemantics(_plan('kt_pro_monthly')),
         isSemantics(isChecked: false),
       );
       expect(find.text(_androidYearly), findsOneWidget);
@@ -75,7 +75,7 @@ void main() {
       await harness.pump(tester);
 
       final tops = [
-        for (final id in ['cc_pro_weekly', 'cc_pro_monthly', 'cc_pro_yearly'])
+        for (final id in ['kt_pro_weekly', 'kt_pro_monthly', 'kt_pro_yearly'])
           tester.getTopLeft(_plan(id)).dy,
       ];
       expect(tops, orderedEquals([...tops]..sort()));
@@ -91,12 +91,12 @@ void main() {
       tallView(tester);
       await harness.pump(tester);
 
-      await tester.ensureVisible(_plan('cc_pro_monthly'));
-      await tester.tap(_plan('cc_pro_monthly'));
+      await tester.ensureVisible(_plan('kt_pro_monthly'));
+      await tester.tap(_plan('kt_pro_monthly'));
       await tester.pumpAndSettle();
 
       expect(
-        tester.getSemantics(_plan('cc_pro_monthly')),
+        tester.getSemantics(_plan('kt_pro_monthly')),
         isSemantics(isChecked: true),
       );
       expect(

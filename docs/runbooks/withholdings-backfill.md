@@ -19,20 +19,20 @@ Two kinds of records need this command:
 | | |
 |---|---|
 | Owner | backend-sr (run), owner (reads the dry run before `-apply`) |
-| Role | `cc_worker` (`DATABASE_URL`, the worker's secret). Never `cc_owner`: under FORCE RLS it sees no row. The command refuses a superuser, owner or BYPASSRLS login in every environment |
-| Grants | Migration `20261018100000_withholdings_backfill_worker`: see [data-model.md](../architecture/data-model.md#database-roles). The user list comes from the SECURITY DEFINER `withholding_backfill_users()` (ids only), owned by the NOLOGIN `cc_worker_definer`; `cc_worker` itself reads no row outside a user's context |
+| Role | `kt_worker` (`DATABASE_URL`, the worker's secret). Never `kt_owner`: under FORCE RLS it sees no row. The command refuses a superuser, owner or BYPASSRLS login in every environment |
+| Grants | Migration `20261018100000_withholdings_backfill_worker`: see [data-model.md](../architecture/data-model.md#database-roles). The user list comes from the SECURITY DEFINER `withholding_backfill_users()` (ids only), owned by the NOLOGIN `kt_worker_definer`; `kt_worker` itself reads no row outside a user's context |
 | Gate | WH-15 (security) **PASS** ([#154](https://github.com/romodevx/kontla/pull/154)) for this version of the command; re-run the gate if the command or its migration changes |
 | Deploy order | **None.** Contract 0.12.0 serves underived records (`withholding: null`), so the backfill is no longer a deploy precondition (§5); run it after the deploy |
 
-## 0. Once per environment: the `cc_worker_definer` role
+## 0. Once per environment: the `kt_worker_definer` role
 
-The migration refuses to run, with a hint, until the bootstrap role exists (cc_owner has
+The migration refuses to run, with a hint, until the bootstrap role exists (kt_owner has
 NOCREATEROLE). Locally `make -C backend db-reset` recreates the roles from
 `infra/local/postgres/bootstrap/roles.sql`. Elsewhere, as the bootstrap superuser:
 
 ```sql
-CREATE ROLE cc_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
-GRANT cc_worker_definer TO cc_owner WITH INHERIT FALSE, SET TRUE;
+CREATE ROLE kt_worker_definer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS NOINHERIT;
+GRANT kt_worker_definer TO kt_owner WITH INHERIT FALSE, SET TRUE;
 ```
 
 ## Shared environments (staging, production): the safe procedure
@@ -43,12 +43,12 @@ mandatory and is done in this order; skipping one is a stop.
 1. **Gate.** WH-15 (security) has passed for this version of the command, and the owner has
    agreed the window. Pick a low-traffic window: rows are locked `FOR NO KEY UPDATE` per user
    while derived, so an edit of the same record waits for that user's transaction.
-2. **Credentials.** `DATABASE_URL` is the `cc_worker` secret, read from the secret manager into
+2. **Credentials.** `DATABASE_URL` is the `kt_worker` secret, read from the secret manager into
    the environment of the process that runs the command (the worker's runtime, not a laptop
    shell history). Never the owner's or a superuser's URL: the command refuses them anyway.
    Never paste the URL into a ticket, a PR or the report.
 3. **Backup.** Take a restorable point first: a managed snapshot / PITR mark, or a `pg_dump`
-   of `incomes` and `expenses` by the bootstrap superuser (`cc_owner` cannot take it: under FORCE
+   of `incomes` and `expenses` by the bootstrap superuser (`kt_owner` cannot take it: under FORCE
    RLS it sees no row). Note the snapshot id or LSN and confirm it completed before going on.
    The dump holds every user's records: it stays encrypted, in the environment's backup store,
    and is deleted with that store's retention, never copied elsewhere.
@@ -71,7 +71,7 @@ mandatory and is done in this order; skipping one is a stop.
 
 ```sh
 make -C backend backfill-withholdings     # local stack only
-# elsewhere, from backend/: APP_ENV=<env> DATABASE_URL=<cc_worker URL from the secret manager> go run ./cmd/backfill-withholdings
+# elsewhere, from backend/: APP_ENV=<env> DATABASE_URL=<kt_worker URL from the secret manager> go run ./cmd/backfill-withholdings
 ```
 
 Nothing is written (each user is read in a READ ONLY transaction). The report lists, per table:

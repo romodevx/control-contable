@@ -24,7 +24,7 @@ import (
 )
 
 // sessionStack is refreshSession and logout over the stack's database as
-// cc_app, wired as cmd/api wires them.
+// kt_app, wired as cmd/api wires them.
 type sessionStack struct {
 	*stack
 	refresh *usecase.RefreshSession
@@ -118,8 +118,8 @@ func (s *sessionStack) familyRows(t *testing.T, userID, family string) []tokenRo
 	return rows
 }
 
-// ownerUpdateTokens runs a fixture UPDATE on refresh_tokens as cc_owner.
-// The table is FORCE RLS with no policy for cc_owner, so the fixture lifts
+// ownerUpdateTokens runs a fixture UPDATE on refresh_tokens as kt_owner.
+// The table is FORCE RLS with no policy for kt_owner, so the fixture lifts
 // FORCE for its one statement, in one transaction, and checks it is back.
 func (s *sessionStack) ownerUpdateTokens(t *testing.T, set string, token domain.RefreshToken) {
 	t.Helper()

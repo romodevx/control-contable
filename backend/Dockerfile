@@ -3,9 +3,9 @@
 # Production images of the backend (REL-01). One file, three final targets that share
 # the module download and build cache:
 #
-#   docker build --target api     -t cc-api     backend
-#   docker build --target worker  -t cc-worker  backend
-#   docker build --target migrate -t cc-migrate backend
+#   docker build --target api     -t kt-api     backend
+#   docker build --target worker  -t kt-worker  backend
+#   docker build --target migrate -t kt-migrate backend
 #
 # Static binaries (CGO off), stripped (-s -w: no symbol table, no DWARF), -trimpath (no
 # local paths), on distroless/static as the non-root user (uid 65532). No shell, no

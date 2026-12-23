@@ -1,7 +1,7 @@
 // Package taxinputs is the tax engine's taxpayer_tax_inputs repository
 // (M5-20, M5-21). Store implements usecase.TaxInputStore (getTaxInputs,
 // putTaxInputs) and usecase.TaxInputReader (the estimate's port, M5-02) with
-// GORM on the unit of work in ctx, as cc_app under RLS. It never begins,
+// GORM on the unit of work in ctx, as kt_app under RLS. It never begins,
 // commits or rolls back, and never sets session state (P0-30 D-3).
 //
 // It also reads the taxpayers, taxpayer_regimes and regimes rows the inputs

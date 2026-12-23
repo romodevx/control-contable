@@ -11,20 +11,20 @@ services:
     restart: unless-stopped
     environment:
       # Bootstrap superuser: used only by the init scripts and the role check.
-      # The app never connects with it (cc_owner migrates, cc_app/cc_webhook/cc_worker run).
+      # The app never connects with it (kt_owner migrates, kt_app/kt_webhook/kt_worker run).
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/local/.env}
-      POSTGRES_DB: ${CC_DB_NAME:-kontla}
+      POSTGRES_DB: ${KT_DB_NAME:-kontla}
       POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=trust --encoding=UTF8 --locale=C.UTF-8"
-      CC_DB_NAME: ${CC_DB_NAME:-kontla}
-      CC_OWNER_PASSWORD: ${CC_OWNER_PASSWORD:?set CC_OWNER_PASSWORD in infra/local/.env}
-      CC_APP_PASSWORD: ${CC_APP_PASSWORD:?set CC_APP_PASSWORD in infra/local/.env}
-      CC_WEBHOOK_PASSWORD: ${CC_WEBHOOK_PASSWORD:?set CC_WEBHOOK_PASSWORD in infra/local/.env}
-      CC_WORKER_PASSWORD: ${CC_WORKER_PASSWORD:?set CC_WORKER_PASSWORD in infra/local/.env}
+      KT_DB_NAME: ${KT_DB_NAME:-kontla}
+      KT_OWNER_PASSWORD: ${KT_OWNER_PASSWORD:?set KT_OWNER_PASSWORD in infra/local/.env}
+      KT_APP_PASSWORD: ${KT_APP_PASSWORD:?set KT_APP_PASSWORD in infra/local/.env}
+      KT_WEBHOOK_PASSWORD: ${KT_WEBHOOK_PASSWORD:?set KT_WEBHOOK_PASSWORD in infra/local/.env}
+      KT_WORKER_PASSWORD: ${KT_WORKER_PASSWORD:?set KT_WORKER_PASSWORD in infra/local/.env}
       TZ: UTC
     ports:
       # Loopback only: the database is never reachable from the LAN.
-      - "127.0.0.1:${CC_DB_PORT:-5434}:5432"
+      - "127.0.0.1:${KT_DB_PORT:-5434}:5432"
     volumes:
       # PostgreSQL 18 images keep PGDATA under /var/lib/postgresql/18/docker; mount the parent.
       - pgdata:/var/lib/postgresql

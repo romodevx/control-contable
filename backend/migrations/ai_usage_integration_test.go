@@ -154,7 +154,7 @@ func migrationState(t *testing.T, p *goose.Provider, version int64) goose.State 
 	return ""
 }
 
-// Account deletion is the ledger's only delete path: cc_app has no DELETE on ai_usage, so the
+// Account deletion is the ledger's only delete path: kt_app has no DELETE on ai_usage, so the
 // users -> ai_usage cascade must still remove the rows under FORCE RLS.
 func TestAIUsage_AccountDeletionCascades(t *testing.T) {
 	db := pgtest.NewDatabase(t)

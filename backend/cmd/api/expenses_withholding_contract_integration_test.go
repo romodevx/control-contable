@@ -21,7 +21,7 @@ import (
 // Contract tests of the WH-07 contract step (0.10.1, ADR-0008): derived
 // supplier withholdings on createExpense / updateExpense and
 // previewExpenseWithholdings, flag ON and OFF, through the real composition
-// root over Postgres as cc_app.
+// root over Postgres as kt_app.
 
 const (
 	withholdingTaxpayerPM = "0199d4a2-8f00-7c44-a1b2-3c4d5e6f7c01" // Ana's persona moral: 601 since 2026-01

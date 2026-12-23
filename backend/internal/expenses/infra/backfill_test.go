@@ -14,7 +14,7 @@ import (
 )
 
 // The backfill (WH-08) writes the supplier facts, the derivation and the
-// creditable split only: cc_worker's UPDATE grant on expenses.
+// creditable split only: kt_worker's UPDATE grant on expenses.
 func TestDerivationStatementNamesOnlyTheDerivedColumns(t *testing.T) {
 	want := []string{
 		"creditable_iva_cents", "isr_withheld_cents", "iva_withheld_cents", "supplier_kind", "supplier_regime",

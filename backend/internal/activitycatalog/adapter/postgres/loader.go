@@ -19,7 +19,7 @@ var ErrChangedVersion = errors.New("catalog version already exists with differen
 // ErrDigestMismatch means the CPA supplied a digest different from the stored one.
 var ErrDigestMismatch = errors.New("expected content digest does not match stored catalog content digest")
 
-// Load inserts a catalog in one transaction as cc_legal_loader; reloading identical content is a no-op.
+// Load inserts a catalog in one transaction as kt_legal_loader; reloading identical content is a no-op.
 func Load(ctx context.Context, db *sql.DB, d loader.Dataset) error {
 	if err := loader.ValidateDataset(d); err != nil {
 		return err
@@ -33,7 +33,7 @@ func Load(ctx context.Context, db *sql.DB, d loader.Dataset) error {
 		return fmt.Errorf("begin catalog load: %w", err)
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, "SET LOCAL ROLE cc_legal_loader"); err != nil {
+	if _, err := tx.ExecContext(ctx, "SET LOCAL ROLE kt_legal_loader"); err != nil {
 		return fmt.Errorf("set loader role: %w", err)
 	}
 	var id string
@@ -129,7 +129,7 @@ func digestStoredCatalog(ctx context.Context, tx *sql.Tx, id string) (string, er
 // Lifecycle performs owner-only approval, activation, retirement or verification.
 func Lifecycle(ctx context.Context, db *sql.DB, action, version, cpa, expectedDigest string) error {
 	if err := migrations.RequireOwner(ctx, db); err != nil {
-		return fmt.Errorf("catalog lifecycle requires cc_owner: %w", err)
+		return fmt.Errorf("catalog lifecycle requires kt_owner: %w", err)
 	}
 	tx, err := db.BeginTx(ctx, nil)
 	if err != nil {
