@@ -265,17 +265,77 @@ void main() {
     }
   });
 
-  test('Cobalto light keeps the approved brand values', () {
+  // Kontla brand identity & design system v1.0 (docs/design/BRAND.md §05,
+  // §06, §16). Values the spec pins exactly; dark chart tones it leaves open.
+  test('Cobalto light keeps the brand system values', () {
     final c = cobalto.light.colors;
 
     expect(c.bg, const Color(0xFFF3F5FB));
     expect(c.surface, const Color(0xFFFFFFFF));
     expect(c.text, const Color(0xFF0F1A3D));
+    expect(c.muted, const Color(0xFF495878));
+    expect(c.outline, const Color(0xFF7986A4));
+    expect(c.border, const Color(0xFFDFE5F1));
     expect(c.primary, const Color(0xFF2340C8));
+    expect(c.onPrimary, const Color(0xFFFFFFFF));
     expect(c.heroBg, const Color(0xFF14267F));
-    expect(c.captureRing, const Color(0xFFF2A900));
-    expect(c.legendBg, const Color(0xFFEEF1FD));
+    expect(c.legendBg, const Color(0xFFEEF2FF));
     expect(c.legendText, const Color(0xFF14267F));
+    expect(c.error, const Color(0xFFB42338));
+    expect(c.income, const Color(0xFF087354));
+    expect(c.favor, const Color(0xFF087354));
+    expect(c.iva, const Color(0xFF2340C8));
+    expect(c.withholdings, const Color(0xFF895000));
+    expect(c.captureRing, const Color(0xFFEF482A));
+    expect(c.heroMuted, const Color(0xFFC4D0FF));
+    // Documented deviations from §16 (see cobalto.dart).
+    expect(c.isr, const Color(0xFF9B3A9F));
+    expect(c.expense, const Color(0xFFB83A1F));
+  });
+
+  test('Cobalto dark keeps the brand system values', () {
+    final c = cobalto.dark.colors;
+
+    expect(c.bg, const Color(0xFF0B1230));
+    expect(c.surface, const Color(0xFF151F43));
+    expect(c.text, const Color(0xFFF3F5FB));
+    expect(c.muted, const Color(0xFFB9C6E6));
+    expect(c.outline, const Color(0xFF7184AE));
+    expect(c.border, const Color(0xFF30406B));
+    expect(c.primary, const Color(0xFFAABCFF));
+    expect(c.onPrimary, const Color(0xFF0B1230));
+    expect(c.legendBg, const Color(0xFF1D3066));
+    expect(c.error, const Color(0xFFFF9AA9));
+    expect(c.income, const Color(0xFF66E2B3));
+    expect(c.favor, const Color(0xFF66E2B3));
+    expect(c.withholdings, const Color(0xFFFFD081));
+    expect(c.captureRing, const Color(0xFFEF482A));
+    expect(c.heroBg, const Color(0xFF1B33A6));
+    expect(c.heroMuted, const Color(0xFFDFE6FF));
+    // Dark chart tones the spec leaves open (see cobalto.dart).
+    expect(c.iva, const Color(0xFFAABCFF));
+    expect(c.isr, const Color(0xFFE070B0));
+    expect(c.expense, const Color(0xFFFF8F70));
+  });
+
+  // BRAND.md §09 (mobile type scale) and §11 (radii): hero = Financial
+  // Amount XL, page = Screen Title, section = Section Title, title = Card
+  // Title, input = Button, body = Body, help = Body Secondary, caption.
+  test('Cobalto keeps the brand type scale and radii', () {
+    for (final tokens in [cobalto.light, cobalto.dark]) {
+      final t = tokens.typography;
+      expect(t.hero, 36);
+      expect(t.page, 30);
+      expect(t.section, 22);
+      expect(t.title, 18);
+      expect(t.input, 16);
+      expect(t.body, 16);
+      expect(t.help, 14);
+      expect(t.caption, 12);
+      expect(tokens.radii.control, 12);
+      expect(tokens.radii.button, 12);
+      expect(tokens.radii.card, 16);
+    }
   });
 
   group('chart series pass the dataviz color floor', () {

@@ -21,6 +21,8 @@ FOLLOW-UPS.
 - Adopt Cobalto as the chosen mobile design direction. Use ground `#F3F5FB`, ink `#0F1A3D`,
   cobalt `#2340C8`, and deep cobalt `#14267F`. Marigold `#F2A900` is reserved for the ring
   around the central Capturar action. Widgets consume design tokens, not literal colors.
+  *Amended 2026-12-23:* the brand system v1.0 (`docs/design/BRAND.md`) sets the full token
+  values, and the Capturar ring is now the logo's vermillion `#EF482A`.
 - Use Bricolage Grotesque for headings and prominent amounts, and Instrument Sans for body and
   UI text. Bundle both fonts with their OFL licenses so the app works offline.
 - Use a five-slot bottom navigation: **Inicio · Movimientos · Capturar · Anual · Ajustes**.
