@@ -26,4 +26,7 @@ Not deployed yet. Needs the Firebase project in the GCP account and the domain. 
 
 - set `og:image` to the absolute https URL on the final domain (crawlers need it);
 - decide on self-hosting the fonts and adding a Content-Security-Policy header (today the page
-  loads Google Fonts; a CSP must allow fonts.googleapis.com and fonts.gstatic.com).
+  loads Google Fonts; a CSP must allow fonts.googleapis.com and fonts.gstatic.com, and the page's
+  inline `style=` attributes and single inline script need `style-src 'unsafe-inline'` plus a
+  script hash or nonce);
+- move the theme script into `<head>` so a saved dark theme does not flash light on load.
