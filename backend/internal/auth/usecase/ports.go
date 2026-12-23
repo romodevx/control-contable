@@ -16,7 +16,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
 )
 
 // Policy values (MODULE-auth §2, ADR-0001 O6).

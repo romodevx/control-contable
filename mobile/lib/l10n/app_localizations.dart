@@ -100,7 +100,7 @@ abstract class AppLocalizations {
   /// App name shown by the OS task switcher.
   ///
   /// In es, this message translates to:
-  /// **'Cuentla'**
+  /// **'Kontla'**
   String get appTitle;
 
   /// Bottom bar item and title of the home screen.
@@ -670,7 +670,7 @@ abstract class AppLocalizations {
   /// Body of the goodbye screen.
   ///
   /// In es, this message translates to:
-  /// **'Eliminamos tu cuenta y todos sus datos. Gracias por usar Cuentla.'**
+  /// **'Eliminamos tu cuenta y todos sus datos. Gracias por usar Kontla.'**
   String get goodbyeBody;
 
   /// Button from the goodbye screen to the login form.
@@ -5005,7 +5005,7 @@ abstract class AppLocalizations {
   /// OS permission denied.
   ///
   /// In es, this message translates to:
-  /// **'Las notificaciones están bloqueadas para Cuentla. Permítalas en los ajustes del sistema para recibir recordatorios.'**
+  /// **'Las notificaciones están bloqueadas para Kontla. Permítalas en los ajustes del sistema para recibir recordatorios.'**
   String get remindersDenied;
 
   /// Opens the OS notification settings.

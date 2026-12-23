@@ -3,10 +3,10 @@ package taxengine_test
 import (
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/annualgolden"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/annualgolden"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
 )
 
 // annualBenchDeductions is MODULE-annual §2.11's load: 200 deductions.

@@ -13,10 +13,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // Contract tests of the estimate and breakdown operations (M5-23) through

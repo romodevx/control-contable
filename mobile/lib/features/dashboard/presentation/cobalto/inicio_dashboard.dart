@@ -1,20 +1,20 @@
-import 'package:cuentla/api/generated/models/access_level.dart';
-import 'package:cuentla/api/generated/models/dashboard.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flag_gate.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
-import 'package:cuentla/features/dashboard/presentation/access_banner.dart';
-import 'package:cuentla/features/dashboard/presentation/active_dashboard_list.dart';
-import 'package:cuentla/features/dashboard/presentation/cobalto/inicio_empty.dart';
-import 'package:cuentla/features/dashboard/presentation/cobalto/inicio_hero.dart';
-import 'package:cuentla/features/dashboard/presentation/cobalto/inicio_quick_actions.dart';
-import 'package:cuentla/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
-import 'package:cuentla/features/subscriptions/presentation/billing_issue_banner.dart';
-import 'package:cuentla/features/taxpayers/presentation/no_regime_prompt.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_launcher.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:kontla/features/dashboard/presentation/access_banner.dart';
+import 'package:kontla/features/dashboard/presentation/active_dashboard_list.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_empty.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_hero.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_quick_actions.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
+import 'package:kontla/features/subscriptions/presentation/billing_issue_banner.dart';
+import 'package:kontla/features/taxpayers/presentation/no_regime_prompt.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_launcher.dart';
 
 /// Cobalto Inicio's body (PLAN-redesign-cobalto RD-3): pull to refresh
 /// over [header] and the dashboard of the active taxpayer. The same

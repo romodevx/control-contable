@@ -1,21 +1,21 @@
-import 'package:cuentla/core/access/plans_location.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/session/sign_out_steps.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/expenses/expenses_routes.dart';
-import 'package:cuentla/features/history/application/history_view_marker.dart';
-import 'package:cuentla/features/history/history_routes.dart';
-import 'package:cuentla/features/incomes/incomes_routes.dart';
-import 'package:cuentla/features/reminders/application/push_device.dart';
-import 'package:cuentla/features/reminders/reminders_routes.dart';
-import 'package:cuentla/features/subscriptions/subscriptions_routes.dart';
-import 'package:cuentla/features/tax_engine/application/estimate_rendered.dart';
-import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
-import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/core/access/plans_location.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/session/sign_out_steps.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/history/application/history_view_marker.dart';
+import 'package:kontla/features/history/history_routes.dart';
+import 'package:kontla/features/incomes/incomes_routes.dart';
+import 'package:kontla/features/reminders/application/push_device.dart';
+import 'package:kontla/features/reminders/reminders_routes.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
+import 'package:kontla/features/tax_engine/application/estimate_rendered.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 /// Every module slice this build ships, composed at the app root so `core/`
 /// never imports a feature. The router lets the user reach only the enabled

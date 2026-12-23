@@ -18,7 +18,7 @@ import (
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
 )
 
 // ErrWeakKey reports key material shorter than the algorithm needs.

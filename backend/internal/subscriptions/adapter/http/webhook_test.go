@@ -8,12 +8,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	subscriptionshttp "github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http/webhookauth"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	subscriptionshttp "github.com/romodevx/kontla/backend/internal/subscriptions/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/adapter/http/webhookauth"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
 type fakeIngestor struct {

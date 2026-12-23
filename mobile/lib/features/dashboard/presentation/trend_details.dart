@@ -1,13 +1,13 @@
-import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:cuentla/api/generated/models/trend_point.dart';
-import 'package:cuentla/api/generated/models/trend_tax_iva_outcome.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/dashboard/domain/dashboard_trend.dart';
-import 'package:cuentla/features/dashboard/presentation/trend_labels.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/api/generated/models/trend_point.dart';
+import 'package:kontla/api/generated/models/trend_tax_iva_outcome.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:kontla/features/dashboard/presentation/trend_labels.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/features/tax_engine/presentation/status_chip.dart';
 
 /// One month's figures as text: its name, its status and one row per
 /// series (plus the tax total). Used under the chart for the selected

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_error_summary.dart';
-import 'package:cuentla/core/forms/form_footer.dart';
-import 'package:cuentla/core/forms/form_scope.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_error_summary.dart';
+import 'package:kontla/core/forms/form_footer.dart';
+import 'package:kontla/core/forms/form_scope.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
 
 /// A record form laid out by the house rules
 /// (~/.claude/rules/ui-forms-and-modals.md): one column, the error summary

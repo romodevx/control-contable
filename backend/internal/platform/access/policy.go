@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // Client-safe messages (contract PaymentRequired / taxpayer_limit_reached).

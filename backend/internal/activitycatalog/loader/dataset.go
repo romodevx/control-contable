@@ -13,7 +13,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/contentdigest"
+	"github.com/romodevx/kontla/backend/internal/kernel/contentdigest"
 )
 
 var (

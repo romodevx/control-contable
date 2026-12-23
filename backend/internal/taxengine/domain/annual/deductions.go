@@ -7,8 +7,8 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // DeductionsInput is what the calculator reads: the year's registered

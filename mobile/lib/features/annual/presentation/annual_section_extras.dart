@@ -1,12 +1,12 @@
-import 'package:cuentla/api/generated/models/pm_annual_extras.dart';
-import 'package:cuentla/api/generated/models/resico_pf_check.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/tax_engine/domain/rate_percent.dart';
-import 'package:cuentla/features/tax_engine/presentation/computation_line_tile.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/pm_annual_extras.dart';
+import 'package:kontla/api/generated/models/resico_pf_check.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/tax_engine/domain/rate_percent.dart';
+import 'package:kontla/features/tax_engine/presentation/computation_line_tile.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A PM's informative figures, apart from the balance: the PTU base, the
 /// PTU to distribute and the suggested coeficiente de utilidad for next

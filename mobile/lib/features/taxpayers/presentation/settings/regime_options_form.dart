@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/core/forms/app_form.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/router/back_navigation.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/form_card.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:cuentla/features/taxpayers/presentation/option_fields.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:cuentla/features/taxpayers/presentation/warning_block.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/option_fields.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/features/taxpayers/presentation/warning_block.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Prefix of an option's field path in a `400` (`options.<key>`).
 const String _optionsPath = 'options';

@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/expense_category.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/fiscal/regimes_held.dart';
-import 'package:cuentla/features/expenses/application/expense_categories.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/expense_category.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/fiscal/regimes_held.dart';
+import 'package:kontla/features/expenses/application/expense_categories.dart';
 
 /// Expense category names by code for [taxpayer]'s [period], read from the
 /// catalog of [regime] (else the first regime held that month; the names

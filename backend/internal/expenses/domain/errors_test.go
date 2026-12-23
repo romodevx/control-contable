@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // TestModuleErrorCodes: the expenses module's own details[].code values and

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/reminders/presentation/system_settings_opener.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/reminders/presentation/system_settings_opener.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Notifications are blocked in the OS: what that means and the way to
 /// allow them. The app never re-prompts (MODULE-reminders §7).

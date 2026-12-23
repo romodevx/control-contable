@@ -18,9 +18,9 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // redacted is how key-holding types render in fmt and slog.

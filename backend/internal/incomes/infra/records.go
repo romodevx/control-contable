@@ -5,8 +5,8 @@ import (
 	"database/sql"
 	"fmt"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // LatestRecordDate returns the latest day a live income of the taxpayer's

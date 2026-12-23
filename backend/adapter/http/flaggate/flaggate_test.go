@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/flaggate"
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/adapter/http/flaggate"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 var _ flaggate.Checker = (*flags.Service)(nil)

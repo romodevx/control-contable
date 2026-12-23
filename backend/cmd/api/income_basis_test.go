@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	incomes "github.com/romodevx/cuentla/backend/internal/incomes/domain"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/domain"
 )
 
 // regimes.income_basis is spelled three times: the catalog CHECK, the incomes

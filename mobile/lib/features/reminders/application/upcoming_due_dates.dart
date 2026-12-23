@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/tax_calendar_entry.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/reminders/data/reminders_repository.dart';
-import 'package:cuentla/features/reminders/domain/upcoming_due_dates.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/tax_calendar_entry.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/reminders/data/reminders_repository.dart';
+import 'package:kontla/features/reminders/domain/upcoming_due_dates.dart';
 
 /// The next due dates from today in Mexico City (MODULE-reminders §7).
 ///

@@ -9,10 +9,10 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // Limiter spends one event of a key's budget for an operation

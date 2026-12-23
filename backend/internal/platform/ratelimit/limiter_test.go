@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 var epoch = time.Date(2026, 10, 13, 12, 0, 0, 0, time.UTC)

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/expense_category.dart';
-import 'package:cuentla/core/forms/choice_controllers.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/expense_category.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Share of the screen the picker sheet takes.
 const double _sheetHeightFactor = 0.85;

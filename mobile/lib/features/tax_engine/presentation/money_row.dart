@@ -1,8 +1,8 @@
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/tax_engine/domain/money_format.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/tax_engine/domain/money_format.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Share of the hero size the centavos are drawn at (DIRECTIONS.md: "cents
 /// are shown smaller on hero amounts").

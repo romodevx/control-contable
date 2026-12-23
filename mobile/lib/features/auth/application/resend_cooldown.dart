@@ -1,4 +1,4 @@
-import 'package:cuentla/core/time/countdown.dart';
+import 'package:kontla/core/time/countdown.dart';
 
 /// The server's silent resend cooldown (US-A1c): the app waits it out
 /// visibly instead of sending a request that does nothing.

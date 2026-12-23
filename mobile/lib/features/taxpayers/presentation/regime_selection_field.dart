@@ -1,9 +1,9 @@
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_field_model.dart';
-import 'package:cuentla/features/taxpayers/domain/regime_compatibility.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/api/generated/models/regime_incompatibility.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/features/taxpayers/domain/regime_compatibility.dart';
 
 /// The regimes chosen in step 3, in selection order, under the form
 /// policy: nothing chosen is an error on submit; an incompatible pair is

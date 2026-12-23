@@ -8,17 +8,17 @@ library;
 
 import 'dart:io';
 
-import 'package:cuentla/api/generated/models/counterparty_kind.dart';
-import 'package:cuentla/api/generated/models/income_create.dart';
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/api/generated/models/operation_kind.dart';
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/session/refresh_token_store.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/incomes/data/incomes_repository.dart';
-import 'package:cuentla/features/taxpayers/application/client_id.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/counterparty_kind.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/api/generated/models/operation_kind.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
 
 import '../helpers/session_fakes.dart';
 

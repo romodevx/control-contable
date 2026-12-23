@@ -3,7 +3,7 @@ package usecase
 import (
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // Warning is a non-blocking notice on a successful write (contract

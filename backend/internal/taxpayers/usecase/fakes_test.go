@@ -15,12 +15,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // Fixtures. Every RFC is synthetic (see domain/rfc_test.go): PEXJ900215HK8

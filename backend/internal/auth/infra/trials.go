@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // entitlementRow is the trial entitlement sign-up writes.

@@ -1,5 +1,5 @@
-import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// Default diameter of the avatar (Ajustes and Perfil artboards).
 const double _defaultSize = 48;

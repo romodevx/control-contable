@@ -1,19 +1,19 @@
-import 'package:cuentla/api/generated/clients/tax_engine_client.dart';
-import 'package:cuentla/api/generated/clients/taxpayers_client.dart';
-import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/api/generated/models/tax_input_value.dart';
-import 'package:cuentla/api/generated/models/tax_inputs_update.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/api/generated/models/taxpayer_create.dart';
-import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
-import 'package:cuentla/api/generated/models/taxpayer_regime_create.dart';
-import 'package:cuentla/api/generated/models/taxpayer_regime_update.dart';
-import 'package:cuentla/api/generated/models/taxpayer_update.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/tax_engine_client.dart';
+import 'package:kontla/api/generated/clients/taxpayers_client.dart';
+import 'package:kontla/api/generated/models/economic_activity_selection.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/api/generated/models/tax_input_value.dart';
+import 'package:kontla/api/generated/models/tax_inputs_update.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/api/generated/models/taxpayer_create.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime_create.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime_update.dart';
+import 'package:kontla/api/generated/models/taxpayer_update.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The taxpayer operations of onboarding and settings (`/v1/regimes`,
 /// `/v1/taxpayers/**`, and M5's tax inputs). Every method throws an

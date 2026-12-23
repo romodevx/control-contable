@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "mx.cuentla.app"
+    namespace = "mx.kontla.app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -15,7 +15,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "mx.cuentla.app"
+        applicationId = "mx.kontla.app"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
@@ -39,17 +39,17 @@ android {
             dimension = "environment"
             applicationIdSuffix = ".dev"
             versionNameSuffix = "-dev"
-            resValue("string", "app_name", "Cuentla Dev")
+            resValue("string", "app_name", "Kontla Dev")
         }
         create("staging") {
             dimension = "environment"
             applicationIdSuffix = ".staging"
             versionNameSuffix = "-staging"
-            resValue("string", "app_name", "Cuentla Staging")
+            resValue("string", "app_name", "Kontla Staging")
         }
         create("prod") {
             dimension = "environment"
-            resValue("string", "app_name", "Cuentla")
+            resValue("string", "app_name", "Kontla")
         }
     }
 

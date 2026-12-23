@@ -1,7 +1,7 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/text_weight.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
 
 /// Minimum row height (Ajustes artboard), above the 44 px target.
 const double _minHeight = 58;

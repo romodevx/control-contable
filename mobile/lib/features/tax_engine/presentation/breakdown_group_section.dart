@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/breakdown_line_tax.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/tax_engine/domain/breakdown_groups.dart';
-import 'package:cuentla/features/tax_engine/presentation/breakdown_line_tile.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/breakdown_line_tax.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/tax_engine/domain/breakdown_groups.dart';
+import 'package:kontla/features/tax_engine/presentation/breakdown_line_tile.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One tax of a breakdown under its heading: the regime's ISR, the month's
 /// single IVA (with why it is one payment for every regime, OQ-T2), or the

@@ -1,15 +1,15 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/widgets/cobalto/movement_row.dart';
-import 'package:cuentla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
-import 'package:cuentla/features/expenses/presentation/expenses_screen.dart';
-import 'package:cuentla/features/home/home_routes.dart';
-import 'package:cuentla/features/incomes/presentation/income_edit_screen.dart';
-import 'package:cuentla/features/incomes/presentation/incomes_screen.dart';
-import 'package:cuentla/features/movements/presentation/movements_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/widgets/cobalto/movement_row.dart';
+import 'package:kontla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
+import 'package:kontla/features/expenses/presentation/expenses_screen.dart';
+import 'package:kontla/features/home/home_routes.dart';
+import 'package:kontla/features/incomes/presentation/income_edit_screen.dart';
+import 'package:kontla/features/incomes/presentation/incomes_screen.dart';
+import 'package:kontla/features/movements/presentation/movements_screen.dart';
 
 import '../expenses/expenses_fakes.dart';
 import '../home/pump_shell.dart';

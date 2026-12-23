@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/personal_deduction_list.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
-import 'package:cuentla/features/annual/application/annual_estimate.dart';
-import 'package:cuentla/features/annual/application/annual_input_data.dart';
-import 'package:cuentla/features/annual/application/annual_input_writes.dart';
-import 'package:cuentla/features/annual/domain/deduction_rules.dart';
-import 'package:cuentla/features/annual/presentation/annual_input_list.dart';
-import 'package:cuentla/features/annual/presentation/annual_write_feedback.dart';
-import 'package:cuentla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
-import 'package:cuentla/features/annual/presentation/deduction_category_group.dart';
-import 'package:cuentla/features/annual/presentation/deduction_delete.dart';
-import 'package:cuentla/features/annual/presentation/deductions_summary.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/personal_deduction_list.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/application/annual_input_data.dart';
+import 'package:kontla/features/annual/application/annual_input_writes.dart';
+import 'package:kontla/features/annual/domain/deduction_rules.dart';
+import 'package:kontla/features/annual/presentation/annual_input_list.dart';
+import 'package:kontla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:kontla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
+import 'package:kontla/features/annual/presentation/deduction_category_group.dart';
+import 'package:kontla/features/annual/presentation/deduction_delete.dart';
+import 'package:kontla/features/annual/presentation/deductions_summary.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The personal deductions of a year (ANN-19): registered vs applied with
 /// the caps that bind, one group per category, delete + Undo, and the

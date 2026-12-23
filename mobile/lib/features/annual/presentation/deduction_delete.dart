@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/personal_deduction.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/records/stacked_undo.dart';
-import 'package:cuentla/features/annual/application/annual_input_writes.dart';
-import 'package:cuentla/features/annual/presentation/annual_write_feedback.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/personal_deduction.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/features/annual/application/annual_input_writes.dart';
+import 'package:kontla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Deletes [deduction] at once, then offers Undo in the persistent toast
 /// (deletes stack). Allowed to a read-only user, as records.

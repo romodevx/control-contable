@@ -11,14 +11,14 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/params"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/taxengine/params"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // The generators of the engine property suite (M5-24): realistic monthly

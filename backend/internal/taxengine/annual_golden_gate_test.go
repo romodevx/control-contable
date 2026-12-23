@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/taxengine/annualgolden"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/golden"
+	"github.com/romodevx/kontla/backend/internal/taxengine/annualgolden"
+	"github.com/romodevx/kontla/backend/internal/taxengine/golden"
 )
 
 // The annual golden gate (PLAN ANN-06, MODULE-annual §3). It runs in

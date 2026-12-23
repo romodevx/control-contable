@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/api/generated/models/operation_kind.dart';
-import 'package:cuentla/api/generated/models/supplier_kind.dart';
-import 'package:cuentla/api/generated/models/supplier_regime.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/api/generated/models/operation_kind.dart';
+import 'package:kontla/api/generated/models/supplier_kind.dart';
+import 'package:kontla/api/generated/models/supplier_regime.dart';
 
 /// The facts `previewExpenseWithholdings` derives from (persona moral
 /// taxpayers only, MODULE-withholdings §2.2, §3.1). A `null` optional fact

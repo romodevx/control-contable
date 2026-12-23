@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // goose `create` names files <YYYYMMDDHHMMSS>_<snake_case>.sql (timestamped versions).

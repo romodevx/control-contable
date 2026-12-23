@@ -1,14 +1,14 @@
-import 'package:cuentla/core/router/back_navigation.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/page_header.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/auth/application/pending_sign_up.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/presentation/code_step_form.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/code_step_form.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Email verification (US-A1b, US-A1c, D8): the 6-digit code, sent with the
 /// password and name chosen at sign-up; a resend after the cooldown. Every

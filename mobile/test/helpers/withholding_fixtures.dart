@@ -1,12 +1,12 @@
-import 'package:cuentla/api/generated/models/warning.dart';
-import 'package:cuentla/api/generated/models/warning_code.dart';
-import 'package:cuentla/api/generated/models/withholder.dart';
-import 'package:cuentla/api/generated/models/withholding.dart';
-import 'package:cuentla/api/generated/models/withholding_basis.dart';
-import 'package:cuentla/api/generated/models/withholding_explanation.dart';
-import 'package:cuentla/api/generated/models/withholding_preview.dart';
-import 'package:cuentla/core/fiscal/withholding_preview_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/api/generated/models/warning_code.dart';
+import 'package:kontla/api/generated/models/withholder.dart';
+import 'package:kontla/api/generated/models/withholding.dart';
+import 'package:kontla/api/generated/models/withholding_basis.dart';
+import 'package:kontla/api/generated/models/withholding_explanation.dart';
+import 'package:kontla/api/generated/models/withholding_preview.dart';
+import 'package:kontla/core/fiscal/withholding_preview_loader.dart';
 
 /// A derived withholding as the server answers it (ADR-0008).
 Withholding withholding({

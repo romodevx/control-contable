@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/regime_incompatibility.dart';
-import 'package:cuentla/features/taxpayers/domain/regime_compatibility.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/regime_incompatibility.dart';
+import 'package:kontla/features/taxpayers/domain/regime_compatibility.dart';
 
 import 'taxpayers_fakes.dart';
 

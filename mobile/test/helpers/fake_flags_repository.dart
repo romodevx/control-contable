@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_repository.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
 
 /// A [FlagsRepository] that answers with a fixed set, or never answers.
 class FakeFlagsRepository implements FlagsRepository {

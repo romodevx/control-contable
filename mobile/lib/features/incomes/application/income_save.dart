@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/api/generated/models/income_create.dart';
-import 'package:cuentla/core/records/record_save.dart';
-import 'package:cuentla/features/incomes/application/income_records.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/core/records/record_save.dart';
+import 'package:kontla/features/incomes/application/income_records.dart';
 
 /// How a save of the income form ended.
 typedef IncomeSaveOutcome = RecordSaveOutcome<Income>;

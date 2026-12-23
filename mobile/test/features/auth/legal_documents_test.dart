@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/legal_document_kind.dart';
-import 'package:cuentla/features/auth/application/legal_documents.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/legal_document_kind.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 import 'auth_fakes.dart';
 

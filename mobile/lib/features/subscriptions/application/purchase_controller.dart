@@ -1,19 +1,19 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:cuentla/api/generated/models/access_level.dart';
-import 'package:cuentla/api/generated/models/subscription_status.dart';
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/core/purchases/purchases_gateway.dart';
-import 'package:cuentla/core/purchases/purchases_identity.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/auth/application/profile.dart';
-import 'package:cuentla/features/subscriptions/application/subscription_status.dart';
-import 'package:cuentla/features/subscriptions/data/pending_purchase_store.dart';
-import 'package:cuentla/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/subscription_status.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/purchases/purchases_identity.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/application/profile.dart';
+import 'package:kontla/features/subscriptions/application/subscription_status.dart';
+import 'package:kontla/features/subscriptions/data/pending_purchase_store.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
 
 /// Where a purchase or restore is.
 enum PurchaseStep {

@@ -3,9 +3,9 @@ package pm
 import (
 	"fmt"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
 )
 
 // The legal basis of each RESICO PM step (research §B.6: art. 9 on cash

@@ -7,8 +7,8 @@ package accesshttp
 import (
 	"time"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
 )
 
 // Summary returns v as the contract's AccessSummary: nil fields encode as

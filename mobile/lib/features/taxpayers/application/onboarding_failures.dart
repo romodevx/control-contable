@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/api/generated/models/field_error.dart' as api;
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/core/forms/server_field_errors.dart';
-import 'package:cuentla/core/network/api_failure.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/core/forms/server_field_errors.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// Separator of the server's field paths (`regimes.1.options.rif_year`).
 const String _pathSeparator = '.';

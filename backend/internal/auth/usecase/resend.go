@@ -7,9 +7,9 @@ import (
 	"io"
 	"log/slog"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // ResendDeps are the ports ResendVerification needs.

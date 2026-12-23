@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/models/counterparty_kind.dart';
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/api/generated/models/income_basis.dart';
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/withholder.dart';
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/incomes/incomes_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/counterparty_kind.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/income_basis.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/withholder.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/incomes/incomes_routes.dart';
 
 import '../../helpers/choice_finders.dart';
 import '../../helpers/withholding_fixtures.dart';

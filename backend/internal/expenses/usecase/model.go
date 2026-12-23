@@ -3,9 +3,9 @@ package usecase
 import (
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // Expense is an expense as the use cases return it (contract Expense).

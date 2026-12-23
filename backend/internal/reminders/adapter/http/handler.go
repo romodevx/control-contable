@@ -11,12 +11,12 @@ import (
 
 	openapi_types "github.com/oapi-codegen/runtime/types"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 const (

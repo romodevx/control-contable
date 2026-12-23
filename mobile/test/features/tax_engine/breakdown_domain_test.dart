@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/breakdown_line.dart';
-import 'package:cuentla/api/generated/models/breakdown_line_tax.dart';
-import 'package:cuentla/api/generated/models/citation.dart';
-import 'package:cuentla/features/tax_engine/domain/breakdown_groups.dart';
-import 'package:cuentla/features/tax_engine/domain/legal_citation.dart';
-import 'package:cuentla/features/tax_engine/domain/rate_percent.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/breakdown_line.dart';
+import 'package:kontla/api/generated/models/breakdown_line_tax.dart';
+import 'package:kontla/api/generated/models/citation.dart';
+import 'package:kontla/features/tax_engine/domain/breakdown_groups.dart';
+import 'package:kontla/features/tax_engine/domain/legal_citation.dart';
+import 'package:kontla/features/tax_engine/domain/rate_percent.dart';
 
 import 'breakdown_fixtures.dart';
 

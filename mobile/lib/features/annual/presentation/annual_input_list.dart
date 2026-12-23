@@ -1,9 +1,9 @@
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Room under the last row so an extended floating button never covers it.
 const double _fabClearance = 96;

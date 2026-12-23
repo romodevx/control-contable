@@ -1,7 +1,7 @@
 import 'dart:io';
 
-import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
+import 'package:kontla/core/session/session.dart';
 
 /// The auth endpoints' common prefix. A 401 from any of them is the answer
 /// itself (bad credentials, bad code, bad or reused refresh token), never a

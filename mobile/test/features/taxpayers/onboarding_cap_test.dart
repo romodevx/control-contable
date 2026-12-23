@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/features/taxpayers/domain/taxpayer_cap.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/features/taxpayers/domain/taxpayer_cap.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_screen.dart';
 
 import 'pump_onboarding.dart';
 import 'taxpayers_fakes.dart';

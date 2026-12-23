@@ -7,11 +7,11 @@ library;
 
 import 'dart:io';
 
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
 
 final String _mockUrl = Platform.environment['MOCK_API_URL'] ?? '';
 

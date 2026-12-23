@@ -22,8 +22,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
-	legalsources "github.com/romodevx/cuentla/backend/internal/legalcorpus/sources"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/domain"
+	legalsources "github.com/romodevx/kontla/backend/internal/legalcorpus/sources"
 )
 
 // Source is the reviewed, pinned metadata for one official document.

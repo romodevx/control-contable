@@ -8,13 +8,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	authdomain "github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	remdomain "github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	remusecase "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
-	tpdomain "github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
-	tpusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	authdomain "github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	remdomain "github.com/romodevx/kontla/backend/internal/reminders/domain"
+	remusecase "github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // randomSecret is a fresh 32-byte key: no key material is ever committed.

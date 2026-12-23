@@ -3,7 +3,7 @@ package expenseshttp
 import (
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // writeBudget is the per-user write budget of module_expenses (M4-07, as

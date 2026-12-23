@@ -1,9 +1,9 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/widgets/cobalto/switch_row.dart';
-import 'package:cuentla/features/reminders/domain/push_token.dart';
-import 'package:cuentla/features/reminders/presentation/reminders_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/widgets/cobalto/switch_row.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
+import 'package:kontla/features/reminders/presentation/reminders_screen.dart';
 
 import 'pump_reminders.dart';
 import 'reminders_fixtures.dart';

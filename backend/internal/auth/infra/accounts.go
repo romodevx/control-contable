@@ -9,10 +9,10 @@ import (
 	"github.com/jackc/pgx/v5/pgconn"
 	"gorm.io/gorm/clause"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 const (

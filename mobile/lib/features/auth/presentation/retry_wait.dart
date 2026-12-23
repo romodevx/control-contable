@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:cuentla/core/time/countdown.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:kontla/core/time/countdown.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The live `m:ss` left before another try after a `429` (`Retry-After`).
 /// Not a live region: it changes every second; the form notice is announced

@@ -1,8 +1,8 @@
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/features/taxpayers/application/activity_catalog_search.dart';
-import 'package:cuentla/features/taxpayers/application/activity_suggestion.dart';
-import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/features/taxpayers/application/activity_catalog_search.dart';
+import 'package:kontla/features/taxpayers/application/activity_suggestion.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Seconds in a minute, for the `Retry-After` copy.
 const int _secondsPerMinute = 60;

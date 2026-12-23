@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/refs"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/refs"
 )
 
 func TestValidateDatasetRejectsTamperingAndBadMetadata(t *testing.T) {

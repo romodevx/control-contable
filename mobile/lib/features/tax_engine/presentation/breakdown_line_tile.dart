@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/breakdown_line.dart';
-import 'package:cuentla/api/generated/models/breakdown_line_operation.dart';
-import 'package:cuentla/features/tax_engine/presentation/computation_line_tile.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/breakdown_line.dart';
+import 'package:kontla/api/generated/models/breakdown_line_operation.dart';
+import 'package:kontla/features/tax_engine/presentation/computation_line_tile.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `source` prefixes of the contract (`BreakdownLine.source`).
 const String _records = 'records';

@@ -30,17 +30,17 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/infra/anthropicai"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	"github.com/romodevx/cuentla/backend/internal/platform/usertext"
-	taxpayerdomain "github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/infra/anthropicai"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/usertext"
+	taxpayerdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 const (

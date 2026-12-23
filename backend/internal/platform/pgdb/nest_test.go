@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"gorm.io/gorm"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const (
@@ -21,7 +21,7 @@ const (
 // the same rules against PostgreSQL.
 func inUnitOfWork(t *testing.T, owner *TxManager, userID string, readOnly bool) (context.Context, *gorm.DB) {
 	t.Helper()
-	pool, err := Open("postgres://cc_app@127.0.0.1:1/control_contable?sslmode=disable")
+	pool, err := Open("postgres://cc_app@127.0.0.1:1/kontla?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(func() { assert.NoError(t, pool.Close()) })
 	db, err := openGorm(pool)

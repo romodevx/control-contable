@@ -1,10 +1,10 @@
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/purchases/dev_purchases_gateway.dart';
-import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
-import 'package:cuentla/core/purchases/purchases_gateway.dart';
-import 'package:cuentla/core/purchases/rcfake_purchases_gateway.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/purchases/dev_purchases_gateway.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/purchases/rcfake_purchases_gateway.dart';
 
 PurchasesGateway _gatewayFor(
   AppConfig config, {

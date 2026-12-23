@@ -5,10 +5,10 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	remindersholidays "github.com/romodevx/cuentla/backend/internal/reminders/infra/holidays"
-	taxholidays "github.com/romodevx/cuentla/backend/internal/taxengine/infra/holidays"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	remindersholidays "github.com/romodevx/kontla/backend/internal/reminders/infra/holidays"
+	taxholidays "github.com/romodevx/kontla/backend/internal/taxengine/infra/holidays"
 )
 
 // errHolidaysWiring reports a boot read of the holidays without its ports.

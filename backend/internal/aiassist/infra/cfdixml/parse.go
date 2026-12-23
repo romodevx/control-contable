@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 const (

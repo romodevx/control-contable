@@ -13,13 +13,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	taxpayershttp "github.com/romodevx/cuentla/backend/internal/taxpayers/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	taxpayershttp "github.com/romodevx/kontla/backend/internal/taxpayers/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 const (

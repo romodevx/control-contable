@@ -1,19 +1,18 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime_option_def_type.dart';
-import 'package:cuentla/api/generated/models/tax_input_def_kind.dart';
-import 'package:cuentla/api/generated/models/warning.dart';
-import 'package:cuentla/api/generated/models/warning_code.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime_option_def_type.dart';
+import 'package:kontla/api/generated/models/tax_input_def_kind.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/api/generated/models/warning_code.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_screen.dart';
 
 import '../../helpers/spoken_labels.dart';
-
 import 'pump_onboarding.dart';
 import 'taxpayers_fakes.dart';
 

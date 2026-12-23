@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/access_level.dart';
-import 'package:cuentla/api/generated/models/access_summary.dart';
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/widgets/cobalto/nav_row.dart';
-import 'package:cuentla/core/widgets/cobalto/section_card.dart';
-import 'package:cuentla/features/ai_assist/application/ai_quota.dart';
-import 'package:cuentla/features/auth/application/legal_documents.dart';
-import 'package:cuentla/features/auth/application/profile.dart';
-import 'package:cuentla/features/auth/presentation/legal_document_link.dart';
-import 'package:cuentla/features/reminders/reminders_routes.dart';
-import 'package:cuentla/features/subscriptions/presentation/manage_subscription_link.dart';
-import 'package:cuentla/features/subscriptions/subscriptions_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/access_summary.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/widgets/cobalto/nav_row.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/features/ai_assist/application/ai_quota.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/application/profile.dart';
+import 'package:kontla/features/auth/presentation/legal_document_link.dart';
+import 'package:kontla/features/reminders/reminders_routes.dart';
+import 'package:kontla/features/subscriptions/presentation/manage_subscription_link.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Ajustes' "Cuenta" card: the plan status, Recordatorios, the AI use
 /// (read-only: no per-user switch exists, §6) and the privacy notice. Each

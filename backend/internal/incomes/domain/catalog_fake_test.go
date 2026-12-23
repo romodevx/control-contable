@@ -5,9 +5,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/incomes/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // datedRate is one parameter value with an inclusive validity range; a zero

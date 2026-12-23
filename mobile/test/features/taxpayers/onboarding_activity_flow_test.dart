@@ -1,10 +1,10 @@
 import 'dart:convert';
 
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
-import 'package:cuentla/features/taxpayers/domain/chosen_activity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/domain/chosen_activity.dart';
 
 import 'taxpayers_fakes.dart';
 

@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/api/generated/models/taxpayer_economic_activity.dart';
-import 'package:cuentla/api/generated/models/taxpayer_economic_activity_source.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/taxpayers/presentation/activity_picker.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
-import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/economic_activity_selection.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/api/generated/models/taxpayer_economic_activity.dart';
+import 'package:kontla/api/generated/models/taxpayer_economic_activity_source.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_picker.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 import '../../helpers/cobalto_a11y.dart';
 import 'pump_onboarding.dart';

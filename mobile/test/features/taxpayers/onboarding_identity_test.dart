@@ -1,11 +1,11 @@
 import 'dart:ui' show Tristate;
 
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_screen.dart';
 
 import 'pump_onboarding.dart';
 

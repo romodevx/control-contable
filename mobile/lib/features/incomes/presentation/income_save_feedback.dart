@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/api/generated/models/warning.dart';
-import 'package:cuentla/core/access/paywall_sheet.dart';
-import 'package:cuentla/core/records/record_save.dart';
-import 'package:cuentla/core/records/record_save_toast.dart';
-import 'package:cuentla/core/records/stacked_undo.dart';
-import 'package:cuentla/features/incomes/presentation/income_form_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/records/record_save.dart';
+import 'package:kontla/core/records/record_save_toast.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/features/incomes/presentation/income_form_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Opens the paywall over the form (its data stays): the incomes trial cap
 /// names the cap; otherwise the read-only message.

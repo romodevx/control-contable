@@ -24,7 +24,7 @@ the screen keeps the same settings and due dates
 
 | Control | Default | Behaviour |
 |---|---|---|
-| **Recibir recordatorios de pago** | off | Turning it on asks the OS permission **first** (never at launch). Granted → the device registers and the setting saves. Denied → "Las notificaciones están bloqueadas para Cuentla…" with **"Abrir ajustes del sistema"**; the app never re-prompts. A build without Firebase shows "Notificaciones no disponibles en esta versión de la app." and the switch does not move |
+| **Recibir recordatorios de pago** | off | Turning it on asks the OS permission **first** (never at launch). Granted → the device registers and the setting saves. Denied → "Las notificaciones están bloqueadas para Kontla…" with **"Abrir ajustes del sistema"**; the app never re-prompts. A build without Firebase shows "Notificaciones no disponibles en esta versión de la app." and the switch does not move |
 | **Recordatorio anticipado** | "El día 14 del mes de pago" | Days 1..16, or "Sin recordatorio anticipado". A nominal calendar day: sent even on a weekend (OQ-R4) |
 | **Avisarme el día del vencimiento** | on | On the due date **after** any move (below) |
 | **Hora del aviso** | "10:00 (hora del centro de México)" | Platform time picker ("Cambiar"). America/Mexico_City for everyone; per-user zones are out of scope |
@@ -55,7 +55,7 @@ the screen keeps the same settings and due dates
 - Taxpayers by **`display_name`** only, up to 3, then "y N más", in the switcher's order; only the
   non-archived ones whose due date is that day (a 621-only taxpayer appears in its bimester's
   month). Nobody due → nothing is sent (`skipped`).
-- Tapping it opens the estimate of that period (`cuentla://estimate?period=YYYY-MM`,
+- Tapping it opens the estimate of that period (`kontla://estimate?period=YYYY-MM`,
   carried in the push payload); Home when `module_tax_engine` is OFF at tap time.
 - Never in a payload: an RFC, an id, a regime code, a push token.
 
@@ -244,9 +244,9 @@ it by hand. CI (`make api-error-tables-check`) fails when it differs from `opena
 
 | Gate | Verdict | Notes |
 |---|---|---|
-| M9-12 QA ([report](../../.gstack/qa-reports/qa-report-reminders-2026-10-15.md), [PR #170](https://github.com/romodevx/cuentla/pull/170)) | **Pass**, no app defect | Android emulator against its own empty stack; settings screen, autosave and revert, "Próximos vencimientos" (19 Oct moved by the weekend), engine OFF hides amounts, flag OFF hides the entry. Live API: calendar, holiday move on a copy, claim with no oracle, validation. Worker with a fake sender: exactly-once at 2 × 2 and 8 × 3 instances, `UNREGISTERED` cleanup, never late, amounts only with opt-in. Purge (30 days, 13 months) and account deletion on a copy. **Live push blocked** (OB9), iOS (OB6) |
-| M9-13 tech lead ([review on PR #170](https://github.com/romodevx/cuentla/pull/170)) | **PASS** after two fixes | QA O3: a worker without FCM consumed the day's reminders; it now skips before claiming (`PushSwitch`). One bimonthly rule: `fiscal.PaysBimonthly` / `fiscal.RegimeRIF` replace two copies. Canon checklist clean (TDD, ports at the consumer, no `time.Now`, bounded `errgroup`, goleak) |
-| M9-14 security ([verdict on PR #170](https://github.com/romodevx/cuentla/pull/170), follow-ups [PR #172](https://github.com/romodevx/cuentla/pull/172)) | **PASS**, no blocking finding | Amounts gate, payload copy, token lifecycle and claim, no token in logs, FCM credentials from the secret source, RLS ENABLE + FORCE with column grants, retention, flag `404`, budgets, Firebase files git-ignored. F1 (logout deletes the device), F2 (FCM attribution, payload cap) and F3 (OSV scan of `pubspec.lock`) fixed in #172, plus one more blocker found there (a leftover registration was kept for a new user without OS permission) |
+| M9-12 QA ([report](../../.gstack/qa-reports/qa-report-reminders-2026-10-15.md), [PR #170](https://github.com/romodevx/kontla/pull/170)) | **Pass**, no app defect | Android emulator against its own empty stack; settings screen, autosave and revert, "Próximos vencimientos" (19 Oct moved by the weekend), engine OFF hides amounts, flag OFF hides the entry. Live API: calendar, holiday move on a copy, claim with no oracle, validation. Worker with a fake sender: exactly-once at 2 × 2 and 8 × 3 instances, `UNREGISTERED` cleanup, never late, amounts only with opt-in. Purge (30 days, 13 months) and account deletion on a copy. **Live push blocked** (OB9), iOS (OB6) |
+| M9-13 tech lead ([review on PR #170](https://github.com/romodevx/kontla/pull/170)) | **PASS** after two fixes | QA O3: a worker without FCM consumed the day's reminders; it now skips before claiming (`PushSwitch`). One bimonthly rule: `fiscal.PaysBimonthly` / `fiscal.RegimeRIF` replace two copies. Canon checklist clean (TDD, ports at the consumer, no `time.Now`, bounded `errgroup`, goleak) |
+| M9-14 security ([verdict on PR #170](https://github.com/romodevx/kontla/pull/170), follow-ups [PR #172](https://github.com/romodevx/kontla/pull/172)) | **PASS**, no blocking finding | Amounts gate, payload copy, token lifecycle and claim, no token in logs, FCM credentials from the secret source, RLS ENABLE + FORCE with column grants, retention, flag `404`, budgets, Firebase files git-ignored. F1 (logout deletes the device), F2 (FCM attribution, payload cap) and F3 (OSV scan of `pubspec.lock`) fixed in #172, plus one more blocker found there (a leftover registration was kept for a new user without OS permission) |
 
 ## Decisions
 

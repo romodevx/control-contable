@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/clients/auth_client.dart';
-import 'package:cuentla/api/generated/models/auth_session.dart';
-import 'package:cuentla/api/generated/models/legal_document.dart';
-import 'package:cuentla/api/generated/models/login_request.dart';
-import 'package:cuentla/api/generated/models/logout_request.dart';
-import 'package:cuentla/api/generated/models/register_request.dart';
-import 'package:cuentla/api/generated/models/resend_verification_request.dart';
-import 'package:cuentla/api/generated/models/verify_email_request.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/auth_client.dart';
+import 'package:kontla/api/generated/models/auth_session.dart';
+import 'package:kontla/api/generated/models/legal_document.dart';
+import 'package:kontla/api/generated/models/login_request.dart';
+import 'package:kontla/api/generated/models/logout_request.dart';
+import 'package:kontla/api/generated/models/register_request.dart';
+import 'package:kontla/api/generated/models/resend_verification_request.dart';
+import 'package:kontla/api/generated/models/verify_email_request.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The sign-up and session operations of `module_auth`. Every method throws an
 /// `ApiFailure` when the server refuses or cannot be reached.

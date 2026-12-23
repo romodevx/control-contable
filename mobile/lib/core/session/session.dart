@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/clients/auth_client.dart';
-import 'package:cuentla/api/generated/models/refresh_request.dart';
-import 'package:cuentla/api/generated/models/token_pair.dart';
-import 'package:cuentla/core/diagnostics/error_reporter.dart';
-import 'package:cuentla/core/network/api_dio.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/auth_client.dart';
+import 'package:kontla/api/generated/models/refresh_request.dart';
+import 'package:kontla/api/generated/models/token_pair.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/core/network/api_dio.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
 
 /// Whether someone is signed in.
 enum SessionStatus {

@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/userhash"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/userhash"
 )
 
 // insertConflictEvidenceSQL stores a conflict_multi_user inbox row naming both users,

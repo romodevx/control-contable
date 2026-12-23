@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
 )
 
 var errDatabaseDown = errors.New("database down")

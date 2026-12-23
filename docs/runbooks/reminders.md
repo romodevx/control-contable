@@ -8,7 +8,7 @@ does for the user: [module page](../modules/reminders.md).
 |---|---|
 | Owner | devops-sr (Firebase, secrets, deploys), db-sr (holidays migration), mobile release (config files, APNs), owner (Firebase and Apple accounts: OB9, OB7) |
 | Blocked by | **OB9** Firebase project, **OB7** Apple Developer account (APNs key), **OB6** Xcode (iOS build and walk) |
-| Gate | M9-13 tech lead **PASS**, M9-14 security **PASS** (2026-10-15, [PR #170](https://github.com/romodevx/cuentla/pull/170), follow-ups [PR #172](https://github.com/romodevx/cuentla/pull/172)) |
+| Gate | M9-13 tech lead **PASS**, M9-14 security **PASS** (2026-10-15, [PR #170](https://github.com/romodevx/kontla/pull/170), follow-ups [PR #172](https://github.com/romodevx/kontla/pull/172)) |
 | Calendar | Holidays for year N+1: open the task in **early December** of year N, merge before **20 December** (the December period is due in January of N+1) |
 
 Never commit a Firebase config file, a service account key, an APNs `.p8` key or a push token
@@ -38,10 +38,10 @@ One Firebase project per shared environment keeps staging pushes away from produ
 
    | Platform | Identifier |
    |---|---|
-   | Android prod | `mx.cuentla.app` |
-   | Android staging | `mx.cuentla.app.staging` |
-   | Android dev | `mx.cuentla.app.dev` |
-   | iOS | `mx.cuentla.app` (one scheme today; per-flavor bundle ids arrive with the iOS schemes, OB6) |
+   | Android prod | `mx.kontla.app` |
+   | Android staging | `mx.kontla.app.staging` |
+   | Android dev | `mx.kontla.app.dev` |
+   | iOS | `mx.kontla.app` (one scheme today; per-flavor bundle ids arrive with the iOS schemes, OB6) |
 
 4. **Sender credentials for the worker.** Preferred: run the worker as a dedicated service
    account and grant it the **Firebase Cloud Messaging API Admin** role (`roles/firebasecloudmessaging.admin`) on the project; leave

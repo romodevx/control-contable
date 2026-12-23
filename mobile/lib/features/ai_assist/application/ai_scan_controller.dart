@@ -2,12 +2,12 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:cuentla/api/generated/models/ai_quota.dart';
-import 'package:cuentla/api/generated/models/document_draft.dart';
-import 'package:cuentla/features/ai_assist/application/ai_error.dart';
-import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/features/ai_assist/application/ai_error.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
 
 /// Current phase of one invoice scan attempt.
 enum AiScanStatus {

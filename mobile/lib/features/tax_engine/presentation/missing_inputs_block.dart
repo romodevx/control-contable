@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/missing_input.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/taxpayers/domain/periods.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/missing_input.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// What an `incomplete` regime is missing ("Falta: …", each input with its
 /// months) and the CTA to the tax-inputs form at [location].

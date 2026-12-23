@@ -1,4 +1,4 @@
-# Data model — Cuentla
+# Data model — Kontla
 
 | Field | Value |
 |---|---|

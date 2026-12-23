@@ -1,10 +1,10 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_screen.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/add_regime_screen.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/regime_options_screen.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_screen.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/add_regime_screen.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/regime_options_screen.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
 
 /// Path parameter of a taxpayer's id.
 const String _taxpayerId = 'taxpayerId';

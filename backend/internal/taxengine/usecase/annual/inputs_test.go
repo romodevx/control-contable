@@ -6,13 +6,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 func (w *world) inputs() *annual.Inputs {

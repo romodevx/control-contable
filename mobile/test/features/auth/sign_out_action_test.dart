@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/features/auth/application/sign_out.dart';
-import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/features/auth/application/sign_out.dart';
+import 'package:kontla/features/auth/presentation/sign_out_button.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A sign-out that runs until the test lets it finish.
 class _HeldSignOut implements SignOut {

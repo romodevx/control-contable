@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
 
 /// An in-memory store (dev builds and tests): a scripted [offering] and
 /// outcomes, every call recorded in [calls]. Like the real SDK it refuses

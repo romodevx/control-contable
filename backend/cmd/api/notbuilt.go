@@ -5,7 +5,7 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
 )
 
 // errNotBuilt is what a not-built operation answers if it is ever reached:

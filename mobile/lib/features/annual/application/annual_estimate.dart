@@ -1,9 +1,9 @@
-import 'package:cuentla/api/generated/models/annual_breakdown.dart';
-import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
-import 'package:cuentla/api/generated/models/annual_estimate.dart';
-import 'package:cuentla/features/annual/data/annual_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/annual_breakdown.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/features/annual/data/annual_repository.dart';
 
 /// The fiscal year chosen on the annual screen: `null` is the default
 /// (`defaultAnnualYear`, which follows the clock). Forgotten when the

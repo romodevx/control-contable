@@ -7,9 +7,9 @@ import (
 	_ "image/png"
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/infra/upload"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/infra/upload"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 func TestGenerateDeterministicAndTruthValid(t *testing.T) {

@@ -1,13 +1,13 @@
-import 'package:cuentla/api/generated/models/expense.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
-import 'package:cuentla/features/expenses/presentation/expense_edit_screen.dart';
-import 'package:cuentla/features/expenses/presentation/expense_form_screen.dart';
-import 'package:cuentla/features/expenses/presentation/expenses_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
+import 'package:kontla/features/expenses/presentation/expense_edit_screen.dart';
+import 'package:kontla/features/expenses/presentation/expense_form_screen.dart';
+import 'package:kontla/features/expenses/presentation/expenses_screen.dart';
 
 /// Locations owned by `module_expenses`. They scope to the active
 /// taxpayer, so no taxpayer id travels in the location.

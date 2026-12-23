@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/api_client.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
 
 import '../../helpers/recording_adapter.dart';
 import '../tax_engine/estimate_fixtures.dart';

@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
 )
 
 func civil(year int, month time.Month, day int) time.Time {
@@ -94,7 +94,7 @@ func TestBuildNotification_SpecCopy(t *testing.T) {
 			require.NoError(t, err)
 			assert.Equal(t, tc.wantTitle, got.Title)
 			assert.Equal(t, tc.wantBody, got.Body)
-			assert.Equal(t, "cuentla://estimate?period=2026-04", got.DeepLink)
+			assert.Equal(t, "kontla://estimate?period=2026-04", got.DeepLink)
 		})
 	}
 }

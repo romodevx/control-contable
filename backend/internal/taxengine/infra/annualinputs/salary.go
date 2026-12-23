@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 const (

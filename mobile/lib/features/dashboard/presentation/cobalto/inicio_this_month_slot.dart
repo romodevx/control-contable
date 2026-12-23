@@ -1,17 +1,17 @@
-import 'package:cuentla/api/generated/models/dashboard_month.dart';
-import 'package:cuentla/api/generated/models/tax_result.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:cuentla/api/generated/models/taxpayer_iva_components.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/estimate_legend.dart';
-import 'package:cuentla/features/dashboard/presentation/month_card.dart';
-import 'package:cuentla/features/tax_engine/domain/iva.dart';
-import 'package:cuentla/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/dashboard_month.dart';
+import 'package:kontla/api/generated/models/tax_result.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/api/generated/models/taxpayer_iva_components.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/dashboard/presentation/month_card.dart';
+import 'package:kontla/features/tax_engine/domain/iva.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Cobalto Inicio's "Este mes" (PLAN-redesign-cobalto RD-3.4, §6): the
 /// month's income and expenses before IVA, the IVA charged and paid under

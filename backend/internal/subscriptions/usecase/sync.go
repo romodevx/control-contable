@@ -9,8 +9,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
 )
 
 // maxManagementURL is the subscriptions.management_url bound (CHECK and contract).

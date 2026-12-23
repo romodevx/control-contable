@@ -12,9 +12,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/keyrotation/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/keyrotation/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const (

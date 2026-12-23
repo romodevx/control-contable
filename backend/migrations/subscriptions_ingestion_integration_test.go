@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 // M7-3 (PLAN-subscriptions M7-3.2 / M7-3.4, security review M7-1 F5 / F6): the definers

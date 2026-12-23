@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	tpdomain "github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
-	tpusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // latestExpenses is the expenses store's lookup of a regime's latest live

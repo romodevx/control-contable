@@ -23,7 +23,7 @@ bool reachesFeatures(String path, String source) => _directive
 
 bool _isFeature(String path, String uri) {
   if (uri.startsWith('package:')) {
-    return uri.startsWith('package:cuentla/features/');
+    return uri.startsWith('package:kontla/features/');
   }
   if (uri.startsWith('dart:')) return false;
   return Uri.parse(path).resolve(uri).path.startsWith('lib/features/');
@@ -46,9 +46,9 @@ void main() {
   group('the check catches', () {
     const path = 'lib/core/widgets/thing.dart';
     final reaching = {
-      'a package import': "import 'package:cuentla/features/a.dart';",
-      'double quotes': 'import "package:cuentla/features/a.dart";',
-      'an export': "export 'package:cuentla/features/a.dart';",
+      'a package import': "import 'package:kontla/features/a.dart';",
+      'double quotes': 'import "package:kontla/features/a.dart";',
+      'an export': "export 'package:kontla/features/a.dart';",
       'a relative import': "import '../../features/a/b.dart';",
       'a relative export': 'export "../../features/a.dart" show A;',
       'a prefixed import': "import '../../features/a.dart' as a;",
@@ -58,12 +58,12 @@ void main() {
     }
 
     final clean = {
-      'core by package': "import 'package:cuentla/core/a.dart';",
+      'core by package': "import 'package:kontla/core/a.dart';",
       'core by relative path': "import '../flags/app_module.dart';",
       'the SDK': "import 'dart:io';",
       'another package': "import 'package:go_router/go_router.dart';",
       'a mention outside a directive':
-          "// see 'package:cuentla/features/a.dart'",
+          "// see 'package:kontla/features/a.dart'",
     };
     for (final MapEntry(key: name, value: source) in clean.entries) {
       test('not $name', () => expect(reachesFeatures(path, source), isFalse));

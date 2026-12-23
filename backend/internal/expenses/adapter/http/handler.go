@@ -5,10 +5,10 @@ package expenseshttp
 import (
 	"context"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/expenses/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 const (

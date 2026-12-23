@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/counterparty_kind.dart';
-import 'package:cuentla/features/incomes/presentation/income_labels.dart';
-import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/counterparty_kind.dart';
+import 'package:kontla/features/incomes/presentation/income_labels.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 import 'incomes_fakes.dart';
 

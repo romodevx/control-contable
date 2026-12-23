@@ -1,11 +1,11 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/features/auth/presentation/goodbye_screen.dart';
-import 'package:cuentla/features/auth/presentation/login_screen.dart';
-import 'package:cuentla/features/auth/presentation/profile_screen.dart';
-import 'package:cuentla/features/auth/presentation/register_screen.dart';
-import 'package:cuentla/features/auth/presentation/verify_email_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/auth/presentation/goodbye_screen.dart';
+import 'package:kontla/features/auth/presentation/login_screen.dart';
+import 'package:kontla/features/auth/presentation/profile_screen.dart';
+import 'package:kontla/features/auth/presentation/register_screen.dart';
+import 'package:kontla/features/auth/presentation/verify_email_screen.dart';
 
 /// Locations owned by `module_auth`.
 abstract final class AuthRoutes {

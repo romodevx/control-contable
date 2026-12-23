@@ -16,10 +16,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // The fail-closed suite of the TxManager (P0-12), run against the real identity

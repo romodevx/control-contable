@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 // Key re-seal migration (ADR-0012): the worker's cross-user list of the rows still

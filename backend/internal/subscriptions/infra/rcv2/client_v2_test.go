@@ -14,7 +14,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
 )
 
 // Recorded RevenueCat REST v2 shapes (https://www.revenuecat.com/docs/api-v2), with

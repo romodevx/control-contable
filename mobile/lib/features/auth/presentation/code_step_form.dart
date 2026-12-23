@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:cuentla/core/forms/app_form.dart';
-import 'package:cuentla/core/forms/app_text_field.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/forms/typed_fields.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/auth/application/pending_sign_up.dart';
-import 'package:cuentla/features/auth/application/resend_cooldown.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/features/auth/presentation/code_step_fields.dart';
-import 'package:cuentla/features/auth/presentation/resend_code.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/application/resend_cooldown.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/features/auth/presentation/code_step_fields.dart';
+import 'package:kontla/features/auth/presentation/resend_code.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The code step for the sign-up of [email]: the code (one-time-code
 /// autofill, sent as soon as it is complete), the password field when it

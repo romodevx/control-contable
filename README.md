@@ -1,4 +1,4 @@
-# Cuentla
+# Kontla
 
 A mobile app that estimates the monthly taxes a Mexican taxpayer will owe. Persona física and
 small persona moral taxpayers record what they earned and spent during the month, and the app
@@ -200,6 +200,6 @@ Open cross-module follow-ups, blockers and accepted risks are in
 
 ## Security
 
-Cuentla handles taxpayer data (RFC, CURP, income and expense records). Report
+Kontla handles taxpayer data (RFC, CURP, income and expense records). Report
 vulnerabilities privately as described in [SECURITY.md](SECURITY.md). Never open a public issue
 for one.

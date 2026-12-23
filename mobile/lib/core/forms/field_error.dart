@@ -1,4 +1,4 @@
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Why a field's value is not accepted. Kept as data, not text, so the
 /// validation policy runs without a `BuildContext` and the copy stays in the

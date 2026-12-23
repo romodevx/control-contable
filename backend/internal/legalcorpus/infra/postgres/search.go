@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // searchStatement ranks passages that match ANY query lexeme: retrieval runs

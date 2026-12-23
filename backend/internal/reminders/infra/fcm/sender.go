@@ -22,7 +22,7 @@ import (
 	"firebase.google.com/go/v4/messaging"
 	"google.golang.org/api/option"
 
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // DefaultSendTimeout bounds one Send, retries included: the spec's 30 s send

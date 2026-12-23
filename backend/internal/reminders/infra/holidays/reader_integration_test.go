@@ -10,11 +10,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/holidays"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/holidays"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

@@ -13,15 +13,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
-	"github.com/romodevx/cuentla/backend/internal/platform/access/accessgorm"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/infra"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/access/accessgorm"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/infra"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

@@ -3,7 +3,7 @@ package domain_test
 import (
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/domain"
 )
 
 func TestCitationValidationRequiresCandidateActiveResolutionAndMatchingHash(t *testing.T) {

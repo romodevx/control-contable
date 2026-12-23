@@ -1,13 +1,13 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 /// Every taxpayer of the signed-in user, archived ones too (at most 10),
 /// in `created_at` order: the one source the switcher, the settings and

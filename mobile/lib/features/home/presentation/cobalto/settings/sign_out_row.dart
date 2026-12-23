@@ -1,7 +1,7 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/auth/presentation/sign_out_button.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Ajustes' *Cerrar sesión* ([SignOutAction]): a full-width outlined
 /// button in the danger color, disabled while signing out. No

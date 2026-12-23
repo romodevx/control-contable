@@ -1,11 +1,11 @@
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
-import 'package:cuentla/features/taxpayers/application/regime_wizard.dart';
-import 'package:cuentla/features/taxpayers/domain/rfc.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/application/regime_wizard.dart';
+import 'package:kontla/features/taxpayers/domain/rfc.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `display_name` length limit (`TaxpayerCreate`).
 const int displayNameMaxLength = 80;

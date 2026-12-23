@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/access_level.dart';
-import 'package:cuentla/api/generated/models/access_summary.dart';
-import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/access_summary.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
 
 import '../../helpers/cobalto_a11y.dart';
 import 'pump_planes.dart';

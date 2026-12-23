@@ -16,9 +16,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // SQLSTATEs of claim_push_token's documented races: a concurrent claim of

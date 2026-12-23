@@ -6,7 +6,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
 )
 
 // MODULE-tax-engine §7: module_tax_engine is implied OFF when

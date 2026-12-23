@@ -1,10 +1,10 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/theme/directions/cobalto.dart';
-import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/theme/directions/cobalto.dart';
+import 'package:kontla/core/theme/directions/confianza_sobria.dart';
 
 /// A visual direction: the same tokens, designed once per brightness.
 ///

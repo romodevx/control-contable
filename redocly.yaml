@@ -2,7 +2,7 @@
 # Tool version is pinned in tools/contract/package.json (+ package-lock.json).
 # Policy behind these rules: docs/api/CONTRACT.md.
 apis:
-  cuentla:
+  kontla:
     root: docs/api/openapi.yaml
 
 plugins:

@@ -5,8 +5,8 @@ import (
 	"maps"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // regimeMonth keys one reader row.

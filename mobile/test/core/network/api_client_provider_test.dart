@@ -1,8 +1,8 @@
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/dio_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/dio_provider.dart';
 
 import '../../helpers/recording_adapter.dart';
 

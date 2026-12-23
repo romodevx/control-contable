@@ -1,8 +1,8 @@
-import 'package:cuentla/core/diagnostics/error_reporter.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/core/session/sign_out_steps.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/session/sign_out_steps.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 /// Signs out (US-A2c): asks the server to revoke the refresh token's
 /// family, then forgets the session on this device **whatever the server

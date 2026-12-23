@@ -4,8 +4,8 @@
 package taxpayershttp
 
 import (
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // Client-safe messages. They never echo the input, an option key or an RFC.

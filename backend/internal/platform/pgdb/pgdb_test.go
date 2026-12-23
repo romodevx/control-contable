@@ -8,13 +8,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // unreachableDSN points at a closed loopback port: connecting is refused at once,
 // so these unit tests prove what happens before (or instead of) a round trip.
-const unreachableDSN = "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1" //nolint:gosec // G101: fake password of a test fixture; the port is closed.
+const unreachableDSN = "postgres://cc_app:s3cr3t-pw@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1" //nolint:gosec // G101: fake password of a test fixture; the port is closed.
 
 const userA = "00000000-0000-4000-8000-00000000000a"
 

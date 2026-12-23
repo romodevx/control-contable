@@ -14,8 +14,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // Auth email outbox (M1-06 carry-over): register and resendVerification enqueue their

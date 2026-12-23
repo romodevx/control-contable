@@ -24,7 +24,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const (

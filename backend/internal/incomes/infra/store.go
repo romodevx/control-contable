@@ -16,11 +16,11 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 
-	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
-	"github.com/romodevx/cuentla/backend/internal/incomes/usecase"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/incomes/domain"
+	"github.com/romodevx/kontla/backend/internal/incomes/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 const table = "incomes"

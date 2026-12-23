@@ -1,8 +1,8 @@
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Weight of the hero amount (artboard Inicio: Bricolage Grotesque 800).
 const FontWeight _amountWeight = FontWeight.w800;

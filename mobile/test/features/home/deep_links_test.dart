@@ -1,23 +1,23 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
-import 'package:cuentla/features/annual/presentation/annual_entry_button.dart';
-import 'package:cuentla/features/auth/presentation/account_button.dart';
-import 'package:cuentla/features/auth/presentation/sign_out_button.dart';
-import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
-import 'package:cuentla/features/expenses/expenses_routes.dart';
-import 'package:cuentla/features/expenses/presentation/expenses_screen.dart';
-import 'package:cuentla/features/history/presentation/history_entry_button.dart';
-import 'package:cuentla/features/home/presentation/home_screen.dart';
-import 'package:cuentla/features/incomes/incomes_routes.dart';
-import 'package:cuentla/features/incomes/presentation/incomes_screen.dart';
-import 'package:cuentla/features/reminders/presentation/reminders_entry_button.dart';
-import 'package:cuentla/features/tax_engine/presentation/estimate_screen.dart';
-import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:kontla/features/annual/presentation/annual_entry_button.dart';
+import 'package:kontla/features/auth/presentation/account_button.dart';
+import 'package:kontla/features/auth/presentation/sign_out_button.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/expenses/presentation/expenses_screen.dart';
+import 'package:kontla/features/history/presentation/history_entry_button.dart';
+import 'package:kontla/features/home/presentation/home_screen.dart';
+import 'package:kontla/features/incomes/incomes_routes.dart';
+import 'package:kontla/features/incomes/presentation/incomes_screen.dart';
+import 'package:kontla/features/reminders/presentation/reminders_entry_button.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_screen.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../../helpers/flag_variants.dart';
 import '../auth/pump_auth.dart';
@@ -26,7 +26,7 @@ import '../reminders/pump_reminders.dart';
 import '../taxpayers/taxpayers_fakes.dart';
 import 'pump_shell.dart';
 
-const String _reminderLink = 'cuentla://estimate?period=2026-04';
+const String _reminderLink = 'kontla://estimate?period=2026-04';
 
 /// RD-2.3: every location outside the shell answers the same with the
 /// redesign ON and OFF, so links (reminder pushes, `/estimado`) keep working.

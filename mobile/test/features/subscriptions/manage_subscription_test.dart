@@ -1,6 +1,6 @@
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/features/subscriptions/domain/manage_subscription.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/features/subscriptions/domain/manage_subscription.dart';
 
 void main() {
   test('the server management_url when it is https', () {

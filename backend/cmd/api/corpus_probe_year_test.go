@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
 )
 
 // The startup corpus probe checks the Mexico City fiscal year, not the UTC one:

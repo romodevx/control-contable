@@ -6,12 +6,12 @@ package taxenginehttp
 import (
 	"context"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 const (

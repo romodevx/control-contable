@@ -7,8 +7,8 @@ import (
 	"net/http"
 	"runtime/debug"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
 )
 
 // errPanic marks a recovered panic; its text reaches the logs only.

@@ -7,9 +7,9 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
 // Worker implements usecase.Candidates and usecase.Purger over the cc_worker

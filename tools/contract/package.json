@@ -1,5 +1,5 @@
 {
-  "name": "cuentla-contract-tools",
+  "name": "kontla-contract-tools",
   "private": true,
   "description": "Pinned OpenAPI contract tooling. Run through `make contract-lint` from the repo root.",
   "type": "module",

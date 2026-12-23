@@ -1,9 +1,9 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/theme/directions/cobalto.dart';
-import 'package:cuentla/core/theme/directions/confianza_sobria.dart';
-import 'package:cuentla/core/widgets/estimate_legend.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/theme/directions/cobalto.dart';
+import 'package:kontla/core/theme/directions/confianza_sobria.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
 
 import '../../helpers/golden_harness.dart';
 import '../../helpers/pump_form.dart';

@@ -5,8 +5,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
 )
 
 func TestValidateGroundedClassificationDropsNonCandidateIDs(t *testing.T) {

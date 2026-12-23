@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/annual_tax.dart';
-import 'package:cuentla/api/generated/models/payment_source_counts.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/annual/presentation/annual_labels.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_tax.dart';
+import 'package:kontla/api/generated/models/payment_source_counts.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/annual/presentation/annual_labels.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A computed section's annual ISR: income, personal deductions (PF), the
 /// base (PF) or resultado fiscal (PM), the ISR, each credit, where the

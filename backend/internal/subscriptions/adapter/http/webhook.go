@@ -8,10 +8,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http/webhookauth"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/adapter/http/webhookauth"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
 // noStore is the webhook 200's Cache-Control.

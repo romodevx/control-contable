@@ -9,8 +9,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
 )
 
 // claimAttempts bounds the retries of a claim that lost a race in

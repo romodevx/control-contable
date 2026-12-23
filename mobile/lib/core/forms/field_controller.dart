@@ -1,6 +1,6 @@
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_field_model.dart';
 import 'package:flutter/widgets.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
 
 /// One text field's text, focus and error, and the house validation policy
 /// (~/.claude/rules/ui-forms-and-modals.md, "Validation and errors"):

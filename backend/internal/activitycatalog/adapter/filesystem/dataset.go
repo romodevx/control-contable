@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/romodevx/cuentla/backend/internal/activitycatalog/loader"
+	"github.com/romodevx/kontla/backend/internal/activitycatalog/loader"
 )
 
 const maxJSONLLineSize = 1 << 20

@@ -9,9 +9,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	expenses "github.com/romodevx/cuentla/backend/internal/expenses/usecase"
-	incomes "github.com/romodevx/cuentla/backend/internal/incomes/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	expenses "github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const (

@@ -3,7 +3,7 @@ package domain_test
 import (
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 func TestGroundingVerdictCanOnlyDowngrade(t *testing.T) {

@@ -1,7 +1,7 @@
 // Package domain defines legal corpus search contracts and pure text rules.
 package domain
 
-import "github.com/romodevx/cuentla/backend/internal/kernel/textnorm"
+import "github.com/romodevx/kontla/backend/internal/kernel/textnorm"
 
 // NormalizeText lowercases text, folds accents, collapses whitespace to one
 // ASCII space, and trims the result. Ingest and search queries share this rule.

@@ -1,9 +1,9 @@
-import 'package:cuentla/api/generated/models/dashboard_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/dashboard_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Income collected vs expenses paid this month (MODULE-dashboard US-D2),
 /// before IVA. A module that is OFF comes back `null` and its row is not

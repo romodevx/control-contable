@@ -6,7 +6,7 @@ import (
 	"io"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
 )
 
 // Tokens is a new token pair (contract TokenPair).

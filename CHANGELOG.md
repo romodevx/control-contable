@@ -32,10 +32,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
-- The product is now **Cuentla** (ADR-0020): app display name, l10n strings, docs and the OpenAPI
-  title; bundle and application ids `mx.cuentla.app`; Dart package `cuentla`; Go module
-  `github.com/romodevx/cuentla/backend`; deep link scheme `cuentla://`; database name, Terraform
-  labels and local compose names `cuentla`. Cryptographic labels, the frozen bearer realm,
+- The product is now **Kontla** (ADR-0020): app display name, l10n strings, docs and the OpenAPI
+  title; bundle and application ids `mx.kontla.app`; Dart package `kontla`; Go module
+  `github.com/romodevx/kontla/backend`; deep link scheme `kontla://`; database name, Terraform
+  labels and local compose names `kontla`. Cryptographic labels, the frozen bearer realm,
   token issuer and audience, and applied migrations keep the old name on purpose.
 - Subscriptions capacity figures corrected: one RevenueCat snapshot is three requests, so the app's
   sync share holds about 32 syncs a minute, the reserved webhook share about 72 pulls a minute and

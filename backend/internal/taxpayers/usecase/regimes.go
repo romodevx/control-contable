@@ -6,7 +6,7 @@ import (
 	"log/slog"
 	"maps"
 
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // Audit events of regime assignment (S-9).

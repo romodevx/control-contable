@@ -8,7 +8,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 const (

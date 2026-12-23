@@ -45,7 +45,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
-            - github.com/romodevx/cuentla/backend/internal
+            - github.com/romodevx/kontla/backend/internal
             # ADR-0004: NFKC password normalization. Exact package only;
             # internal/archtest pins the same allowlist.
             - golang.org/x/text/unicode/norm$
@@ -67,7 +67,7 @@ linters:
             - "!$test"
           allow:
             - $gostd
-            - github.com/romodevx/cuentla/backend/internal
+            - github.com/romodevx/kontla/backend/internal
             - golang.org/x/text/unicode/norm$
           deny:
             - pkg: net/http
@@ -128,6 +128,6 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/romodevx/cuentla
+        - github.com/romodevx/kontla
   exclusions:
     generated: strict

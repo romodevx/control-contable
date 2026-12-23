@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 // Identity migration (P0-11): users, user_usage, entitlements, email_verifications.

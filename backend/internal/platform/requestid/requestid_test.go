@@ -6,7 +6,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 func TestFrom(t *testing.T) {

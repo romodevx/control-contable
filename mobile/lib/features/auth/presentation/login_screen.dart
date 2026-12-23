@@ -1,25 +1,25 @@
-import 'package:cuentla/core/forms/app_form.dart';
-import 'package:cuentla/core/forms/app_text_field.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/forms/typed_fields.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/core/time/countdown.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/features/auth/presentation/login_fields.dart';
-import 'package:cuentla/features/auth/presentation/retry_wait.dart';
-import 'package:cuentla/features/auth/presentation/session_wipe_notice.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/time/countdown.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/features/auth/presentation/login_fields.dart';
+import 'package:kontla/features/auth/presentation/retry_wait.dart';
+import 'package:kontla/features/auth/presentation/session_wipe_notice.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Login (US-A2a): email and password on their own screen (2 fields; house
 /// UI rules). Bad credentials read as one generic message, whatever the

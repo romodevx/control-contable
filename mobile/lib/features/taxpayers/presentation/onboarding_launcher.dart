@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
-import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 /// Opens the onboarding by itself, once, when the signed-in user has no
 /// taxpayer at all (US-T1). Leaving the onboarding returns here and it does

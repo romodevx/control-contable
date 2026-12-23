@@ -7,10 +7,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/auth/infra"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/infra"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
 )
 
 func email(t *testing.T) domain.Email {

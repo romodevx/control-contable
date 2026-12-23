@@ -1,6 +1,6 @@
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/reminders/domain/uuid_v7.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/reminders/domain/uuid_v7.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// This installation's push identity on the device: the installation id

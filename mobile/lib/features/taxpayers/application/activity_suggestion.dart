@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/economic_activity_suggestion.dart';
-import 'package:cuentla/features/ai_assist/application/ai_error.dart';
-import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:cuentla/features/taxpayers/application/activity_timer.dart';
-import 'package:cuentla/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/economic_activity_suggestion.dart';
+import 'package:kontla/features/ai_assist/application/ai_error.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/taxpayers/application/activity_timer.dart';
+import 'package:kontla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
 
 /// `details[].code` of a description no catalog activity matches; any
 /// other `400` is about the description itself (`invisible_characters`,

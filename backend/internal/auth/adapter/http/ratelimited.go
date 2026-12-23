@@ -4,10 +4,10 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 // msgTooManyRequests is the 429 message, the same as the router's.

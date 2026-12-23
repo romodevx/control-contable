@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/reminders/application/push_messaging.dart';
-import 'package:cuentla/features/reminders/application/reminder_push_sync.dart';
-import 'package:cuentla/features/reminders/domain/reminder_deep_link.dart';
-import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/application/reminder_push_sync.dart';
+import 'package:kontla/features/reminders/domain/reminder_deep_link.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
 
 /// Wires push into the running app, above the router (composition root):
 /// registers the device after each sign-in while `module_reminders` is on,

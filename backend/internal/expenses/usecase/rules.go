@@ -4,8 +4,8 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // WarningProvisionalParameters is the use case's warning on paid_on: the

@@ -13,8 +13,8 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 func TestStoreConsentAndIdempotencyUseCallerTransactionAnd24HourWindow(t *testing.T) {

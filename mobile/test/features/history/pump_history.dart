@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/history_viewed_request.dart';
-import 'package:cuentla/api/generated/models/history_year.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/annual/data/annual_inputs_repository.dart';
-import 'package:cuentla/features/annual/data/annual_repository.dart';
-import 'package:cuentla/features/expenses/data/expenses_repository.dart';
-import 'package:cuentla/features/history/data/history_repository.dart';
-import 'package:cuentla/features/history/history_routes.dart';
-import 'package:cuentla/features/incomes/data/incomes_repository.dart';
-import 'package:cuentla/features/tax_engine/data/tax_engine_repository.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/history_viewed_request.dart';
+import 'package:kontla/api/generated/models/history_year.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/annual/data/annual_inputs_repository.dart';
+import 'package:kontla/features/annual/data/annual_repository.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
+import 'package:kontla/features/history/data/history_repository.dart';
+import 'package:kontla/features/history/history_routes.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
+import 'package:kontla/features/tax_engine/data/tax_engine_repository.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../../helpers/pump_app.dart';
 import '../annual/pump_annual.dart' show FakeAnnualRepository;
@@ -145,7 +145,7 @@ class HistoryHarness {
             taxpayer(regimes: [heldRegime('612')]),
           ],
     );
-    await pumpCuentlaApp(
+    await pumpKontlaApp(
       tester,
       brightness: brightness,
       enabledModules: {...modules, if (redesign) AppModule.redesignCobalto},

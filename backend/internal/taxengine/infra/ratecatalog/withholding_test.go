@@ -6,12 +6,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	expenses "github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	incomes "github.com/romodevx/cuentla/backend/internal/incomes/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/infra/ratecatalog"
+	expenses "github.com/romodevx/kontla/backend/internal/expenses/domain"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/taxengine/infra/ratecatalog"
 )
 
 // withholdingRates is the consumer-side shape fiscal.DeriveWithholdings

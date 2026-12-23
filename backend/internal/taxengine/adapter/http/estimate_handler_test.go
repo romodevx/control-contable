@@ -11,14 +11,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	taxenginehttp "github.com/romodevx/cuentla/backend/internal/taxengine/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // fakeEstimates records the call and answers the canned estimate,

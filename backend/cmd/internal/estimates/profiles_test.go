@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	taxdomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
-	tpdomain "github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
-	tpusecase "github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	taxdomain "github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/kontla/backend/internal/taxengine/usecase"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // fakeProfiles answers a canned taxpayers profile.

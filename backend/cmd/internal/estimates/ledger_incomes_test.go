@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	incomesinfra "github.com/romodevx/cuentla/backend/internal/incomes/infra"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	incomesinfra "github.com/romodevx/kontla/backend/internal/incomes/infra"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // fakeIncomeSums records the query and answers with rows or err.

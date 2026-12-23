@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 // dbURL is a fixture: tests check it is never printed. Its sslmode passes the

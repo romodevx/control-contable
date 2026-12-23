@@ -8,8 +8,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
 )
 
 // ErrCircuitOpen identifies requests refused while the provider circuit is open.

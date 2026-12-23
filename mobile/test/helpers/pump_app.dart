@@ -1,14 +1,14 @@
-import 'package:cuentla/app/app.dart';
-import 'package:cuentla/app/feature_modules.dart';
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_repository.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/app/app.dart';
+import 'package:kontla/app/feature_modules.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -28,7 +28,7 @@ final AppConfig testConfig = AppConfig.resolve(flavor: AppFlavor.dev);
 /// reads the push installation marker, M9 security gate F1). [settle]
 /// `false` pumps a few frames instead of settling, for a screen that shows
 /// an endless spinner while it loads.
-Future<void> pumpCuentlaApp(
+Future<void> pumpKontlaApp(
   WidgetTester tester, {
   Brightness brightness = Brightness.light,
   List<Override> overrides = const [],
@@ -56,7 +56,7 @@ Future<void> pumpCuentlaApp(
         ),
         ...overrides,
       ],
-      child: const CuentlaApp(),
+      child: const KontlaApp(),
     ),
   );
   if (settle) {

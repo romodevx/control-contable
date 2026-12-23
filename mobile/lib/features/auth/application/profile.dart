@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/me.dart';
-import 'package:cuentla/api/generated/models/user.dart';
-import 'package:cuentla/features/auth/data/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/me.dart';
+import 'package:kontla/api/generated/models/user.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
 
 /// The signed-in user's profile and access state (`GET /v1/me`), read once
 /// per visit to the account screen. A failed load shows a retry button: no

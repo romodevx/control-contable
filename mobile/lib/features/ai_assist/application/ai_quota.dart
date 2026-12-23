@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/ai_quota.dart';
-import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
 
 /// The user's AI allowance and access level (`GET /v1/me/ai-quota`), read
 /// each time a screen shows it (Ajustes, read-only). Watch it only while

@@ -1,13 +1,13 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/initials_avatar.dart';
-import 'package:cuentla/core/widgets/cobalto/text_weight.dart';
-import 'package:cuentla/features/auth/application/profile.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/initials_avatar.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
+import 'package:kontla/features/auth/application/profile.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Ajustes' account card: the user's initials, name and email on the hero
 /// color; one control that opens Mi cuenta. Until the profile loads (or

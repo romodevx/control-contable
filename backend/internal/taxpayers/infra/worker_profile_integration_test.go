@@ -11,10 +11,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/infra"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/infra"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 func TestProfileStore_ReadsProfileAsWorkerButFullStoreIsDenied(t *testing.T) {

@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/token_pair.dart';
-import 'package:cuentla/core/session/refresh_token_store.dart';
 import 'package:flutter/services.dart';
+import 'package:kontla/api/generated/models/token_pair.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
 
 /// A token pair as `login`, `verifyEmail` or `refreshSession` answer it.
 TokenPair tokenPair({required String access, required String refresh}) =>

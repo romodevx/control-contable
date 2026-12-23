@@ -1,7 +1,7 @@
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/auth/application/delete_account.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/application/delete_account.dart';
 
 import '../../helpers/session_fakes.dart';
 import '../../helpers/synthetic_password.dart';

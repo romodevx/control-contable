@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
 )
 
 // recordModuleRoutes are the 7 operations of each record module, written by

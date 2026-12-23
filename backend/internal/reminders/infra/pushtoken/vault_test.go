@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/pushtoken"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/pushtoken"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 const (

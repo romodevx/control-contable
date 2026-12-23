@@ -1,5 +1,5 @@
-import 'package:cuentla/api/generated/models/breakdown_line.dart';
-import 'package:cuentla/api/generated/models/breakdown_line_tax.dart';
+import 'package:kontla/api/generated/models/breakdown_line.dart';
+import 'package:kontla/api/generated/models/breakdown_line_tax.dart';
 
 /// The lines of one tax of a breakdown, in `seq` order.
 typedef BreakdownGroup = ({BreakdownLineTax tax, List<BreakdownLine> lines});

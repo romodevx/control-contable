@@ -8,13 +8,13 @@ library;
 
 import 'dart:io';
 
-import 'package:cuentla/api/generated/models/register_request.dart';
-import 'package:cuentla/api/generated/models/verify_email_request.dart';
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/features/auth/application/legal_documents.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/register_request.dart';
+import 'package:kontla/api/generated/models/verify_email_request.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 import '../helpers/synthetic_password.dart';
 

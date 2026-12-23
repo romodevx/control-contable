@@ -1,5 +1,5 @@
-import 'package:cuentla/features/taxpayers/domain/decimal_rate.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/features/taxpayers/domain/decimal_rate.dart';
 
 void main() {
   group('parseDecimalRate (es-MX input, canonical DecimalRate out)', () {

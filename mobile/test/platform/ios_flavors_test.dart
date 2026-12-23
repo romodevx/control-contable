@@ -14,7 +14,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _pbxprojPath = 'ios/Runner.xcodeproj/project.pbxproj';
 const _schemesDir = 'ios/Runner.xcodeproj/xcshareddata/xcschemes';
 const _infoPlistPath = 'ios/Runner/Info.plist';
-const _baseBundleId = 'mx.cuentla.app';
+const _baseBundleId = 'mx.kontla.app';
 const _testsBundleId = '$_baseBundleId.RunnerTests';
 
 class _Flavor {
@@ -26,9 +26,9 @@ class _Flavor {
 }
 
 const _flavors = [
-  _Flavor('dev', '$_baseBundleId.dev', 'Cuentla Dev'),
-  _Flavor('staging', '$_baseBundleId.staging', 'Cuentla Staging'),
-  _Flavor('prod', _baseBundleId, 'Cuentla'),
+  _Flavor('dev', '$_baseBundleId.dev', 'Kontla Dev'),
+  _Flavor('staging', '$_baseBundleId.staging', 'Kontla Staging'),
+  _Flavor('prod', _baseBundleId, 'Kontla'),
 ];
 
 /// Build type → the Flutter xcconfig its configurations must be based on.
@@ -157,11 +157,7 @@ void main() {
 
     expect(runnerDefaults, hasLength(3));
     for (final config in runnerDefaults) {
-      expect(
-        config.setting('APP_DISPLAY_NAME'),
-        'Cuentla',
-        reason: config.name,
-      );
+      expect(config.setting('APP_DISPLAY_NAME'), 'Kontla', reason: config.name);
     }
   });
 }

@@ -1,5 +1,5 @@
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/core/forms/choice_controllers.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
 
 /// Housing rent carries no IVA (LIVA 20 fr. II): while a form says the
 /// rent is for housing, its IVA rate field is held at exempt; when it stops,

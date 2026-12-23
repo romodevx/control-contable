@@ -7,8 +7,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit/ratelimitpg"
 )
 
 const budgetKey = "all-revenuecat-reads"

@@ -1,7 +1,7 @@
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// One line of a [RecordTotalsCard]: a label and an amount in centavos
 /// (negative for what is subtracted, shown with a real minus).

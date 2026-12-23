@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/core/access/paywall_sheet.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `details[].code` of a write on an archived taxpayer.
 const String taxpayerArchivedDetail = 'taxpayer_archived';

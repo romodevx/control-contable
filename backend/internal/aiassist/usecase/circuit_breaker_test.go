@@ -11,7 +11,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 func TestCircuitBreakerOpenHalfOpenClose(t *testing.T) {

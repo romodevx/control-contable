@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/annual_regime_tax_input.dart';
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/annual/application/annual_estimate.dart';
-import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/annual_regime_tax_input.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The regimes' annual tax inputs (losses, PTU paid, depreciation), shown
 /// read-only: each is owned by the regime's tax-inputs form (one source per

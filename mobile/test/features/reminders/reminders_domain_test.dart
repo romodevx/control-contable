@@ -1,13 +1,13 @@
 import 'dart:math';
 
-import 'package:cuentla/api/generated/models/tax_calendar_entry.dart';
-import 'package:cuentla/api/generated/models/tax_calendar_moved_reason.dart';
-import 'package:cuentla/api/generated/models/tax_obligation.dart';
-import 'package:cuentla/features/reminders/domain/push_token.dart';
-import 'package:cuentla/features/reminders/domain/reminder_deep_link.dart';
-import 'package:cuentla/features/reminders/domain/upcoming_due_dates.dart';
-import 'package:cuentla/features/reminders/domain/uuid_v7.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/tax_calendar_entry.dart';
+import 'package:kontla/api/generated/models/tax_calendar_moved_reason.dart';
+import 'package:kontla/api/generated/models/tax_obligation.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
+import 'package:kontla/features/reminders/domain/reminder_deep_link.dart';
+import 'package:kontla/features/reminders/domain/upcoming_due_dates.dart';
+import 'package:kontla/features/reminders/domain/uuid_v7.dart';
 
 TaxCalendarEntry _entry(String period, String due, {bool moved = false}) =>
     TaxCalendarEntry(
@@ -69,10 +69,10 @@ void main() {
 
   group('estimatePeriodOfLink', () {
     for (final (link, period) in [
-      ('cuentla://estimate?period=2026-04', '2026-04'),
-      ('cuentla://estimate?period=2026-4', null),
-      ('cuentla://estimate', null),
-      ('cuentla://history?period=2026-04', null),
+      ('kontla://estimate?period=2026-04', '2026-04'),
+      ('kontla://estimate?period=2026-4', null),
+      ('kontla://estimate', null),
+      ('kontla://history?period=2026-04', null),
       ('https://estimate?period=2026-04', null),
       ('not a link', null),
     ]) {

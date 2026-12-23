@@ -1,17 +1,17 @@
-import 'package:cuentla/api/generated/models/annual_estimate.dart';
-import 'package:cuentla/api/generated/models/disclaimer.dart';
-import 'package:cuentla/api/generated/models/disclaimer_code.dart';
-import 'package:cuentla/api/generated/models/disclaimer_severity.dart';
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/estimate_legend.dart';
-import 'package:cuentla/features/annual/presentation/annual_headline_card.dart';
-import 'package:cuentla/features/annual/presentation/annual_inputs_block.dart';
-import 'package:cuentla/features/annual/presentation/annual_section_card.dart';
-import 'package:cuentla/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:cuentla/features/tax_engine/presentation/estimate_states.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/api/generated/models/disclaimer.dart';
+import 'package:kontla/api/generated/models/disclaimer_code.dart';
+import 'package:kontla/api/generated/models/disclaimer_severity.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/annual/presentation/annual_headline_card.dart';
+import 'package:kontla/features/annual/presentation/annual_inputs_block.dart';
+import 'package:kontla/features/annual/presentation/annual_section_card.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_states.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A loaded annual estimate, in the reading order of MODULE-annual §7: the
 /// strong CPA banner above every figure, the mandatory legend right above

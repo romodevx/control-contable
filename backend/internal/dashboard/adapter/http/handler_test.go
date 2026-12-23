@@ -12,15 +12,15 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	dashboardhttp "github.com/romodevx/cuentla/backend/internal/dashboard/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/dashboard/domain"
-	"github.com/romodevx/cuentla/backend/internal/dashboard/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/access"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	dashboardhttp "github.com/romodevx/kontla/backend/internal/dashboard/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/dashboard/domain"
+	"github.com/romodevx/kontla/backend/internal/dashboard/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 const (

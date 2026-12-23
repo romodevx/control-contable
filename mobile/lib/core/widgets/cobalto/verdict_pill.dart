@@ -1,6 +1,6 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// Alpha of the pill's tint over the card surface.
 const double _tintAlpha = 0.12;

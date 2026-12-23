@@ -4,7 +4,7 @@
 swagger_parser:
   schema_path: build/openapi/openapi.json
   output_directory: lib/api/generated
-  name: cuentla_api
+  name: kontla_api
   language: dart
   json_serializer: freezed
   use_freezed3: true

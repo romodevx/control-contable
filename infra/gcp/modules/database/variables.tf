@@ -16,7 +16,7 @@ variable "instance_name" {
 variable "database_name" {
   description = "Application database (the cc_* roles are created in it, runbook §3)."
   type        = string
-  default     = "cuentla"
+  default     = "kontla"
 }
 
 variable "tier" {

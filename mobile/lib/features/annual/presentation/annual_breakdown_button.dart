@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
-import 'package:cuentla/api/generated/models/annual_section_kind.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_section_kind.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The computed kind of [kind], or `null` for a section with no trace (an
 /// explanation, or a kind this app version does not know).

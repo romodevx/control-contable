@@ -1,13 +1,13 @@
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/forms/form_footer.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:cuentla/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/forms/form_footer.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Asks to delete [taxpayer]; answers `true` once it is deleted.
 Future<bool?> showDeleteTaxpayerDialog(

@@ -15,9 +15,9 @@ import (
 	"context"
 	"net/http"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
 )
 
 const notFoundMessage = "Not found."

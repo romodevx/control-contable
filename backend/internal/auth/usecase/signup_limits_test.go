@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
 )
 
 // MODULE-auth §5: register and resend share one budget per email (D7: a

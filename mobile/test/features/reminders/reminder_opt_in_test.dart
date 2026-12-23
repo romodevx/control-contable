@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/device_platform.dart';
-import 'package:cuentla/api/generated/models/reminder_settings.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/reminders/application/push_device.dart';
-import 'package:cuentla/features/reminders/application/push_messaging.dart';
-import 'package:cuentla/features/reminders/application/reminder_settings.dart';
-import 'package:cuentla/features/reminders/data/installation_store.dart';
-import 'package:cuentla/features/reminders/data/reminders_repository.dart';
-import 'package:cuentla/features/reminders/domain/push_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/device_platform.dart';
+import 'package:kontla/api/generated/models/reminder_settings.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/reminders/application/push_device.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/application/reminder_settings.dart';
+import 'package:kontla/features/reminders/data/installation_store.dart';
+import 'package:kontla/features/reminders/data/reminders_repository.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 import '../../helpers/recording_adapter.dart';
 import 'reminders_fakes.dart';

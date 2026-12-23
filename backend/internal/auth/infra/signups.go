@@ -10,9 +10,9 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // bytea binds a []byte as one bytea parameter. GORM expands a bare []byte

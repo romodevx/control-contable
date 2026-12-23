@@ -8,11 +8,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	reminders "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
-	taxdomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	reminders "github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	taxdomain "github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // randomHex is a 32-byte key, hex, generated per call: never a literal.

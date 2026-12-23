@@ -14,13 +14,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/store"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase/pushtest"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/store"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase/pushtest"
 )
 
 // This suite's own fixture ids.

@@ -4,7 +4,7 @@
 # Every action here is recorded in ADR-0001 ("oapi-codegen and OpenAPI 3.1").
 overlay: 1.0.0
 info:
-  title: cuentla codegen workarounds
+  title: kontla codegen workarounds
   version: 1.0.0
 actions:
   # Cache-Control: no-store (components.headers.NoStore) is on every response, and one edge

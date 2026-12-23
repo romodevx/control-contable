@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/models/history_month.dart';
-import 'package:cuentla/api/generated/models/history_year.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/history/presentation/history_month_labels.dart';
-import 'package:cuentla/features/tax_engine/domain/money_format.dart';
-import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:kontla/api/generated/models/history_month.dart';
+import 'package:kontla/api/generated/models/history_year.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/history/presentation/history_month_labels.dart';
+import 'package:kontla/features/tax_engine/domain/money_format.dart';
+import 'package:kontla/features/tax_engine/presentation/status_chip.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Months in a fiscal year.
 const int _monthsInYear = 12;

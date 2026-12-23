@@ -5,10 +5,10 @@
 package taxengine
 
 import (
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/pm"
-	usecaseannual "github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual/pm"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 // Strategies returns one strategy per (regime, person type) with a

@@ -18,8 +18,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit/ratelimitpg"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit/ratelimitpg"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
 )
 
 // The client's metric lines (M7-4.5): one per snapshot read, one per breaker change.

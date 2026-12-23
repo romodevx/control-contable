@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:cuentla/core/router/back_navigation.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/page_header.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/features/tax_engine/application/breakdown.dart';
-import 'package:cuentla/features/tax_engine/domain/estimate_periods.dart';
-import 'package:cuentla/features/tax_engine/presentation/breakdown_view.dart';
-import 'package:cuentla/features/tax_engine/presentation/cobalto/cobalto_breakdown_view.dart';
-import 'package:cuentla/features/tax_engine/presentation/estimate_states.dart';
-import 'package:cuentla/features/tax_engine/tax_engine_routes.dart';
-import 'package:cuentla/features/taxpayers/domain/periods.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/tax_engine/application/breakdown.dart';
+import 'package:kontla/features/tax_engine/domain/estimate_periods.dart';
+import 'package:kontla/features/tax_engine/presentation/breakdown_view.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_breakdown_view.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_states.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One regime's breakdown for a month (M5-26): every step of the
 /// computation with its amount, source and legal basis. Read from the

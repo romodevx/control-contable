@@ -1,4 +1,4 @@
-# PLAN — Cuentla (v1 MVP)
+# PLAN — Kontla (v1 MVP)
 
 | Field | Value |
 |---|---|
@@ -474,14 +474,14 @@ Backend can start right after P0 + M1-07, in parallel with M5/M6. With the flag 
 | M8-05 | Flutter history list, changed marker, open breakdown (reuses M5-26) | frontend-sr | M8-01, M5-26 | 4 | — | `feature/history-mobile` | — | [x] |
 | M8-06 | Register flag `module_history` | backend-sr | M8-04, M8-05 | 0.5 | — | `feature/history-flag` | — | [x] |
 | M8-07 | QA M8 ([report](../../.gstack/qa-reports/qa-report-history-2026-10-14.md); automated pass, device walk owed) | qa-sr | M8-06 | 2 | — | `feature/history-qa-fixes` | OB6 | [x] |
-| M8-08 | Tech-lead gate M8 (PASS, [#149](https://github.com/romodevx/cuentla/pull/149)) | tech-lead | M8-07 | 1 | — | (PR review) | — | [x] |
-| M8-09 | Security gate M8 (PASS, [#149](https://github.com/romodevx/cuentla/pull/149)) | security | M8-07 | 1 | — | (PR review) | — | [x] |
+| M8-08 | Tech-lead gate M8 (PASS, [#149](https://github.com/romodevx/kontla/pull/149)) | tech-lead | M8-07 | 1 | — | (PR review) | — | [x] |
+| M8-09 | Security gate M8 (PASS, [#149](https://github.com/romodevx/kontla/pull/149)) | security | M8-07 | 1 | — | (PR review) | — | [x] |
 | M8-10 | Docs M8: [module page](../modules/history.md) | doc-writer | M8-08, M8-09 | 0.5 | — | `feature/history-docs` | — | [x] |
 
 #### M8 follow-ups
 
 Deferred by the M8 gates and QA ([M8-07 report](../../.gstack/qa-reports/qa-report-history-2026-10-14.md),
-M8-08 / M8-09 on [#149](https://github.com/romodevx/cuentla/pull/149)); none blocks M8's merge.
+M8-08 / M8-09 on [#149](https://github.com/romodevx/kontla/pull/149)); none blocks M8's merge.
 The module stays **OFF in shared environments** until the first row is done and `module_tax_engine`'s own
 preconditions hold.
 
@@ -514,8 +514,8 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 | M9-10 | Flutter reminder settings screen + upcoming due dates | frontend-sr | M9-09 | 3 | — | `feature/reminders-mobile` | — | [x] |
 | M9-11 | Register flag `module_reminders` + preset `demo_full` (seeded by the baseline: no migration) | backend-sr | M9-06, M9-07, M9-10 | 0.5 | — | `feature/reminders-flag` | — | [x] |
 | M9-12 | QA M9 ([report](../../.gstack/qa-reports/qa-report-reminders-2026-10-15.md); Android walk + exactly-once + holiday shift pass; live push owed: OB9, iOS: OB6) | qa-sr | M9-11, M9-08 | 3 | — | `feature/reminders-qa-fixes` | OB6, OB7, OB9 | [x] |
-| M9-13 | Tech-lead gate M9 (**PASS** on [#170](https://github.com/romodevx/cuentla/pull/170): push-off claims nothing, one bimonthly rule) | tech-lead | M9-12 | 1.5 | — | (PR review) | — | [x] |
-| M9-14 | Security gate M9 (lock-screen amounts opt-in, token claim): **PASS** on [#170](https://github.com/romodevx/cuentla/pull/170); F1–F3 fixed in [#172](https://github.com/romodevx/cuentla/pull/172) | security | M9-12 | 1.5 | — | (PR review) | — | [x] |
+| M9-13 | Tech-lead gate M9 (**PASS** on [#170](https://github.com/romodevx/kontla/pull/170): push-off claims nothing, one bimonthly rule) | tech-lead | M9-12 | 1.5 | — | (PR review) | — | [x] |
+| M9-14 | Security gate M9 (lock-screen amounts opt-in, token claim): **PASS** on [#170](https://github.com/romodevx/kontla/pull/170); F1–F3 fixed in [#172](https://github.com/romodevx/kontla/pull/172) | security | M9-12 | 1.5 | — | (PR review) | — | [x] |
 | M9-15 | Docs M9: [module page](../modules/reminders.md), [shared-environment runbook](../runbooks/reminders.md) (Firebase, APNs, secrets, deploy order, yearly holidays), README | doc-writer | M9-13, M9-14 | 1 | — | `feature/reminders-docs` | — | [x] |
 
 #### M9 notes from M9-02 / M9-03 (migrations `20261021100000`, `20261021101000`)
@@ -530,7 +530,7 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 | M9-05 N2 | No rotation path for `PUSH_TOKEN_ENC_KEY` yet (one keyring entry, like the RFC key): add a previous-key entry or rely on the app's re-registration before rotating; provision both secrets in the secret manager before the first shared deploy | devops-sr | Before `module_reminders` is enabled in a shared environment |
 | M9-05 N3 | `show_amounts` is stored as chosen whatever `module_tax_engine`'s state; `domain.Settings.AmountsShown(engineOn)` is the rule the job applies (§2.5); the app hides the toggle with the engine OFF | backend-sr + frontend-sr | M9-06, M9-10 |
 | M9-06 N1 | A stale `pending` row (its day passed) is marked `failed` / `expired` when the job next serves that user (in the user's own transaction, `ExpireStale`): the worker has no cross-user log write. A user with no reminder later keeps the row `pending` (never re-sent: `due_reminder_users` skips past days) until the 13-month purge | backend-sr | — |
-| M9-06 N2 | The reminder's deep link is always `cuentla://estimate?period=YYYY-MM`; the app opens Home when `module_tax_engine` is OFF at tap time (§2.5), so the payload never depends on a flag read at send time | frontend-sr | M9-09 |
+| M9-06 N2 | The reminder's deep link is always `kontla://estimate?period=YYYY-MM`; the app opens Home when `module_tax_engine` is OFF at tap time (§2.5), so the payload never depends on a flag read at send time | frontend-sr | M9-09 |
 | M9-06 N3 | The collapse id key is HMAC-SHA256(`PUSH_TOKEN_INDEX_PEPPER`, fixed label): no new secret; rotating the pepper changes collapse ids (one possible duplicate on the rotation day) | security | M9-14 |
 | M9-06 N4 | The worker now loads `PUSH_TOKEN_ENC_KEY` / `PUSH_TOKEN_INDEX_PEPPER` (required outside dev; in dev without them the reminder job is not registered). Its distinctness check covers the two push keys only (the worker loads no auth or RFC key; the API checks the rest) | devops-sr | Before `module_reminders` is enabled in a shared environment |
 | M9-06 N5 | cc_worker reads `taxpayer_tax_inputs` under the user's RLS (migration `20261022100000`) so the Estimator runs in the worker for the amounts; the estimate wiring moved to `cmd/internal/estimates` (shared by cmd/api and cmd/worker) | backend-sr | — |
@@ -538,7 +538,7 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 #### M9 follow-ups
 
 Deferred by the M9 gates and QA ([M9-12 report](../../.gstack/qa-reports/qa-report-reminders-2026-10-15.md),
-M9-13 / M9-14 on [#170](https://github.com/romodevx/cuentla/pull/170), [#172](https://github.com/romodevx/cuentla/pull/172));
+M9-13 / M9-14 on [#170](https://github.com/romodevx/kontla/pull/170), [#172](https://github.com/romodevx/kontla/pull/172));
 none blocks M9's merge. The module stays **OFF in shared environments** until the
 [enable checklist](../runbooks/reminders.md#7-enable-module_reminders) holds, the first row included.
 
@@ -606,7 +606,7 @@ ANN-27 re-check.
 
 Deferred by the ANN-23 QA ([report](../../.gstack/qa-reports/qa-report-annual-2026-10-14.md) §6–§7),
 the [ANN-24 tech-lead gate](../reviews/ANN-24-tech-lead-gate.md#follow-ups-non-blocking), the
-[ANN-25 security gate](https://github.com/romodevx/cuentla/pull/153#issuecomment-6186092941)
+[ANN-25 security gate](https://github.com/romodevx/kontla/pull/153#issuecomment-6186092941)
 and ANN-26; none blocks the module. ANN-24 and ANN-25 have passed; `module_annual` also keeps the
 tax engine's preconditions ([module page](../modules/annual.md#flags-prerequisites-and-presets)).
 
@@ -785,7 +785,7 @@ TDD, agent hours, +20 % buffer on the total. Contract break `0.8.0 → 0.9.0` wi
 | WH-12 | Mobile expenses form: "Tu proveedor" E1–E4 for PM only, category default, derived card with remit date, deduction note, widget tests; **contract cleanup (ADR-0008 amendment)**: remove the deprecated `ExpenseCreate`/`ExpenseUpdate` `isr_withheld_cents`/`iva_withheld_cents`; make `Expense.withholding` and the supplier facts required; re-freeze | frontend-sr (form), architect (contract cleanup) | WH-02 (mock), WH-07 (real) | 5 | PG-WH-C | `feature/withholdings-mobile-expenses` | — | [x] |
 | WH-13 | QA per rules/qa-browser.md: wipe local, create US-W1/US-W4/US-W6 data through the screens, UI = goldens, flags ON/OFF, migration dry-run on a copy | qa-sr | WH-08, WH-10, WH-11, WH-12 | 4 | — | `feature/withholdings-qa-fixes` | — | [x] |
 | WH-14 | Tech-lead gate (kernel purity, SOLID, no duplicated table in SQL/Dart, determinism): **PASS**, [review](../reviews/WH-14-tech-lead-gate.md) | tech-lead | WH-13 | 2 | PG-WH-D | (PR review) | — | [x] |
-| WH-15 | Security gate (preview endpoint validation and rate limit, backfill role and RLS, no PII in the report): **PASS**, one Low fix, [#154](https://github.com/romodevx/cuentla/pull/154) | security | WH-13 | 2 | PG-WH-D | `feature/withholdings-security-gate` | — | [x] |
+| WH-15 | Security gate (preview endpoint validation and rate limit, backfill role and RLS, no PII in the report): **PASS**, one Low fix, [#154](https://github.com/romodevx/kontla/pull/154) | security | WH-13 | 2 | PG-WH-D | `feature/withholdings-security-gate` | — | [x] |
 | WH-16 | Docs: [module page](../modules/withholdings.md), engine guide (new line), backfill runbook next to the yearly params runbook, ADR-0008 status | doc-writer | WH-14, WH-15 | 2 | — | `feature/withholdings-docs` | — | [x] |
 | WH-17 | CPA review of the withholdings items (CPA-REVIEW § Withholdings derivation); tick → bump `table_version`, re-derive | owner + CPA, qa-sr | WH-13 | — (owner time) | — | `feature/withholdings-cpa` | OB5 | [ ] |
 

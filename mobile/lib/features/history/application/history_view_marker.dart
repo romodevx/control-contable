@@ -1,17 +1,17 @@
 import 'dart:async';
 import 'dart:developer' as developer;
 
-import 'package:cuentla/api/generated/models/history_viewed_request.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/history/application/history.dart';
-import 'package:cuentla/features/history/data/history_repository.dart';
-import 'package:cuentla/features/history/domain/history_viewed.dart';
-import 'package:cuentla/features/taxpayers/domain/periods.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/history_viewed_request.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/history/application/history.dart';
+import 'package:kontla/features/history/data/history_repository.dart';
+import 'package:kontla/features/history/domain/history_viewed.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
 
 const _logName = 'history';
 

@@ -10,10 +10,10 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/loader"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/refs"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/refs"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // Load validates first, then inserts the entire draft atomically under cc_legal_loader.

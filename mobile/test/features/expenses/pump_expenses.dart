@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/expenses/data/expenses_repository.dart';
-import 'package:cuentla/features/expenses/expenses_routes.dart';
-import 'package:cuentla/features/expenses/presentation/expense_category_field.dart';
-import 'package:cuentla/features/taxpayers/application/client_id.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/expenses/presentation/expense_category_field.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../../helpers/pump_app.dart';
 import '../taxpayers/taxpayers_fakes.dart';
@@ -68,7 +68,7 @@ class ExpensesHarness {
     List<Override> overrides = const [],
   }) async {
     taxpayers.taxpayers.add(taxpayer ?? anaTwoRegimes);
-    await pumpCuentlaApp(
+    await pumpKontlaApp(
       tester,
       brightness: brightness,
       enabledModules: {

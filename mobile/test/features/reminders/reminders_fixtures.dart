@@ -1,5 +1,5 @@
-import 'package:cuentla/api/generated/models/reminder_settings.dart';
-import 'package:cuentla/api/generated/models/tax_calendar.dart';
+import 'package:kontla/api/generated/models/reminder_settings.dart';
+import 'package:kontla/api/generated/models/tax_calendar.dart';
 
 /// `GET /v1/reminder-settings` of a user who never saved.
 const Map<String, Object?> defaultSettingsJson = {

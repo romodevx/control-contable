@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/tax_inputs.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/tax_inputs.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Which inputs the form edits (regime and fiscal year) and why they
 /// matter: what is left empty is computed with zero, so the estimate

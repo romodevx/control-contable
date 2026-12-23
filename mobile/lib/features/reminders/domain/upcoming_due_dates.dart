@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/tax_calendar_entry.dart';
-import 'package:cuentla/api/generated/models/tax_obligation.dart';
-import 'package:cuentla/core/records/record_month.dart';
+import 'package:kontla/api/generated/models/tax_calendar_entry.dart';
+import 'package:kontla/api/generated/models/tax_obligation.dart';
+import 'package:kontla/core/records/record_month.dart';
 
 /// How many due dates the reminders screen lists (MODULE-reminders §7).
 const int upcomingDueDateCount = 3;

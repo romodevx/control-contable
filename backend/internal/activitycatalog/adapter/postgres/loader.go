@@ -9,8 +9,8 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/romodevx/cuentla/backend/internal/activitycatalog/loader"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/activitycatalog/loader"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // ErrChangedVersion means a version is already present with other content.

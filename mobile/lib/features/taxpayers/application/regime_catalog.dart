@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 /// The regime catalog of one person type, read while the regimes step is
 /// shown. A failed load shows a retry button: no automatic retry.

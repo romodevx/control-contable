@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
-import 'package:cuentla/features/annual/presentation/annual_breakdown_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_screen.dart';
 
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;
 import '../taxpayers/taxpayers_fakes.dart' show detail;

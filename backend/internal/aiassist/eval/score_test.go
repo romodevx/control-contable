@@ -3,7 +3,7 @@ package eval
 import (
 	"testing"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 func TestCompareField(t *testing.T) {

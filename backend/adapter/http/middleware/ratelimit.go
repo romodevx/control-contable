@@ -8,9 +8,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // Limiter decides whether a request keyed by key may proceed and, if not,

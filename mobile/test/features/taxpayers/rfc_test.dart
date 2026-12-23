@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/features/taxpayers/domain/rfc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/features/taxpayers/domain/rfc.dart';
 
 void main() {
   group('normalizeRfc', () {

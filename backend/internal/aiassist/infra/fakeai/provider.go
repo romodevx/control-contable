@@ -4,8 +4,8 @@ package fakeai
 import (
 	"context"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
 )
 
 // Provider returns safe, deterministic placeholders and never performs network calls.

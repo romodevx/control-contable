@@ -1,6 +1,6 @@
 package bad
 
-import "github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+import "github.com/romodevx/kontla/backend/adapter/http/contracttest"
 
 var id = "getHealth"
 

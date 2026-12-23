@@ -3,7 +3,7 @@ package annual
 import (
 	"slices"
 
-	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
 )
 
 // YearInputsOf assembles what YearInputsReader answers from the stored live

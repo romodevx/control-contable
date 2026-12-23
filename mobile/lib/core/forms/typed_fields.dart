@@ -1,9 +1,9 @@
-import 'package:cuentla/core/forms/app_text_field.dart';
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/typed_field_controllers.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A peso amount: decimal keyboard, `$` prefix; accepts `1,234.50` or
 /// `1234.5` and reads back as centavos ([MoneyFieldController.centavos]).

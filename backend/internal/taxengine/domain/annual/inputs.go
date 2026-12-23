@@ -3,8 +3,8 @@ package annual
 import (
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // RegimeSalary is 605 (sueldos y salarios): its income comes from the

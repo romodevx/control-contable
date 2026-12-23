@@ -1,7 +1,7 @@
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The login form's fields. The password gets no length check: the server
 /// decides, and a client rule could lock out a password set under an older

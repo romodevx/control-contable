@@ -11,12 +11,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/clientnet"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	authhttp "github.com/romodevx/kontla/backend/internal/auth/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clientnet"
 )
 
 const userIDText = "0199d4a2-7c1e-7b3a-9f10-2c5e8a1b4d01"

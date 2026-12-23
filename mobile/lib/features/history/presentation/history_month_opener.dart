@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/history_year.dart';
-import 'package:cuentla/features/history/presentation/history_month_labels.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/history_year.dart';
+import 'package:kontla/features/history/presentation/history_month_labels.dart';
 
 /// How a view of a History year opens what hangs from it (a month's
 /// estimate, one of its record lists) and comes back: the year is read

@@ -1,19 +1,19 @@
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/session/forget_toasts_on_sign_out.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/core/theme/app_theme.dart';
-import 'package:cuentla/core/theme/design_direction.dart';
-import 'package:cuentla/features/reminders/presentation/reminder_push_listener.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/session/forget_toasts_on_sign_out.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/theme/app_theme.dart';
+import 'package:kontla/core/theme/design_direction.dart';
+import 'package:kontla/features/reminders/presentation/reminder_push_listener.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The app's only locale.
 const appLocale = Locale('es', 'MX');
 
 /// Root widget: router, light/dark theme from the active design direction,
 /// es-MX localization. Follows the system brightness.
-class CuentlaApp extends ConsumerWidget {
+class KontlaApp extends ConsumerWidget {
   /// Creates the root widget.
   const new({super.key});
 

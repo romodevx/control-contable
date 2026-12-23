@@ -11,13 +11,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/adapter/http/httperr"
-	"github.com/romodevx/cuentla/backend/adapter/http/router"
-	"github.com/romodevx/cuentla/backend/adapter/http/router/routertest"
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	"github.com/romodevx/cuentla/backend/internal/platform/logging"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/adapter/http/router"
+	"github.com/romodevx/kontla/backend/adapter/http/router/routertest"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
 )
 
 // userHeader names the fake caller: principalAuthn admits it as the

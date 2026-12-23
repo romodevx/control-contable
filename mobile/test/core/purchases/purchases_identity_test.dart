@@ -1,6 +1,6 @@
-import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
-import 'package:cuentla/core/purchases/purchases_identity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/purchases_identity.dart';
 
 void main() {
   test('configures once with the user id, then logs in on a switch', () async {

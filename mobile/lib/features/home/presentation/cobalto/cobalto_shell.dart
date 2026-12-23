@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
-import 'package:cuentla/features/home/presentation/cobalto/capture_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:kontla/features/home/presentation/cobalto/capture_sheet.dart';
 
 /// The slot of each shell branch, in branch order. Capturar has no branch:
 /// it is an action (the capture sheet), never a place.

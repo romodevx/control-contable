@@ -1,6 +1,6 @@
-import 'package:cuentla/core/widgets/cobalto/section_card.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The heading over one day of movements: "Hoy", "Ayer", otherwise the
 /// es-MX short date ("5 dic"), with the year when it is not [today]'s

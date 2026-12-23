@@ -1,7 +1,7 @@
-import 'package:cuentla/features/auth/application/resend_cooldown.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/features/auth/application/resend_cooldown.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// "Enviar otro código", offered only once [cooldown] is over; until then
 /// the remaining wait is shown as text (no disabled button to puzzle over).

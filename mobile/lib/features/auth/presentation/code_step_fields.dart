@@ -1,12 +1,12 @@
-import 'package:cuentla/api/generated/models/field_error.dart' as api;
-import 'package:cuentla/api/generated/models/verify_email_request.dart';
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/server_field_errors.dart';
-import 'package:cuentla/features/auth/application/pending_sign_up.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/api/generated/models/verify_email_request.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/server_field_errors.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Digits in an emailed verification code (contract: `^[0-9]{6}$`).
 const int codeLength = 6;

@@ -1,31 +1,31 @@
 import 'dart:async';
 
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/core/widgets/cobalto/page_header.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
-import 'package:cuentla/features/taxpayers/application/client_id.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
-import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:cuentla/features/taxpayers/domain/taxpayer_cap.dart';
-import 'package:cuentla/features/taxpayers/presentation/activity_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/identity_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/person_type_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/read_only_notice.dart';
-import 'package:cuentla/features/taxpayers/presentation/regime_options_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/regimes_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/review_step.dart';
-import 'package:cuentla/features/taxpayers/presentation/stop_notice.dart';
-import 'package:cuentla/features/taxpayers/presentation/tax_inputs_step.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/features/taxpayers/domain/taxpayer_cap.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_step.dart';
+import 'package:kontla/features/taxpayers/presentation/identity_step.dart';
+import 'package:kontla/features/taxpayers/presentation/person_type_step.dart';
+import 'package:kontla/features/taxpayers/presentation/read_only_notice.dart';
+import 'package:kontla/features/taxpayers/presentation/regime_options_step.dart';
+import 'package:kontla/features/taxpayers/presentation/regimes_step.dart';
+import 'package:kontla/features/taxpayers/presentation/review_step.dart';
+import 'package:kontla/features/taxpayers/presentation/stop_notice.dart';
+import 'package:kontla/features/taxpayers/presentation/tax_inputs_step.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// How long a step takes to replace the previous one. Onboarding is seen
 /// rarely, so a short, quiet transition is worth it; none with reduced

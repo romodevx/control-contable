@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"errors"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 // Parser adapts the CFDI XML parser to the extraction use case port.

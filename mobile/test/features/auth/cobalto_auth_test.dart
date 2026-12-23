@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_repository.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/features/auth/application/pending_sign_up.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/presentation/consents_section.dart';
-import 'package:cuentla/features/auth/presentation/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/consents_section.dart';
+import 'package:kontla/features/auth/presentation/login_screen.dart';
 
 import '../../helpers/cobalto_a11y.dart';
 import '../../helpers/synthetic_password.dart';
@@ -72,7 +72,7 @@ void main() {
 
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(AppBar), findsNothing);
-      expect(find.text('Cuentla'), findsOneWidget);
+      expect(find.text('Kontla'), findsOneWidget);
       expect(find.text('Entra a tu cuenta'), findsOneWidget);
       expect(find.text('Tu información viaja cifrada'), findsOneWidget);
       expect(inputLabeled(_email), findsOneWidget);

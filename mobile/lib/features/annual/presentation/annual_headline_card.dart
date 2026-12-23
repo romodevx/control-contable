@@ -1,20 +1,20 @@
-import 'package:cuentla/api/generated/models/annual_balance_kind.dart';
-import 'package:cuentla/api/generated/models/annual_estimate.dart';
-import 'package:cuentla/api/generated/models/annual_section.dart';
-import 'package:cuentla/api/generated/models/annual_section_status.dart';
-import 'package:cuentla/api/generated/models/annual_tax.dart';
-import 'package:cuentla/api/generated/models/annual_year_status.dart';
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/annual/domain/annual_headline.dart';
-import 'package:cuentla/features/annual/presentation/annual_breakdown_button.dart';
-import 'package:cuentla/features/annual/presentation/annual_labels.dart';
-import 'package:cuentla/features/tax_engine/presentation/money_row.dart';
-import 'package:cuentla/features/tax_engine/presentation/status_chip.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_balance_kind.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/api/generated/models/annual_section.dart';
+import 'package:kontla/api/generated/models/annual_section_status.dart';
+import 'package:kontla/api/generated/models/annual_tax.dart';
+import 'package:kontla/api/generated/models/annual_year_status.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/annual/domain/annual_headline.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_button.dart';
+import 'package:kontla/features/annual/presentation/annual_labels.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/features/tax_engine/presentation/status_chip.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The headline on the navy hero: each headline section's balance in words
 /// and figures (a PM's two sections each on its own, never netted), its

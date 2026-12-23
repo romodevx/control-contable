@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/models/supplier_kind.dart';
-import 'package:cuentla/api/generated/models/warning.dart';
-import 'package:cuentla/core/fiscal/withholding_labels.dart';
-import 'package:cuentla/core/fiscal/withholding_preview_loader.dart';
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/widgets/derived_withholding_card.dart';
-import 'package:cuentla/features/expenses/application/expense_form_model.dart';
-import 'package:cuentla/features/expenses/domain/expense_preview_query.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/supplier_kind.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/core/fiscal/withholding_labels.dart';
+import 'package:kontla/core/fiscal/withholding_preview_loader.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/widgets/derived_withholding_card.dart';
+import 'package:kontla/features/expenses/application/expense_form_model.dart';
+import 'package:kontla/features/expenses/domain/expense_preview_query.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// What the expense card says (MODULE-withholdings §2.3): what a persona
 /// moral must withhold, what the supplier receives, what goes to the SAT

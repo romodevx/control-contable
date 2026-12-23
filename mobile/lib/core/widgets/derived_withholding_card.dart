@@ -1,8 +1,8 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/polite_announcement.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/polite_announcement.dart';
 
 /// The key tests and the error summary find the card by.
 const ValueKey<String> withholdingCardKey = ValueKey('withholding-card');

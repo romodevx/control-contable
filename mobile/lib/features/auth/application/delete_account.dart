@@ -1,7 +1,7 @@
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/auth/data/profile_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
 
 /// Deletes the account and everything it owns (US-A4), confirmed with the
 /// current password (D4), then forgets the session on this device.

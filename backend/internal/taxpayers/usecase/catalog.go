@@ -5,7 +5,7 @@ import (
 	"context"
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // OptionDefView is one regimes.option_defs element as the contract shows it

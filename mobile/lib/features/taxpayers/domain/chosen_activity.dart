@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/economic_activity_selection.dart';
-import 'package:cuentla/features/taxpayers/domain/activity_text.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/economic_activity_selection.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
 
 /// A SAT activity the user picked (catalog row or AI suggestion) with the
 /// short label they confirm (owner decision D1: only the code and this

@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/infra"
-	"github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	"github.com/romodevx/kontla/backend/internal/expenses/infra"
+	"github.com/romodevx/kontla/backend/internal/expenses/usecase"
 )
 
 // The writes are built from one allowlist (PR #136 note 1): the database's

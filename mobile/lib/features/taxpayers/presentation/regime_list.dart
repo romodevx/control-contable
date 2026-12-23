@@ -1,12 +1,12 @@
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/api/generated/models/treatment.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:cuentla/features/taxpayers/presentation/regime_selection_field.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/api/generated/models/treatment.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/regime_selection_field.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The support levels, in the order they are listed. A level this build
 /// does not know is listed as explanation only (the safest promise).

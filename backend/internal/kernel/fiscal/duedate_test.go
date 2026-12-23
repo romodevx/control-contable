@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // seededHolidays is the M9-03 seed (research §A.4.1, read 2026-10-15): the

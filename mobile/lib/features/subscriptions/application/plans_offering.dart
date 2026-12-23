@@ -1,8 +1,8 @@
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/core/purchases/purchases_gateway.dart';
-import 'package:cuentla/core/purchases/purchases_identity.dart';
-import 'package:cuentla/features/auth/application/profile.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/purchases/purchases_identity.dart';
+import 'package:kontla/features/auth/application/profile.dart';
 
 /// The store's current offering for the signed-in user: the SDK is pointed
 /// at the user's id first (never anonymous, ADR-0019 D12). `null` when the

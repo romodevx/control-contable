@@ -7,7 +7,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
 )
 
 // MODULE-auth §5 + ADR-0005 (M1-17 lockout mitigation): failures are

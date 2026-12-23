@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/taxpayers/domain/masked_rfc.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/taxpayers/domain/masked_rfc.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Characters shown before the hidden part of a masked RFC, by length.
 const int _fisicaPrefix = 4;

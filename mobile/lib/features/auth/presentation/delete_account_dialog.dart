@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_error_summary.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/forms/form_scope.dart';
-import 'package:cuentla/core/forms/typed_fields.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/core/time/countdown.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/features/auth/application/delete_account.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/presentation/auth_copy.dart';
-import 'package:cuentla/features/auth/presentation/delete_busy_label.dart';
-import 'package:cuentla/features/auth/presentation/retry_wait.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_error_summary.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/form_scope.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/time/countdown.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/auth/application/delete_account.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/features/auth/presentation/delete_busy_label.dart';
+import 'package:kontla/features/auth/presentation/retry_wait.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Opens the account-deletion confirmation over [context].
 Future<void> showDeleteAccountDialog(BuildContext context) => showDialog<void>(

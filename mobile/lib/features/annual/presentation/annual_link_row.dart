@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// A row that opens [location]: [title], an optional [subtitle] (a counter,
 /// the months concerned) and a chevron. The whole row is the target, at

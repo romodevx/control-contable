@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:cuentla/api/generated/models/token_pair.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/network/auth_interceptor.dart';
-import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/token_pair.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/network/auth_interceptor.dart';
+import 'package:kontla/core/session/session.dart';
 
 import '../../helpers/session_fakes.dart';
 

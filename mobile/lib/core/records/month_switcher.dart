@@ -1,7 +1,7 @@
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Horizontal swipe speed (logical px/s) that turns the month.
 const double _swipeVelocity = 300;

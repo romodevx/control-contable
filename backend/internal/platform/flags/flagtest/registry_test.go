@@ -6,8 +6,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
 )
 
 func TestModuleKeys_isASortedSetOfValidKeys(t *testing.T) {

@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
 )
 
 // M9-01 (contract 0.13.0, MODULE-reminders §10): the response shapes the M9

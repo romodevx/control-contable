@@ -78,7 +78,7 @@ resource "google_artifact_registry_repository" "images" {
   location      = var.region
   repository_id = var.registry_repository_id
   format        = "DOCKER"
-  description   = "cuentla backend images (api, worker, migrate)"
+  description   = "kontla backend images (api, worker, migrate)"
   labels        = var.labels
 
   docker_config {
@@ -142,7 +142,7 @@ resource "google_project_iam_custom_role" "image_promoter" {
   count       = var.create_registry ? 1 : 0
   project     = var.project_id
   role_id     = var.image_promoter_role_id
-  title       = "cuentla image promoter"
+  title       = "kontla image promoter"
   description = "Read images and create tags in the image repository (production promotion). No push, no delete."
   permissions = [
     "artifactregistry.repositories.get",

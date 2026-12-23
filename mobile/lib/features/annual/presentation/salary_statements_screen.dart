@@ -1,21 +1,21 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/salary_statement.dart';
-import 'package:cuentla/api/generated/models/salary_statement_list.dart';
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/core/widgets/cobalto/section_card.dart';
-import 'package:cuentla/features/annual/application/annual_estimate.dart';
-import 'package:cuentla/features/annual/application/annual_input_data.dart';
-import 'package:cuentla/features/annual/presentation/annual_input_card.dart';
-import 'package:cuentla/features/annual/presentation/annual_input_list.dart';
-import 'package:cuentla/features/annual/presentation/annual_write_feedback.dart';
-import 'package:cuentla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
-import 'package:cuentla/features/annual/presentation/salary_statement_sheet.dart';
-import 'package:cuentla/features/annual/presentation/salary_statement_tile.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/salary_statement.dart';
+import 'package:kontla/api/generated/models/salary_statement_list.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/application/annual_input_data.dart';
+import 'package:kontla/features/annual/presentation/annual_input_card.dart';
+import 'package:kontla/features/annual/presentation/annual_input_list.dart';
+import 'package:kontla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:kontla/features/annual/presentation/cobalto/cobalto_annual_input_scaffold.dart';
+import 'package:kontla/features/annual/presentation/salary_statement_sheet.dart';
+import 'package:kontla/features/annual/presentation/salary_statement_tile.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The salary constancias of a year (ANN-20): the year totals, one row per
 /// employer (tap to edit), and the add button; the form is a sheet.

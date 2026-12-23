@@ -1,8 +1,8 @@
-import 'package:cuentla/core/router/back_navigation.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/page_header.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
 
 /// The frame of a Cobalto annual input screen (PLAN-redesign-cobalto
 /// RD-8.3: PagosPresentados, DeduccionesPersonales, ConstanciasSueldo): a

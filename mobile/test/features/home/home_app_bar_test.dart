@@ -1,9 +1,9 @@
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/features/dashboard/data/dashboard_repository.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../auth/pump_auth.dart';
 import '../dashboard/pump_dashboard.dart' show FakeDashboardRepository;

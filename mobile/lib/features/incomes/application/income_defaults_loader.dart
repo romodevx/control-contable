@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/income_defaults.dart';
-import 'package:cuentla/api/generated/models/platform_activity.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/features/incomes/application/income_form_model.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/income_defaults.dart';
+import 'package:kontla/api/generated/models/platform_activity.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/incomes/application/income_form_model.dart';
 
 /// What the defaults depend on (`getIncomeDefaults` query).
 typedef IncomeDefaultsKey = ({

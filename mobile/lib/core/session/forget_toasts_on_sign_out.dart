@@ -1,5 +1,5 @@
-import 'package:cuentla/core/session/session.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/session/session.dart';
 
 /// Closes every toast of the app's root messenger when [session] ends.
 ///

@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/auth/auth_routes.dart';
-import 'package:cuentla/features/auth/presentation/login_screen.dart';
-import 'package:cuentla/features/home/presentation/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/login_screen.dart';
+import 'package:kontla/features/home/presentation/home_screen.dart';
 
 import '../../helpers/synthetic_password.dart';
 import 'auth_fakes.dart';

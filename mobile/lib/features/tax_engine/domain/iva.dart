@@ -1,9 +1,9 @@
-import 'package:cuentla/api/generated/models/iva_components.dart';
-import 'package:cuentla/api/generated/models/regime_estimate_status.dart';
-import 'package:cuentla/api/generated/models/tax_result_outcome.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:cuentla/api/generated/models/taxpayer_iva_components.dart';
+import 'package:kontla/api/generated/models/iva_components.dart';
+import 'package:kontla/api/generated/models/regime_estimate_status.dart';
+import 'package:kontla/api/generated/models/tax_result_outcome.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/api/generated/models/taxpayer_iva_components.dart';
 
 /// Whether a regime adds anything to the month's consolidated IVA: any of
 /// its [components] is non-zero (MODULE-tax-engine §2.6).

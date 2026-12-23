@@ -1,26 +1,26 @@
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/api/generated/models/income_defaults.dart';
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/api/generated/models/platform_activity.dart';
-import 'package:cuentla/api/generated/models/taxpayer_regime.dart';
-import 'package:cuentla/core/fiscal/housing_rent_rate.dart';
-import 'package:cuentla/core/fiscal/iva_math.dart';
-import 'package:cuentla/core/forms/choice_controllers.dart';
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/flexible_date.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/money.dart';
-import 'package:cuentla/core/forms/typed_field_controllers.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/features/incomes/application/income_suggestions.dart';
-import 'package:cuentla/features/incomes/application/income_withholding_facts.dart';
-import 'package:cuentla/features/incomes/domain/income_basis.dart';
-import 'package:cuentla/features/incomes/domain/income_math.dart';
-import 'package:cuentla/features/incomes/domain/income_preview_query.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_defaults.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/api/generated/models/platform_activity.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/core/fiscal/housing_rent_rate.dart';
+import 'package:kontla/core/fiscal/iva_math.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/flexible_date.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/incomes/application/income_suggestions.dart';
+import 'package:kontla/features/incomes/application/income_withholding_facts.dart';
+import 'package:kontla/features/incomes/domain/income_basis.dart';
+import 'package:kontla/features/incomes/domain/income_math.dart';
+import 'package:kontla/features/incomes/domain/income_preview_query.dart';
 
-export 'package:cuentla/features/incomes/application/income_withholding_facts.dart'
+export 'package:kontla/features/incomes/application/income_withholding_facts.dart'
     show platformRegime;
 
 /// The regime option that lists a 625 taxpayer's activities.

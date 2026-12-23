@@ -1,5 +1,5 @@
-import 'package:cuentla/api/generated/models/iva_rate.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// An IVA rate, as the user reads it.
 String ivaRateLabel(IvaRate rate, AppLocalizations l10n) => switch (rate) {

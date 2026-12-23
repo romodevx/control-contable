@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 func disclaimerCodes(ds []domain.Disclaimer) []domain.DisclaimerCode {

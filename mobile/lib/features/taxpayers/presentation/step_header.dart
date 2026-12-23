@@ -1,11 +1,11 @@
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/core/widgets/cobalto/step_header.dart';
-import 'package:cuentla/features/taxpayers/application/regime_wizard.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/cobalto/step_header.dart';
+import 'package:kontla/features/taxpayers/application/regime_wizard.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Height of the progress rule.
 const double _progressHeight = 4;

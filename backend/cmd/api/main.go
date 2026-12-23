@@ -26,22 +26,22 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/cuentla/backend/adapter/http/flagshttp"
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/adapter/http/health"
-	"github.com/romodevx/cuentla/backend/adapter/http/middleware"
-	"github.com/romodevx/cuentla/backend/adapter/http/router"
-	subscriptionscore "github.com/romodevx/cuentla/backend/cmd/internal/subscriptions"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/infra/postgresprobe"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/probe"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagsgorm"
-	"github.com/romodevx/cuentla/backend/internal/platform/logging"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
-	subscriptionshttp "github.com/romodevx/cuentla/backend/internal/subscriptions/adapter/http"
+	"github.com/romodevx/kontla/backend/adapter/http/flagshttp"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/health"
+	"github.com/romodevx/kontla/backend/adapter/http/middleware"
+	"github.com/romodevx/kontla/backend/adapter/http/router"
+	subscriptionscore "github.com/romodevx/kontla/backend/cmd/internal/subscriptions"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/infra/postgresprobe"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/probe"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagsgorm"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	subscriptionshttp "github.com/romodevx/kontla/backend/internal/subscriptions/adapter/http"
 )
 
 // version is reported by /healthz; release builds set it with

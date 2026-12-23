@@ -3,9 +3,9 @@ package estimates
 import (
 	"context"
 
-	expensesinfra "github.com/romodevx/cuentla/backend/internal/expenses/infra"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/cuentla/backend/internal/taxengine/usecase"
+	expensesinfra "github.com/romodevx/kontla/backend/internal/expenses/infra"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // ExpenseSumsReader is the expenses module's aggregate reader

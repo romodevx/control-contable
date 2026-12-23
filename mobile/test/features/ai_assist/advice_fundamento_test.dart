@@ -1,14 +1,14 @@
-import 'package:cuentla/api/generated/models/activity_link.dart';
-import 'package:cuentla/api/generated/models/deductibility_advice.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/links/url_opener.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:cuentla/features/ai_assist/presentation/advice_fundamento.dart';
-import 'package:cuentla/features/ai_assist/presentation/ai_advice_action.dart';
-import 'package:cuentla/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/activity_link.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/ai_assist/presentation/advice_fundamento.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_advice_action.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 import '../../helpers/cobalto_a11y.dart';
 import 'cobalto/ai_cobalto_fakes.dart';

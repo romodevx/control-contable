@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	legalsources "github.com/romodevx/cuentla/backend/internal/legalcorpus/sources"
+	legalsources "github.com/romodevx/kontla/backend/internal/legalcorpus/sources"
 )
 
 const (

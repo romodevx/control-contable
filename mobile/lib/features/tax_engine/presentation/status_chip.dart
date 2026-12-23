@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/regime_estimate_status.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/regime_estimate_status.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A small outlined label: the status is in the word, never in the color.
 class StatusChip extends StatelessWidget {

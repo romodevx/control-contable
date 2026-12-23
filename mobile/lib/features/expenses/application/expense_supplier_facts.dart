@@ -1,13 +1,13 @@
-import 'package:cuentla/api/generated/models/expense.dart';
-import 'package:cuentla/api/generated/models/expense_category.dart';
-import 'package:cuentla/api/generated/models/operation_kind.dart';
-import 'package:cuentla/api/generated/models/supplier_kind.dart';
-import 'package:cuentla/api/generated/models/supplier_regime.dart';
-import 'package:cuentla/core/forms/choice_controllers.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_field_model.dart';
-import 'package:cuentla/core/forms/yes_no.dart';
-import 'package:cuentla/features/expenses/domain/expense_rules.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/expense_category.dart';
+import 'package:kontla/api/generated/models/operation_kind.dart';
+import 'package:kontla/api/generated/models/supplier_kind.dart';
+import 'package:kontla/api/generated/models/supplier_regime.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/forms/yes_no.dart';
+import 'package:kontla/features/expenses/domain/expense_rules.dart';
 
 /// The labels of the four supplier questions.
 typedef SupplierFactLabels = ({

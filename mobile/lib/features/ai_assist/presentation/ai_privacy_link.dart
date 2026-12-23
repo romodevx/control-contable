@@ -1,7 +1,7 @@
-import 'package:cuentla/core/links/url_opener.dart';
-import 'package:cuentla/features/auth/application/legal_documents.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
 
 /// Opens the current privacy notice from an AI consent prompt.
 Future<void> openAiPrivacyNotice(BuildContext context, WidgetRef ref) async {

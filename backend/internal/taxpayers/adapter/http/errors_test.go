@@ -7,9 +7,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/apperr"
-	taxpayershttp "github.com/romodevx/cuentla/backend/internal/taxpayers/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	taxpayershttp "github.com/romodevx/kontla/backend/internal/taxpayers/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 func TestErrorMapperMapsEveryDomainError(t *testing.T) {

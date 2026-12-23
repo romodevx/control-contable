@@ -33,10 +33,10 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags"
-	"github.com/romodevx/cuentla/backend/internal/platform/flags/flagsgorm"
-	"github.com/romodevx/cuentla/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagsgorm"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 const (

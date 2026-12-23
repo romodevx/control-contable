@@ -1,7 +1,7 @@
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_failures.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_failures.dart';
 
 /// What a regime wizard ends in.
 enum RegimeWizardPurpose {

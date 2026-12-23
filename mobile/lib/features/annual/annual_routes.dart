@@ -1,16 +1,16 @@
-import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/router/not_found_screen.dart';
-import 'package:cuentla/features/annual/presentation/annual_breakdown_screen.dart';
-import 'package:cuentla/features/annual/presentation/annual_facts_screen.dart';
-import 'package:cuentla/features/annual/presentation/annual_screen.dart';
-import 'package:cuentla/features/annual/presentation/filed_payments_screen.dart';
-import 'package:cuentla/features/annual/presentation/personal_deduction_form_page.dart';
-import 'package:cuentla/features/annual/presentation/personal_deductions_screen.dart';
-import 'package:cuentla/features/annual/presentation/salary_statements_screen.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/router/not_found_screen.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_screen.dart';
+import 'package:kontla/features/annual/presentation/annual_facts_screen.dart';
+import 'package:kontla/features/annual/presentation/annual_screen.dart';
+import 'package:kontla/features/annual/presentation/filed_payments_screen.dart';
+import 'package:kontla/features/annual/presentation/personal_deduction_form_page.dart';
+import 'package:kontla/features/annual/presentation/personal_deductions_screen.dart';
+import 'package:kontla/features/annual/presentation/salary_statements_screen.dart';
 
 const String _taxpayerId = 'taxpayerId';
 const String _fiscalYear = 'ejercicio';

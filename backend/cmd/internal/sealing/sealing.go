@@ -5,8 +5,8 @@
 package sealing
 
 import (
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
 )
 
 // Keyring seals with key under id and also opens what previous sealed, when

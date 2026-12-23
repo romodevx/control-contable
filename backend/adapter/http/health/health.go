@@ -13,7 +13,7 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
 )
 
 // DefaultPingTimeout bounds the readiness ping so a hung database cannot

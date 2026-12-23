@@ -1,5 +1,5 @@
-import 'package:cuentla/api/generated/models/decimal_rate.dart';
-import 'package:cuentla/api/generated/models/iva_rate.dart';
+import 'package:kontla/api/generated/models/decimal_rate.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
 
 /// IVA percent of each rate that charges IVA (LIVA 1 and the border
 /// decree); `rate_0` and `exempt` charge none.

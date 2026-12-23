@@ -1,9 +1,9 @@
-import 'package:cuentla/core/diagnostics/error_reporter.dart';
-import 'package:cuentla/features/reminders/application/push_device.dart';
-import 'package:cuentla/features/reminders/application/push_messaging.dart';
-import 'package:cuentla/features/reminders/data/reminders_repository.dart';
-import 'package:cuentla/features/reminders/domain/push_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/features/reminders/application/push_device.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/data/reminders_repository.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 /// Keeps this installation registered while the user is signed in with
 /// reminders on (MODULE-reminders §2.3): after every sign-in (a cold start

@@ -1,6 +1,6 @@
-import 'package:cuentla/core/widgets/cobalto/bottom_nav.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
 
 import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';

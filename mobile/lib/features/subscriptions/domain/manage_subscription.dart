@@ -1,4 +1,4 @@
-import 'package:cuentla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
 
 /// Where the App Store lists the account's subscriptions.
 final Uri _appStoreSubscriptions = Uri.parse(

@@ -3,8 +3,8 @@ package taxengine_test
 import (
 	"math/big"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/golden"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/golden"
 )
 
 // The reference implementation: slow and obviously correct, written from

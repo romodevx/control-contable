@@ -1,10 +1,10 @@
 import 'dart:io';
 
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/api/generated/models/error_response.dart';
-import 'package:cuentla/api/generated/models/field_error.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/error_response.dart';
+import 'package:kontla/api/generated/models/field_error.dart';
 
 /// Why an API call failed, in the terms a screen acts on. Built from the
 /// single `ErrorResponse` envelope of the contract; the server's English

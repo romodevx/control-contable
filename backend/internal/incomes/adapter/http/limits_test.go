@@ -8,9 +8,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	incomeshttp "github.com/romodevx/cuentla/backend/internal/incomes/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	incomeshttp "github.com/romodevx/kontla/backend/internal/incomes/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // Every mutation of module_incomes spends one shared per-user budget of 300

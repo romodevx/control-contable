@@ -3,8 +3,8 @@ package annual
 import (
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // NoteKind is what a deductions note reports; it is also the code of the

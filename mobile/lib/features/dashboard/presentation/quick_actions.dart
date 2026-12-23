@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:cuentla/core/access/paywall_sheet.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flag_gate.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/features/expenses/expenses_routes.dart';
-import 'package:cuentla/features/incomes/incomes_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/incomes/incomes_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// "Registrar ingreso" (primary) and "Registrar gasto" (secondary), each
 /// behind its module's flag. They open the M3/M4 create pages for the

@@ -17,10 +17,10 @@ import (
 	"github.com/stretchr/testify/require"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/domain"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/cuentla/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/store"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
 func (e env) ingestor(t *testing.T, s *usecase.Syncer, now func() time.Time) *usecase.Ingestor {

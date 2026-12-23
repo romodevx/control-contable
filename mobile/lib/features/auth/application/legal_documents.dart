@@ -1,9 +1,9 @@
-import 'package:cuentla/api/generated/models/document_acceptance.dart';
-import 'package:cuentla/api/generated/models/legal_document.dart';
-import 'package:cuentla/api/generated/models/legal_document_kind.dart';
-import 'package:cuentla/features/auth/data/auth_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/document_acceptance.dart';
+import 'package:kontla/api/generated/models/legal_document.dart';
+import 'package:kontla/api/generated/models/legal_document_kind.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 /// Privacy notices in the order the sign-up prefers them: the full notice
 /// first, the simplified one when that is all the server publishes.

@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/expense.dart';
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/core/records/record_list.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/movement_row.dart';
-import 'package:cuentla/features/expenses/expenses_routes.dart';
-import 'package:cuentla/features/expenses/presentation/expense_delete_action.dart';
-import 'package:cuentla/features/incomes/incomes_routes.dart';
-import 'package:cuentla/features/incomes/presentation/income_delete_action.dart';
-import 'package:cuentla/features/incomes/presentation/income_labels.dart';
-import 'package:cuentla/features/movements/presentation/movement_entry.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/core/records/record_list.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/movement_row.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/expenses/presentation/expense_delete_action.dart';
+import 'package:kontla/features/incomes/incomes_routes.dart';
+import 'package:kontla/features/incomes/presentation/income_delete_action.dart';
+import 'package:kontla/features/incomes/presentation/income_labels.dart';
+import 'package:kontla/features/movements/presentation/movement_entry.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Separator between the facts of a row's second line.
 const String _factSeparator = ' · ';

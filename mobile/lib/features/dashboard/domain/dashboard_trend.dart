@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/dashboard.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:cuentla/api/generated/models/trend_point.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/api/generated/models/trend_point.dart';
 
 /// The two views of the Home trend chart (MODULE-dashboard US-D3).
 enum TrendView {

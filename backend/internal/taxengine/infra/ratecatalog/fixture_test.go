@@ -8,12 +8,12 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	expenses "github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/infra/ratecatalog"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/params"
+	expenses "github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/taxengine/infra/ratecatalog"
+	"github.com/romodevx/kontla/backend/internal/taxengine/params"
 )
 
 // catalog is the adapter as the composition root instantiates it: with the

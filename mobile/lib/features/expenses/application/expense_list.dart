@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/expense.dart';
-import 'package:cuentla/core/records/record_list.dart';
-import 'package:cuentla/features/expenses/data/expenses_repository.dart';
-import 'package:cuentla/features/taxpayers/application/taxpayer_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/core/records/record_list.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
 
 /// The loaded pages of one month of expenses, the totals and the legend.
 typedef ExpenseListState = RecordListState<Expense>;

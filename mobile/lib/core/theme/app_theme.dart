@@ -1,7 +1,7 @@
-import 'package:cuentla/core/theme/app_colors.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_colors.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 const _tabularFigures = [FontFeature.tabularFigures()];
 const _outlineWidth = 1.0;

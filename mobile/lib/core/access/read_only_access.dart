@@ -1,6 +1,6 @@
-import 'package:cuentla/core/session/session.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/session/session.dart';
 
 /// Whether the server has already told this session that the user is
 /// read-only (`402 entitlement_required`: trial over, no plan).

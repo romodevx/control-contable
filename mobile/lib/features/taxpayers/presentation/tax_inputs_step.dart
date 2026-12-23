@@ -1,20 +1,20 @@
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/api/generated/models/tax_input_def.dart';
-import 'package:cuentla/api/generated/models/tax_input_def_kind.dart';
-import 'package:cuentla/api/generated/models/tax_input_value.dart';
-import 'package:cuentla/core/forms/app_form.dart';
-import 'package:cuentla/core/forms/app_text_field.dart';
-import 'package:cuentla/core/forms/field_controller.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/forms/typed_field_controllers.dart';
-import 'package:cuentla/features/taxpayers/application/onboarding_flow.dart';
-import 'package:cuentla/features/taxpayers/domain/decimal_rate.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:cuentla/features/taxpayers/presentation/option_fields.dart';
-import 'package:cuentla/features/taxpayers/presentation/step_header.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/api/generated/models/tax_input_def.dart';
+import 'package:kontla/api/generated/models/tax_input_def_kind.dart';
+import 'package:kontla/api/generated/models/tax_input_value.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/domain/decimal_rate.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/option_fields.dart';
+import 'package:kontla/features/taxpayers/presentation/step_header.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Optional step 5 (`module_tax_engine` on, OQ-3): the per-fiscal-year
 /// inputs a regime's estimate uses (coeficiente de utilidad, year-to-date

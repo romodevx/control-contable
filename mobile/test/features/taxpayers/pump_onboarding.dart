@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/taxpayer.dart';
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/router/app_router.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:cuentla/features/taxpayers/application/client_id.dart';
-import 'package:cuentla/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:cuentla/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:cuentla/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 import '../../helpers/pump_app.dart';
 import 'activity_fakes.dart';
@@ -60,7 +60,7 @@ class OnboardingHarness {
     String Function()? newId,
   }) async {
     repository.taxpayers.addAll(taxpayers ?? [existingTaxpayer]);
-    await pumpCuentlaApp(
+    await pumpKontlaApp(
       tester,
       brightness: brightness,
       enabledModules: {if (enabled) AppModule.taxpayers, ...alsoEnabled},

@@ -1,10 +1,10 @@
-import 'package:cuentla/api/generated/api_client.dart';
-import 'package:cuentla/api/generated/models/economic_activity_page.dart';
-import 'package:cuentla/api/generated/models/economic_activity_suggestion.dart';
-import 'package:cuentla/api/generated/models/economic_activity_suggestion_request.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/api/generated/models/economic_activity_page.dart';
+import 'package:kontla/api/generated/models/economic_activity_suggestion.dart';
+import 'package:kontla/api/generated/models/economic_activity_suggestion_request.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The SAT economic-activity catalog and the AI suggestions of the giro
 /// (LG-2.5, ADR-0017). Both need `module_activity`; suggestions also need

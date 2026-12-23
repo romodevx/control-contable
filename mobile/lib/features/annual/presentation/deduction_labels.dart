@@ -1,8 +1,8 @@
-import 'package:cuentla/api/generated/models/deduction_beneficiary.dart';
-import 'package:cuentla/api/generated/models/deduction_category.dart';
-import 'package:cuentla/api/generated/models/donee_type.dart';
-import 'package:cuentla/api/generated/models/tuition_level.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/deduction_beneficiary.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/donee_type.dart';
+import 'package:kontla/api/generated/models/tuition_level.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// What [category] is called.
 String deductionCategoryLabel(

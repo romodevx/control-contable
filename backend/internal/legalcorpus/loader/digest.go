@@ -4,9 +4,9 @@ import (
 	"sort"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/contentdigest"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/ingest"
-	"github.com/romodevx/cuentla/backend/internal/legalcorpus/refs"
+	"github.com/romodevx/kontla/backend/internal/kernel/contentdigest"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/refs"
 )
 
 type digestDocument struct {

@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/auth/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
 )
 
 const (
@@ -62,7 +62,7 @@ func TestNewPasswordRejects(t *testing.T) {
 		{name: "common password in fullwidth forms", raw: fullwidthPassword, want: domain.ErrPasswordCommon},
 		{name: "contract example", raw: "correct-horse-battery-staple", want: domain.ErrPasswordCommon},
 		{name: "service name", raw: "controlcontable", want: domain.ErrPasswordCommon},
-		{name: "brand name with digits", raw: "Cuentla12345", want: domain.ErrPasswordCommon},
+		{name: "brand name with digits", raw: "Kontla123456", want: domain.ErrPasswordCommon},
 		{name: "one repeated character", raw: strings.Repeat("z", 20), want: domain.ErrPasswordCommon},
 		{name: "one repeated non-ASCII character", raw: strings.Repeat("ñ", 12), want: domain.ErrPasswordCommon},
 	}

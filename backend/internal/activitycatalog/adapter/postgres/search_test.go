@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	activitydomain "github.com/romodevx/cuentla/backend/internal/activitycatalog/domain"
+	activitydomain "github.com/romodevx/kontla/backend/internal/activitycatalog/domain"
 )
 
 func TestSearchPageValidatesBoundsAndOpaqueCursor(t *testing.T) {

@@ -1,10 +1,10 @@
-import 'package:cuentla/core/purchases/plan_offer.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/text_weight.dart';
-import 'package:cuentla/features/subscriptions/domain/plan_pricing.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
+import 'package:kontla/features/subscriptions/domain/plan_pricing.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Corner radius of a plan card (Planes artboard).
 const double _cardRadius = 20;

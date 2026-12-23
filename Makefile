@@ -8,7 +8,7 @@ REDOCLY_ENV := REDOCLY_SUPPRESS_UPDATE_NOTICE=true REDOCLY_TELEMETRY=off
 PRISM := $(CONTRACT_TOOLS)/node_modules/.bin/prism
 OPENAPI_SPEC := docs/api/openapi.yaml
 
-# Mock server (docs/runbooks/mock-server.md). Port 3001 is reserved for cuentla's
+# Mock server (docs/runbooks/mock-server.md). Port 3001 is reserved for kontla's
 # mock in the project registry (API 3000, db 5434). MOCK_DYNAMIC=true generates bodies from
 # the schemas instead of returning the contract's static examples.
 MOCK_HOST ?= 127.0.0.1
@@ -55,7 +55,7 @@ contract-lint-test: $(CONTRACT_TOOLS_INSTALLED)
 ## api-docs: render docs/api/openapi.yaml to one static HTML page (Redoc) at API_DOCS_OUT
 api-docs: $(CONTRACT_TOOLS_INSTALLED)
 	$(REDOCLY_ENV) $(REDOCLY) build-docs $(OPENAPI_SPEC) --config redocly.yaml \
-		--output $(API_DOCS_OUT) --title "Cuentla API" --disableGoogleFont
+		--output $(API_DOCS_OUT) --title "Kontla API" --disableGoogleFont
 
 ## api-bundle: dereferenced JSON bundle of the contract at API_BUNDLE (input of the generators)
 api-bundle: $(CONTRACT_TOOLS_INSTALLED)

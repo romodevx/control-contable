@@ -1,16 +1,16 @@
-import 'package:cuentla/api/generated/clients/incomes_client.dart';
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/api/generated/models/income_create.dart';
-import 'package:cuentla/api/generated/models/income_defaults.dart';
-import 'package:cuentla/api/generated/models/income_page.dart';
-import 'package:cuentla/api/generated/models/platform_activity.dart';
-import 'package:cuentla/api/generated/models/withholding_preview.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/network/dio_provider.dart';
-import 'package:cuentla/features/incomes/domain/income_preview_query.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/incomes_client.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/api/generated/models/income_defaults.dart';
+import 'package:kontla/api/generated/models/income_page.dart';
+import 'package:kontla/api/generated/models/platform_activity.dart';
+import 'package:kontla/api/generated/models/withholding_preview.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/network/dio_provider.dart';
+import 'package:kontla/features/incomes/domain/income_preview_query.dart';
 
 /// The income operations of the active taxpayer (`/v1/taxpayers/{id}/incomes`).
 /// Every method throws an `ApiFailure` when the server refuses or cannot be

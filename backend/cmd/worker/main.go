@@ -32,19 +32,19 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/cuentla/backend/cmd/internal/sealing"
-	subscriptionscore "github.com/romodevx/cuentla/backend/cmd/internal/subscriptions"
-	authinfra "github.com/romodevx/cuentla/backend/internal/auth/infra"
-	authusecase "github.com/romodevx/cuentla/backend/internal/auth/usecase"
-	keyrotation "github.com/romodevx/cuentla/backend/internal/keyrotation/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/logging"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/worker"
-	reminders "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
-	retentioninfra "github.com/romodevx/cuentla/backend/internal/retention/infra"
-	retention "github.com/romodevx/cuentla/backend/internal/retention/usecase"
+	"github.com/romodevx/kontla/backend/cmd/internal/sealing"
+	subscriptionscore "github.com/romodevx/kontla/backend/cmd/internal/subscriptions"
+	authinfra "github.com/romodevx/kontla/backend/internal/auth/infra"
+	authusecase "github.com/romodevx/kontla/backend/internal/auth/usecase"
+	keyrotation "github.com/romodevx/kontla/backend/internal/keyrotation/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/worker"
+	reminders "github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	retentioninfra "github.com/romodevx/kontla/backend/internal/retention/infra"
+	retention "github.com/romodevx/kontla/backend/internal/retention/usecase"
 )
 
 // roleCheckTimeout bounds the startup check of the runtime database role.

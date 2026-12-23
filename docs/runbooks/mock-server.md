@@ -17,7 +17,7 @@ as `make contract-lint`).
 | Variable | Default | Meaning |
 |---|---|---|
 | `MOCK_HOST` | `127.0.0.1` | Bind address. Use `0.0.0.0` only to reach it from a physical device on the LAN. |
-| `MOCK_PORT` | `3001` | Registry port for cuentla's mock (API is 3000, Postgres 5434). Check with `/projects check-port`. |
+| `MOCK_PORT` | `3001` | Registry port for kontla's mock (API is 3000, Postgres 5434). Check with `/projects check-port`. |
 | `MOCK_DYNAMIC` | `false` | `false`: return the `example`/`examples` declared in the contract (deterministic; use for widget tests and demos). `true`: generate values from the schemas (use to shake out client parsing). |
 
 Pinned: `@stoplight/prism-cli` 5.16.0, which declares Node >= 24.18. The repo's Node version

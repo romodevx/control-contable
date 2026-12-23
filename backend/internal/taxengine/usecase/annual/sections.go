@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/explain"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/pm"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual/explain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual/pm"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
 )
 
 // ErrInvalidSectionStrategy reports a registry that cannot order its

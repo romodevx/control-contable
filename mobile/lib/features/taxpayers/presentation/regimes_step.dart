@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:cuentla/api/generated/models/person_type.dart';
-import 'package:cuentla/api/generated/models/regime.dart';
-import 'package:cuentla/core/forms/app_form.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_controller.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/captioned_picker.dart';
-import 'package:cuentla/core/widgets/cobalto/form_card.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/core/widgets/estimate_legend.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/features/taxpayers/application/regime_catalog.dart';
-import 'package:cuentla/features/taxpayers/application/regime_wizard.dart';
-import 'package:cuentla/features/taxpayers/domain/periods.dart';
-import 'package:cuentla/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:cuentla/features/taxpayers/presentation/regime_list.dart';
-import 'package:cuentla/features/taxpayers/presentation/regime_selection_field.dart';
-import 'package:cuentla/features/taxpayers/presentation/step_header.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/captioned_picker.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/taxpayers/application/regime_catalog.dart';
+import 'package:kontla/features/taxpayers/application/regime_wizard.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/regime_list.dart';
+import 'package:kontla/features/taxpayers/presentation/regime_selection_field.dart';
+import 'package:kontla/features/taxpayers/presentation/step_header.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Step 3: the regimes of the chosen person type (`GET /v1/regimes`),
 /// grouped by what the app can do with them, each group explained in

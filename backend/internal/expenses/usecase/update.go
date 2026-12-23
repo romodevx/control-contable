@@ -3,8 +3,8 @@ package usecase
 import (
 	"context"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // Update edits a live expense with merge-patch semantics (M4-05,

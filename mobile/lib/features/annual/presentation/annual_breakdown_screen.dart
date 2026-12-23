@@ -1,17 +1,17 @@
-import 'package:cuentla/api/generated/models/annual_computed_section_kind.dart';
-import 'package:cuentla/core/router/back_navigation.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/page_header.dart';
-import 'package:cuentla/core/widgets/cobalto/redesign_switch.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/features/annual/annual_routes.dart';
-import 'package:cuentla/features/annual/application/annual_estimate.dart';
-import 'package:cuentla/features/annual/presentation/annual_breakdown_view.dart';
-import 'package:cuentla/features/annual/presentation/annual_states.dart';
-import 'package:cuentla/features/annual/presentation/cobalto/cobalto_annual_breakdown_view.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_view.dart';
+import 'package:kontla/features/annual/presentation/annual_states.dart';
+import 'package:kontla/features/annual/presentation/cobalto/cobalto_annual_breakdown_view.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One annual section's computation (ANN-18): every step with its amount,
 /// source and legal basis. Read from the server on every visit; the client

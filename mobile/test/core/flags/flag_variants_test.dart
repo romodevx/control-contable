@@ -1,5 +1,5 @@
-import 'package:cuentla/core/flags/app_module.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
 
 import '../../helpers/flag_variants.dart';
 

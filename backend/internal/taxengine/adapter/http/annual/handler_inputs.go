@@ -5,11 +5,11 @@ import (
 
 	"github.com/oapi-codegen/nullable"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
-	"github.com/romodevx/cuentla/backend/internal/platform/money"
-	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
-	usecaseannual "github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 // GetAnnualInputs implements gen.StrictServerInterface.

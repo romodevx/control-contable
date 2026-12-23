@@ -1,17 +1,17 @@
-import 'package:cuentla/core/fiscal/regimes_held.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/time/clock.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/features/expenses/application/expense_form_model.dart';
-import 'package:cuentla/features/expenses/application/expense_records.dart';
-import 'package:cuentla/features/expenses/presentation/expense_copy.dart';
-import 'package:cuentla/features/expenses/presentation/expense_form_page.dart';
-import 'package:cuentla/features/taxpayers/application/active_taxpayer.dart';
-import 'package:cuentla/features/taxpayers/application/client_id.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/fiscal/regimes_held.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/expenses/application/expense_form_model.dart';
+import 'package:kontla/features/expenses/application/expense_records.dart';
+import 'package:kontla/features/expenses/presentation/expense_copy.dart';
+import 'package:kontla/features/expenses/presentation/expense_form_page.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The new-expense page (M4-10): its own page, not a dialog (13 inputs,
 /// OQ-E2; `ui-forms-and-modals.md`), for the active taxpayer's regimes in

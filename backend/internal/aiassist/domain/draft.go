@@ -6,7 +6,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // DraftString mirrors the API's nullable string suggestion and confidence.

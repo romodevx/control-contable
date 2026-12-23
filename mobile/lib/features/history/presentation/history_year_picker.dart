@@ -1,6 +1,6 @@
-import 'package:cuentla/core/widgets/captioned_picker.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/widgets/captioned_picker.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The fiscal-year picker: only years with published parameters (2026 ..
 /// the current one), newest first (MODULE-history §2.1).

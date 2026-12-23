@@ -8,7 +8,7 @@ import (
 	"strings"
 	"unicode"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 // Fields are the extraction fields scored by the harness.

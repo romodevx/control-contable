@@ -1,9 +1,9 @@
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/network/api_dio.dart';
-import 'package:cuentla/core/network/auth_interceptor.dart';
-import 'package:cuentla/core/session/session.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/network/api_dio.dart';
+import 'package:kontla/core/network/auth_interceptor.dart';
+import 'package:kontla/core/session/session.dart';
 
 /// The single HTTP client the app's calls share (`apiClientProvider` is
 /// built on it): the hardened transport of [buildApiDio] plus the session's

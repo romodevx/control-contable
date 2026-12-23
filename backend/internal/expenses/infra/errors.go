@@ -6,7 +6,7 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/romodevx/cuentla/backend/internal/expenses/usecase"
+	"github.com/romodevx/kontla/backend/internal/expenses/usecase"
 )
 
 // SQLSTATEs the stores translate.

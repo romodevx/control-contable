@@ -1,17 +1,17 @@
-import 'package:cuentla/api/generated/models/annual_section.dart';
-import 'package:cuentla/api/generated/models/annual_section_kind.dart';
-import 'package:cuentla/api/generated/models/annual_section_status.dart';
-import 'package:cuentla/core/records/record_month.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/features/annual/presentation/annual_breakdown_button.dart';
-import 'package:cuentla/features/annual/presentation/annual_labels.dart';
-import 'package:cuentla/features/annual/presentation/annual_missing_inputs.dart';
-import 'package:cuentla/features/annual/presentation/annual_section_extras.dart';
-import 'package:cuentla/features/annual/presentation/annual_tax_figures.dart';
-import 'package:cuentla/features/tax_engine/presentation/regime_estimate_card.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_section.dart';
+import 'package:kontla/api/generated/models/annual_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_section_status.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_button.dart';
+import 'package:kontla/features/annual/presentation/annual_labels.dart';
+import 'package:kontla/features/annual/presentation/annual_missing_inputs.dart';
+import 'package:kontla/features/annual/presentation/annual_section_extras.dart';
+import 'package:kontla/features/annual/presentation/annual_tax_figures.dart';
+import 'package:kontla/features/tax_engine/presentation/regime_estimate_card.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The key of [section]'s card: its kind, or an explanation's regimes.
 Key annualSectionKeyOf(AnnualSection section) => ValueKey(

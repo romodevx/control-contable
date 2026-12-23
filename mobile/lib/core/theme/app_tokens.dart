@@ -1,7 +1,7 @@
 import 'dart:ui' show lerpDouble;
 
-import 'package:cuentla/core/theme/app_colors.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_colors.dart';
 
 /// Corner radii of a direction: control, button, card.
 @immutable

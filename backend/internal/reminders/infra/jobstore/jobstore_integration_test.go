@@ -16,17 +16,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/crypto"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/internal/reminders/domain"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/holidays"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/jobstore"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/pushtoken"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/store"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase"
-	"github.com/romodevx/cuentla/backend/internal/reminders/usecase/pushtest"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/holidays"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/jobstore"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/pushtoken"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/store"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase/pushtest"
 )
 
 // The reminder job's store over the real migrations, as cc_worker under

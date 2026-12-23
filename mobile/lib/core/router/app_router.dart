@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:cuentla/core/flags/app_module.dart';
-import 'package:cuentla/core/flags/flags_provider.dart';
-import 'package:cuentla/core/router/boot_splash_screen.dart';
-import 'package:cuentla/core/router/feature_module.dart';
-import 'package:cuentla/core/router/not_found_screen.dart';
-import 'package:cuentla/core/router/router_flags.dart';
-import 'package:cuentla/core/session/session.dart';
-import 'package:cuentla/features/home/home_routes.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/router/boot_splash_screen.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/router/not_found_screen.dart';
+import 'package:kontla/core/router/router_flags.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/home/home_routes.dart';
 
 /// How long a location inside a module waits on the splash for the first
 /// flags answer before it fails closed to not found.

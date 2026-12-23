@@ -1,19 +1,19 @@
-import 'package:cuentla/api/generated/clients/annual_client.dart';
-import 'package:cuentla/api/generated/models/annual_inputs.dart';
-import 'package:cuentla/api/generated/models/annual_inputs_update.dart';
-import 'package:cuentla/api/generated/models/filed_payments.dart';
-import 'package:cuentla/api/generated/models/filed_payments_update.dart';
-import 'package:cuentla/api/generated/models/personal_deduction.dart';
-import 'package:cuentla/api/generated/models/personal_deduction_create.dart';
-import 'package:cuentla/api/generated/models/personal_deduction_list.dart';
-import 'package:cuentla/api/generated/models/salary_statement.dart';
-import 'package:cuentla/api/generated/models/salary_statement_create.dart';
-import 'package:cuentla/api/generated/models/salary_statement_list.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/network/dio_provider.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/annual_client.dart';
+import 'package:kontla/api/generated/models/annual_inputs.dart';
+import 'package:kontla/api/generated/models/annual_inputs_update.dart';
+import 'package:kontla/api/generated/models/filed_payments.dart';
+import 'package:kontla/api/generated/models/filed_payments_update.dart';
+import 'package:kontla/api/generated/models/personal_deduction.dart';
+import 'package:kontla/api/generated/models/personal_deduction_create.dart';
+import 'package:kontla/api/generated/models/personal_deduction_list.dart';
+import 'package:kontla/api/generated/models/salary_statement.dart';
+import 'package:kontla/api/generated/models/salary_statement_create.dart';
+import 'package:kontla/api/generated/models/salary_statement_list.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/network/dio_provider.dart';
 
 /// The annual inputs of a taxpayer and fiscal year (ANN-19..21): personal
 /// deductions, salary constancias, filed provisional payments and the

@@ -1,4 +1,4 @@
-import 'package:cuentla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
 
 const int _monthsPerYear = 12;
 

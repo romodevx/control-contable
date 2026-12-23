@@ -4,10 +4,10 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain"
-	adomain "github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/cuentla/backend/internal/taxengine/domain/annual/pm"
-	usecaseannual "github.com/romodevx/cuentla/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual/pm"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 // The es-MX texts of the annual responses (MODULE-annual §2.5, §2.6, §8):

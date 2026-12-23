@@ -1,17 +1,17 @@
-import 'package:cuentla/api/generated/models/reminder_settings.dart';
-import 'package:cuentla/core/forms/form_notice.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/widgets/cobalto/section_card.dart';
-import 'package:cuentla/core/widgets/cobalto/switch_row.dart';
-import 'package:cuentla/features/reminders/application/push_messaging.dart';
-import 'package:cuentla/features/reminders/application/reminder_settings.dart';
-import 'package:cuentla/features/reminders/domain/push_token.dart';
-import 'package:cuentla/features/reminders/presentation/push_denied_notice.dart';
-import 'package:cuentla/features/reminders/presentation/reminder_details_form.dart';
-import 'package:cuentla/features/reminders/presentation/upcoming_due_dates_section.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/reminder_settings.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/core/widgets/cobalto/switch_row.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/application/reminder_settings.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
+import 'package:kontla/features/reminders/presentation/push_denied_notice.dart';
+import 'package:kontla/features/reminders/presentation/reminder_details_form.dart';
+import 'package:kontla/features/reminders/presentation/upcoming_due_dates_section.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The loaded reminders screen, one column: availability or permission
 /// notice, the opt-in switch, the details while on, the next due dates.

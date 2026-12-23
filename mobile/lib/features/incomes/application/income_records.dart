@@ -1,13 +1,13 @@
-import 'package:cuentla/api/generated/models/income.dart';
-import 'package:cuentla/api/generated/models/income_create.dart';
-import 'package:cuentla/core/access/read_only_access.dart';
-import 'package:cuentla/core/fiscal/tax_data_revision.dart';
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/records/stacked_undo.dart';
-import 'package:cuentla/core/session/session_scoped.dart';
-import 'package:cuentla/features/incomes/application/income_list.dart';
-import 'package:cuentla/features/incomes/data/incomes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/fiscal/tax_data_revision.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/core/session/session_scoped.dart';
+import 'package:kontla/features/incomes/application/income_list.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
 
 /// The writes of incomes: create, edit, delete and its Undo (restore).
 /// Delete and restore are allowed while read-only; restore never consumes

@@ -1,12 +1,12 @@
-import 'package:cuentla/api/generated/clients/tax_engine_client.dart';
-import 'package:cuentla/api/generated/models/breakdown.dart';
-import 'package:cuentla/api/generated/models/tax_input_value.dart';
-import 'package:cuentla/api/generated/models/tax_inputs.dart';
-import 'package:cuentla/api/generated/models/tax_inputs_update.dart';
-import 'package:cuentla/api/generated/models/taxpayer_estimate.dart';
-import 'package:cuentla/core/network/api_client_provider.dart';
-import 'package:cuentla/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/tax_engine_client.dart';
+import 'package:kontla/api/generated/models/breakdown.dart';
+import 'package:kontla/api/generated/models/tax_input_value.dart';
+import 'package:kontla/api/generated/models/tax_inputs.dart';
+import 'package:kontla/api/generated/models/tax_inputs_update.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The tax engine operations of M5 (`/v1/taxpayers/{id}/estimates/**` and
 /// `…/regimes/{code}/tax-inputs`). Every method throws an `ApiFailure` when

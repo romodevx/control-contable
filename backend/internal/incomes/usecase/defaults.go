@@ -4,8 +4,8 @@ import (
 	"context"
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/incomes/domain"
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/incomes/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // Query parameter names getIncomeDefaults reports.

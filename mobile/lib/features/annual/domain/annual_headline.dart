@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/annual_estimate.dart';
-import 'package:cuentla/api/generated/models/annual_section.dart';
-import 'package:cuentla/api/generated/models/annual_tax.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/api/generated/models/annual_section.dart';
+import 'package:kontla/api/generated/models/annual_tax.dart';
 
 /// A section whose balance is part of the headline, with its ISR.
 typedef HeadlineSection = ({AnnualSection section, AnnualTax tax});

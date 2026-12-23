@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/reminders/infra/fcm"
-	reminders "github.com/romodevx/cuentla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/fcm"
+	reminders "github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // newPushSender builds the reminders' push sender (M9-07) from cfg. Without a

@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/cobalto/ai_badge.dart';
-import 'package:cuentla/features/ai_assist/presentation/ai_privacy_link.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/ai_badge.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_privacy_link.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// ConsentimientoIA (PLAN-redesign-cobalto RD-6.1): the AI privacy notice
 /// in the Cobalto layout. The copy is the AI epic's, word for word (title,

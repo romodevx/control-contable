@@ -1,10 +1,10 @@
-import 'package:cuentla/core/config/app_config.dart';
-import 'package:cuentla/core/purchases/fake_purchases_gateway.dart';
-import 'package:cuentla/core/purchases/purchases_gateway.dart';
-import 'package:cuentla/core/purchases/rcfake_purchases_gateway.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/purchases/rcfake_purchases_gateway.dart';
 
 /// `--dart-define=RCFAKE_URL=http://localhost:8081`: in dev only, a
 /// purchase is also recorded in `cmd/rcfake`, so the local API's sync

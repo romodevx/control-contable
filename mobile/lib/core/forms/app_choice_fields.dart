@@ -1,12 +1,12 @@
-import 'package:cuentla/core/forms/choice_controllers.dart';
-import 'package:cuentla/core/forms/field_error.dart';
-import 'package:cuentla/core/forms/form_field_model.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
-export 'package:cuentla/core/forms/choice_controllers.dart' show ChoiceOption;
+export 'package:kontla/core/forms/choice_controllers.dart' show ChoiceOption;
 
 /// One option of a [ChoiceFieldController] per row (a radio group inside an
 /// `AppForm`): the label above, every row a 44 px target, the error under

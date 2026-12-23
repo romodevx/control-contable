@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:cuentla/core/network/api_failure.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/core/theme/app_tokens.dart';
-import 'package:cuentla/core/widgets/load_status.dart';
-import 'package:cuentla/features/taxpayers/taxpayers_routes.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Heights of the skeleton blocks: banner, hero, month card, chart.
 const List<double> _skeletonBlocks = [64, 220, 140, 240];

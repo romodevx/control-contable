@@ -1,14 +1,14 @@
 package main
 
 import (
-	"github.com/romodevx/cuentla/backend/adapter/http/flagshttp"
-	"github.com/romodevx/cuentla/backend/adapter/http/health"
-	aiassisthttp "github.com/romodevx/cuentla/backend/internal/aiassist/adapter/http"
-	authhttp "github.com/romodevx/cuentla/backend/internal/auth/adapter/http"
-	expenseshttp "github.com/romodevx/cuentla/backend/internal/expenses/adapter/http"
-	incomeshttp "github.com/romodevx/cuentla/backend/internal/incomes/adapter/http"
-	taxenginehttp "github.com/romodevx/cuentla/backend/internal/taxengine/adapter/http"
-	taxpayershttp "github.com/romodevx/cuentla/backend/internal/taxpayers/adapter/http"
+	"github.com/romodevx/kontla/backend/adapter/http/flagshttp"
+	"github.com/romodevx/kontla/backend/adapter/http/health"
+	aiassisthttp "github.com/romodevx/kontla/backend/internal/aiassist/adapter/http"
+	authhttp "github.com/romodevx/kontla/backend/internal/auth/adapter/http"
+	expenseshttp "github.com/romodevx/kontla/backend/internal/expenses/adapter/http"
+	incomeshttp "github.com/romodevx/kontla/backend/internal/incomes/adapter/http"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
+	taxpayershttp "github.com/romodevx/kontla/backend/internal/taxpayers/adapter/http"
 )
 
 // api is the single gen.StrictServerInterface, built by embedding one handler

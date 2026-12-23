@@ -12,11 +12,11 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romodevx/cuentla/backend/internal/aiassist/domain"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
-	legaldomain "github.com/romodevx/cuentla/backend/internal/legalcorpus/domain"
-	"github.com/romodevx/cuentla/backend/internal/platform/config"
-	"github.com/romodevx/cuentla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	legaldomain "github.com/romodevx/kontla/backend/internal/legalcorpus/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const legalFixtureDir = "../../internal/aiassist/eval/testdata/legal"

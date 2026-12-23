@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/models/error_code.dart';
-import 'package:cuentla/api/generated/models/field_error.dart' as api;
-import 'package:cuentla/core/network/api_failure.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/core/network/api_failure.dart';
 
 /// How a save of a record form (new or edit) ended, in the terms the page
 /// acts on.

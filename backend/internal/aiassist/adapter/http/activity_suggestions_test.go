@@ -7,11 +7,11 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/cuentla/backend/adapter/http/gen"
-	aiassisthttp "github.com/romodevx/cuentla/backend/internal/aiassist/adapter/http"
-	"github.com/romodevx/cuentla/backend/internal/aiassist/usecase"
-	"github.com/romodevx/cuentla/backend/internal/platform/clock"
-	"github.com/romodevx/cuentla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	aiassisthttp "github.com/romodevx/kontla/backend/internal/aiassist/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
 )
 
 type activitySuggestorFake struct {

@@ -3,7 +3,7 @@ package domain
 import (
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // Counterparty is the deprecated contract CounterpartyType (ADR-0008): the

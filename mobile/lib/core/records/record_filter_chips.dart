@@ -1,7 +1,7 @@
-import 'package:cuentla/core/forms/choice_controllers.dart';
-import 'package:cuentla/core/theme/app_spacing.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One-of filter chips over a record list: *Todos* plus one chip per
 /// option. Renders nothing with fewer than two options (nothing to narrow).

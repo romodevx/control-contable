@@ -14,11 +14,11 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	activitydomain "github.com/romodevx/cuentla/backend/internal/activitycatalog/domain"
-	"github.com/romodevx/cuentla/backend/internal/activitycatalog/loader"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgdb"
-	"github.com/romodevx/cuentla/backend/internal/platform/pgtest"
-	"github.com/romodevx/cuentla/backend/migrations"
+	activitydomain "github.com/romodevx/kontla/backend/internal/activitycatalog/domain"
+	"github.com/romodevx/kontla/backend/internal/activitycatalog/loader"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 const activityTestUser = "0199d4a2-0000-7000-8000-00000000e915"

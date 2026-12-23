@@ -1,8 +1,8 @@
-import 'package:cuentla/features/ai_assist/application/ai_advice_controller.dart';
-import 'package:cuentla/features/ai_assist/application/ai_error.dart';
-import 'package:cuentla/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:cuentla/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/features/ai_assist/application/ai_advice_controller.dart';
+import 'package:kontla/features/ai_assist/application/ai_error.dart';
+import 'package:kontla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The copy of a failed scan, shared by both looks.
 String aiScanFailureText(

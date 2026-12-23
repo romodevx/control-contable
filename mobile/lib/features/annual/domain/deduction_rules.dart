@@ -1,4 +1,4 @@
-import 'package:cuentla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
 
 /// Most personal deductions a year holds (contract `limit_reached`).
 const int deductionsPerYearLimit = 500;

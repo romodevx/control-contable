@@ -1,6 +1,6 @@
-import 'package:cuentla/api/generated/api_client.dart';
-import 'package:cuentla/core/network/dio_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/core/network/dio_provider.dart';
 
 /// The API client generated from `docs/api/openapi.yaml` (`make mobile-client`,
 /// ADR-0003). It shares the one [dioProvider] instance, so the per-flavor

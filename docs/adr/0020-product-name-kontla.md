@@ -1,4 +1,4 @@
-# ADR-0020 — Product name: Cuentla
+# ADR-0020 — Product name: Kontla
 
 | Field | Value |
 |---|---|
@@ -11,10 +11,12 @@
 
 The product shipped under the working name "Control Contable". The `controlcontable.mx` and
 `controlcontable.com` domains are taken, and the owner wanted a short, memorable, Mexican
-name. On 2026-12-22 the owner chose **Cuentla**: "cuenta" with the Nahuatl place suffix
-*-tla(n)* (as in Mazatlán or Tlaxcala), read as "the place of the accounts". A future AI
-assistant will use the diminutive **Cuentlita**. On 2026-12-21 `cuentla.com`, `cuentla.mx` and
-`cuentla.app` were unregistered. The IMPI trademark search is still pending.
+name. On 2026-12-22 the owner chose **Kontla** (first proposed as "Cuentla", then changed
+to the K spelling the same day). The name joins "konta" (*contar*, *contabilidad*) to the
+Nahuatl place suffix *-tla(n)*, as in Mazatlán or Tlaxcala, so it reads as "the place where
+the accounts are kept". A future AI assistant will use the diminutive **Kontlita**. On
+2026-12-22 `kontla.com`, `kontla.mx`, `kontla.com.mx` and `kontla.app` were unregistered.
+The IMPI trademark search is still pending.
 
 No app is published to a store yet and no cloud environment exists, so identifiers that
 cannot change after launch (bundle and application ids, Terraform state prefixes, the
@@ -26,15 +28,15 @@ Rename every user-facing name and every identifier that is still free to change:
 
 | What | Before | After |
 |---|---|---|
-| Display name (app, l10n, docs, OpenAPI `info.title`) | Control Contable | Cuentla |
-| iOS bundle id / Android application id | `mx.romodevx.controlContable` / `mx.romodevx.control_contable` | `mx.cuentla.app` (+ `.dev`, `.staging`) |
-| Android namespace and Kotlin package | `mx.romodevx.control_contable` | `mx.cuentla.app` |
-| Dart package | `control_contable` | `cuentla` |
-| Go module | `github.com/romodevx/control-contable/backend` | `github.com/romodevx/cuentla/backend` |
-| Reminder deep link scheme | `controlcontable://` | `cuentla://` |
-| Database name (Cloud SQL, local compose, test template) | `control_contable` | `cuentla` |
-| Terraform `app` label, Artifact Registry repo, state prefixes | `control-contable` | `cuentla` |
-| Local compose project, container and volume | `control-contable-*` | `cuentla-*` |
+| Display name (app, l10n, docs, OpenAPI `info.title`) | Control Contable | Kontla |
+| iOS bundle id / Android application id | `mx.romodevx.controlContable` / `mx.romodevx.control_contable` | `mx.kontla.app` (+ `.dev`, `.staging`) |
+| Android namespace and Kotlin package | `mx.romodevx.control_contable` | `mx.kontla.app` |
+| Dart package | `control_contable` | `kontla` |
+| Go module | `github.com/romodevx/control-contable/backend` | `github.com/romodevx/kontla/backend` |
+| Reminder deep link scheme | `controlcontable://` | `kontla://` |
+| Database name (Cloud SQL, local compose, test template) | `control_contable` | `kontla` |
+| Terraform `app` label, Artifact Registry repo, state prefixes | `control-contable` | `kontla` |
+| Local compose project, container and volume | `control-contable-*` | `kontla-*` |
 
 These identifiers stay as they are on purpose. They are protocol or cryptographic constants
 that no user sees, and changing them would only add risk:
@@ -58,7 +60,7 @@ that no user sees, and changing them would only add risk:
 - The GitHub repository is still `romodevx/control-contable` until the owner renames it.
   GitHub redirects the old URL, and the Go module path does not need to resolve for a main module.
 - A local database created before this change sits in the old `control-contable-pgdata`
-  volume. The renamed compose project starts with a new, empty `cuentla-pgdata` volume, and
+  volume. The renamed compose project starts with a new, empty `kontla-pgdata` volume, and
   `make migrate` rebuilds it. The old volume is not deleted.
 - The Firebase, RevenueCat and store records are created with the new ids when the owner
   sets them up, so they need no migration.

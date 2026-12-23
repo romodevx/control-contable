@@ -11,7 +11,7 @@ terraform {
   # Partial configuration: the bucket comes from backend.hcl (git-ignored), created
   # once by runbooks/deploy-gcp.md §2. GCS state locking is native.
   backend "gcs" {
-    prefix = "cuentla/prod"
+    prefix = "kontla/prod"
   }
 }
 

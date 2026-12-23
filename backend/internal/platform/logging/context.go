@@ -5,7 +5,7 @@ import (
 	"log/slog"
 	"slices"
 
-	"github.com/romodevx/cuentla/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 // contextHandler adds the request id of the context to each record, at the
