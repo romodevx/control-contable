@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/golden"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/golden"
 )
 
 var key626 = domain.StrategyKey{Regime: fiscal.RegimeRESICO, PersonType: fiscal.PersonFisica}

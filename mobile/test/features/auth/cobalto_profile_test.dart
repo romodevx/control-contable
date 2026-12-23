@@ -1,10 +1,10 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/presentation/goodbye_screen.dart';
-import 'package:control_contable/features/auth/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/goodbye_screen.dart';
+import 'package:kontla/features/auth/presentation/profile_screen.dart';
 
 import '../../helpers/synthetic_password.dart';
 import 'pump_auth.dart';

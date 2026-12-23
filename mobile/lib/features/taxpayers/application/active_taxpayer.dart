@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
 
 /// The active taxpayer among [taxpayers] (MODULE-taxpayers §2.9): the one
 /// kept as [storedId] while it exists and is not archived; else the first

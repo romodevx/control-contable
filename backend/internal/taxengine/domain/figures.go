@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // FiguresInput is what one month's estimate shows: the taxpayer totals,

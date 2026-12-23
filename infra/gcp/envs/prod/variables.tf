@@ -38,7 +38,7 @@ variable "registry_project_id" {
 variable "registry_repository_id" {
   description = "Artifact Registry repository id in registry_project_id."
   type        = string
-  default     = "control-contable"
+  default     = "kontla"
 }
 
 variable "registry_promoter_role_id" {

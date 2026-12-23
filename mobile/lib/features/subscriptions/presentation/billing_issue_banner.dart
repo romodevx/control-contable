@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/subscription_state.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/subscriptions/application/subscription_status.dart';
-import 'package:control_contable/features/subscriptions/presentation/manage_subscription_link.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/subscription_state.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/subscriptions/application/subscription_status.dart';
+import 'package:kontla/features/subscriptions/presentation/manage_subscription_link.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Plan states in which the store is retrying a failed renewal.
 const Set<SubscriptionState> _billingIssues = {

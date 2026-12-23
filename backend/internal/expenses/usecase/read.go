@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // List page sizes (contract Limit).

@@ -11,9 +11,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
 )
 
 // Contract tests of module_annual (ANN-15) through the real composition

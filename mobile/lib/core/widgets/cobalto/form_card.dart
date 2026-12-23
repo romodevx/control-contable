@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// A Cobalto card of form fields or record facts (AgregarIngreso "Montos",
 /// Capturar "¿Es deducible?"): a bordered surface whose [title] heading

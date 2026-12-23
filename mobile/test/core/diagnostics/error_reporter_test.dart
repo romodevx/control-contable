@@ -1,6 +1,6 @@
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
 
 void main() {
   test('a report names the operation and the error type only', () {

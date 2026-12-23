@@ -4,9 +4,9 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // Lock is the row lock a TaxInputStore read takes in the unit of work's

@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
 )
 
 // The timing oracle closed (MODULE-auth §4, M1-06 carry-over): register and

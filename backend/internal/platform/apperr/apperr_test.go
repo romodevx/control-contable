@@ -13,7 +13,7 @@ import (
 	"github.com/stretchr/testify/require"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
 )
 
 var errRFCTaken = errors.New("taxpayer: rfc already registered")

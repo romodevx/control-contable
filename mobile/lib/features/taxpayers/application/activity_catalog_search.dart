@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/activity_timer.dart';
-import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/economic_activity.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/application/activity_timer.dart';
+import 'package:kontla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
 
 /// Pause after the last keystroke before the catalog is searched.
 const Duration activitySearchDebounce = Duration(milliseconds: 350);

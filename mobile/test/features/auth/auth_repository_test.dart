@@ -1,14 +1,14 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/document_acceptance.dart';
-import 'package:control_contable/api/generated/models/legal_document_kind.dart';
-import 'package:control_contable/api/generated/models/register_request.dart';
-import 'package:control_contable/api/generated/models/verify_email_request.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/api/generated/models/document_acceptance.dart';
+import 'package:kontla/api/generated/models/legal_document_kind.dart';
+import 'package:kontla/api/generated/models/register_request.dart';
+import 'package:kontla/api/generated/models/verify_email_request.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 import '../../helpers/recording_adapter.dart';
 import '../../helpers/synthetic_password.dart';

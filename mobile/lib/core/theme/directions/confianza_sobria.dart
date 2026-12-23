@@ -1,7 +1,7 @@
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
 import 'package:flutter/painting.dart';
+import 'package:kontla/core/theme/app_colors.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/theme/design_direction.dart';
 
 // Direction "A · Confianza sobria" (docs/design/DIRECTIONS.md, PR #3).
 // Contrast of every documented pair is asserted in theme_tokens_test.dart.

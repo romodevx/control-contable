@@ -12,15 +12,15 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/infra/annuallimits"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
-	usecaseannual "github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/infra/annuallimits"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 // The generators of the annual property suite (ANN-16): a taxpayer's

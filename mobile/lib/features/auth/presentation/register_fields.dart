@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/register_request.dart';
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
-import 'package:control_contable/features/auth/application/pending_sign_up.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/api/generated/models/register_request.dart';
+import 'package:kontla/core/forms/checkbox_controller.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/server_field_errors.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `RegisterRequest` limit (docs/api/openapi.yaml).
 const int _nameMaxLength = 120;

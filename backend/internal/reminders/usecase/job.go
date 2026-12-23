@@ -12,10 +12,10 @@ import (
 	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
 )
 
 // The reminder job's schedule and bounds (MODULE-reminders §2.4).

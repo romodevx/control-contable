@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
-import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/features/subscriptions/data/pending_purchase_store.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
 
 import '../auth/pump_auth.dart';
 import 'subscriptions_fakes.dart';

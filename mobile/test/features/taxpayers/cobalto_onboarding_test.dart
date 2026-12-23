@@ -1,13 +1,13 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/step_header.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_step.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/api/generated/models/warning_code.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/step_header.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_step.dart';
 
 import '../../helpers/cobalto_a11y.dart';
 import 'pump_onboarding.dart';

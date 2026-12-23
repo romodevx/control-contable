@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/forms/server_field_errors.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/record_save.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Annual writes never consume a trial slot (OQ-A9): no `402` names a cap.
 const String _noTrialCap = '';

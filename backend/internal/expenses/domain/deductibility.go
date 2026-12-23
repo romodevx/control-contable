@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+import "github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 
 // CategoryCode is an expense category code (expense_categories.code).
 // Whether it exists is the use case's check (ErrUnknownCategory).

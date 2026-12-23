@@ -19,7 +19,7 @@ import (
 	"gorm.io/gorm/clause"
 	"gorm.io/gorm/logger"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
 )
 
 // DB is a GORM handle over an existing *sql.DB pool.

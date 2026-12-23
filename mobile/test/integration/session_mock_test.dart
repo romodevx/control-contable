@@ -7,13 +7,13 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/auth/application/sign_out.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/application/sign_out.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
 
 import '../helpers/session_fakes.dart';
 import '../helpers/synthetic_password.dart';

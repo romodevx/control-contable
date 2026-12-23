@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
 )
 
 // Ledger is the computation trace of one regime estimate: strategies compute

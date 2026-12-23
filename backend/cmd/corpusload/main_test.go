@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/kontla/backend/cmd/internal/ownerdb"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/loader"
 )
 
 func TestPrintDiff(t *testing.T) {

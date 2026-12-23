@@ -4,10 +4,10 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // AccessPolicy is the part of access.Policy (internal/platform/access) the

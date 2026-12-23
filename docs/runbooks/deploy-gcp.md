@@ -26,7 +26,7 @@ variables.
 | Worker | Cloud Run **worker pool** (the binary serves no HTTP), 1 instance, 1 vCPU / 512 MiB | same |
 | Migrations | Cloud Run job `migrate up`, as `cc_owner`, run by CD before every deploy | same |
 | Database | Cloud SQL PG 18 Enterprise `db-f1-micro`, ZONAL, private IP, 7 backups, 7-day PITR | `db-custom-1-3840`, ZONAL (REGIONAL = owner decision), 30 backups, 7-day PITR |
-| Images | Artifact Registry `control-contable` (immutable tags = git SHA, cleanup policy) | pulls the **same** images from the staging registry; prod never builds |
+| Images | Artifact Registry `kontla` (immutable tags = git SHA, cleanup policy) | pulls the **same** images from the staging registry; prod never builds |
 | CI identity | WIF provider: this repo + GitHub environment `staging` + `refs/heads/dev` | this repo + environment `production` + `refs/heads/main` |
 
 Each workload has its own service account and reads only its own secrets: the API
@@ -72,7 +72,7 @@ gcloud billing budgets create --billing-account=<billing-account-id> \
 ## 2. One-time: Terraform state bucket
 
 One versioned bucket in the staging project holds both states (prefixes
-`control-contable/staging` and `control-contable/prod`). GCS locks the state natively.
+`kontla/staging` and `kontla/prod`). GCS locks the state natively.
 
 ```sh
 gcloud storage buckets create gs://<state-bucket-name> --project <staging-project-id> \
@@ -140,13 +140,13 @@ terraform output   # github_variables, secret_ids, db_private_ip, db_connection_
    docker run --rm -i -e PGPASSWORD -e CC_OWNER_VERIFIER -e CC_APP_VERIFIER \
      -e CC_WEBHOOK_VERIFIER -e CC_WORKER_VERIFIER \
      -v "$PWD/infra/gcp/db:/sql:ro" postgres:18.6 \
-     psql "host=host.docker.internal port=5432 user=postgres dbname=control_contable sslmode=disable" \
-       --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -f /sql/bootstrap-roles.sql
+     psql "host=host.docker.internal port=5432 user=postgres dbname=kontla sslmode=disable" \
+       --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=kontla -f /sql/bootstrap-roles.sql
 
    # verify-ca against the instance's server CA, which Terraform mounts in every workload
    # at $(terraform output -raw db_ca_path). The binaries refuse anything weaker outside dev (F3).
    IP=<db_private_ip>; P=<project-id>; E=cc-<env>; CA=/secrets/db-ca/server-ca.pem
-   dsn() { printf 'postgres://%s:%s@%s:5432/control_contable?sslmode=verify-ca&sslrootcert=%s' "$1" "$2" "$IP" "$CA"; }
+   dsn() { printf 'postgres://%s:%s@%s:5432/kontla?sslmode=verify-ca&sslrootcert=%s' "$1" "$2" "$IP" "$CA"; }
    dsn cc_app    "$CC_APP_PASSWORD"    | gcloud secrets versions add "$E-api-database-url"     --data-file=- --project "$P"
    dsn cc_worker "$CC_WORKER_PASSWORD" | gcloud secrets versions add "$E-worker-database-url"  --data-file=- --project "$P"
    dsn cc_owner  "$CC_OWNER_PASSWORD"  | gcloud secrets versions add "$E-migrate-database-url" --data-file=- --project "$P"
@@ -215,7 +215,7 @@ For each IAM database username, connect as the bootstrap administrator and run (
 exact Cloud SQL IAM database role name):
 
 ```sql
-GRANT CONNECT ON DATABASE control_contable TO "operator@example.com";
+GRANT CONNECT ON DATABASE kontla TO "operator@example.com";
 GRANT cc_comp_admin TO "operator@example.com" WITH INHERIT FALSE, SET TRUE;
 ```
 
@@ -362,7 +362,7 @@ Setting it to anything else stops every deploy at once.
 
    Check: an operator's `cmd/comp list` runs instead of refusing with "no deployment_marker
    row" (runbooks/subscriptions.md, Environment marker).
-6. After the first production deploy: `/projects register control-contable <port> <path>`.
+6. After the first production deploy: `/projects register kontla <port> <path>`.
 
 ### 6.1 Container vulnerability scan (evidence, REL-09 I5)
 
@@ -390,7 +390,7 @@ The repository is public, so nothing published by the workflow names a vulnerabi
   to the staging project, readable by the owner (or anyone with
   `roles/containeranalysis.occurrences.viewer` there), for as long as the image exists:
   `gcloud artifacts docker images describe <registry>/<image>@<digest> --show-package-vulnerability --project <staging-project-id>`,
-  or the console: Artifact Registry → `control-contable` → image → digest → Vulnerabilities.
+  or the console: Artifact Registry → `kontla` → image → digest → Vulnerabilities.
   Never paste it into an issue, PR or release note.
 
 The first production deploy needs one passing staging run of the release SHA; link its run
@@ -459,8 +459,8 @@ it and records it in the incident log.
 2. Set a temporary `postgres` password (prompted):
    `gcloud sql users set-password postgres --instance=cc-<env>-pg --prompt-for-password --project <project-id>`.
 3. Connect through the Auth Proxy as in §3.2 (temporary public IP plus `cloud-sql-proxy`).
-   `postgres` has no CONNECT on `control_contable`. Connect to the `postgres` database and
-   `GRANT cc_owner TO postgres WITH INHERIT FALSE, SET TRUE`, then `\c control_contable`
+   `postgres` has no CONNECT on `kontla`. Connect to the `postgres` database and
+   `GRANT cc_owner TO postgres WITH INHERIT FALSE, SET TRUE`, then `\c kontla`
    and `SET ROLE cc_owner` for the fix. Keep every statement in the incident log.
 4. Undo: `REVOKE cc_owner FROM postgres`, turn off the public IP, and retire the `postgres`
    password again (§3.2 step 7).

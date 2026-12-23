@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	incomesinfra "github.com/romodevx/control-contable/backend/internal/incomes/infra"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	taxusecase "github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	incomesinfra "github.com/romodevx/kontla/backend/internal/incomes/infra"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	taxusecase "github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 // IncomeSumsReader is the incomes module's aggregate reader

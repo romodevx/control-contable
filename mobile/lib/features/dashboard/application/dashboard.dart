@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/core/fiscal/tax_data_revision.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
 
 /// Home of one taxpayer, keyed by its id: switching taxpayer reads a new
 /// key, so the previous taxpayer's figures are never shown while the new

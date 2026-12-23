@@ -1,7 +1,7 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Most of the header row a trailing action takes before it wraps.
 const double _maxTrailingShare = 0.4;

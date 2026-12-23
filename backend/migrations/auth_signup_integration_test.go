@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 // Auth sign-up migration (M1-05): email_verification_start / _resend (D7 and the shared

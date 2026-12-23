@@ -1,16 +1,16 @@
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/record_list.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/core/session/session_scoped.dart';
-import 'package:control_contable/features/expenses/application/expense_list.dart';
-import 'package:control_contable/features/expenses/application/expense_supplier_facts.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/expense_create.dart';
+import 'package:kontla/api/generated/models/payment_method.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/fiscal/tax_data_revision.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/record_list.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/core/session/session_scoped.dart';
+import 'package:kontla/features/expenses/application/expense_list.dart';
+import 'package:kontla/features/expenses/application/expense_supplier_facts.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
 
 /// The writes of expenses: create, edit, delete and its Undo (restore).
 /// Delete and restore are allowed while read-only; restore never consumes

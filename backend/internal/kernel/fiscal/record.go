@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // WithholdingRecord is a derivation as a record stores it

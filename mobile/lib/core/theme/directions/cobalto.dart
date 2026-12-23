@@ -1,7 +1,7 @@
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
 import 'package:flutter/painting.dart';
+import 'package:kontla/core/theme/app_colors.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/theme/design_direction.dart';
 
 // Direction "Cobalto" (docs/project-specs/PLAN-redesign-cobalto.md, artboards
 // in docs/design/cobalto/), behind module_redesign_cobalto. Contrast of every

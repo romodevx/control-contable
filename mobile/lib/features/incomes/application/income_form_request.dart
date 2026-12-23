@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/incomes/application/income_form_model.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/incomes/application/income_form_model.dart';
 
 /// What the income form sends, and where the server's verdicts land. No
 /// withholding amount is ever sent: the server derives it from the facts

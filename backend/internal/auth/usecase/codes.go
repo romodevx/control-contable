@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
 )
 
 // issuedCode is a fresh verification code with its stored form.

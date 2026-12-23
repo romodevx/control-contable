@@ -199,7 +199,7 @@ listed by `display_name` (up to 3, then "y N más"), sorted as the switcher.
   listed by name only (`estimado pendiente` when the estimate is incomplete). An estimator error never
   blocks the reminder: it sends without amounts and logs the error class.
 - Amounts are the `Estimator`'s rounded totals in MXN, formatted es-MX; the job never recomputes.
-- Deep link: `controlcontable://estimate?period=YYYY-MM` → the dashboard/estimate for that period (the
+- Deep link: `kontla://estimate?period=YYYY-MM` → the dashboard/estimate for that period (the
   active taxpayer stays as is). With the engine OFF it opens Home.
 - The OS shows the title/body on the lock screen; that is why amounts are opt-in and the toggle explains it:
   "Mostrar montos en las notificaciones (se verán en la pantalla de bloqueo)".

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/reminder_settings.dart';
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/features/reminders/application/push_device.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/data/reminders_repository.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/reminder_settings.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/features/reminders/application/push_device.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/data/reminders_repository.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 /// How turning reminders on ended.
 enum TurnOnOutcome {

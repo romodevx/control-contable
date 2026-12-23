@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
 )
 
 const callAIPurge = "SELECT purge_ai_idempotency_keys($1)"

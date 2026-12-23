@@ -8,8 +8,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/domain"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/auth/domain"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // ErrInvalidDeviceID reports a logout device_id that is not a UUID.

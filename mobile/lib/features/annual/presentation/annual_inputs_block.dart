@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/annual/application/annual_input_data.dart';
-import 'package:control_contable/features/annual/domain/annual_payment_regimes.dart';
-import 'package:control_contable/features/annual/presentation/annual_link_row.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/annual/application/annual_input_data.dart';
+import 'package:kontla/features/annual/domain/annual_payment_regimes.dart';
+import 'package:kontla/features/annual/presentation/annual_link_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// "Datos para tu anual" (MODULE-annual §8): the screens that feed the
 /// estimate. Personas físicas: personal deductions and salary constancias

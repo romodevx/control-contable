@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/incomes/presentation/income_edit_screen.dart';
-import 'package:control_contable/features/incomes/presentation/income_form_screen.dart';
-import 'package:control_contable/features/incomes/presentation/incomes_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/incomes/presentation/income_edit_screen.dart';
+import 'package:kontla/features/incomes/presentation/income_form_screen.dart';
+import 'package:kontla/features/incomes/presentation/incomes_screen.dart';
 
 /// Locations owned by `module_incomes`. They scope to the active taxpayer,
 /// so no taxpayer id travels in the location (an edit carries the income's).

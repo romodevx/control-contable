@@ -10,8 +10,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase/pushtest"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase/pushtest"
 )
 
 func notification() usecase.PushNotification {

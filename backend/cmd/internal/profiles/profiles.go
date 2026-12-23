@@ -7,13 +7,13 @@ package profiles
 import (
 	"context"
 
-	expdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	expenses "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	incdomain "github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	tpdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	taxpayers "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	expdomain "github.com/romodevx/kontla/backend/internal/expenses/domain"
+	expenses "github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	incdomain "github.com/romodevx/kontla/backend/internal/incomes/domain"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	taxpayers "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // The regime options (taxpayers catalog keys) the record modules read.

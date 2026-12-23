@@ -2,35 +2,34 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:typed_data';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/ai_consent_state.dart';
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
-import 'package:control_contable/api/generated/models/ai_quota_state.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/api/generated/models/document_draft_fields.dart';
-import 'package:control_contable/api/generated/models/document_draft_source.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_theme.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart'
-    as cobalto_theme;
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_scan_action.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // ignore: depend_on_referenced_packages, reason: Fakes the image picker platform.
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/ai_consent_state.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/ai_quota_counter.dart';
+import 'package:kontla/api/generated/models/ai_quota_state.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/document_draft_direction.dart';
+import 'package:kontla/api/generated/models/document_draft_fields.dart';
+import 'package:kontla/api/generated/models/document_draft_source.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/theme/app_theme.dart';
+import 'package:kontla/core/theme/design_direction.dart';
+import 'package:kontla/core/theme/directions/cobalto.dart' as cobalto_theme;
+import 'package:kontla/core/theme/directions/confianza_sobria.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_scan_action.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 class _FakeRepository implements AiAssistRepository {
   final uploadCompleter = Completer<DocumentDraft>();

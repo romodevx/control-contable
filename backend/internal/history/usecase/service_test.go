@@ -8,10 +8,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/history/domain"
-	"github.com/romodevx/control-contable/backend/internal/history/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/history/domain"
+	"github.com/romodevx/kontla/backend/internal/history/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 func mustMonth(t *testing.T, raw string) domain.Month {

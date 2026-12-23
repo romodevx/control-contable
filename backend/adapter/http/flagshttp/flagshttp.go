@@ -7,9 +7,9 @@ import (
 	"context"
 	"log/slog"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 // Lister returns the enabled module keys, sorted. *flags.Service implements it.

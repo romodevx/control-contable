@@ -5,11 +5,11 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
-	tpdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	tpusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // errUnknownTreatment reports a catalog treatment outside the contract enum.

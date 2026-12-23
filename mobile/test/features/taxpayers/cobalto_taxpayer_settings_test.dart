@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/taxpayer_settings_screen.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 import 'pump_onboarding.dart';
 import 'taxpayers_fakes.dart';

@@ -5,7 +5,7 @@ import (
 	"slices"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // Error is an annual domain error. Its values are constants, so callers

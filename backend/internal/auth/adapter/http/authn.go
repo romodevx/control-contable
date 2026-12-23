@@ -7,9 +7,9 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/httperr"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
 )
 
 // bearerScheme is the only accepted authorization scheme (RFC 6750 §2.1).

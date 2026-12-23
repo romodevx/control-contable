@@ -1,7 +1,7 @@
-import 'package:control_contable/core/widgets/cobalto/ai_badge.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/widgets/cobalto/ai_badge.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 import 'ai_cobalto_fakes.dart';
 

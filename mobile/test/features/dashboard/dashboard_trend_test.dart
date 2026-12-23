@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/api/generated/models/trend_point.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/api/generated/models/trend_point.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
 
 import 'dashboard_fixtures.dart';
 

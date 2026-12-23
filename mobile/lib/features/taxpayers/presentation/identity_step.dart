@@ -1,17 +1,17 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/domain/rfc.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/step_header.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/domain/rfc.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/step_header.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Step 2: the display name and the RFC (two fields). The RFC is accepted
 /// with spaces, dashes and lower case and rewritten upper-case on blur;

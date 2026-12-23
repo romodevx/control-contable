@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/data/firebase_push_messaging.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/data/firebase_push_messaging.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 import '../../helpers/recording_error_reporter.dart';
 
@@ -58,10 +58,10 @@ void main() {
   group('deepLinkOf', () {
     test('reads the "link" data key the reminder job sends', () {
       const message = RemoteMessage(
-        data: {'link': 'controlcontable://estimate?period=2026-04'},
+        data: {'link': 'kontla://estimate?period=2026-04'},
       );
 
-      expect(deepLinkOf(message), 'controlcontable://estimate?period=2026-04');
+      expect(deepLinkOf(message), 'kontla://estimate?period=2026-04');
     });
 
     test('no link: null', () {

@@ -1,11 +1,11 @@
 import 'dart:developer' as developer;
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
 
 const _logName = 'flags';
 

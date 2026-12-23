@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/features/auth/application/sign_out.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/features/auth/application/sign_out.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Builds a sign-out control: [isSigningOut] while one runs; [signOut]
 /// starts it (ignored while one runs).

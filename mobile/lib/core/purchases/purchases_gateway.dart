@@ -1,6 +1,6 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
 
 /// The store SDK, behind a port (ADR-0019 D12): the UI, the purchase flow
 /// and their tests run on `FakePurchasesGateway` until the owner approves

@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/middleware"
-	"github.com/romodevx/control-contable/backend/internal/platform/clientnet"
+	"github.com/romodevx/kontla/backend/adapter/http/middleware"
+	"github.com/romodevx/kontla/backend/internal/platform/clientnet"
 )
 
 // ClientNetwork resolves the client like ClientIP (same trusted hops, no

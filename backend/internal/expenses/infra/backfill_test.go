@@ -7,10 +7,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/expenses/infra"
-	"github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/expenses/infra"
+	"github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // The backfill (WH-08) writes the supplier facts, the derivation and the

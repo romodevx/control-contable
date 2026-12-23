@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/withholding_preview.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// How long the facts must stay still before the preview is asked: one
 /// request per pause in typing, not one per keystroke.

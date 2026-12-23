@@ -14,8 +14,8 @@
 -- of a 24-byte random secret. Procedure: runbooks/deploy-gcp.md §3.2.
 --
 --   CC_OWNER_VERIFIER, CC_APP_VERIFIER, CC_WEBHOOK_VERIFIER, CC_WORKER_VERIFIER
---   psql "host=127.0.0.1 port=5432 user=postgres dbname=control_contable sslmode=disable" \
---     --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=control_contable -f bootstrap-roles.sql
+--   psql "host=127.0.0.1 port=5432 user=postgres dbname=kontla sslmode=disable" \
+--     --no-psqlrc -v ON_ERROR_STOP=1 -v db_name=kontla -f bootstrap-roles.sql
 --
 -- (sslmode=disable only on the loopback leg to the Cloud SQL Auth Proxy, which itself
 -- talks TLS to the instance.)

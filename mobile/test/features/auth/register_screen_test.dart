@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/legal_document_kind.dart';
-import 'package:control_contable/core/forms/app_checkbox_field.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/application/pending_sign_up.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/api/generated/models/legal_document_kind.dart';
+import 'package:kontla/core/forms/app_checkbox_field.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
 
 import '../../helpers/synthetic_password.dart';
 import 'pump_auth.dart';

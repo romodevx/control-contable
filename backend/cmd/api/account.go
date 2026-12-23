@@ -3,14 +3,14 @@ package main
 import (
 	"log/slog"
 
-	authhttp "github.com/romodevx/control-contable/backend/internal/auth/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/auth/infra"
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
+	authhttp "github.com/romodevx/kontla/backend/internal/auth/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/auth/infra"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/access/accessgorm"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit/ratelimitpg"
 )
 
 // newAccountHandler wires the account use cases (M1-09): the profile,

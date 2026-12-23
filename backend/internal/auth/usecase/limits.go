@@ -3,7 +3,7 @@ package usecase
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // Per-account limits (MODULE-auth §5, ADR-0005). Each is a shared bucket per

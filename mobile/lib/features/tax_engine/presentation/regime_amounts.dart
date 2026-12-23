@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/iva_components.dart';
-import 'package:control_contable/api/generated/models/regime_estimate.dart';
-import 'package:control_contable/api/generated/models/regime_estimate_status.dart';
-import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/domain/iva.dart';
-import 'package:control_contable/features/tax_engine/presentation/money_row.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/iva_components.dart';
+import 'package:kontla/api/generated/models/regime_estimate.dart';
+import 'package:kontla/api/generated/models/regime_estimate_status.dart';
+import 'package:kontla/api/generated/models/tax_result_outcome.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/tax_engine/domain/iva.dart';
+import 'package:kontla/features/tax_engine/presentation/money_row.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A regime's own figures: its ISR (or saldo a favor), its contribution to
 /// the month's single IVA (never an amount to pay by itself, §2.6) and the

@@ -8,8 +8,8 @@ import (
 
 	"github.com/getkin/kin-openapi/openapi3"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/httperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/adapter/http/httperr"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
 )
 
 // errBodyNotAccepted is the cause of a 400 for a body sent to a bodyless operation.

@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/annual/presentation/annual_breakdown_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_screen.dart';
 
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;
 import '../taxpayers/taxpayers_fakes.dart' show detail;

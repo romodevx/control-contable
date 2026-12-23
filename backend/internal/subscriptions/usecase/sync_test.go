@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
 )
 
 func TestSyncUser_GrantsFromAReadTakenOutsideTheTransaction(t *testing.T) {

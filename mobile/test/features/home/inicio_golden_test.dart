@@ -1,16 +1,16 @@
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
-import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
+import 'package:kontla/features/home/presentation/cobalto/inicio_tab.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../../helpers/golden_harness.dart';
 import '../../helpers/pump_app.dart' show testConfig;

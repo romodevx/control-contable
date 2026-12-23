@@ -16,8 +16,8 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/api/option"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/fcm"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/fcm"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 const testProject = "cc-test-project"
@@ -183,7 +183,7 @@ func notification() usecase.PushNotification {
 	return usecase.PushNotification{
 		Title:      "Hoy vence tu pago mensual estimado",
 		Body:       "Revisa tu estimado de abril para: Ana, Taller Sur.",
-		DeepLink:   "controlcontable://estimate?period=2026-04",
+		DeepLink:   "kontla://estimate?period=2026-04",
 		CollapseID: strings.Repeat("c0", usecase.MaxCollapseIDBytes/2),
 	}
 }

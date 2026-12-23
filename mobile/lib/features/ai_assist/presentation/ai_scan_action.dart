@@ -1,23 +1,23 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_privacy_link.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/document_draft_direction.dart';
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_failure_text.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_privacy_link.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Flag-gated capture action for a photo or CFDI document.
 class AiScanAction extends ConsumerStatefulWidget {

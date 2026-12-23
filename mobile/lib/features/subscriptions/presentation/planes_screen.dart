@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/access_summary.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
-import 'package:control_contable/features/auth/presentation/legal_document_link.dart';
-import 'package:control_contable/features/subscriptions/application/plans_offering.dart';
-import 'package:control_contable/features/subscriptions/application/purchase_controller.dart';
-import 'package:control_contable/features/subscriptions/domain/plan_pricing.dart';
-import 'package:control_contable/features/subscriptions/presentation/manage_subscription_link.dart';
-import 'package:control_contable/features/subscriptions/presentation/plan_card.dart';
-import 'package:control_contable/features/subscriptions/presentation/purchase_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/access_summary.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/application/profile.dart';
+import 'package:kontla/features/auth/presentation/legal_document_link.dart';
+import 'package:kontla/features/subscriptions/application/plans_offering.dart';
+import 'package:kontla/features/subscriptions/application/purchase_controller.dart';
+import 'package:kontla/features/subscriptions/domain/plan_pricing.dart';
+import 'package:kontla/features/subscriptions/presentation/manage_subscription_link.dart';
+import 'package:kontla/features/subscriptions/presentation/plan_card.dart';
+import 'package:kontla/features/subscriptions/presentation/purchase_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The Planes screen (M7-5.2, `docs/design/cobalto/Planes.dc.html`): the
 /// store's current offering as radio cards (yearly preselected, savings

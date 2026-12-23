@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 func TestMain(m *testing.M) {

@@ -8,12 +8,12 @@ library;
 
 import 'dart:io';
 
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/dashboard/data/dashboard_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/dashboard/data/dashboard_repository.dart';
 
 import '../helpers/session_fakes.dart';
 

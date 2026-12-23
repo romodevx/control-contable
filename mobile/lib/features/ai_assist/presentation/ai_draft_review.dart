@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_fields.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/document_draft_fields.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Values with a model confidence below this are flagged for review
 /// (MODULE-aiassist §7).

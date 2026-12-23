@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
 
 import '../tax_engine/estimate_fixtures.dart';
 import '../taxpayers/taxpayers_fakes.dart';

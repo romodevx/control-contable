@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/widgets/cobalto/nav_row.dart';
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/widgets/cobalto/nav_row.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Ajustes' "Contribuyentes" card: one row per taxpayer (its regime in
 /// effect, "Activo" on the one the app shows, "Archivado" when archived),

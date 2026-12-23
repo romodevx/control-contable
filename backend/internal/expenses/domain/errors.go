@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+import "github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 
 // The expenses module's own error codes (MODULE-expenses §4). The shared
 // codes (required, invalid, iva_amount_mismatch, ...) and the error model

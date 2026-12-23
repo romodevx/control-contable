@@ -1,13 +1,13 @@
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/reminders/application/reminder_settings.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_view.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/reminders/application/reminder_settings.dart';
+import 'package:kontla/features/reminders/presentation/reminders_view.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Ajustes → Recordatorios (M9-10): the opt-in, the reminder details and
 /// the next due dates. A page, not a dialog: it holds a list besides the

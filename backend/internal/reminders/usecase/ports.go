@@ -3,7 +3,7 @@ package usecase
 import (
 	"context"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
 )
 
 // DeviceStore is the devices table (M9-02) under the caller's RLS. Every

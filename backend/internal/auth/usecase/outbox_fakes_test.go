@@ -5,7 +5,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/auth/usecase"
+	"github.com/romodevx/kontla/backend/internal/auth/usecase"
 )
 
 // queued is one email the fake outbox accepted, as a test compares it.

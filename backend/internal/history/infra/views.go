@@ -12,9 +12,9 @@ import (
 
 	"github.com/jackc/pgx/v5/pgconn"
 
-	"github.com/romodevx/control-contable/backend/internal/history/domain"
-	"github.com/romodevx/control-contable/backend/internal/history/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/history/domain"
+	"github.com/romodevx/kontla/backend/internal/history/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // ViewStore implements usecase.ViewStore.

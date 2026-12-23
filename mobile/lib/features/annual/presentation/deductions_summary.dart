@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/annual_breakdown_line.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line_operation.dart';
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line_operation.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_section_kind.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/presentation/annual_input_card.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// How the breakdown names a cap that binds (MODULE-annual §2.7).
 const String _capPrefix = 'Tope aplicado';

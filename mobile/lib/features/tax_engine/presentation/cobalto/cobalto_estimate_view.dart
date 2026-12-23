@@ -1,23 +1,23 @@
-import 'package:control_contable/api/generated/models/disclaimer.dart';
-import 'package:control_contable/api/generated/models/disclaimer_code.dart';
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/tax_result.dart';
-import 'package:control_contable/api/generated/models/tax_result_outcome.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
-import 'package:control_contable/api/generated/models/taxpayer_iva_components.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/tax_engine/domain/iva.dart';
-import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
-import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_regime_card.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_states.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/disclaimer.dart';
+import 'package:kontla/api/generated/models/disclaimer_code.dart';
+import 'package:kontla/api/generated/models/disclaimer_severity.dart';
+import 'package:kontla/api/generated/models/tax_result.dart';
+import 'package:kontla/api/generated/models/tax_result_outcome.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/taxpayer_iva_components.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/hero_card.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/tax_engine/domain/iva.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_regime_card.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_states.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A loaded estimate as DetalleEstimado draws it (PLAN-redesign-cobalto
 /// RD-7.1), in reading order: the strong CPA warning above any figure, one

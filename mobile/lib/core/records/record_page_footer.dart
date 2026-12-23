@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/load_status.dart';
 
 /// The end of a paged record list: once built (it scrolled into view) it
 /// asks for the next page, shows it loading, or offers a retry. Nothing

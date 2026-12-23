@@ -1,18 +1,18 @@
-import 'package:control_contable/app/feature_modules.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/app/feature_modules.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/session_fakes.dart';
@@ -57,7 +57,7 @@ class AuthHarness {
     bool settle = true,
   }) async {
     if (signedIn) tokens.token = storedRefreshToken;
-    await pumpControlContableApp(
+    await pumpKontlaApp(
       tester,
       brightness: brightness,
       enabledModules: {if (enabled) AppModule.auth, ...alsoEnabled},

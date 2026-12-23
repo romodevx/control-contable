@@ -1,15 +1,15 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/features/taxpayers/domain/regime_in_effect.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/features/taxpayers/domain/regime_in_effect.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// On home, when the active taxpayer has no regime in effect this month
 /// (every one ended): says there is nothing to estimate and links to adding

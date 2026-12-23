@@ -3,8 +3,8 @@ package usecase
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // dueDate is the kernel's monthly due date of p (fiscal.MonthlyDueDate:

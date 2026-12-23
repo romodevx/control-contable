@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_footer.dart';
-import 'package:control_contable/core/forms/form_scope.dart';
-import 'package:control_contable/core/forms/unsaved_changes.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
-import 'package:control_contable/features/taxpayers/domain/chosen_activity.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_facts.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_picker.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/economic_activity_selection.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_footer.dart';
+import 'package:kontla/core/forms/form_scope.dart';
+import 'package:kontla/core/forms/unsaved_changes.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
+import 'package:kontla/features/taxpayers/domain/chosen_activity.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_facts.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_picker.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The `economic_activity` field and its sub-fields in error details.
 const String _activityField = 'economic_activity';

@@ -1,4 +1,4 @@
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
 
 /// The first month the server can estimate: January of the first fiscal
 /// year with transcribed parameters (2026, MODULE-tax-engine OQ-T9). An

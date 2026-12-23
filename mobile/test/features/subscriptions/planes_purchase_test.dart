@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/features/subscriptions/application/purchase_controller.dart';
-import 'package:control_contable/features/subscriptions/subscriptions_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/features/subscriptions/application/purchase_controller.dart';
+import 'package:kontla/features/subscriptions/subscriptions_routes.dart';
 
 import 'pump_planes.dart';
 import 'subscriptions_fakes.dart';

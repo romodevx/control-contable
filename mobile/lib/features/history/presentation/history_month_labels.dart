@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/history_change_reason.dart';
-import 'package:control_contable/api/generated/models/history_month.dart';
-import 'package:control_contable/api/generated/models/history_tax.dart';
-import 'package:control_contable/api/generated/models/history_tax_iva_outcome.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/tax_engine/domain/money_format.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:kontla/api/generated/models/history_change_reason.dart';
+import 'package:kontla/api/generated/models/history_month.dart';
+import 'package:kontla/api/generated/models/history_tax.dart';
+import 'package:kontla/api/generated/models/history_tax_iva_outcome.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/tax_engine/domain/money_format.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Every text of one History month, shown and spoken, in es-MX. Amounts
 /// are formatted, never computed or rounded (MODULE-tax-engine §2.7).

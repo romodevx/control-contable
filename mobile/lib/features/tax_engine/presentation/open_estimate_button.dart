@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Home's way into the monthly estimate until the dashboard (M6) shows it
 /// inline. Place it behind `FlagGate(module: AppModule.taxEngine, …)`.

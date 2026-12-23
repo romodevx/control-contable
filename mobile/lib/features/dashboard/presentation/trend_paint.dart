@@ -1,8 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:control_contable/core/theme/app_colors.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_colors.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
 
 /// Surface gap between stacked segments and between paired bars (dataviz
 /// mark spec), so adjacent fills never touch.

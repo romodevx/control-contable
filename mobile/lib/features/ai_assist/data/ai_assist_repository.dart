@@ -1,13 +1,13 @@
 import 'dart:io';
 
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/ai_consent_request.dart';
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/api/generated/models/ai_consent_request.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
 
 /// AI quota, consent, and document extraction operations.
 abstract interface class AiAssistRepository {

@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/breakdown.dart';
+import 'package:kontla/api/generated/models/breakdown.dart';
 
 import 'estimate_fixtures.dart';
 

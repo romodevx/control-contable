@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/deduction_category_total.dart';
-import 'package:control_contable/api/generated/models/personal_deduction.dart';
-import 'package:control_contable/core/forms/flexible_date.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/annual/domain/deduction_rules.dart';
-import 'package:control_contable/features/annual/presentation/deduction_labels.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/deduction_category_total.dart';
+import 'package:kontla/api/generated/models/personal_deduction.dart';
+import 'package:kontla/core/forms/flexible_date.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/annual/domain/deduction_rules.dart';
+import 'package:kontla/features/annual/presentation/deduction_labels.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One category of the year's deductions: its name, what is registered,
 /// what cash made non-deductible, and its rows, each with a delete button.

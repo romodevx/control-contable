@@ -1,21 +1,21 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/annual/presentation/annual_entry_button.dart';
-import 'package:control_contable/features/auth/presentation/account_button.dart';
-import 'package:control_contable/features/auth/presentation/sign_out_button.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_home.dart';
-import 'package:control_contable/features/expenses/presentation/expenses_entry_button.dart';
-import 'package:control_contable/features/history/presentation/history_entry_button.dart';
-import 'package:control_contable/features/incomes/presentation/incomes_entry_button.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_entry_button.dart';
-import 'package:control_contable/features/tax_engine/presentation/open_estimate_button.dart';
-import 'package:control_contable/features/taxpayers/presentation/add_taxpayer_button.dart';
-import 'package:control_contable/features/taxpayers/presentation/no_regime_prompt.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_launcher.dart';
-import 'package:control_contable/features/taxpayers/presentation/taxpayer_switcher.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/annual/presentation/annual_entry_button.dart';
+import 'package:kontla/features/auth/presentation/account_button.dart';
+import 'package:kontla/features/auth/presentation/sign_out_button.dart';
+import 'package:kontla/features/dashboard/presentation/dashboard_home.dart';
+import 'package:kontla/features/expenses/presentation/expenses_entry_button.dart';
+import 'package:kontla/features/history/presentation/history_entry_button.dart';
+import 'package:kontla/features/incomes/presentation/incomes_entry_button.dart';
+import 'package:kontla/features/reminders/presentation/reminders_entry_button.dart';
+import 'package:kontla/features/tax_engine/presentation/open_estimate_button.dart';
+import 'package:kontla/features/taxpayers/presentation/add_taxpayer_button.dart';
+import 'package:kontla/features/taxpayers/presentation/no_regime_prompt.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_launcher.dart';
+import 'package:kontla/features/taxpayers/presentation/taxpayer_switcher.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Home. With `module_dashboard` on it is the dashboard of the active
 /// taxpayer (M6); off, the previous placeholder home stays. Offers

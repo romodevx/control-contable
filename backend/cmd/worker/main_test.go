@@ -9,13 +9,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	authusecase "github.com/romodevx/control-contable/backend/internal/auth/usecase"
-	keyrotation "github.com/romodevx/control-contable/backend/internal/keyrotation/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	reminders "github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	authusecase "github.com/romodevx/kontla/backend/internal/auth/usecase"
+	keyrotation "github.com/romodevx/kontla/backend/internal/keyrotation/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	reminders "github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 func lookupFrom(env map[string]string) config.Lookup {
@@ -45,7 +45,7 @@ func TestRun_refusesAnUnparsableDatabaseURL(t *testing.T) {
 func TestRun_outsideDevRefusesToStartWithAnUnverifiedRole(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":                 "staging",
-		"DATABASE_URL":            "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL":            "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
 		"PUSH_TOKEN_ENC_KEY":      randomHex(t),
 		"PUSH_TOKEN_INDEX_PEPPER": randomHex(t),
 		"AUTH_OUTBOX_KEY":         randomHex(t),
@@ -61,7 +61,7 @@ func TestRun_outsideDevRefusesToStartWithAnUnverifiedRole(t *testing.T) {
 func TestRun_inDevStartsAndStopsWithoutADatabase(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":         "dev",
-		"DATABASE_URL":    "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL":    "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
 		"AUTH_OUTBOX_KEY": randomHex(t),
 	}
 	ctx, cancel := context.WithCancel(t.Context())
@@ -80,7 +80,7 @@ func TestRun_inDevStartsAndStopsWithoutADatabase(t *testing.T) {
 // needs no database), with the fixture outbox key and the given reminder keys.
 func testWiring(t *testing.T, keys config.Reminders) jobWiring {
 	t.Helper()
-	pool, err := pgdb.Open("postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=disable")
+	pool, err := pgdb.Open("postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable")
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = pool.Close() })
 	return jobWiring{
@@ -151,7 +151,7 @@ func TestNewJobs_pairsEachJobWithItsTimeout(t *testing.T) {
 func TestRun_requiresTheOutboxKey(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":      "dev",
-		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=disable&connect_timeout=1",
+		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=disable&connect_timeout=1",
 	}
 
 	err := run(t.Context(), lookupFrom(env), &bytes.Buffer{})
@@ -164,7 +164,7 @@ func TestRun_requiresTheOutboxKey(t *testing.T) {
 func TestRun_outsideDevRequiresThePushTokenKeys(t *testing.T) {
 	env := map[string]string{
 		"APP_ENV":      "staging",
-		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1",
+		"DATABASE_URL": "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1",
 	}
 
 	err := run(t.Context(), lookupFrom(env), &bytes.Buffer{})

@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/me.dart';
-import 'package:control_contable/api/generated/models/user.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/me.dart';
+import 'package:kontla/api/generated/models/user.dart';
+import 'package:kontla/features/auth/application/profile.dart';
 
 import 'auth_fakes.dart';
 

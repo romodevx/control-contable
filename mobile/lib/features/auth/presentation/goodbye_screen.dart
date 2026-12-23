@@ -1,9 +1,9 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/presentation/session_wipe_notice.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/session_wipe_notice.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Shown once the account is deleted: says it is done, reminds that a
 /// store subscription is cancelled in the store, and leads to login.

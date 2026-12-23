@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/features/home/presentation/cobalto/capture_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/features/home/presentation/cobalto/capture_sheet.dart';
 
 import '../../core/widgets/cobalto/rows_nav_support.dart' show expectMinTarget;
 import '../../helpers/flag_variants.dart';

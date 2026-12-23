@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/features/expenses/presentation/expense_save_feedback.dart';
-import 'package:control_contable/features/incomes/presentation/income_save_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/api/generated/models/warning_code.dart';
+import 'package:kontla/app/app.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/features/expenses/presentation/expense_save_feedback.dart';
+import 'package:kontla/features/incomes/presentation/income_save_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 import 'expenses/expenses_fakes.dart';
 import 'incomes/incomes_fakes.dart';

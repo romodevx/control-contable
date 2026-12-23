@@ -1,18 +1,18 @@
-import 'package:control_contable/api/generated/models/deduction_beneficiary.dart';
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/donee_type.dart';
-import 'package:control_contable/api/generated/models/tuition_level.dart';
-import 'package:control_contable/core/forms/app_checkbox_field.dart';
-import 'package:control_contable/core/forms/app_choice_fields.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_disclosure.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/annual/application/personal_deduction_form_model.dart';
-import 'package:control_contable/features/annual/domain/deduction_rules.dart';
-import 'package:control_contable/features/annual/presentation/deduction_labels.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/deduction_beneficiary.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/donee_type.dart';
+import 'package:kontla/api/generated/models/tuition_level.dart';
+import 'package:kontla/core/forms/app_checkbox_field.dart';
+import 'package:kontla/core/forms/app_choice_fields.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/form_disclosure.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/annual/application/personal_deduction_form_model.dart';
+import 'package:kontla/features/annual/domain/deduction_rules.dart';
+import 'package:kontla/features/annual/presentation/deduction_labels.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The fields of [model] that its category asks for, in reading order:
 /// category, amount, date, how it was paid, for whom, the category's own

@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/features/incomes/application/income_list.dart';
-import 'package:control_contable/features/incomes/application/income_records.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/features/incomes/application/income_list.dart';
+import 'package:kontla/features/incomes/application/income_records.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `details[].code` of a restore whose regime no longer covers the date.
 const String _regimeNotActive = 'regime_not_active';

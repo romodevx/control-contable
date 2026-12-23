@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/taxpayers/application/activity_catalog_search.dart';
-import 'package:control_contable/features/taxpayers/application/activity_timer.dart';
-import 'package:control_contable/features/taxpayers/data/economic_activity_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
-import 'package:control_contable/features/taxpayers/presentation/activity_copy.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/economic_activity.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/taxpayers/application/activity_catalog_search.dart';
+import 'package:kontla/features/taxpayers/application/activity_timer.dart';
+import 'package:kontla/features/taxpayers/data/economic_activity_repository.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
+import 'package:kontla/features/taxpayers/presentation/activity_copy.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Share of the screen height the picker sheet takes.
 const double _sheetHeight = 0.92;

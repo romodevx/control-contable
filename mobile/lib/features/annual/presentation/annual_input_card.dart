@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// The bordered surface of the annual input screens (summaries, totals).
 class AnnualInputCard extends StatelessWidget {

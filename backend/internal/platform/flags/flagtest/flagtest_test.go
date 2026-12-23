@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/flaggate"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/adapter/http/flaggate"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
 )
 
 func TestStatic(t *testing.T) {

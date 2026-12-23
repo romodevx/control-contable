@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/clients/expenses_client.dart';
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/expense_page.dart';
-import 'package:control_contable/api/generated/models/withholding_preview.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/network/dio_provider.dart';
-import 'package:control_contable/features/expenses/domain/expense_preview_query.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/expenses_client.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/expense_category_list.dart';
+import 'package:kontla/api/generated/models/expense_create.dart';
+import 'package:kontla/api/generated/models/expense_page.dart';
+import 'package:kontla/api/generated/models/withholding_preview.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/network/dio_provider.dart';
+import 'package:kontla/features/expenses/domain/expense_preview_query.dart';
 
 /// The expense operations of the active taxpayer
 /// (`/v1/taxpayers/{id}/expenses`, `…/expense-categories`). Every method

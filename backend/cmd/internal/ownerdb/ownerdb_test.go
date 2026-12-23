@@ -8,8 +8,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/cmd/internal/ownerdb"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 func lookupFrom(env map[string]string) config.Lookup {
@@ -20,7 +20,7 @@ func lookupFrom(env map[string]string) config.Lookup {
 }
 
 // verifiedURL passes the TLS guard; sql.Open never dials, so nothing reaches the network.
-const verifiedURL = "postgres://cc_owner@db.internal.invalid/control_contable?sslmode=verify-full&connect_timeout=1"
+const verifiedURL = "postgres://cc_owner@db.internal.invalid/kontla?sslmode=verify-full&connect_timeout=1"
 
 func TestOpen_productionGuard(t *testing.T) {
 	tests := []struct {
@@ -63,7 +63,7 @@ func TestOpen_productionGuard(t *testing.T) {
 func TestOpen_writePrintsTargetWithoutCredentials(t *testing.T) {
 	// Built at run time so no credential-shaped literal sits in the repository.
 	dsn := url.URL{Scheme: "postgres", User: url.UserPassword("cc_owner", "x"), Host: "db.internal.invalid:5432",
-		Path: "/control_contable", RawQuery: "sslmode=verify-full"}
+		Path: "/kontla", RawQuery: "sslmode=verify-full"}
 	lookup := lookupFrom(map[string]string{"APP_ENV": "production", ownerdb.SecretName: dsn.String()})
 	var out bytes.Buffer
 
@@ -71,7 +71,7 @@ func TestOpen_writePrintsTargetWithoutCredentials(t *testing.T) {
 
 	require.NoError(t, err)
 	require.NoError(t, db.Close())
-	assert.Equal(t, "target: db.internal.invalid:5432/control_contable (APP_ENV=production)\n", out.String())
+	assert.Equal(t, "target: db.internal.invalid:5432/kontla (APP_ENV=production)\n", out.String())
 	assert.NotContains(t, out.String(), "cc_owner")
 }
 

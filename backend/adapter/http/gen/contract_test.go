@@ -11,7 +11,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
 )
 
 // moduleKeyPattern mirrors rule/operation-x-module in redocly.yaml.

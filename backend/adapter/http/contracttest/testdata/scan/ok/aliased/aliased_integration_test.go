@@ -5,7 +5,7 @@ package aliased
 import (
 	"testing"
 
-	ct "github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+	ct "github.com/romodevx/kontla/backend/adapter/http/contracttest"
 )
 
 func TestAliased(t *testing.T) {

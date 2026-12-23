@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	taxenginehttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 // Every line a shipped strategy or the IVA consolidation can append has a

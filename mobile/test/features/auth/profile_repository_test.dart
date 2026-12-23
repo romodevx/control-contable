@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
 
 import '../../helpers/recording_adapter.dart';
 import '../../helpers/synthetic_password.dart';

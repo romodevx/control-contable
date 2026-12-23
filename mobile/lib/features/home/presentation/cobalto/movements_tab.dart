@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/features/home/presentation/cobalto/capture_sheet.dart';
-import 'package:control_contable/features/home/presentation/cobalto/tab_message.dart';
-import 'package:control_contable/features/movements/presentation/movements_screen.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/features/home/presentation/cobalto/capture_sheet.dart';
+import 'package:kontla/features/home/presentation/cobalto/tab_message.dart';
+import 'package:kontla/features/movements/presentation/movements_screen.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The Movimientos tab (PLAN-redesign-cobalto RD-4): the merged income and
 /// expense list ([MovementsScreen]) of the lists whose module is on; a

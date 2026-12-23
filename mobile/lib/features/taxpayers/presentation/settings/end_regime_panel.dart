@@ -1,17 +1,17 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/forms/form_footer.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/captioned_picker.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/domain/periods.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/core/forms/form_footer.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/captioned_picker.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/domain/periods.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `details[].code` when records exist after the chosen month.
 const String _recordsAfterEnd = 'records_after_end_period';

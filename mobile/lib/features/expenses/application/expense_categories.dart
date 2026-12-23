@@ -1,7 +1,7 @@
-import 'package:control_contable/api/generated/models/expense_category_list.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/expense_category_list.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
 
 /// Which catalog to read: a taxpayer's categories for one regime, on a
 /// date (`YYYY-MM-DD`; today when `null`).

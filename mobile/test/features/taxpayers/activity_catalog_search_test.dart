@@ -1,6 +1,6 @@
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/activity_catalog_search.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/application/activity_catalog_search.dart';
 
 import 'activity_fakes.dart';
 

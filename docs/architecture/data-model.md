@@ -1,4 +1,4 @@
-# Data model — Control Contable
+# Data model — Kontla
 
 | Field | Value |
 |---|---|

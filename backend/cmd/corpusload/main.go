@@ -15,11 +15,11 @@ import (
 	"os"
 	"strings"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/filesystem"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/adapter/postgres"
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/loader"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/cmd/internal/ownerdb"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/adapter/filesystem"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/adapter/postgres"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/loader"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 func main() {

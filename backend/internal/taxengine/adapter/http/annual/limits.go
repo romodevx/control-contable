@@ -3,8 +3,8 @@ package annualhttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	taxenginehttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
 )
 
 // The annual budgets (ADR-0009 "Budgets", ADR-0005). The estimate, the

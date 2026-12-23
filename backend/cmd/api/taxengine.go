@@ -6,17 +6,17 @@ import (
 	"log/slog"
 	"maps"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/router"
-	"github.com/romodevx/control-contable/backend/cmd/internal/estimates"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/access/accessgorm"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit/ratelimitpg"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	taxenginehttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/infra/taxinputs"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
-	tpusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/router"
+	"github.com/romodevx/kontla/backend/cmd/internal/estimates"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/access/accessgorm"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit/ratelimitpg"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxengine/infra/taxinputs"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // errNoTaxEngineTx reports wiring without the shared unit of work.

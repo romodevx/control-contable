@@ -1,6 +1,6 @@
 package fiscal
 
-import "github.com/romodevx/control-contable/backend/internal/platform/money"
+import "github.com/romodevx/kontla/backend/internal/platform/money"
 
 // IVATolerance is how far iva_cents may sit from round(amount × rate)
 // (MODULE-incomes §2.5, OQ-3, shared by MODULE-expenses): CFDIs compute IVA

@@ -4,9 +4,9 @@ import (
 	"context"
 	"fmt"
 
-	expenses "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	expenses "github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // userLister lists every user to visit (users.id only, cc_worker's grant).

@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/cpa_topic.dart';
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/features/tax_engine/presentation/regime_estimate_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/cpa_topic.dart';
+import 'package:kontla/app/app.dart';
+import 'package:kontla/features/tax_engine/presentation/regime_estimate_card.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 void main() {
   final l10n = lookupAppLocalizations(appLocale);

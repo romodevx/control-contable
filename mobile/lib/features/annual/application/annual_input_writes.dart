@@ -1,20 +1,20 @@
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/annual_inputs_update.dart';
-import 'package:control_contable/api/generated/models/filed_payments.dart';
-import 'package:control_contable/api/generated/models/filed_payments_update.dart';
-import 'package:control_contable/api/generated/models/personal_deduction.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_create.dart';
-import 'package:control_contable/api/generated/models/salary_statement.dart';
-import 'package:control_contable/api/generated/models/salary_statement_create.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/core/session/session_scoped.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/application/annual_input_data.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/annual_inputs.dart';
+import 'package:kontla/api/generated/models/annual_inputs_update.dart';
+import 'package:kontla/api/generated/models/filed_payments.dart';
+import 'package:kontla/api/generated/models/filed_payments_update.dart';
+import 'package:kontla/api/generated/models/personal_deduction.dart';
+import 'package:kontla/api/generated/models/personal_deduction_create.dart';
+import 'package:kontla/api/generated/models/salary_statement.dart';
+import 'package:kontla/api/generated/models/salary_statement_create.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/core/session/session_scoped.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/application/annual_input_data.dart';
+import 'package:kontla/features/annual/data/annual_inputs_repository.dart';
 
 /// The writes of the annual inputs. A `402` marks the session read-only
 /// (annual writes never use a trial slot, OQ-A9); after every write the

@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:control_contable/app/app.dart' show appLocale;
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/core/theme/app_theme.dart';
-import 'package:control_contable/core/theme/design_direction.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/app/app.dart' show appLocale;
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/core/theme/app_theme.dart';
+import 'package:kontla/core/theme/design_direction.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 import 'fake_flags_repository.dart';
 import 'flag_variants.dart';

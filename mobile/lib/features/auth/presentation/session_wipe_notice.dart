@@ -1,8 +1,8 @@
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Warns that the last sign-out could not remove the session token from
 /// this device (`Session.tokenLeftOnDevice`), so it never stays there

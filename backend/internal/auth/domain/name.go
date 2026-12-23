@@ -6,7 +6,7 @@ import (
 
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/usertext"
+	"github.com/romodevx/kontla/backend/internal/platform/usertext"
 )
 
 // MaxNameLength is the longest display name, in characters (contract

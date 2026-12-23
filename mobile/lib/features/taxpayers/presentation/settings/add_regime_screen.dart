@@ -1,24 +1,24 @@
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/taxpayers/application/add_regime_flow.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/read_only_notice.dart';
-import 'package:control_contable/features/taxpayers/presentation/regime_options_step.dart';
-import 'package:control_contable/features/taxpayers/presentation/regimes_step.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/regime_incompatibility.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/taxpayers/application/add_regime_flow.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/read_only_notice.dart';
+import 'package:kontla/features/taxpayers/presentation/regime_options_step.dart';
+import 'package:kontla/features/taxpayers/presentation/regimes_step.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Adds a regime to the taxpayer [taxpayerId] (wizard steps 3–4 of the
 /// onboarding, one regime). Back goes one step at a time; once added it

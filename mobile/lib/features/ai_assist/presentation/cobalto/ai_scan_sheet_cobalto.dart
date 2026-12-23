@@ -1,17 +1,17 @@
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/api/generated/models/document_draft_fields.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/confidence_chip.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_failure_text.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/document_draft_direction.dart';
+import 'package:kontla/api/generated/models/document_draft_fields.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/confidence_chip.dart';
+import 'package:kontla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_draft_review.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_failure_text.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The AI contract has one review threshold (MODULE-aiassist §7): a value
 /// is either fine ("Alta") or to check ("Baja"); there is no middle band.

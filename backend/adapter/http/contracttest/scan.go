@@ -15,7 +15,7 @@ import (
 )
 
 // importPath is this package's import path, as test files import it.
-const importPath = "github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+const importPath = "github.com/romodevx/kontla/backend/adapter/http/contracttest"
 
 // opFunc is the constructor whose literal argument marks a covered operation.
 const opFunc = "Op"

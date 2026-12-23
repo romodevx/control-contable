@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/core/fiscal/iva_math.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/core/fiscal/iva_math.dart';
 
 void main() {
   group('ivaCentsFor prefills the IVA from the rate, in integer centavos', () {

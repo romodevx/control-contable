@@ -7,8 +7,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 func lookupFrom(env map[string]string) config.Lookup {
@@ -19,7 +19,7 @@ func lookupFrom(env map[string]string) config.Lookup {
 }
 
 // unreachable is a cc_worker DSN nothing listens on.
-const unreachable = "postgres://cc_worker@127.0.0.1:1/control_contable?sslmode=verify-full&connect_timeout=1"
+const unreachable = "postgres://cc_worker@127.0.0.1:1/kontla?sslmode=verify-full&connect_timeout=1"
 
 func TestRun_refusesBadArguments(t *testing.T) {
 	var logs bytes.Buffer

@@ -1,28 +1,28 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/disclaimer.dart';
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/api/generated/models/history_year_totals.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
-import 'package:control_contable/features/history/presentation/cobalto/cobalto_month_bars.dart';
-import 'package:control_contable/features/history/presentation/history_month_opener.dart';
-import 'package:control_contable/features/history/presentation/history_month_tile.dart';
-import 'package:control_contable/features/history/presentation/history_states.dart';
-import 'package:control_contable/features/history/presentation/history_year_view.dart';
-import 'package:control_contable/features/tax_engine/domain/money_format.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/disclaimer.dart';
+import 'package:kontla/api/generated/models/disclaimer_severity.dart';
+import 'package:kontla/api/generated/models/history_year.dart';
+import 'package:kontla/api/generated/models/history_year_totals.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
+import 'package:kontla/features/history/presentation/cobalto/cobalto_month_bars.dart';
+import 'package:kontla/features/history/presentation/history_month_opener.dart';
+import 'package:kontla/features/history/presentation/history_month_tile.dart';
+import 'package:kontla/features/history/presentation/history_states.dart';
+import 'package:kontla/features/history/presentation/history_year_view.dart';
+import 'package:kontla/features/tax_engine/domain/money_format.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Size of the annual return card's icon tile (artboard: 44 px).
 const double _iconTile = 44;

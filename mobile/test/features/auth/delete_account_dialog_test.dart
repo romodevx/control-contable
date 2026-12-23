@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/presentation/goodbye_screen.dart';
-import 'package:control_contable/features/auth/presentation/login_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/goodbye_screen.dart';
+import 'package:kontla/features/auth/presentation/login_screen.dart';
 
 import '../../helpers/synthetic_password.dart';
 import 'pump_auth.dart';

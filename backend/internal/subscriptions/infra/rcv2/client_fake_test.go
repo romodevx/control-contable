@@ -9,9 +9,9 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcfake"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcv2"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/rcfake"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/rcv2"
 )
 
 const (

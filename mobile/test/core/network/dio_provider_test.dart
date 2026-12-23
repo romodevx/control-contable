@@ -1,11 +1,11 @@
 import 'dart:io';
 
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/network/dio_provider.dart';
-import 'package:control_contable/core/network/https_only_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/network/dio_provider.dart';
+import 'package:kontla/core/network/https_only_interceptor.dart';
 
 import '../../helpers/recording_adapter.dart';
 

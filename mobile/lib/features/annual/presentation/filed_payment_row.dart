@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/models/filed_payment_month.dart';
-import 'package:control_contable/api/generated/models/filed_payment_source.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/features/annual/application/filed_payments_form_model.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/filed_payment_month.dart';
+import 'package:kontla/api/generated/models/filed_payment_source.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/features/annual/application/filed_payments_form_model.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// One month's inline row: its amount field, labelled by the month, with
 /// where the prefilled amount comes from under it ("Estimado por la app —

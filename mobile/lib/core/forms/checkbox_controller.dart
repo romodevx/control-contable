@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
 
 /// A checkbox field (a consent, an opt-in). A required box left unchecked is
 /// an error on submit only; once an error shows, every change re-checks it.

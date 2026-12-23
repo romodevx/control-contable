@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/features/taxpayers/application/regime_wizard.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/option_fields.dart';
-import 'package:control_contable/features/taxpayers/presentation/step_header.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/features/taxpayers/application/regime_wizard.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/option_fields.dart';
+import 'package:kontla/features/taxpayers/presentation/step_header.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Step 4: the options of one chosen regime per page, rendered from its
 /// `option_defs` (boolean → switch, enum → radio group, multi_enum →

@@ -1,26 +1,26 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/ai_consent_state.dart';
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
-import 'package:control_contable/api/generated/models/ai_quota_state.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_source.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_verdict.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/payment_method.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_advice_action.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/ai_consent_state.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/ai_quota_counter.dart';
+import 'package:kontla/api/generated/models/ai_quota_state.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_source.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_verdict.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/payment_method.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_advice_action.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 class _Repository implements AiAssistRepository {
   final results = <Object>[];

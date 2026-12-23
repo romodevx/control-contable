@@ -12,7 +12,7 @@ import (
 
 	"golang.org/x/sync/errgroup"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
 )
 
 // Defaults of a Runner.

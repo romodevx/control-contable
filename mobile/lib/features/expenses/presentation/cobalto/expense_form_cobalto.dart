@@ -1,7 +1,7 @@
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/features/expenses/presentation/expense_form_fields.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/features/expenses/presentation/expense_form_fields.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The expense fields in the Capturar layout (PLAN-redesign-cobalto
 /// RD-5.2): "Datos del gasto" (category, date, payment, CFDI and the

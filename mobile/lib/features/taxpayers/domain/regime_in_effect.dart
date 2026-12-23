@@ -1,4 +1,4 @@
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
 
 /// Whether any of [regimes] applies to [period] (`YYYY-MM`): an open one,
 /// or one whose `end_period` is [period] or later. Without one there is

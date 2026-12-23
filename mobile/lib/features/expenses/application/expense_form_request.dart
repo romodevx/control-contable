@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/deductible_source.dart';
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/expense_create.dart';
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
+import 'package:kontla/api/generated/models/deductible_source.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/expense_create.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/expenses/application/expense_form_model.dart';
 
 /// The `updateExpense` key of the deductibility override.
 const String _deductibleKey = 'deductible';

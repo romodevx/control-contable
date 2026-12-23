@@ -20,8 +20,8 @@ final RegExp _directive = RegExp(
 Iterable<String> _localDeps(String path) sync* {
   for (final match in _directive.allMatches(File(path).readAsStringSync())) {
     final uri = match.group(2)!;
-    if (uri.startsWith('package:control_contable/')) {
-      yield 'lib/${uri.substring('package:control_contable/'.length)}';
+    if (uri.startsWith('package:kontla/')) {
+      yield 'lib/${uri.substring('package:kontla/'.length)}';
     } else if (!uri.contains(':')) {
       yield Uri.parse(path).resolve(uri).path;
     }

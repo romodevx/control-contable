@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_last_used.dart';
-import 'package:control_contable/api/generated/models/operation_kind.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/yes_no.dart';
+import 'package:kontla/api/generated/models/counterparty_kind.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_last_used.dart';
+import 'package:kontla/api/generated/models/operation_kind.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/forms/yes_no.dart';
 
 /// The 625 regime (platform incomes).
 const String platformRegime = '625';

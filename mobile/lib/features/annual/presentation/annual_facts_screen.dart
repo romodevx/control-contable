@@ -1,14 +1,14 @@
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/application/annual_input_data.dart';
-import 'package:control_contable/features/annual/presentation/annual_facts_form.dart';
-import 'package:control_contable/features/annual/presentation/annual_input_list.dart';
-import 'package:control_contable/features/annual/presentation/regime_tax_inputs_list.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/annual_inputs.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/application/annual_input_data.dart';
+import 'package:kontla/features/annual/presentation/annual_facts_form.dart';
+import 'package:kontla/features/annual/presentation/annual_input_list.dart';
+import 'package:kontla/features/annual/presentation/regime_tax_inputs_list.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// "Datos del año" (ANN-21): a persona física's per-year facts as a form,
 /// and every taxpayer's regime tax inputs (losses, PTU, depreciation)

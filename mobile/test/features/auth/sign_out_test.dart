@@ -1,8 +1,8 @@
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/features/auth/application/sign_out.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/features/auth/application/sign_out.dart';
 
 import '../../helpers/recording_adapter.dart';
 import '../../helpers/recording_error_reporter.dart';

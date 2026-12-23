@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/records/record_empty_state.dart';
-import 'package:control_contable/core/records/record_list.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/records/record_page_footer.dart';
-import 'package:control_contable/core/records/record_row.dart';
-import 'package:control_contable/core/records/record_totals_card.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/expenses/application/expense_list.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/expenses/presentation/expense_category_names.dart';
-import 'package:control_contable/features/expenses/presentation/expense_delete_action.dart';
-import 'package:control_contable/features/expenses/presentation/expenses_screen.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/records/record_empty_state.dart';
+import 'package:kontla/core/records/record_list.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/records/record_page_footer.dart';
+import 'package:kontla/core/records/record_row.dart';
+import 'package:kontla/core/records/record_totals_card.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/expenses/application/expense_list.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/expenses/presentation/expense_category_names.dart';
+import 'package:kontla/features/expenses/presentation/expense_delete_action.dart';
+import 'package:kontla/features/expenses/presentation/expenses_screen.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Room under the last row so the floating *Registrar gasto* never covers
 /// its delete button.

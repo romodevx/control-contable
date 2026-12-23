@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/auth/presentation/delete_account_dialog.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/auth/presentation/delete_account_dialog.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// *Eliminar cuenta* (in-app deletion, a store requirement): a heading, one
 /// line on what it does, and the button that opens the confirmation.
