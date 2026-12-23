@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/subscriptions/application/purchase_controller.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/subscriptions/application/purchase_controller.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Tells each finished purchase or restore of [purchaseControllerProvider]
 /// in a snack bar, announced too (VoiceOver reads no snack bar), and

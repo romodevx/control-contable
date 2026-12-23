@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/annual_balance_kind.dart';
-import 'package:control_contable/api/generated/models/annual_obligation.dart';
-import 'package:control_contable/api/generated/models/annual_section.dart';
-import 'package:control_contable/api/generated/models/annual_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_section_status.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/widgets.dart';
+import 'package:kontla/api/generated/models/annual_balance_kind.dart';
+import 'package:kontla/api/generated/models/annual_obligation.dart';
+import 'package:kontla/api/generated/models/annual_section.dart';
+import 'package:kontla/api/generated/models/annual_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_section_status.dart';
+import 'package:kontla/features/tax_engine/presentation/status_chip.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The balance kind in words ("Saldo a cargo", "Saldo a favor", "Sin
 /// saldo"): never by colour alone. An unknown kind reads as no balance.

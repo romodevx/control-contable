@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/counterparty_kind.dart';
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/platform_activity.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/incomes/domain/income_basis.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
+import 'package:kontla/api/generated/models/counterparty_kind.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/platform_activity.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/incomes/domain/income_basis.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Who paid [income], in a list row's few words: the platform it was
 /// collected through, else who was billed (a government withholds like a

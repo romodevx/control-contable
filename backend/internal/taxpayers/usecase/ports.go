@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // Lock is the row lock a store read takes in the unit of work's

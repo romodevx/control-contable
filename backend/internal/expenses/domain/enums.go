@@ -3,7 +3,7 @@ package domain
 import (
 	"slices"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // Legend is the mandatory notice of the expense form and list (MODULE-expenses

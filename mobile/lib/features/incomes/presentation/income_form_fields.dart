@@ -1,18 +1,18 @@
-import 'package:control_contable/api/generated/models/treatment.dart';
-import 'package:control_contable/core/fiscal/iva_labels.dart';
-import 'package:control_contable/core/fiscal/withholding_labels.dart';
-import 'package:control_contable/core/forms/app_choice_fields.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_disclosure.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/incomes/application/income_form_model.dart';
-import 'package:control_contable/features/incomes/presentation/income_labels.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:kontla/api/generated/models/treatment.dart';
+import 'package:kontla/core/fiscal/iva_labels.dart';
+import 'package:kontla/core/fiscal/withholding_labels.dart';
+import 'package:kontla/core/forms/app_choice_fields.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/form_disclosure.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/incomes/application/income_form_model.dart';
+import 'package:kontla/features/incomes/presentation/income_labels.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Longest description the contract accepts (`RecordDescription`).
 const int _descriptionMaxLength = 200;

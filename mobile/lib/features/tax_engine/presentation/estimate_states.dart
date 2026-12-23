@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 const String _parametersUnavailable = 'parameters_unavailable';
 const String _outOfRange = 'out_of_range';

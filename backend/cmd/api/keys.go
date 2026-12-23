@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"log/slog"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 // errMissingKey reports a module key missing outside dev, where config

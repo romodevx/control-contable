@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/legal_document.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/legal_document.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A text button that opens the current version of [document] in the
 /// in-app browser view; a snack bar says so when it cannot be opened.

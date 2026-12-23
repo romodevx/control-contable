@@ -7,11 +7,11 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/reminders/domain"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/reminders/domain"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // errMissingInput is the cause of a backstop 400: the contract validation

@@ -7,10 +7,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/usecase"
 )
 
 var marchQuery = usecase.LedgerQuery{TaxpayerID: "tp", FiscalYear: 2026, Through: time.March}

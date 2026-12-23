@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Width of the error rule on the summary's leading edge.
 const _ruleWidth = 3.0;

@@ -1,10 +1,10 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/polite_announcement.dart';
-import 'package:control_contable/features/expenses/application/expense_form_model.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/polite_announcement.dart';
+import 'package:kontla/features/expenses/application/expense_form_model.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The plain-language hint of the chosen category: [lines], then its
 /// [note] and legal [basis] when the catalog has them. The [lines] are

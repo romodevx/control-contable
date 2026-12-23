@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 /// The data key of the reminder's deep link (backend `fcm.dataKeyLink`).
 const String _linkKey = 'link';

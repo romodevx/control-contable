@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // Records purge migration (M9-08): purge_soft_deleted, the SECURITY DEFINER function

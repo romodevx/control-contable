@@ -1,16 +1,16 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/session/refresh_token_store.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
-import 'package:control_contable/features/subscriptions/data/pending_purchase_store.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
-import 'package:control_contable/features/subscriptions/presentation/planes_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/session/refresh_token_store.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
+import 'package:kontla/features/subscriptions/data/pending_purchase_store.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:kontla/features/subscriptions/presentation/planes_screen.dart';
 
 import '../../helpers/golden_harness.dart';
 import '../../helpers/pump_app.dart' show testConfig;

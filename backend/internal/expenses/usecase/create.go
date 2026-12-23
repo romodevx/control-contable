@@ -4,9 +4,9 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/expenses/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
 )
 
 // Create records an expense of the caller's taxpayer (M4-05,

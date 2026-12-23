@@ -12,12 +12,12 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	taxpayershttp "github.com/romodevx/control-contable/backend/internal/taxpayers/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	taxpayershttp "github.com/romodevx/kontla/backend/internal/taxpayers/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // withTaxpayersKeys adds fixture RFC keys (hex, all one byte), distinct

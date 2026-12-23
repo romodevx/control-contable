@@ -10,8 +10,8 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/refs"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/refs"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 func main() {

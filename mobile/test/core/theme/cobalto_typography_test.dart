@@ -1,8 +1,8 @@
-import 'package:control_contable/core/theme/app_theme.dart';
-import 'package:control_contable/core/theme/directions/cobalto.dart';
-import 'package:control_contable/core/theme/directions/confianza_sobria.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/theme/app_theme.dart';
+import 'package:kontla/core/theme/directions/cobalto.dart';
+import 'package:kontla/core/theme/directions/confianza_sobria.dart';
 
 const _tabular = FontFeature.tabularFigures();
 

@@ -7,7 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 const invoice = `<cfdi:Comprobante xmlns:cfdi="http://www.sat.gob.mx/cfd/4" xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital" Version="4.0" Fecha="2026-04-03T12:13:14" SubTotal="123.45" Total="143.20" FormaPago="03" TipoDeComprobante="I"><cfdi:Emisor Rfc="GOMA800101AB6" Nombre="EMPRESA DEMO SA DE CV"/><cfdi:Receptor Rfc="ABC010101AB1" Nombre="CLIENTE DEMO"/><cfdi:Impuestos><cfdi:Traslados><cfdi:Traslado Impuesto="002" Importe="19.75"/></cfdi:Traslados></cfdi:Impuestos><cfdi:Complemento><tfd:TimbreFiscalDigital UUID="6F1E2D3C-4B5A-6978-9ABC-DEF012345678"/></cfdi:Complemento></cfdi:Comprobante>`

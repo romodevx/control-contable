@@ -15,16 +15,16 @@ import (
 	"github.com/google/uuid"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	aiassisthttp "github.com/romodevx/control-contable/backend/internal/aiassist/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/infra/upload"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/access"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	aiassisthttp "github.com/romodevx/kontla/backend/internal/aiassist/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/infra/upload"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/access"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 func TestCreateDocumentExtractionMapsErrors(t *testing.T) {

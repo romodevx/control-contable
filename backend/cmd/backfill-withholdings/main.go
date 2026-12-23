@@ -29,10 +29,10 @@ import (
 
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 
-	"github.com/romodevx/control-contable/backend/internal/platform/clock"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/clock"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // roleCheckTimeout bounds the check of the database role.

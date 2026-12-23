@@ -1,6 +1,6 @@
-import 'package:control_contable/features/taxpayers/domain/activity_text.dart';
-import 'package:control_contable/features/taxpayers/domain/chosen_activity.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/features/taxpayers/domain/activity_text.dart';
+import 'package:kontla/features/taxpayers/domain/chosen_activity.dart';
 
 /// LG-2.5: the giro description goes out on one line (the server answers
 /// `400` to control characters, line breaks included), and the short label

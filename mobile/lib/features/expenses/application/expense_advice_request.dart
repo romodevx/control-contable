@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/expense.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/api/generated/models/expense.dart';
 
 /// The "¿Es deducible?" question about a stored [expense] (DetalleGasto,
 /// PLAN-redesign-cobalto RD-6.3): its facts as the server stored them.

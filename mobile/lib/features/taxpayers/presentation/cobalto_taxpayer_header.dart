@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/initials_avatar.dart';
-import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
-import 'package:control_contable/features/taxpayers/domain/masked_rfc.dart';
-import 'package:control_contable/features/taxpayers/presentation/taxpayer_switcher_sheet.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/initials_avatar.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
+import 'package:kontla/features/taxpayers/domain/masked_rfc.dart';
+import 'package:kontla/features/taxpayers/presentation/taxpayer_switcher_sheet.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Diameter of the initials avatar (artboard Inicio).
 const double _avatarSize = 40;

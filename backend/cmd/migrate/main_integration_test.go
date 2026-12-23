@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // The template keeps only the role bootstrap: these tests drive the runner

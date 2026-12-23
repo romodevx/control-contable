@@ -3,7 +3,7 @@
 //
 // Usage:
 //
-//	MIGRATE_DATABASE_URL=postgres://cc_owner:...@host:5432/control_contable migrate up|down|status
+//	MIGRATE_DATABASE_URL=postgres://cc_owner:...@host:5432/kontla migrate up|down|status
 //
 //	up      apply every pending migration
 //	down    roll back the most recent migration
@@ -27,8 +27,8 @@ import (
 	_ "github.com/jackc/pgx/v5/stdlib" // registers the "pgx" database/sql driver
 	"github.com/pressly/goose/v3"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // envDatabaseURL names the owner connection string. It is distinct from the API's

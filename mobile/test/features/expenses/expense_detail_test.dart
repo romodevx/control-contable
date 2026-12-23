@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/expense.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/features/expenses/presentation/cobalto/expense_detail_screen.dart';
-import 'package:control_contable/features/expenses/presentation/expense_edit_screen.dart';
-import 'package:control_contable/features/home/home_routes.dart';
-import 'package:control_contable/features/movements/presentation/movements_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/expense.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/widgets/cobalto/hero_card.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/features/expenses/presentation/cobalto/expense_detail_screen.dart';
+import 'package:kontla/features/expenses/presentation/expense_edit_screen.dart';
+import 'package:kontla/features/home/home_routes.dart';
+import 'package:kontla/features/movements/presentation/movements_screen.dart';
 
 import '../home/pump_shell.dart';
 import '../taxpayers/pump_onboarding.dart' show tapText, typeInto;

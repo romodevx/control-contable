@@ -1,8 +1,8 @@
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/features/incomes/application/income_form_model.dart';
-import 'package:control_contable/features/incomes/presentation/income_form_fields.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/features/incomes/application/income_form_model.dart';
+import 'package:kontla/features/incomes/presentation/income_form_fields.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The income fields in the AgregarIngreso layout (PLAN-redesign-cobalto
 /// RD-5.1): "Datos del ingreso" (dates, then the regime and activity when

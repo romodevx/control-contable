@@ -1,12 +1,12 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/citation.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/tax_engine/domain/legal_citation.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/citation.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/tax_engine/domain/legal_citation.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A line's legal basis: collapsed to its short references ("Fundamento:
 /// LISR 103, LISR 105"), it opens to each article spelled out with its

@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/reminders/presentation/reminders_screen.dart';
-import 'package:control_contable/features/reminders/reminders_routes.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/features/reminders/presentation/reminders_screen.dart';
+import 'package:kontla/features/reminders/reminders_routes.dart';
 
 import '../dashboard/pump_dashboard.dart';
 

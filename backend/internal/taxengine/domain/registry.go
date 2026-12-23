@@ -5,7 +5,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/taxparams"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/taxparams"
 )
 
 // Registry maps each StrategyKey to its strategy (ADR-0002 §1). It is built

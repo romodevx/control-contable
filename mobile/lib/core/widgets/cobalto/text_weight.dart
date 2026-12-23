@@ -1,5 +1,5 @@
-import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:flutter/widgets.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// Sets a text style's weight the way the app theme does: on variable faces
 /// (Cobalto) [FontWeight] alone does not move the `wght` axis, so the axis

@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // keyPurpose derives the bucket-key HMAC key from the server secret, so the

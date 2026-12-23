@@ -1,11 +1,11 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/filed_payments.dart';
-import 'package:control_contable/api/generated/models/personal_deduction.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_list.dart';
-import 'package:control_contable/api/generated/models/salary_statement.dart';
-import 'package:control_contable/api/generated/models/salary_statement_list.dart';
+import 'package:kontla/api/generated/models/annual_inputs.dart';
+import 'package:kontla/api/generated/models/filed_payments.dart';
+import 'package:kontla/api/generated/models/personal_deduction.dart';
+import 'package:kontla/api/generated/models/personal_deduction_list.dart';
+import 'package:kontla/api/generated/models/salary_statement.dart';
+import 'package:kontla/api/generated/models/salary_statement_list.dart';
 
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;
 

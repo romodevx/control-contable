@@ -1,7 +1,7 @@
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
 
 const String _ana = '7a1f0c62-1b1e-4c1d-9a55-0f1e2d3c4b5a';
 

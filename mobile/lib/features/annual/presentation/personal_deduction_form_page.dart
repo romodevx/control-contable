@@ -1,23 +1,23 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/form_leave_guard.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/records/record_save.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/annual/application/annual_input_writes.dart';
-import 'package:control_contable/features/annual/application/personal_deduction_form_model.dart';
-import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
-import 'package:control_contable/features/annual/presentation/personal_deduction_fields.dart';
-import 'package:control_contable/features/taxpayers/application/client_id.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/form_leave_guard.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/records/record_save.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/annual/application/annual_input_writes.dart';
+import 'package:kontla/features/annual/application/personal_deduction_form_model.dart';
+import 'package:kontla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:kontla/features/annual/presentation/personal_deduction_fields.dart';
+import 'package:kontla/features/taxpayers/application/client_id.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The new personal deduction form (ANN-19), on its own screen (up to 7
 /// fields, ui-forms-and-modals.md): category first, then its fields. The

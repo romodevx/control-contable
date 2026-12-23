@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:control_contable/features/reminders/reminders_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/features/reminders/reminders_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Opens the reminder settings from the app bar. Gate it with
 /// `FlagGate(module: AppModule.reminders, …)` (`useFlag`).

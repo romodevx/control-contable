@@ -1,5 +1,5 @@
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Shown while a location inside a module waits for the first flags answer
 /// (see `RouterFlags`). The router leaves it on its own once flags resolve.

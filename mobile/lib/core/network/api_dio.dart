@@ -1,7 +1,7 @@
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/network/https_only_interceptor.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/network/https_only_interceptor.dart';
 
 const _connectTimeout = Duration(seconds: 10);
 const _receiveTimeout = Duration(seconds: 20);

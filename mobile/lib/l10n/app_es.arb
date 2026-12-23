@@ -1,6 +1,6 @@
 {
   "@@locale": "es",
-  "appTitle": "Control Contable",
+  "appTitle": "Kontla",
   "@appTitle": {
     "description": "App name shown by the OS task switcher."
   },
@@ -414,7 +414,7 @@
   "@goodbyeTitle": {
     "description": "Title of the screen shown after the account is deleted."
   },
-  "goodbyeBody": "Eliminamos tu cuenta y todos sus datos. Gracias por usar Control Contable.",
+  "goodbyeBody": "Eliminamos tu cuenta y todos sus datos. Gracias por usar Kontla.",
   "@goodbyeBody": {
     "description": "Body of the goodbye screen."
   },
@@ -4015,7 +4015,7 @@
   "@remindersUnavailable": {
     "description": "Push not configured in this build (no Firebase)."
   },
-  "remindersDenied": "Las notificaciones están bloqueadas para Control Contable. Permítalas en los ajustes del sistema para recibir recordatorios.",
+  "remindersDenied": "Las notificaciones están bloqueadas para Kontla. Permítalas en los ajustes del sistema para recibir recordatorios.",
   "@remindersDenied": {
     "description": "OS permission denied."
   },

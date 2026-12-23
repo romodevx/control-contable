@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/token_pair.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/session/session.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/token_pair.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/session/session.dart';
 
 import '../../helpers/recording_error_reporter.dart';
 import '../../helpers/session_fakes.dart';

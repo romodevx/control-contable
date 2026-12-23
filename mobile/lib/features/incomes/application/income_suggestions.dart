@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/iva_rate.dart';
-import 'package:control_contable/core/fiscal/iva_math.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/money_suggestions.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
+import 'package:kontla/api/generated/models/iva_rate.dart';
+import 'package:kontla/core/fiscal/iva_math.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/money_suggestions.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
 
 /// Prefills the IVA of an income from its rate, and the rate from the
 /// defaults, while the user has not chosen their own: a value the user

@@ -1,10 +1,10 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_dashboard.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
-import 'package:control_contable/features/taxpayers/presentation/cobalto_taxpayer_header.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_dashboard.dart';
+import 'package:kontla/features/home/presentation/home_screen.dart';
+import 'package:kontla/features/taxpayers/presentation/cobalto_taxpayer_header.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The Cobalto Inicio tab (PLAN-redesign-cobalto RD-3): the taxpayer
 /// header over the month's dashboard. Without `module_dashboard` it keeps

@@ -4,7 +4,7 @@ import (
 	"crypto/rand"
 	"net/http"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
 )
 
 // RequestIDHeader carries the correlation id in requests and responses.

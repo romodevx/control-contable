@@ -13,13 +13,13 @@ import (
 	mathrand "math/rand/v2"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/rcv2"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/store"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/infra/userhash"
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/rcv2"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/store"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/infra/userhash"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/usecase"
 )
 
 const (

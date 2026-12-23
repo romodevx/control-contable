@@ -14,13 +14,13 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	historyhttp "github.com/romodevx/control-contable/backend/internal/history/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/history/domain"
-	"github.com/romodevx/control-contable/backend/internal/history/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	historyhttp "github.com/romodevx/kontla/backend/internal/history/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/history/domain"
+	"github.com/romodevx/kontla/backend/internal/history/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 const (

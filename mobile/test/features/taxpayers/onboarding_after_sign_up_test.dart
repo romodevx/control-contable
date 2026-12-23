@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/features/auth/application/pending_sign_up.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/taxpayers_routes.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/features/taxpayers/taxpayers_routes.dart';
 
 import '../../helpers/synthetic_password.dart';
 import '../auth/pump_auth.dart';

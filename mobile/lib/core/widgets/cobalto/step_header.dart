@@ -1,8 +1,8 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Height of a progress segment (onboarding artboards).
 const double _barHeight = 6;

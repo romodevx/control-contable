@@ -10,9 +10,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/config"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/config"
 )
 
 type fakeReader struct {

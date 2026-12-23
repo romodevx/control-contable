@@ -24,7 +24,7 @@ the screen keeps the same settings and due dates
 
 | Control | Default | Behaviour |
 |---|---|---|
-| **Recibir recordatorios de pago** | off | Turning it on asks the OS permission **first** (never at launch). Granted → the device registers and the setting saves. Denied → "Las notificaciones están bloqueadas para Control Contable…" with **"Abrir ajustes del sistema"**; the app never re-prompts. A build without Firebase shows "Notificaciones no disponibles en esta versión de la app." and the switch does not move |
+| **Recibir recordatorios de pago** | off | Turning it on asks the OS permission **first** (never at launch). Granted → the device registers and the setting saves. Denied → "Las notificaciones están bloqueadas para Kontla…" with **"Abrir ajustes del sistema"**; the app never re-prompts. A build without Firebase shows "Notificaciones no disponibles en esta versión de la app." and the switch does not move |
 | **Recordatorio anticipado** | "El día 14 del mes de pago" | Days 1..16, or "Sin recordatorio anticipado". A nominal calendar day: sent even on a weekend (OQ-R4) |
 | **Avisarme el día del vencimiento** | on | On the due date **after** any move (below) |
 | **Hora del aviso** | "10:00 (hora del centro de México)" | Platform time picker ("Cambiar"). America/Mexico_City for everyone; per-user zones are out of scope |
@@ -55,7 +55,7 @@ the screen keeps the same settings and due dates
 - Taxpayers by **`display_name`** only, up to 3, then "y N más", in the switcher's order; only the
   non-archived ones whose due date is that day (a 621-only taxpayer appears in its bimester's
   month). Nobody due → nothing is sent (`skipped`).
-- Tapping it opens the estimate of that period (`controlcontable://estimate?period=YYYY-MM`,
+- Tapping it opens the estimate of that period (`kontla://estimate?period=YYYY-MM`,
   carried in the push payload); Home when `module_tax_engine` is OFF at tap time.
 - Never in a payload: an RFC, an id, a regime code, a push token.
 

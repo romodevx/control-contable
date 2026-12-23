@@ -4,7 +4,7 @@ import (
 	"errors"
 	"math"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 // GroundedAdvicePromptVersion identifies the structured grounded-advice prompt contract.

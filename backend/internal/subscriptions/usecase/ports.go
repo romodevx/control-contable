@@ -12,7 +12,7 @@ import (
 	"errors"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/subscriptions/domain"
+	"github.com/romodevx/kontla/backend/internal/subscriptions/domain"
 )
 
 // CustomerSource reads one RevenueCat customer (ADR-0019 D2). Snapshot.ReadAt is the

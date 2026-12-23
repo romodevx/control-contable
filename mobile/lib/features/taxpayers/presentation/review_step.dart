@@ -1,17 +1,17 @@
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/domain/masked_rfc.dart';
-import 'package:control_contable/features/taxpayers/domain/rfc.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/step_header.dart';
-import 'package:control_contable/features/taxpayers/presentation/warning_block.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/domain/masked_rfc.dart';
+import 'package:kontla/features/taxpayers/domain/rfc.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/step_header.dart';
+import 'package:kontla/features/taxpayers/presentation/warning_block.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// After the create, when the server warned (non-blocking): the taxpayer
 /// exists. A check-digit mismatch (D-RFC) shows "Revisa que tu RFC esté

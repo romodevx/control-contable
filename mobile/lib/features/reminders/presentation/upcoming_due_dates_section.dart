@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/tax_calendar_entry.dart';
-import 'package:control_contable/api/generated/models/tax_calendar_moved_reason.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/reminders/application/upcoming_due_dates.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/tax_calendar_entry.dart';
+import 'package:kontla/api/generated/models/tax_calendar_moved_reason.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/reminders/application/upcoming_due_dates.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// "Próximos vencimientos": the next due dates, the moved ones marked, and
 /// the "sujeto a confirmación" note (OQ-R1, MODULE-reminders §7).

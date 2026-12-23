@@ -33,8 +33,8 @@ import (
 	"github.com/getkin/kin-openapi/openapi3"
 	"github.com/getkin/kin-openapi/routers"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/flaggate"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/flaggate"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
 )
 
 // DefaultMaxBodyBytes caps request bodies read for validation. The largest

@@ -1,6 +1,6 @@
 # Security policy
 
-Control Contable handles Mexican taxpayer data (RFC, CURP, income and expense records), so we
+Kontla handles Mexican taxpayer data (RFC, CURP, income and expense records), so we
 take reports seriously and answer them privately.
 
 ## Reporting a vulnerability

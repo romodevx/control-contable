@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/subscriptions/presentation/planes_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/subscriptions/presentation/planes_screen.dart';
 
 /// Locations owned by `module_subscriptions`.
 abstract final class SubscriptionsRoutes {

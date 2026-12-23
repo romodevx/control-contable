@@ -5,8 +5,8 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 )
 
 // QuotaLedger is the consumer-side port to the metadata-only usage ledger.

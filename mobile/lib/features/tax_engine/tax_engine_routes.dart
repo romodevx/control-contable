@@ -1,10 +1,10 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/tax_engine/presentation/breakdown_screen.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_screen.dart';
-import 'package:control_contable/features/tax_engine/presentation/tax_inputs_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/tax_engine/presentation/breakdown_screen.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_screen.dart';
+import 'package:kontla/features/tax_engine/presentation/tax_inputs_screen.dart';
 
 const String _taxpayerId = 'taxpayerId';
 const String _period = 'period';

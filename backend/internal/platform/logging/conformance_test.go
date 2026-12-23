@@ -9,7 +9,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
 )
 
 // TestHandler_conformance runs the standard slog.Handler contract suite

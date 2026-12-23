@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/dashboard_month.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/dashboard_month.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
 
 import '../../helpers/golden_harness.dart';
 import '../tax_engine/estimate_fixtures.dart';

@@ -1,22 +1,22 @@
-import 'package:control_contable/api/generated/models/annual_breakdown.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line_operation.dart';
-import 'package:control_contable/api/generated/models/annual_section_status.dart';
-import 'package:control_contable/api/generated/models/disclaimer.dart';
-import 'package:control_contable/api/generated/models/disclaimer_code.dart';
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/annual/presentation/annual_breakdown_view.dart';
-import 'package:control_contable/features/annual/presentation/annual_line_tile.dart';
-import 'package:control_contable/features/annual/presentation/annual_missing_inputs.dart';
-import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
-import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_step_line.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/presentation/regime_estimate_card.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_breakdown.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line_operation.dart';
+import 'package:kontla/api/generated/models/annual_section_status.dart';
+import 'package:kontla/api/generated/models/disclaimer.dart';
+import 'package:kontla/api/generated/models/disclaimer_code.dart';
+import 'package:kontla/api/generated/models/disclaimer_severity.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/annual/presentation/annual_breakdown_view.dart';
+import 'package:kontla/features/annual/presentation/annual_line_tile.dart';
+import 'package:kontla/features/annual/presentation/annual_missing_inputs.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_equation.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_step_line.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:kontla/features/tax_engine/presentation/regime_estimate_card.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A loaded annual breakdown in the Cobalto look (PLAN-redesign-cobalto
 /// RD-8.2), in reading order: the section, its year, regimes and status,

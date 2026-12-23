@@ -7,8 +7,8 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual/explain"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain/annual/explain"
 )
 
 // allDisclaimers and allTopics are the spec's codes (MODULE-annual §2.8,

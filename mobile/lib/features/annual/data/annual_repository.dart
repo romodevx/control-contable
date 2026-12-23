@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/clients/annual_client.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown.dart';
-import 'package:control_contable/api/generated/models/annual_computed_section_kind.dart';
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/annual_client.dart';
+import 'package:kontla/api/generated/models/annual_breakdown.dart';
+import 'package:kontla/api/generated/models/annual_computed_section_kind.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The annual reads of `module_annual` (`/v1/taxpayers/{id}/annual-*`).
 /// Every method throws an `ApiFailure` when the server refuses or cannot be

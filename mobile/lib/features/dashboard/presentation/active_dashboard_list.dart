@@ -1,10 +1,10 @@
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/dashboard/application/dashboard.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_states.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/dashboard/application/dashboard.dart';
+import 'package:kontla/features/dashboard/presentation/dashboard_states.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
 
 /// Builds a home's blocks, in reading order, for a loaded [dashboard];
 /// [reload] reads it again.

@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:control_contable/core/access/paywall_sheet.dart';
-import 'package:control_contable/core/access/plans_location.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/access/paywall_sheet.dart';
+import 'package:kontla/core/access/plans_location.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 import '../../helpers/fake_flags_repository.dart';
 

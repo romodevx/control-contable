@@ -5,7 +5,7 @@ import (
 
 	"github.com/stretchr/testify/assert"
 
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
+	"github.com/romodevx/kontla/backend/internal/incomes/domain"
 )
 
 // TestDateFor is MODULE-incomes §2.2: ISR follows the regime's basis

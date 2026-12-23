@@ -1,20 +1,20 @@
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/dashboard/presentation/access_banner.dart';
-import 'package:control_contable/features/dashboard/presentation/active_dashboard_list.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_hero.dart';
-import 'package:control_contable/features/dashboard/presentation/dashboard_states.dart';
-import 'package:control_contable/features/dashboard/presentation/month_card.dart';
-import 'package:control_contable/features/dashboard/presentation/quick_actions.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_section.dart';
-import 'package:control_contable/features/taxpayers/presentation/no_regime_prompt.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_launcher.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:kontla/features/dashboard/presentation/access_banner.dart';
+import 'package:kontla/features/dashboard/presentation/active_dashboard_list.dart';
+import 'package:kontla/features/dashboard/presentation/dashboard_hero.dart';
+import 'package:kontla/features/dashboard/presentation/dashboard_states.dart';
+import 'package:kontla/features/dashboard/presentation/month_card.dart';
+import 'package:kontla/features/dashboard/presentation/quick_actions.dart';
+import 'package:kontla/features/dashboard/presentation/trend_section.dart';
+import 'package:kontla/features/taxpayers/presentation/no_regime_prompt.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_launcher.dart';
 
 /// Home for the active taxpayer (M6): pull to refresh over the dashboard
 /// of the taxpayer chosen in the header. Place it behind

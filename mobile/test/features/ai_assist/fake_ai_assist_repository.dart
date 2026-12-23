@@ -1,16 +1,16 @@
 import 'dart:io';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/ai_consent_state.dart';
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/ai_quota_counter.dart';
-import 'package:control_contable/api/generated/models/ai_quota_state.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_source.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_verdict.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/ai_consent_state.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/ai_quota_counter.dart';
+import 'package:kontla/api/generated/models/ai_quota_state.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_source.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_verdict.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
 
 /// Records advice requests and answers a rules-only "deducible".
 class FakeAiAssistRepository implements AiAssistRepository {

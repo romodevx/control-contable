@@ -11,13 +11,13 @@ import (
 	"context"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/apperr"
-	"github.com/romodevx/control-contable/backend/internal/platform/principal"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	"github.com/romodevx/control-contable/backend/internal/platform/requestid"
-	usecaseannual "github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/apperr"
+	"github.com/romodevx/kontla/backend/internal/platform/principal"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/requestid"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 const (

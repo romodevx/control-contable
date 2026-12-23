@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/annual_inputs.dart';
-import 'package:control_contable/api/generated/models/filed_payments.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_list.dart';
-import 'package:control_contable/api/generated/models/salary_statement_list.dart';
-import 'package:control_contable/features/annual/application/annual_estimate.dart';
-import 'package:control_contable/features/annual/data/annual_inputs_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/annual_inputs.dart';
+import 'package:kontla/api/generated/models/filed_payments.dart';
+import 'package:kontla/api/generated/models/personal_deduction_list.dart';
+import 'package:kontla/api/generated/models/salary_statement_list.dart';
+import 'package:kontla/features/annual/application/annual_estimate.dart';
+import 'package:kontla/features/annual/data/annual_inputs_repository.dart';
 
 /// Which regime's filed payments to read.
 typedef FiledPaymentsQuery = ({

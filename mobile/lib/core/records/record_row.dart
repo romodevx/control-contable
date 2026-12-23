@@ -1,7 +1,7 @@
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
 
 /// One record in a month list, in the columns of its form: the date, what
 /// it was, the amount, then its regime (and a status [badge], if any). The

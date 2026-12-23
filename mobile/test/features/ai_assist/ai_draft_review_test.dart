@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/ai_quota_state.dart';
-import 'package:control_contable/api/generated/models/document_draft.dart';
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/api/generated/models/document_draft_fields.dart';
-import 'package:control_contable/api/generated/models/document_draft_source.dart';
-import 'package:control_contable/api/generated/models/document_draft_warning.dart';
-import 'package:control_contable/api/generated/models/draft_cents.dart';
-import 'package:control_contable/api/generated/models/warning_code.dart';
-import 'package:control_contable/features/ai_assist/presentation/ai_draft_review.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/ai_quota_state.dart';
+import 'package:kontla/api/generated/models/document_draft.dart';
+import 'package:kontla/api/generated/models/document_draft_direction.dart';
+import 'package:kontla/api/generated/models/document_draft_fields.dart';
+import 'package:kontla/api/generated/models/document_draft_source.dart';
+import 'package:kontla/api/generated/models/document_draft_warning.dart';
+import 'package:kontla/api/generated/models/draft_cents.dart';
+import 'package:kontla/api/generated/models/warning_code.dart';
+import 'package:kontla/features/ai_assist/presentation/ai_draft_review.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 DocumentDraft _draft({
   required DocumentDraftFields fields,

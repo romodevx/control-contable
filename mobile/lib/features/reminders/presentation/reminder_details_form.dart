@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/reminder_settings.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/reminders/application/reminder_settings.dart';
-import 'package:control_contable/features/reminders/presentation/reminder_detail_fields.dart';
-import 'package:control_contable/features/reminders/presentation/show_amounts_field.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/reminder_settings.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/reminders/application/reminder_settings.dart';
+import 'package:kontla/features/reminders/presentation/reminder_detail_fields.dart';
+import 'package:kontla/features/reminders/presentation/show_amounts_field.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `details[].code` of the `422` for "on with nothing to send".
 const String _noReminderSelected = 'no_reminder_selected';

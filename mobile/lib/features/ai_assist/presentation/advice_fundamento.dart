@@ -1,14 +1,14 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/activity_link.dart';
-import 'package:control_contable/api/generated/models/legal_citation.dart';
-import 'package:control_contable/api/generated/models/legal_document_code.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/activity_link.dart';
+import 'package:kontla/api/generated/models/legal_citation.dart';
+import 'package:kontla/api/generated/models/legal_document_code.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The "Fundamento" of a grounded advice answer (LG-3.4, ADR-0017): each
 /// verified citation the server rendered from its corpus, with its document

@@ -1,5 +1,5 @@
-import 'package:control_contable/core/purchases/plan_offer.dart';
 import 'package:intl/intl.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
 
 /// The smallest saving the Planes screen advertises (PLAN-subscriptions §7).
 const int minAdvertisedSavingsPercent = 10;

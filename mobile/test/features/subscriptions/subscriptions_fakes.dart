@@ -1,13 +1,13 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/access_summary.dart';
-import 'package:control_contable/api/generated/models/subscription_period.dart';
-import 'package:control_contable/api/generated/models/subscription_plan.dart';
-import 'package:control_contable/api/generated/models/subscription_state.dart';
-import 'package:control_contable/api/generated/models/subscription_status.dart';
-import 'package:control_contable/api/generated/models/subscription_store.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/access_summary.dart';
+import 'package:kontla/api/generated/models/subscription_period.dart';
+import 'package:kontla/api/generated/models/subscription_plan.dart';
+import 'package:kontla/api/generated/models/subscription_state.dart';
+import 'package:kontla/api/generated/models/subscription_status.dart';
+import 'package:kontla/api/generated/models/subscription_store.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
 
 /// The access of a store plan.
 const AccessSummary proAccess = AccessSummary(

@@ -1,11 +1,11 @@
-import 'package:control_contable/core/forms/money.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/features/tax_engine/application/prior_payment_suggestion.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/forms/money.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/features/tax_engine/application/prior_payment_suggestion.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Under an empty month: the app's own estimate of that month's payment,
 /// labelled as such, and "Usar este monto" to copy it into [field]

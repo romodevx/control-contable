@@ -1,7 +1,7 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
 
 /// Renders [child] only while [module] is enabled; otherwise [fallback],
 /// nothing by default (the child is not in the tree, so it is neither shown

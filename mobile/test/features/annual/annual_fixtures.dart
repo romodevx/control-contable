@@ -1,7 +1,7 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/annual_breakdown.dart';
-import 'package:control_contable/api/generated/models/annual_estimate.dart';
+import 'package:kontla/api/generated/models/annual_breakdown.dart';
+import 'package:kontla/api/generated/models/annual_estimate.dart';
 
 import '../tax_engine/breakdown_fixtures.dart' show citation;
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;

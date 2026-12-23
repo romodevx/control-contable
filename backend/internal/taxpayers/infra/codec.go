@@ -6,9 +6,9 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // errBadOptionValue reports a stored option value the contract cannot carry

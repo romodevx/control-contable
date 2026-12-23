@@ -11,7 +11,7 @@ import (
 	"gorm.io/gorm"
 	"gorm.io/gorm/logger"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // setUserContext is the first statement of every transaction (data-model "RLS

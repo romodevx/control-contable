@@ -3,7 +3,7 @@ package incomeshttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // writeBudget is the per-user write budget of module_incomes (M3-06, as

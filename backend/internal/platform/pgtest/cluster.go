@@ -26,7 +26,7 @@ const (
 	superPassword = "pgtest-postgres" //nolint:gosec // G101: throwaway password of a disposable test container
 	maintenanceDB = "postgres"
 	// templateDB is the bootstrapped, migrated database every test database clones.
-	templateDB = "control_contable"
+	templateDB = "kontla"
 
 	// Same initdb arguments as infra/local/compose.yaml.
 	initdbArgs = "--auth-host=scram-sha-256 --auth-local=trust --encoding=UTF8 --locale=C.UTF-8"

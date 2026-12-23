@@ -1,6 +1,6 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 const double _spinnerSize = 20;
 const double _spinnerStroke = 2;

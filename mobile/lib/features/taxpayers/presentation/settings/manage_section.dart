@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/delete_taxpayer_dialog.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/delete_taxpayer_dialog.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Archive or unarchive (reversible: done at once, then Undo in a toast
 /// that does not auto-dismiss) and delete (irreversible: a confirmation

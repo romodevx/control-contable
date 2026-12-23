@@ -1,7 +1,7 @@
-import 'package:control_contable/core/widgets/cobalto/section_card.dart';
-import 'package:control_contable/core/widgets/cobalto/switch_row.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/widgets/cobalto/section_card.dart';
+import 'package:kontla/core/widgets/cobalto/switch_row.dart';
 
 import '../../../helpers/golden_harness.dart';
 import 'rows_nav_support.dart';

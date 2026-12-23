@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/internal/legalcorpus/ingest"
+	"github.com/romodevx/kontla/backend/internal/legalcorpus/ingest"
 )
 
 func TestReadDatasetRejectsUnknownJSONLFields(t *testing.T) {

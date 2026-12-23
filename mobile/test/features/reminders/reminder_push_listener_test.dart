@@ -1,13 +1,13 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/application/sign_out.dart';
-import 'package:control_contable/features/reminders/domain/push_token.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/application/sign_out.dart';
+import 'package:kontla/features/reminders/domain/push_token.dart';
 
 import 'pump_reminders.dart';
 import 'reminders_fixtures.dart';
 
-const String _link = 'controlcontable://estimate?period=2026-04';
+const String _link = 'kontla://estimate?period=2026-04';
 
 void main() {
   late RemindersHarness harness;
@@ -39,7 +39,7 @@ void main() {
     testWidgets('a malformed link opens Home', (tester) async {
       await harness.pump(tester);
 
-      harness.messaging.tap('controlcontable://estimate?period=abril');
+      harness.messaging.tap('kontla://estimate?period=abril');
       await tester.pumpAndSettle();
 
       expect(harness.location, '/');

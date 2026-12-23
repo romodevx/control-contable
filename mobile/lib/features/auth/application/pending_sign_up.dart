@@ -1,8 +1,8 @@
 import 'dart:async';
 
-import 'package:control_contable/core/time/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/time/clock.dart';
 
 /// What the sign-up form collected for the code step. Since D8 the password
 /// (and the optional name) travel with the code in `verifyEmail`, never in

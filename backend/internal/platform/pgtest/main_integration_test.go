@@ -9,8 +9,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/pgtest"
-	"github.com/romodevx/control-contable/backend/migrations"
+	"github.com/romodevx/kontla/backend/internal/platform/pgtest"
+	"github.com/romodevx/kontla/backend/migrations"
 )
 
 // The throwaway schema these tests prove the helpers against. It is applied on top of

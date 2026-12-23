@@ -1,15 +1,15 @@
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/server_field_errors.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/presentation/annual_write_feedback.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/features/expenses/presentation/expense_copy.dart';
-import 'package:control_contable/features/incomes/presentation/income_form_copy.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/server_field_errors.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/annual/presentation/annual_write_feedback.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/features/expenses/presentation/expense_copy.dart';
+import 'package:kontla/features/incomes/presentation/income_form_copy.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 // Contract 0.15.0: every user-text field answers `400 validation_failed`
 // with the detail code `invisible_characters` (ADR-0004 Amendment 1). Each

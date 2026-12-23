@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // InputKey names a tax input (contract TaxInputDef.key). Which keys a

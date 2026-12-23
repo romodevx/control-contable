@@ -12,17 +12,17 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	expenseshttp "github.com/romodevx/control-contable/backend/internal/expenses/adapter/http"
-	incomeshttp "github.com/romodevx/control-contable/backend/internal/incomes/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/incomes/domain"
-	incomes "github.com/romodevx/control-contable/backend/internal/incomes/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
-	taxpayersdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	taxpayers "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	expenseshttp "github.com/romodevx/kontla/backend/internal/expenses/adapter/http"
+	incomeshttp "github.com/romodevx/kontla/backend/internal/incomes/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/incomes/domain"
+	incomes "github.com/romodevx/kontla/backend/internal/incomes/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
+	taxpayersdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	taxpayers "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // stubQueries is the taxpayers module's read side.

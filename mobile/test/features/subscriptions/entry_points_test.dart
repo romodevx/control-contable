@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/subscription_state.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
-import 'package:control_contable/features/subscriptions/presentation/billing_issue_banner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/subscription_state.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
+import 'package:kontla/features/subscriptions/presentation/billing_issue_banner.dart';
 
 import '../../helpers/golden_harness.dart';
 import '../auth/pump_auth.dart';

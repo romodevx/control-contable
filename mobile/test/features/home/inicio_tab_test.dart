@@ -1,20 +1,20 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/dashboard.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/hero_card.dart';
-import 'package:control_contable/core/widgets/cobalto/initials_avatar.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_dashboard.dart';
-import 'package:control_contable/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
-import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
-import 'package:control_contable/features/taxpayers/application/active_taxpayer.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/hero_card.dart';
+import 'package:kontla/core/widgets/cobalto/initials_avatar.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_dashboard.dart';
+import 'package:kontla/features/dashboard/presentation/cobalto/inicio_this_month_slot.dart';
+import 'package:kontla/features/home/presentation/cobalto/inicio_tab.dart';
+import 'package:kontla/features/home/presentation/home_screen.dart';
+import 'package:kontla/features/taxpayers/application/active_taxpayer.dart';
 
 import '../../helpers/flag_variants.dart';
 import '../dashboard/dashboard_fixtures.dart';

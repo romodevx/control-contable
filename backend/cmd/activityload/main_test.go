@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/romodevx/control-contable/backend/cmd/internal/ownerdb"
+	"github.com/romodevx/kontla/backend/cmd/internal/ownerdb"
 )
 
 // verifiedOwnerURL passes the TLS guard and fails fast if a command ever dials it.

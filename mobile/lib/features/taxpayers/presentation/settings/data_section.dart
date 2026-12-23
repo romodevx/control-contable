@@ -1,22 +1,22 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_failures.dart';
-import 'package:control_contable/features/taxpayers/application/onboarding_flow.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_settings.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
-import 'package:control_contable/features/taxpayers/domain/rfc.dart';
-import 'package:control_contable/features/taxpayers/presentation/onboarding_copy.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/inline_text_editor.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/settings_feedback.dart';
-import 'package:control_contable/features/taxpayers/presentation/taxpayer_tile.dart';
-import 'package:control_contable/features/taxpayers/presentation/warning_block.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_failures.dart';
+import 'package:kontla/features/taxpayers/application/onboarding_flow.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_settings.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/features/taxpayers/domain/rfc.dart';
+import 'package:kontla/features/taxpayers/presentation/onboarding_copy.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/inline_text_editor.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/settings_feedback.dart';
+import 'package:kontla/features/taxpayers/presentation/taxpayer_tile.dart';
+import 'package:kontla/features/taxpayers/presentation/warning_block.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The taxpayer's name and RFC, each edited in place. The RFC is never
 /// shown or prefilled in full (S-3): correcting it means typing it again.

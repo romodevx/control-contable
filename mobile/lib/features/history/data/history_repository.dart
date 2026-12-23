@@ -1,9 +1,9 @@
-import 'package:control_contable/api/generated/clients/history_client.dart';
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/api/generated/models/history_year.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/history_client.dart';
+import 'package:kontla/api/generated/models/history_viewed_request.dart';
+import 'package:kontla/api/generated/models/history_year.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The History operations of M8 (`/v1/taxpayers/{id}/history/**`). Every
 /// method throws an `ApiFailure` when the server refuses or cannot be

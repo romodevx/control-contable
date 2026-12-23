@@ -1,5 +1,5 @@
-import 'package:control_contable/api/generated/models/regime_estimate_status.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/regime_estimate_status.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
 
 /// The app's own estimate of the provisional ISR payment of [regime] in the
 /// month of [estimate] (MODULE-tax-engine §8, OQ-T1): a suggestion for a

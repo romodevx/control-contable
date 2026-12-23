@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/breakdown.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/features/tax_engine/data/tax_engine_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/breakdown.dart';
+import 'package:kontla/core/fiscal/tax_data_revision.dart';
+import 'package:kontla/features/tax_engine/data/tax_engine_repository.dart';
 
 /// Which breakdown to read: a taxpayer, a month (`YYYY-MM`) and a regime.
 typedef BreakdownQuery = ({String taxpayerId, String period, String regime});

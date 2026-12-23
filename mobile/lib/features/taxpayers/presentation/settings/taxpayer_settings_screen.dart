@@ -1,26 +1,26 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/forms/form_leave_guard.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/forms/unsaved_changes.dart';
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/cobalto/segmented_filter.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/activity_section.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/data_section.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/manage_section.dart';
-import 'package:control_contable/features/taxpayers/presentation/settings/regimes_section.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/forms/form_leave_guard.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/unsaved_changes.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/cobalto/segmented_filter.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/activity_section.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/data_section.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/manage_section.dart';
+import 'package:kontla/features/taxpayers/presentation/settings/regimes_section.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// A taxpayer's settings (M2-10, US-T3, US-T3c): its data (rename, RFC
 /// correction), its regimes (add, options, end) and archive or delete. Read

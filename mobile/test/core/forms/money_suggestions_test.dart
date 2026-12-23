@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/money_suggestions.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/forms/money_suggestions.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
 
 void main() {
   late MoneySuggestions suggestions;

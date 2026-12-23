@@ -1,14 +1,14 @@
-import 'package:control_contable/app/app.dart';
-import 'package:control_contable/app/feature_modules.dart';
-import 'package:control_contable/app/font_licenses.dart';
-import 'package:control_contable/core/config/app_config.dart';
-import 'package:control_contable/core/diagnostics/error_reporter.dart';
-import 'package:control_contable/core/router/feature_module.dart';
-import 'package:control_contable/features/reminders/application/push_messaging.dart';
-import 'package:control_contable/features/reminders/data/firebase_push_messaging.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/app/app.dart';
+import 'package:kontla/app/feature_modules.dart';
+import 'package:kontla/app/font_licenses.dart';
+import 'package:kontla/core/config/app_config.dart';
+import 'package:kontla/core/diagnostics/error_reporter.dart';
+import 'package:kontla/core/router/feature_module.dart';
+import 'package:kontla/features/reminders/application/push_messaging.dart';
+import 'package:kontla/features/reminders/data/firebase_push_messaging.dart';
 
 /// Compile-time defines (`--dart-define=NAME=value`). See mobile/README.md.
 const _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
@@ -44,7 +44,7 @@ Future<void> bootstrap(
         ...appFeatureWiring,
         ...overrides,
       ],
-      child: const ControlContableApp(),
+      child: const KontlaApp(),
     ),
   );
 }

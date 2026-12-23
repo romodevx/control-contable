@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/presentation/profile_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/presentation/profile_screen.dart';
 
 import 'pump_auth.dart';
 

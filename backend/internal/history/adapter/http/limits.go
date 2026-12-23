@@ -3,7 +3,7 @@ package historyhttp
 import (
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/ratelimit"
+	"github.com/romodevx/kontla/backend/internal/platform/ratelimit"
 )
 
 // History's own per-user budgets (MODULE-history §2.7, ADR-0005): the range

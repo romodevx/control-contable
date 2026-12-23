@@ -1,5 +1,5 @@
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
 
 void main() {
   test('whole seconds read as m:ss', () {

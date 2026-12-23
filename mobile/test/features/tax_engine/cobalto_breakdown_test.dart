@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/breakdown.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/tax_engine/presentation/breakdown_screen.dart';
-import 'package:control_contable/features/tax_engine/presentation/cobalto/cobalto_breakdown_view.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/breakdown.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/tax_engine/presentation/breakdown_screen.dart';
+import 'package:kontla/features/tax_engine/presentation/cobalto/cobalto_breakdown_view.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
 
 import 'breakdown_fixtures.dart';
 import 'estimate_fixtures.dart';

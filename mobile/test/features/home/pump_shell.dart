@@ -1,18 +1,18 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_repository.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/session/session.dart';
-import 'package:control_contable/core/time/clock.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/expenses/data/expenses_repository.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
-import 'package:control_contable/features/taxpayers/data/active_taxpayer_store.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_repository.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/session/session.dart';
+import 'package:kontla/core/time/clock.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/expenses/data/expenses_repository.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
+import 'package:kontla/features/taxpayers/data/active_taxpayer_store.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 import '../../helpers/pump_app.dart';
 import '../../helpers/session_fakes.dart';
@@ -70,7 +70,7 @@ class ShellHarness {
   }) async {
     if (signedIn) tokens.token = storedRefreshToken;
     taxpayers.taxpayers.add(taxpayer(regimes: [heldRegime('612')]));
-    await pumpControlContableApp(
+    await pumpKontlaApp(
       tester,
       enabledModules: modules,
       flagsRepository: flags,

@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/clients/subscriptions_client.dart';
-import 'package:control_contable/api/generated/models/subscription_status.dart';
-import 'package:control_contable/core/network/api_client_provider.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/clients/subscriptions_client.dart';
+import 'package:kontla/api/generated/models/subscription_status.dart';
+import 'package:kontla/core/network/api_client_provider.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// The caller's subscription on our server (`module_subscriptions`). Every
 /// method throws an `ApiFailure` when the server refuses or cannot be

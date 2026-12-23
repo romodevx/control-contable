@@ -1,8 +1,7 @@
-import 'package:control_contable/api/generated/models/income_basis.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/api/generated/models/income_basis.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
 
-export 'package:control_contable/api/generated/models/income_basis.dart'
-    show IncomeBasis;
+export 'package:kontla/api/generated/models/income_basis.dart' show IncomeBasis;
 
 /// Which date books an income of the held regime [code] (MODULE-incomes
 /// §2.2): [IncomeBasis.accrual] books on the invoice date (`invoiced_on`),

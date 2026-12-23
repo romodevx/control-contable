@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/models/subscription_store.dart';
-import 'package:control_contable/core/links/url_opener.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/features/subscriptions/application/subscription_status.dart';
-import 'package:control_contable/features/subscriptions/domain/manage_subscription.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/subscription_store.dart';
+import 'package:kontla/core/links/url_opener.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/features/subscriptions/application/subscription_status.dart';
+import 'package:kontla/features/subscriptions/domain/manage_subscription.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Opens where the user manages their store subscription: the server's
 /// `management_url` when it is https, else the store page of the plan's

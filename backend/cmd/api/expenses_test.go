@@ -10,14 +10,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	expenseshttp "github.com/romodevx/control-contable/backend/internal/expenses/adapter/http"
-	expdomain "github.com/romodevx/control-contable/backend/internal/expenses/domain"
-	expusecase "github.com/romodevx/control-contable/backend/internal/expenses/usecase"
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	tpdomain "github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
-	tpusecase "github.com/romodevx/control-contable/backend/internal/taxpayers/usecase"
+	expenseshttp "github.com/romodevx/kontla/backend/internal/expenses/adapter/http"
+	expdomain "github.com/romodevx/kontla/backend/internal/expenses/domain"
+	expusecase "github.com/romodevx/kontla/backend/internal/expenses/usecase"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	tpdomain "github.com/romodevx/kontla/backend/internal/taxpayers/domain"
+	tpusecase "github.com/romodevx/kontla/backend/internal/taxpayers/usecase"
 )
 
 // stubExpenseUseCases must not be reached by the platform tests; the

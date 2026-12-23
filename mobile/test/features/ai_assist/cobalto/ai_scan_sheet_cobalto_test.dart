@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/document_draft_direction.dart';
-import 'package:control_contable/core/widgets/cobalto/confidence_chip.dart';
-import 'package:control_contable/features/ai_assist/application/ai_scan_controller.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/document_draft_direction.dart';
+import 'package:kontla/core/widgets/cobalto/confidence_chip.dart';
+import 'package:kontla/features/ai_assist/application/ai_scan_controller.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_consent_cobalto.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_scan_sheet_cobalto.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 import 'ai_cobalto_fakes.dart';
 

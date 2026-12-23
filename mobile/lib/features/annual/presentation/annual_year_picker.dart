@@ -1,8 +1,8 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/captioned_picker.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/captioned_picker.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The fiscal-year picker: only years with transcribed parameters (2026 ..
 /// the current one), newest first, and an always-visible line saying why

@@ -1,7 +1,7 @@
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/theme/app_tokens.dart';
-import 'package:control_contable/core/widgets/cobalto/text_weight.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/theme/app_tokens.dart';
+import 'package:kontla/core/widgets/cobalto/text_weight.dart';
 
 /// A Cobalto group of rows (Ajustes "Cuenta", a Movimientos day): an
 /// optional [title] heading above a bordered surface card whose [children]

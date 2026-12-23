@@ -3,7 +3,7 @@ package domain
 import (
 	"fmt"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
 )
 
 // OptionIVAFullyTaxable is the regime option "every act of this regime is

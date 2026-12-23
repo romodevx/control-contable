@@ -26,8 +26,8 @@ import (
 	"log/slog"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/crypto"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/platform/crypto"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 const (

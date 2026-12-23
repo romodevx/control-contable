@@ -8,9 +8,9 @@ import (
 
 	"gorm.io/gorm/clause"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
-	"github.com/romodevx/control-contable/backend/internal/aiassist/usecase"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/usecase"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
 )
 
 // Store implements the ai_usage ledger port using the caller's RLS transaction.

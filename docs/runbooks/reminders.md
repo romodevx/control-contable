@@ -38,10 +38,10 @@ One Firebase project per shared environment keeps staging pushes away from produ
 
    | Platform | Identifier |
    |---|---|
-   | Android prod | `mx.romodevx.control_contable` |
-   | Android staging | `mx.romodevx.control_contable.staging` |
-   | Android dev | `mx.romodevx.control_contable.dev` |
-   | iOS | `mx.romodevx.controlContable` (one scheme today; per-flavor bundle ids arrive with the iOS schemes, OB6) |
+   | Android prod | `mx.kontla.app` |
+   | Android staging | `mx.kontla.app.staging` |
+   | Android dev | `mx.kontla.app.dev` |
+   | iOS | `mx.kontla.app` (one scheme today; per-flavor bundle ids arrive with the iOS schemes, OB6) |
 
 4. **Sender credentials for the worker.** Preferred: run the worker as a dedicated service
    account and grant it the **Firebase Cloud Messaging API Admin** role (`roles/firebasecloudmessaging.admin`) on the project; leave

@@ -17,7 +17,7 @@ import 'clients/history_client.dart';
 import 'clients/annual_client.dart';
 import 'clients/reminders_client.dart';
 
-/// Control Contable API `v0.22.1`.
+/// Kontla API `v0.22.1`.
 ///
 /// Monthly IVA and provisional ISR estimates for Mexican taxpayers.
 ///

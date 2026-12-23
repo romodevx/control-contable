@@ -1,18 +1,18 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/access_summary.dart';
-import 'package:control_contable/api/generated/models/auth_session.dart';
-import 'package:control_contable/api/generated/models/legal_document.dart';
-import 'package:control_contable/api/generated/models/legal_document_kind.dart';
-import 'package:control_contable/api/generated/models/me.dart';
-import 'package:control_contable/api/generated/models/register_request.dart';
-import 'package:control_contable/api/generated/models/token_pair.dart';
-import 'package:control_contable/api/generated/models/user.dart';
-import 'package:control_contable/api/generated/models/verify_email_request.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/auth/data/profile_repository.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/access_summary.dart';
+import 'package:kontla/api/generated/models/auth_session.dart';
+import 'package:kontla/api/generated/models/legal_document.dart';
+import 'package:kontla/api/generated/models/legal_document_kind.dart';
+import 'package:kontla/api/generated/models/me.dart';
+import 'package:kontla/api/generated/models/register_request.dart';
+import 'package:kontla/api/generated/models/token_pair.dart';
+import 'package:kontla/api/generated/models/user.dart';
+import 'package:kontla/api/generated/models/verify_email_request.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/data/profile_repository.dart';
 
 /// The contract's current documents (the `LegalDocumentList` example).
 final List<LegalDocument> currentDocuments = [

@@ -1,27 +1,27 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flags_provider.dart';
-import 'package:control_contable/core/forms/app_form.dart';
-import 'package:control_contable/core/forms/app_text_field.dart';
-import 'package:control_contable/core/forms/form_notice.dart';
-import 'package:control_contable/core/forms/typed_fields.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/features/auth/application/legal_documents.dart';
-import 'package:control_contable/features/auth/application/pending_sign_up.dart';
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/features/auth/data/auth_repository.dart';
-import 'package:control_contable/features/auth/presentation/auth_copy.dart';
-import 'package:control_contable/features/auth/presentation/consents_section.dart';
-import 'package:control_contable/features/auth/presentation/register_fields.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flags_provider.dart';
+import 'package:kontla/core/forms/app_form.dart';
+import 'package:kontla/core/forms/app_text_field.dart';
+import 'package:kontla/core/forms/form_notice.dart';
+import 'package:kontla/core/forms/typed_fields.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/features/auth/application/legal_documents.dart';
+import 'package:kontla/features/auth/application/pending_sign_up.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/features/auth/data/auth_repository.dart';
+import 'package:kontla/features/auth/presentation/auth_copy.dart';
+import 'package:kontla/features/auth/presentation/consents_section.dart';
+import 'package:kontla/features/auth/presentation/register_fields.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// Sign-up (US-A1a): name (optional), email, password and the two required
 /// consents, on its own screen (≤ 4 fields; ui-forms-and-modals.md). On

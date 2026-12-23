@@ -7,7 +7,7 @@ locals {
   env         = "production"
   name_prefix = "cc-prod"
   labels = {
-    app         = "control-contable"
+    app         = "kontla"
     environment = local.env
     managed-by  = "terraform"
   }

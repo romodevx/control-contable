@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/api/generated/models/income_create.dart';
-import 'package:control_contable/core/access/read_only_access.dart';
-import 'package:control_contable/core/fiscal/tax_data_revision.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
-import 'package:control_contable/core/session/session_scoped.dart';
-import 'package:control_contable/features/incomes/application/income_list.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/api/generated/models/income_create.dart';
+import 'package:kontla/core/access/read_only_access.dart';
+import 'package:kontla/core/fiscal/tax_data_revision.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
+import 'package:kontla/core/session/session_scoped.dart';
+import 'package:kontla/features/incomes/application/income_list.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
 
 /// The writes of incomes: create, edit, delete and its Undo (restore).
 /// Delete and restore are allowed while read-only; restore never consumes

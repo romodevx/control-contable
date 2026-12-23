@@ -1,6 +1,6 @@
-import 'package:control_contable/api/generated/models/history_viewed_parameter_set.dart';
-import 'package:control_contable/api/generated/models/history_viewed_request.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/history_viewed_parameter_set.dart';
+import 'package:kontla/api/generated/models/history_viewed_request.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
 
 /// What to post as "seen" for a rendered [estimate], copied from it
 /// verbatim (MODULE-history §2.5), or `null` when nothing is to be marked:

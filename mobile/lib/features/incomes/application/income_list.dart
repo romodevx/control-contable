@@ -1,11 +1,11 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/income.dart';
-import 'package:control_contable/core/records/record_list.dart';
-import 'package:control_contable/features/incomes/data/incomes_repository.dart';
-import 'package:control_contable/features/taxpayers/application/taxpayer_list.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
+import 'package:kontla/api/generated/models/income.dart';
+import 'package:kontla/core/records/record_list.dart';
+import 'package:kontla/features/incomes/data/incomes_repository.dart';
+import 'package:kontla/features/taxpayers/application/taxpayer_list.dart';
 
 /// Which incomes a list shows: one taxpayer's month (`YYYY-MM`), all
 /// regimes or one.

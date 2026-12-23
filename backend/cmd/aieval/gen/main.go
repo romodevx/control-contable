@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/eval/gen"
+	"github.com/romodevx/kontla/backend/internal/aiassist/eval/gen"
 )
 
 func main() {

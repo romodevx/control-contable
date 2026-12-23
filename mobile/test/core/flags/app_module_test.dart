@@ -1,5 +1,5 @@
-import 'package:control_contable/core/flags/app_module.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
 
 void main() {
   test('every module key follows the contract ModuleKey pattern', () {

@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/domain"
+	"github.com/romodevx/kontla/backend/internal/aiassist/domain"
 )
 
 // Inspector adapts upload safety checks to the extraction use case's consumer port.

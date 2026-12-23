@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"github.com/romodevx/control-contable/backend/internal/aiassist/eval"
-	legaldomain "github.com/romodevx/control-contable/backend/internal/legalcorpus/domain"
-	legalpostgres "github.com/romodevx/control-contable/backend/internal/legalcorpus/infra/postgres"
-	"github.com/romodevx/control-contable/backend/internal/platform/pgdb"
-	"github.com/romodevx/control-contable/backend/internal/platform/tx"
+	"github.com/romodevx/kontla/backend/internal/aiassist/eval"
+	legaldomain "github.com/romodevx/kontla/backend/internal/legalcorpus/domain"
+	legalpostgres "github.com/romodevx/kontla/backend/internal/legalcorpus/infra/postgres"
+	"github.com/romodevx/kontla/backend/internal/platform/pgdb"
+	"github.com/romodevx/kontla/backend/internal/platform/tx"
 )
 
 // retrievalEvalUserID is the synthetic principal the read-only corpus

@@ -1,4 +1,4 @@
-module github.com/romodevx/control-contable/backend
+module github.com/romodevx/kontla/backend
 
 go 1.27
 

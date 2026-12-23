@@ -1,6 +1,6 @@
-import 'package:control_contable/core/forms/form_scope.dart';
-import 'package:control_contable/core/records/stacked_undo.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/forms/form_scope.dart';
+import 'package:kontla/core/records/stacked_undo.dart';
 
 /// Confirms a saved record on [messenger], the same way for every record
 /// form. [heading] alone without [notes]; with notes (the server's

@@ -14,9 +14,9 @@ import (
 	"github.com/stretchr/testify/require"
 	"google.golang.org/api/option"
 
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/fcm"
-	"github.com/romodevx/control-contable/backend/internal/reminders/infra/fcm/fcmtest"
-	"github.com/romodevx/control-contable/backend/internal/reminders/usecase"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/fcm"
+	"github.com/romodevx/kontla/backend/internal/reminders/infra/fcm/fcmtest"
+	"github.com/romodevx/kontla/backend/internal/reminders/usecase"
 )
 
 // The production path: the service account from the secret manager is

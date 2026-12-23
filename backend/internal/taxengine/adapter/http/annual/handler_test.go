@@ -13,14 +13,14 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/money"
-	annualhttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http/annual"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
-	adomain "github.com/romodevx/control-contable/backend/internal/taxengine/domain/annual"
-	usecaseannual "github.com/romodevx/control-contable/backend/internal/taxengine/usecase/annual"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/money"
+	annualhttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http/annual"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
+	adomain "github.com/romodevx/kontla/backend/internal/taxengine/domain/annual"
+	usecaseannual "github.com/romodevx/kontla/backend/internal/taxengine/usecase/annual"
 )
 
 // fakeInputs are the input use cases: canned answers, recorded calls.

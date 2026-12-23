@@ -1,6 +1,6 @@
 package domain
 
-import "github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
+import "github.com/romodevx/kontla/backend/internal/kernel/fiscal"
 
 // The ISR withholding rates only incomes reads (research A.2.5, A.2.6,
 // B.2.3); the IVA rates and the PM fees/rent rates are the kernel's. Every

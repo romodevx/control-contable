@@ -1,12 +1,12 @@
-import 'package:control_contable/api/generated/api_client.dart';
-import 'package:control_contable/api/generated/models/access_level.dart';
-import 'package:control_contable/api/generated/models/subscription_period.dart';
-import 'package:control_contable/api/generated/models/subscription_state.dart';
-import 'package:control_contable/api/generated/models/subscription_store.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/subscriptions/data/subscriptions_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/api_client.dart';
+import 'package:kontla/api/generated/models/access_level.dart';
+import 'package:kontla/api/generated/models/subscription_period.dart';
+import 'package:kontla/api/generated/models/subscription_state.dart';
+import 'package:kontla/api/generated/models/subscription_store.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/subscriptions/data/subscriptions_repository.dart';
 
 import '../../helpers/recording_adapter.dart';
 

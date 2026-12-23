@@ -1,4 +1,4 @@
-# PLAN — Control Contable (v1 MVP)
+# PLAN — Kontla (v1 MVP)
 
 | Field | Value |
 |---|---|
@@ -530,7 +530,7 @@ M9-07 (FCM) and M9-09 (Flutter push) are built against fakes; live verification 
 | M9-05 N2 | No rotation path for `PUSH_TOKEN_ENC_KEY` yet (one keyring entry, like the RFC key): add a previous-key entry or rely on the app's re-registration before rotating; provision both secrets in the secret manager before the first shared deploy | devops-sr | Before `module_reminders` is enabled in a shared environment |
 | M9-05 N3 | `show_amounts` is stored as chosen whatever `module_tax_engine`'s state; `domain.Settings.AmountsShown(engineOn)` is the rule the job applies (§2.5); the app hides the toggle with the engine OFF | backend-sr + frontend-sr | M9-06, M9-10 |
 | M9-06 N1 | A stale `pending` row (its day passed) is marked `failed` / `expired` when the job next serves that user (in the user's own transaction, `ExpireStale`): the worker has no cross-user log write. A user with no reminder later keeps the row `pending` (never re-sent: `due_reminder_users` skips past days) until the 13-month purge | backend-sr | — |
-| M9-06 N2 | The reminder's deep link is always `controlcontable://estimate?period=YYYY-MM`; the app opens Home when `module_tax_engine` is OFF at tap time (§2.5), so the payload never depends on a flag read at send time | frontend-sr | M9-09 |
+| M9-06 N2 | The reminder's deep link is always `kontla://estimate?period=YYYY-MM`; the app opens Home when `module_tax_engine` is OFF at tap time (§2.5), so the payload never depends on a flag read at send time | frontend-sr | M9-09 |
 | M9-06 N3 | The collapse id key is HMAC-SHA256(`PUSH_TOKEN_INDEX_PEPPER`, fixed label): no new secret; rotating the pepper changes collapse ids (one possible duplicate on the rotation day) | security | M9-14 |
 | M9-06 N4 | The worker now loads `PUSH_TOKEN_ENC_KEY` / `PUSH_TOKEN_INDEX_PEPPER` (required outside dev; in dev without them the reminder job is not registered). Its distinctness check covers the two push keys only (the worker loads no auth or RFC key; the API checks the rest) | devops-sr | Before `module_reminders` is enabled in a shared environment |
 | M9-06 N5 | cc_worker reads `taxpayer_tax_inputs` under the user's RLS (migration `20261022100000`) so the Estimator runs in the worker for the amounts; the estimate wiring moved to `cmd/internal/estimates` (shared by cmd/api and cmd/worker) | backend-sr | — |

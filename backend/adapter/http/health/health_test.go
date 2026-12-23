@@ -10,9 +10,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/gen"
-	"github.com/romodevx/control-contable/backend/adapter/http/health"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
+	"github.com/romodevx/kontla/backend/adapter/http/gen"
+	"github.com/romodevx/kontla/backend/adapter/http/health"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
 )
 
 const version = "1.2.3"

@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/disclaimer_severity.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate.dart';
-import 'package:control_contable/api/generated/models/taxpayer_estimate_status.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_notices.dart';
-import 'package:control_contable/features/tax_engine/presentation/estimate_totals_card.dart';
-import 'package:control_contable/features/tax_engine/presentation/status_chip.dart';
-import 'package:control_contable/features/tax_engine/tax_engine_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/api/generated/models/disclaimer_severity.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate.dart';
+import 'package:kontla/api/generated/models/taxpayer_estimate_status.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_notices.dart';
+import 'package:kontla/features/tax_engine/presentation/estimate_totals_card.dart';
+import 'package:kontla/features/tax_engine/presentation/status_chip.dart';
+import 'package:kontla/features/tax_engine/tax_engine_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// This month's estimate on Home (MODULE-dashboard US-D1), in reading
 /// order: the strong CPA banner, the totals (the M5 card, reused), the

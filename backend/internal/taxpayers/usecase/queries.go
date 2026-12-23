@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/romodevx/control-contable/backend/internal/taxpayers/domain"
+	"github.com/romodevx/kontla/backend/internal/taxpayers/domain"
 )
 
 // TaxpayerRegimeChecker is the write-side question M3 (incomes) and M4

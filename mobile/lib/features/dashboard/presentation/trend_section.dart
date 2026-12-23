@@ -1,11 +1,11 @@
-import 'package:control_contable/api/generated/models/trend_point.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/dashboard/domain/dashboard_trend.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_chart.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_details.dart';
-import 'package:control_contable/features/dashboard/presentation/trend_labels.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/trend_point.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/dashboard/domain/dashboard_trend.dart';
+import 'package:kontla/features/dashboard/presentation/trend_chart.dart';
+import 'package:kontla/features/dashboard/presentation/trend_details.dart';
+import 'package:kontla/features/dashboard/presentation/trend_labels.dart';
 
 /// The 12-month trend (MODULE-dashboard US-D3): a view switcher when both
 /// views exist, the chart with its key and the selected month's values as

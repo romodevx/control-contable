@@ -9,10 +9,10 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
-	"github.com/romodevx/control-contable/backend/internal/platform/flags/flagtest"
-	"github.com/romodevx/control-contable/backend/internal/platform/logging"
-	annualhttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http/annual"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags/flagtest"
+	"github.com/romodevx/kontla/backend/internal/platform/logging"
+	annualhttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http/annual"
 )
 
 // stubAnnualModule is the annual handler with no use cases: the flag gate

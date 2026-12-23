@@ -1,25 +1,25 @@
 import 'dart:async';
 
-import 'package:control_contable/api/generated/models/economic_activity_selection.dart';
-import 'package:control_contable/api/generated/models/field_error.dart' as api;
-import 'package:control_contable/api/generated/models/income_basis.dart';
-import 'package:control_contable/api/generated/models/person_type.dart';
-import 'package:control_contable/api/generated/models/regime.dart';
-import 'package:control_contable/api/generated/models/regime_incompatibility.dart';
-import 'package:control_contable/api/generated/models/regime_option_def.dart';
-import 'package:control_contable/api/generated/models/regime_option_def_type.dart';
-import 'package:control_contable/api/generated/models/tax_input_def.dart';
-import 'package:control_contable/api/generated/models/tax_input_def_kind.dart';
-import 'package:control_contable/api/generated/models/tax_input_value.dart';
-import 'package:control_contable/api/generated/models/taxpayer.dart';
-import 'package:control_contable/api/generated/models/taxpayer_create.dart';
-import 'package:control_contable/api/generated/models/taxpayer_economic_activity.dart';
-import 'package:control_contable/api/generated/models/taxpayer_economic_activity_source.dart';
-import 'package:control_contable/api/generated/models/taxpayer_regime.dart';
-import 'package:control_contable/api/generated/models/treatment.dart';
-import 'package:control_contable/api/generated/models/warning.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/taxpayers/data/taxpayers_repository.dart';
+import 'package:kontla/api/generated/models/economic_activity_selection.dart';
+import 'package:kontla/api/generated/models/field_error.dart' as api;
+import 'package:kontla/api/generated/models/income_basis.dart';
+import 'package:kontla/api/generated/models/person_type.dart';
+import 'package:kontla/api/generated/models/regime.dart';
+import 'package:kontla/api/generated/models/regime_incompatibility.dart';
+import 'package:kontla/api/generated/models/regime_option_def.dart';
+import 'package:kontla/api/generated/models/regime_option_def_type.dart';
+import 'package:kontla/api/generated/models/tax_input_def.dart';
+import 'package:kontla/api/generated/models/tax_input_def_kind.dart';
+import 'package:kontla/api/generated/models/tax_input_value.dart';
+import 'package:kontla/api/generated/models/taxpayer.dart';
+import 'package:kontla/api/generated/models/taxpayer_create.dart';
+import 'package:kontla/api/generated/models/taxpayer_economic_activity.dart';
+import 'package:kontla/api/generated/models/taxpayer_economic_activity_source.dart';
+import 'package:kontla/api/generated/models/taxpayer_regime.dart';
+import 'package:kontla/api/generated/models/treatment.dart';
+import 'package:kontla/api/generated/models/warning.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/taxpayers/data/taxpayers_repository.dart';
 
 /// A catalog regime for tests.
 Regime regime(

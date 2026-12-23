@@ -1,7 +1,7 @@
-import 'package:control_contable/features/auth/auth_routes.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/features/auth/auth_routes.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The way into *Mi cuenta* from the app bar: an icon with its name as the
 /// tooltip and the screen-reader label.

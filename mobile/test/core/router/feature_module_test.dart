@@ -1,8 +1,8 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/feature_module.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/feature_module.dart';
 
 Widget _blank(BuildContext context, GoRouterState state) =>
     const SizedBox.shrink();

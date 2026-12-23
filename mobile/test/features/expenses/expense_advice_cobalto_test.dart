@@ -1,16 +1,16 @@
 import 'dart:async';
 
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/form_card.dart';
-import 'package:control_contable/core/widgets/estimate_legend.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
-import 'package:control_contable/features/ai_assist/presentation/cobalto/ai_advice_cobalto.dart';
-import 'package:control_contable/features/expenses/application/expense_advice_request.dart';
-import 'package:control_contable/features/expenses/expenses_routes.dart';
-import 'package:control_contable/l10n/app_localizations_es.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/widgets/cobalto/form_card.dart';
+import 'package:kontla/core/widgets/estimate_legend.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
+import 'package:kontla/features/ai_assist/presentation/cobalto/ai_advice_cobalto.dart';
+import 'package:kontla/features/expenses/application/expense_advice_request.dart';
+import 'package:kontla/features/expenses/expenses_routes.dart';
+import 'package:kontla/l10n/app_localizations_es.dart';
 
 import '../../helpers/flag_variants.dart';
 import '../ai_assist/cobalto/ai_cobalto_fakes.dart';

@@ -1,8 +1,8 @@
-import 'package:control_contable/core/purchases/fake_purchases_gateway.dart';
-import 'package:control_contable/core/purchases/plan_offer.dart';
-import 'package:control_contable/core/purchases/purchases_gateway.dart';
-import 'package:control_contable/core/time/clock.dart';
 import 'package:dio/dio.dart';
+import 'package:kontla/core/purchases/fake_purchases_gateway.dart';
+import 'package:kontla/core/purchases/plan_offer.dart';
+import 'package:kontla/core/purchases/purchases_gateway.dart';
+import 'package:kontla/core/time/clock.dart';
 
 /// The RevenueCat entitlement every plan unlocks (its lookup key).
 const String _entitlement = 'pro';

@@ -6,9 +6,9 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/internal/kernel/fiscal"
-	taxenginehttp "github.com/romodevx/control-contable/backend/internal/taxengine/adapter/http"
-	"github.com/romodevx/control-contable/backend/internal/taxengine/domain"
+	"github.com/romodevx/kontla/backend/internal/kernel/fiscal"
+	taxenginehttp "github.com/romodevx/kontla/backend/internal/taxengine/adapter/http"
+	"github.com/romodevx/kontla/backend/internal/taxengine/domain"
 )
 
 func march(t *testing.T) domain.Period {

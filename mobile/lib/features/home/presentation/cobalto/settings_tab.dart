@@ -1,12 +1,12 @@
-import 'package:control_contable/core/flags/app_module.dart';
-import 'package:control_contable/core/flags/flag_gate.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/account_card.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/account_section.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/sign_out_row.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings/taxpayers_section.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/core/flags/app_module.dart';
+import 'package:kontla/core/flags/flag_gate.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/features/home/presentation/cobalto/settings/account_card.dart';
+import 'package:kontla/features/home/presentation/cobalto/settings/account_section.dart';
+import 'package:kontla/features/home/presentation/cobalto/settings/sign_out_row.dart';
+import 'package:kontla/features/home/presentation/cobalto/settings/taxpayers_section.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// The Ajustes tab (PLAN-redesign-cobalto RD-9.1), only in the Cobalto
 /// shell: the account card (Mi cuenta), the taxpayers (each opens its

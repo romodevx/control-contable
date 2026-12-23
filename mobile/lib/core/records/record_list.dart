@@ -1,9 +1,9 @@
 import 'dart:developer' as developer;
 
-import 'package:control_contable/api/generated/models/period_totals.dart';
-import 'package:control_contable/core/network/api_failure.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/api/generated/models/period_totals.dart';
+import 'package:kontla/core/network/api_failure.dart';
 
 /// Which records a month list shows: one taxpayer's month (`YYYY-MM`), all
 /// regimes or one.

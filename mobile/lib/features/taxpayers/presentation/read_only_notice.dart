@@ -1,6 +1,6 @@
-import 'package:control_contable/features/taxpayers/presentation/stop_notice.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/features/taxpayers/presentation/stop_notice.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// What a read-only user (`402 entitlement_required`: trial over, no plan)
 /// sees instead of the create: why, what still works, and the way out.

@@ -1,12 +1,12 @@
 import 'dart:math';
 
-import 'package:control_contable/api/generated/models/ai_quota.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice.dart';
-import 'package:control_contable/api/generated/models/deductibility_advice_request.dart';
-import 'package:control_contable/features/ai_assist/application/ai_error.dart';
-import 'package:control_contable/features/ai_assist/data/ai_assist_repository.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/ai_quota.dart';
+import 'package:kontla/api/generated/models/deductibility_advice.dart';
+import 'package:kontla/api/generated/models/deductibility_advice_request.dart';
+import 'package:kontla/features/ai_assist/application/ai_error.dart';
+import 'package:kontla/features/ai_assist/data/ai_assist_repository.dart';
 
 /// Current phase of one "¿Es deducible?" request.
 enum AiAdviceStatus {

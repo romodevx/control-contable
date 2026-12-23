@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'package:control_contable/api/generated/models/dashboard.dart';
+import 'package:kontla/api/generated/models/dashboard.dart';
 
 import '../tax_engine/estimate_fixtures.dart';
 

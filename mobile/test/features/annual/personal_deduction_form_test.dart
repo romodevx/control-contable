@@ -1,13 +1,13 @@
-import 'package:control_contable/api/generated/models/deduction_beneficiary.dart';
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/deduction_payment_method.dart';
-import 'package:control_contable/api/generated/models/donee_type.dart';
-import 'package:control_contable/api/generated/models/error_code.dart';
-import 'package:control_contable/api/generated/models/tuition_level.dart';
-import 'package:control_contable/core/network/api_failure.dart';
-import 'package:control_contable/features/annual/annual_routes.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/api/generated/models/deduction_beneficiary.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/deduction_payment_method.dart';
+import 'package:kontla/api/generated/models/donee_type.dart';
+import 'package:kontla/api/generated/models/error_code.dart';
+import 'package:kontla/api/generated/models/tuition_level.dart';
+import 'package:kontla/core/network/api_failure.dart';
+import 'package:kontla/features/annual/annual_routes.dart';
 
 import '../../helpers/choice_finders.dart';
 import '../tax_engine/estimate_fixtures.dart' show fixtureTaxpayerId;

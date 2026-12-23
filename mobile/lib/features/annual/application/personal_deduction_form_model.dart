@@ -1,20 +1,20 @@
-import 'package:control_contable/api/generated/models/deduction_beneficiary.dart';
-import 'package:control_contable/api/generated/models/deduction_category.dart';
-import 'package:control_contable/api/generated/models/deduction_payment_method.dart';
-import 'package:control_contable/api/generated/models/donee_type.dart';
-import 'package:control_contable/api/generated/models/personal_deduction_create.dart';
-import 'package:control_contable/api/generated/models/tuition_level.dart';
-import 'package:control_contable/core/forms/checkbox_controller.dart';
-import 'package:control_contable/core/forms/choice_controllers.dart';
-import 'package:control_contable/core/forms/field_controller.dart';
-import 'package:control_contable/core/forms/field_error.dart';
-import 'package:control_contable/core/forms/flexible_date.dart';
-import 'package:control_contable/core/forms/form_controller.dart';
-import 'package:control_contable/core/forms/form_field_model.dart';
-import 'package:control_contable/core/forms/typed_field_controllers.dart';
-import 'package:control_contable/core/records/record_month.dart';
-import 'package:control_contable/features/annual/domain/deduction_rules.dart';
 import 'package:flutter/foundation.dart';
+import 'package:kontla/api/generated/models/deduction_beneficiary.dart';
+import 'package:kontla/api/generated/models/deduction_category.dart';
+import 'package:kontla/api/generated/models/deduction_payment_method.dart';
+import 'package:kontla/api/generated/models/donee_type.dart';
+import 'package:kontla/api/generated/models/personal_deduction_create.dart';
+import 'package:kontla/api/generated/models/tuition_level.dart';
+import 'package:kontla/core/forms/checkbox_controller.dart';
+import 'package:kontla/core/forms/choice_controllers.dart';
+import 'package:kontla/core/forms/field_controller.dart';
+import 'package:kontla/core/forms/field_error.dart';
+import 'package:kontla/core/forms/flexible_date.dart';
+import 'package:kontla/core/forms/form_controller.dart';
+import 'package:kontla/core/forms/form_field_model.dart';
+import 'package:kontla/core/forms/typed_field_controllers.dart';
+import 'package:kontla/core/records/record_month.dart';
+import 'package:kontla/features/annual/domain/deduction_rules.dart';
 
 /// Longest student label the contract takes.
 const int _studentLabelMax = 40;

@@ -1,6 +1,6 @@
-# Control Contable — mobile (Flutter)
+# Kontla — mobile (Flutter)
 
-Flutter client for Control Contable. Stack and pins: [ADR-0001](../docs/adr/0001-stack.md)
+Flutter client for Kontla. Stack and pins: [ADR-0001](../docs/adr/0001-stack.md)
 (mobile section). Toolchain: **Flutter 3.47.7 / Dart 3.13.5**.
 
 ## Prerequisites
@@ -40,9 +40,9 @@ An Android emulator reaches the host as `10.0.2.2`: add `API_BASE_URL=http://10.
 
 | Flavor | Entrypoint | API base URL | Android id | iOS bundle id |
 |---|---|---|---|---|
-| dev | `lib/main_dev.dart` | `http://localhost:3000`; `USE_MOCK=true` → `http://localhost:3001` | `mx.romodevx.control_contable.dev` | `mx.romodevx.controlContable.dev` |
+| dev | `lib/main_dev.dart` | `http://localhost:3000`; `USE_MOCK=true` → `http://localhost:3001` | `mx.kontla.app.dev` | `mx.kontla.app.dev` |
 | staging | `lib/main_staging.dart` | `--dart-define=API_BASE_URL=https://…` (required) | `….staging` | `….staging` |
-| prod | `lib/main_prod.dart` | `--dart-define=API_BASE_URL=https://…` (required) | `mx.romodevx.control_contable` | `mx.romodevx.controlContable` |
+| prod | `lib/main_prod.dart` | `--dart-define=API_BASE_URL=https://…` (required) | `mx.kontla.app` | `mx.kontla.app` |
 
 `API_BASE_URL` always wins when set. staging and prod refuse to boot without it or with plain
 HTTP (`AppConfigError`), so no environment host is baked into the source.
@@ -328,7 +328,7 @@ Spec: `docs/project-specs/MODULE-reminders.md`. Code: `lib/features/reminders/`.
   `ApiRemindersRepository` (`test/features/reminders/push_token_redaction_test.dart` fails on
   any other construction site, on `pushToken` anywhere else, or on a Dio `LogInterceptor`).
   Absorbed errors are reported by type only (`describeAbsorbedError`).
-- **Deep link**: a tapped reminder carries `link = controlcontable://estimate?period=YYYY-MM`
+- **Deep link**: a tapped reminder carries `link = kontla://estimate?period=YYYY-MM`
   (data payload) → the estimate of that period; Home when `module_tax_engine` is off or the
   link is unknown.
 - **Settings**: the amounts toggle defaults OFF and is hidden while `module_tax_engine` is off;
@@ -352,7 +352,7 @@ before building (REL-04, not wired yet); per-environment setup: [reminders runbo
 
 | Platform | Where the file goes | Notes |
 |---|---|---|
-| Android, all flavors | `android/app/google-services.json` | One file with the three clients: `mx.romodevx.control_contable` (prod), `….dev`, `….staging` |
+| Android, all flavors | `android/app/google-services.json` | One file with the three clients: `mx.kontla.app` (prod), `….dev`, `….staging` |
 | Android, per flavor (alternative) | `android/app/src/{dev,staging,prod}/google-services.json` | Each build needs the file of its flavor |
 | iOS | `ios/Runner/GoogleService-Info.plist`, added to the Runner target | One file for every scheme today; per-flavor plists (a build-phase copy keyed on the flavor's configuration) arrive with the Firebase project (OB9) |
 

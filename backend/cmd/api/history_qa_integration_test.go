@@ -9,7 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/romodevx/control-contable/backend/adapter/http/contracttest"
+	"github.com/romodevx/kontla/backend/adapter/http/contracttest"
 )
 
 // M8-07 QA: the "Cambió desde que lo viste" marker must appear only when

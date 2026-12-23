@@ -1,8 +1,8 @@
-import 'package:control_contable/api/generated/models/annual_breakdown_line.dart';
-import 'package:control_contable/api/generated/models/annual_breakdown_line_operation.dart';
-import 'package:control_contable/features/tax_engine/presentation/computation_line_tile.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line.dart';
+import 'package:kontla/api/generated/models/annual_breakdown_line_operation.dart';
+import 'package:kontla/features/tax_engine/presentation/computation_line_tile.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// `AnnualLineSource` values of the contract.
 const String _records = 'records';

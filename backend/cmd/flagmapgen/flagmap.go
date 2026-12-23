@@ -11,7 +11,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/romodevx/control-contable/backend/internal/platform/flags"
+	"github.com/romodevx/kontla/backend/internal/platform/flags"
 )
 
 // Operation is one OpenAPI operation and the module (feature flag) that owns it.

@@ -1,12 +1,12 @@
-import 'package:control_contable/core/router/app_router.dart';
-import 'package:control_contable/core/widgets/cobalto/bottom_nav.dart';
-import 'package:control_contable/features/home/presentation/cobalto/annual_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/cobalto_shell.dart';
-import 'package:control_contable/features/home/presentation/cobalto/inicio_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/movements_tab.dart';
-import 'package:control_contable/features/home/presentation/cobalto/settings_tab.dart';
-import 'package:control_contable/features/home/presentation/home_screen.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kontla/core/router/app_router.dart';
+import 'package:kontla/core/widgets/cobalto/bottom_nav.dart';
+import 'package:kontla/features/home/presentation/cobalto/annual_tab.dart';
+import 'package:kontla/features/home/presentation/cobalto/cobalto_shell.dart';
+import 'package:kontla/features/home/presentation/cobalto/inicio_tab.dart';
+import 'package:kontla/features/home/presentation/cobalto/movements_tab.dart';
+import 'package:kontla/features/home/presentation/cobalto/settings_tab.dart';
+import 'package:kontla/features/home/presentation/home_screen.dart';
 
 /// Routes owned by the home feature.
 final List<RouteBase> homeRoutes = [

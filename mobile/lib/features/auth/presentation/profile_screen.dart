@@ -1,17 +1,17 @@
 import 'dart:async';
 
-import 'package:control_contable/core/forms/form_leave_guard.dart';
-import 'package:control_contable/core/forms/unsaved_changes.dart';
-import 'package:control_contable/core/router/back_navigation.dart';
-import 'package:control_contable/core/theme/app_spacing.dart';
-import 'package:control_contable/core/widgets/cobalto/page_header.dart';
-import 'package:control_contable/core/widgets/cobalto/redesign_switch.dart';
-import 'package:control_contable/core/widgets/load_status.dart';
-import 'package:control_contable/features/auth/application/profile.dart';
-import 'package:control_contable/features/auth/presentation/profile_form.dart';
-import 'package:control_contable/l10n/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:kontla/core/forms/form_leave_guard.dart';
+import 'package:kontla/core/forms/unsaved_changes.dart';
+import 'package:kontla/core/router/back_navigation.dart';
+import 'package:kontla/core/theme/app_spacing.dart';
+import 'package:kontla/core/widgets/cobalto/page_header.dart';
+import 'package:kontla/core/widgets/cobalto/redesign_switch.dart';
+import 'package:kontla/core/widgets/load_status.dart';
+import 'package:kontla/features/auth/application/profile.dart';
+import 'package:kontla/features/auth/presentation/profile_form.dart';
+import 'package:kontla/l10n/app_localizations.dart';
 
 /// *Mi cuenta* (US-A3, US-A4): the profile (name editable, email
 /// read-only), the legal documents and the account deletion.

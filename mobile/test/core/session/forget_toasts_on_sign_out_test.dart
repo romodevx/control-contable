@@ -1,7 +1,7 @@
-import 'package:control_contable/core/session/forget_toasts_on_sign_out.dart';
-import 'package:control_contable/core/session/session.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kontla/core/session/forget_toasts_on_sign_out.dart';
+import 'package:kontla/core/session/session.dart';
 
 import '../../helpers/recording_error_reporter.dart';
 import '../../helpers/session_fakes.dart';
